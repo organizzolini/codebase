@@ -1,38 +1,36 @@
 import { Injectable } from "@nestjs/common";
 
-import { POSTGRES_NORMALIZATION_MAXIMUM_LUCK } from "../../postgresql-normalization.constants";
 import {
   POSTGRES_NORMALIZATION_INCOMPARABLE_REASON,
+  POSTGRES_NORMALIZATION_LATE_REASON,
   PostgresNormalizationUntestedError,
 } from "../postgresql-normalization-query/postgresql-normalization-query.constants";
 import { PostgresqlNormalizationQueryService } from "../postgresql-normalization-query/postgresql-normalization-query.service";
 
 import { PostgresqlNormalizationListsService } from "./modules/postgresql-normalization-lists/postgresql-normalization-lists.service";
+import { PostgresqlNormalizationMeasureService } from "./modules/postgresql-normalization-measure/postgresql-normalization-measure.service";
+import { PostgresqlNormalizationSupportService } from "./modules/postgresql-normalization-support/postgresql-normalization-support.service";
 import {
   POSTGRES_NORMALIZATION_DISCARD_MINIMUM_ROWS,
   POSTGRES_NORMALIZATION_DISCARD_ROWS,
   POSTGRES_NORMALIZATION_DISCARD_SHARE,
-  POSTGRES_NORMALIZATION_MEASURE_SCHEMA,
   POSTGRES_NORMALIZATION_NEAR_SCORE,
-  POSTGRES_NORMALIZATION_SPREAD_SCHEMA,
   POSTGRES_NORMALIZATION_UNREPEATED_REASON,
 } from "./postgresql-normalization-dependencies.constants";
 
-import type { PostgresQuery } from "../../../../../postgresql-utilities/postgresql-utilities.types";
 import type {
   PostgresNormalizationCandidate,
   PostgresNormalizationFinding,
   PostgresNormalizationLimits,
   PostgresNormalizationTested,
 } from "../../postgresql-normalization.types";
-import type { PostgresNormalizationSource } from "../postgresql-normalization-query/postgresql-normalization-query.types";
+import type { PostgresNormalizationQuery } from "../postgresql-normalization-query/postgresql-normalization-query.types";
 import type {
   PostgresNormalizationDependency,
   PostgresNormalizationDeterminant,
   PostgresNormalizationKnown,
   PostgresNormalizationMeasure,
   PostgresNormalizationScore,
-  PostgresNormalizationSpread,
   PostgresNormalizationTableRun,
   PostgresNormalizationWithinCandidate,
 } from "./postgresql-normalization-dependencies.types";
@@ -47,6 +45,8 @@ export class PostgresqlNormalizationDependenciesService {
   constructor(
     private readonly queries: PostgresqlNormalizationQueryService,
     private readonly lists: PostgresqlNormalizationListsService,
+    private readonly measures: PostgresqlNormalizationMeasureService,
+    private readonly support: PostgresqlNormalizationSupportService,
   ) {}
 
   // 🔐 Private Fields
@@ -73,7 +73,7 @@ export class PostgresqlNormalizationDependenciesService {
       return tests;
     }
 
-    const measures = await this.measure(
+    const measures = await this.measures.measure(
       query,
       this.queries.sample(
         table,
@@ -153,45 +153,13 @@ export class PostgresqlNormalizationDependenciesService {
     );
   }
 
-  /** Whether luck explains it. Each row after a group's first agrees with a chance of at most the commonest value's share. */
-  private isLuck(
-    { groups, repeats, rows }: PostgresNormalizationMeasure,
-    { commonest }: PostgresNormalizationSpread,
-  ): boolean {
-    return (
-      repeats === 0 ||
-      commonest ** (rows - groups) > POSTGRES_NORMALIZATION_MAXIMUM_LUCK
-    );
-  }
-
-  /** Whether the determinant repeats enough to tell a rule from chance. */
-  private isRepeated(
-    { limits }: PostgresNormalizationTableRun,
-    { groups, rows }: PostgresNormalizationMeasure,
-  ): boolean {
-    return rows > groups && rows / groups >= limits.minimumSupport;
-  }
-
-  /** Whether a sample contradicts a dependency nowhere, yet repeats too little to confirm it. */
-  private isUnrepeated(
-    run: PostgresNormalizationTableRun,
-    measures: readonly PostgresNormalizationMeasure[],
-  ): boolean {
-    return (
-      run.source.sampled &&
-      measures.some(
-        (measure) => measure.excess === 0 && !this.isRepeated(run, measure),
-      )
-    );
-  }
-
   /** Whether values repeat enough, and contradict little enough, to go on. */
   private isWorthScoring(
     run: PostgresNormalizationTableRun,
     measure: PostgresNormalizationMeasure,
   ): boolean {
     return (
-      this.isRepeated(run, measure) &&
+      this.support.isMet(run.limits, measure) &&
       this.boundScore(measure) >=
         (run.source.sampled ? 1 : POSTGRES_NORMALIZATION_NEAR_SCORE)
     );
@@ -238,79 +206,43 @@ export class PostgresqlNormalizationDependenciesService {
       }));
   }
 
-  /** Measures every dependent of one determinant with one grouped query. */
-  private async measure(
-    query: PostgresQuery,
-    source: PostgresNormalizationSource,
-    { dependencies, determinant }: PostgresNormalizationDeterminant,
-  ): Promise<PostgresNormalizationMeasure[]> {
-    if (dependencies.length === 0) {
-      return [];
+  /** Lists columns as not tested, if there are any. */
+  private listColumns(
+    { table, tested }: Pick<PostgresNormalizationTableRun, "table" | "tested">,
+    columns: ReadonlySet<string>,
+    reason: string,
+  ): void {
+    if (columns.size > 0) {
+      tested.skipped.push({
+        columns: [...columns].toSorted((left, right) =>
+          left.localeCompare(right, "en", { numeric: true }),
+        ),
+        reason,
+        table,
+      });
     }
-
-    const perGroup = dependencies.map(({ dependent }, index) => {
-      const column = this.queries.quoteColumn(dependent);
-      return `count(${column}) AS filled${index}, count(DISTINCT ${column}) AS distinct${index}`;
-    });
-    const excesses = dependencies.map(
-      (_, index) =>
-        `sum(distinct${index} + (filled${index} < cells)::int - 1)::float8`,
-    );
-    const repeats = dependencies.map(
-      (_, index) => `sum(filled${index} - distinct${index})::float8`,
-    );
-    const [measured] = POSTGRES_NORMALIZATION_MEASURE_SCHEMA.parse(
-      await this.queries.run(
-        query,
-        `SELECT coalesce(sum(cells), 0)::float8 AS rows, count(*)::float8 AS groups, ARRAY[${excesses.join(", ")}] AS excesses, ARRAY[${repeats.join(", ")}] AS repeats
-FROM (
-  SELECT count(*) AS cells, ${perGroup.join(", ")}
-  FROM ${this.queries.selectFilled(source, determinant)}
-  GROUP BY ${determinant.map((column) => this.queries.quoteColumn(column)).join(", ")}
-) AS grouped`,
-        source.parameters,
-      ),
-    );
-
-    return dependencies.map((dependency, index) => ({
-      candidate: dependency.candidate,
-      dependent: dependency.dependent,
-      excess: measured.excesses[index] ?? 0,
-      groups: measured.groups,
-      repeats: measured.repeats[index] ?? 0,
-      rows: measured.rows,
-    }));
   }
 
-  /** Reads how one dependent's values spread, within the groups and overall. */
-  private async readSpread(
-    query: PostgresQuery,
-    source: PostgresNormalizationSource,
-    { candidate, dependent }: PostgresNormalizationDependency,
-  ): Promise<PostgresNormalizationSpread> {
-    const determinant = this.queries.nameColumns(
-      candidate.determinant,
-      "determinant",
-    );
-    const [spread] = POSTGRES_NORMALIZATION_SPREAD_SCHEMA.parse(
-      await this.queries.run(
-        query,
-        `WITH pairs AS (
-  SELECT ${determinant.join(", ")}, ${this.queries.quoteColumn(dependent)} AS dependent, count(*)::float8 AS cells
-  FROM ${this.queries.selectFilled(source, candidate.determinant)}
-  GROUP BY ${[...determinant, dependent].map((_, index) => index + 1).join(", ")}
-)
-SELECT count(*)::float8 AS values, coalesce(max(cells) / sum(cells), 0) AS commonest, coalesce(sum(cells * cells) / sum(cells) ^ 2, 0) AS spread, coalesce((
-  SELECT sum(agreeing) FROM (
-    SELECT sum(cells * cells) / sum(cells) AS agreeing FROM pairs GROUP BY ${determinant.map((_, index) => `determinant${index}`).join(", ")}
-  ) AS grouped
-) / sum(cells), 0) AS purity
-FROM (SELECT sum(cells) AS cells FROM pairs GROUP BY dependent) AS valued`,
-        source.parameters,
+  /** Measures the dependencies that smaller determinants and a small sample leave open. */
+  private async measureOpen(
+    run: PostgresNormalizationTableRun,
+    { dependencies, determinant }: PostgresNormalizationDeterminant,
+    known: readonly PostgresNormalizationKnown[],
+  ): Promise<PostgresNormalizationMeasure[]> {
+    const exact = known.filter((smaller) => smaller.exact);
+    const open = await this.discard(run, {
+      dependencies: dependencies.filter(
+        ({ dependent }) => !this.isKnown(dependent, determinant, exact),
       ),
-    );
+      determinant,
+    });
+    const isReachable =
+      open.dependencies.length > 0 &&
+      (await this.support.isReachable(run, determinant));
 
-    return spread;
+    return isReachable
+      ? this.measures.measure(run.query, run.source, open)
+      : [];
   }
 
   /** The μ+ of a dependency: how much better than chance it predicts, from 0 to 1. */
@@ -325,70 +257,24 @@ FROM (SELECT sum(cells) AS cells FROM pairs GROUP BY dependent) AS valued`,
     return Math.max(0, 1 - (error * (rows - 1)) / (rows - groups));
   }
 
-  /** Tests a table's dependencies, and lists once what its sample could not judge. */
-  private async testDependencies(
-    run: PostgresNormalizationTableRun,
-    candidates: readonly PostgresNormalizationDependency["candidate"][],
-  ): Promise<void> {
-    const unrepeated = new Set<string>();
-    try {
-      await this.testDeterminants(
-        run,
-        this.groupByDeterminant(candidates),
-        unrepeated,
-      );
-    } finally {
-      // A canceled query ends the table, yet what came before still counts.
-      if (unrepeated.size > 0) {
-        run.tested.skipped.push({
-          columns: [...unrepeated].toSorted((left, right) =>
-            left.localeCompare(right, "en", { numeric: true }),
-          ),
-          reason: POSTGRES_NORMALIZATION_UNREPEATED_REASON,
-          table: run.table,
-        });
-      }
-    }
-  }
-
-  /** Tests the dependencies on each determinant that smaller ones leave open. */
+  /** Tests one determinant after another, noting those that the table's time leaves. */
   private async testDeterminants(
     run: PostgresNormalizationTableRun,
     determinants: readonly PostgresNormalizationDeterminant[],
-    unrepeated: Set<string>,
   ): Promise<void> {
     const known: PostgresNormalizationKnown[] = [];
-
-    for (const { dependencies, determinant } of determinants) {
-      const exact = known.filter((smaller) => smaller.exact);
-      const open = await this.discard(run, {
-        dependencies: dependencies.filter(
-          ({ dependent }) => !this.isKnown(dependent, determinant, exact),
-        ),
-        determinant,
-      });
-      const measures = await this.measure(run.query, run.source, open);
-      if (this.isUnrepeated(run, measures)) {
-        for (const column of determinant) {
-          unrepeated.add(column);
+    for (const tests of determinants) {
+      try {
+        const measures = await this.measureOpen(run, tests, known);
+        await this.testMeasures(run, measures, known);
+      } catch (error) {
+        if (!(
+          error instanceof PostgresNormalizationUntestedError && error.isLate
+        )) {
+          throw error;
         }
-      }
-      const remaining = measures.filter(
-        ({ dependent, excess }) =>
-          excess === 0 || !this.isKnown(dependent, determinant, known),
-      );
-      for (const measure of remaining) {
-        const finding = await this.testMeasure(run, measure);
-        if (finding) {
-          run.tested.findings.push(finding);
-        }
-        // One that holds with little repetition still implies larger ones.
-        if (finding ?? measure.excess === 0) {
-          known.push({
-            dependent: measure.dependent,
-            determinant,
-            exact: measure.excess === 0,
-          });
+        for (const column of tests.determinant) {
+          run.late.add(column);
         }
       }
     }
@@ -406,7 +292,7 @@ FROM (SELECT sum(cells) AS cells FROM pairs GROUP BY dependent) AS valued`,
     const { query, source, tested } = run;
     const { candidate, excess, groups, repeats, rows } = measure;
     const isExact = excess === 0;
-    const spreads = await this.readSpread(query, source, measure);
+    const spreads = await this.measures.readSpread(query, source, measure);
     const { purity, spread, values } = spreads;
     const score = isExact ? 1 : this.score({ groups, purity, rows, spread });
     // A column of one value agrees with everything, so it says nothing. A table emptied meanwhile has none.
@@ -414,7 +300,7 @@ FROM (SELECT sum(cells) AS cells FROM pairs GROUP BY dependent) AS valued`,
       return undefined;
     }
 
-    if (isExact && this.isLuck(measure, spreads)) {
+    if (isExact && this.support.isLuck(measure, spreads)) {
       return { candidate, grade: "suspected" };
     }
 
@@ -435,6 +321,36 @@ FROM (SELECT sum(cells) AS cells FROM pairs GROUP BY dependent) AS valued`,
     };
   }
 
+  /** Tests what was measured of one determinant, and adds what holds to `known`. */
+  private async testMeasures(
+    run: PostgresNormalizationTableRun,
+    measures: readonly PostgresNormalizationMeasure[],
+    known: PostgresNormalizationKnown[],
+  ): Promise<void> {
+    const remaining = measures.filter(
+      ({ candidate, dependent, excess }) =>
+        excess === 0 || !this.isKnown(dependent, candidate.determinant, known),
+    );
+    for (const measure of remaining) {
+      const { determinant } = measure.candidate;
+      if (measure.excess === 0 && !this.support.isMet(run.limits, measure)) {
+        this.support.noteUnrepeated(run, determinant);
+      }
+      const finding = await this.testMeasure(run, measure);
+      if (finding) {
+        run.tested.findings.push(finding);
+      }
+      // One that holds with little repetition still implies larger ones.
+      if (finding ?? measure.excess === 0) {
+        known.push({
+          dependent: measure.dependent,
+          determinant,
+          exact: measure.excess === 0,
+        });
+      }
+    }
+  }
+
   /** Tests the candidates of one table. */
   private async testTable(
     run: Omit<PostgresNormalizationTableRun, "source">,
@@ -449,7 +365,10 @@ FROM (SELECT sum(cells) AS cells FROM pairs GROUP BY dependent) AS valued`,
       run.table,
       run.limits.maximumRows,
     );
-    await this.testDependencies({ ...run, source }, dependencies);
+    await this.testDeterminants(
+      { ...run, source },
+      this.groupByDeterminant(dependencies),
+    );
     await this.lists.test(
       { ...run, source },
       candidates.filter((candidate) => candidate.kind === "independent-lists"),
@@ -460,7 +379,7 @@ FROM (SELECT sum(cells) AS cells FROM pairs GROUP BY dependent) AS valued`,
 
   /** Tests the candidates inside one table and leaves the others out. A table stops at the first query that cannot run. */
   async test(
-    query: PostgresQuery,
+    query: PostgresNormalizationQuery,
     candidates: PostgresNormalizationCandidate[],
     limits: PostgresNormalizationLimits,
   ): Promise<PostgresNormalizationTested> {
@@ -472,17 +391,38 @@ FROM (SELECT sum(cells) AS cells FROM pairs GROUP BY dependent) AS valued`,
     );
 
     for (const table of new Set(within.map((candidate) => candidate.table))) {
+      const own = within.filter((candidate) => candidate.table === table);
+      const run = {
+        empties: new Map<string, number>(),
+        late: new Set<string>(),
+        limits,
+        query,
+        sparse: [],
+        table,
+        tested,
+        unrepeated: new Set<string>(),
+      };
       try {
-        await this.testTable(
-          { limits, query, table, tested },
-          within.filter((candidate) => candidate.table === table),
-        );
+        await this.testTable(run, own);
       } catch (error) {
         if (!(error instanceof PostgresNormalizationUntestedError)) {
           throw error;
         }
-        tested.skipped.push({ reason: error.message, table });
+        if (error.isLate) {
+          for (const column of own.flatMap(({ determinant }) => determinant)) {
+            run.late.add(column);
+          }
+        } else {
+          tested.skipped.push({ reason: error.message, table });
+        }
       }
+      // A table that stopped early still says what came before.
+      this.listColumns(run, run.late, POSTGRES_NORMALIZATION_LATE_REASON);
+      this.listColumns(
+        run,
+        run.unrepeated,
+        POSTGRES_NORMALIZATION_UNREPEATED_REASON,
+      );
     }
 
     return tested;

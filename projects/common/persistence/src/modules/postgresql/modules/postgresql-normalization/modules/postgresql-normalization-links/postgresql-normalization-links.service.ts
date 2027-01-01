@@ -11,14 +11,17 @@ import {
   POSTGRES_NORMALIZATION_NEAR_SHARE,
 } from "./postgresql-normalization-links.constants";
 
-import type { PostgresQuery } from "../../../../../postgresql-utilities/postgresql-utilities.types";
 import type {
   PostgresNormalizationCandidate,
   PostgresNormalizationFinding,
   PostgresNormalizationLimits,
+  PostgresNormalizationSkip,
   PostgresNormalizationTested,
 } from "../../postgresql-normalization.types";
-import type { PostgresNormalizationSource } from "../postgresql-normalization-query/postgresql-normalization-query.types";
+import type {
+  PostgresNormalizationQuery,
+  PostgresNormalizationSource,
+} from "../postgresql-normalization-query/postgresql-normalization-query.types";
 import type {
   PostgresNormalizationComparison,
   PostgresNormalizationCopy,
@@ -228,6 +231,18 @@ FROM (
     return qualified.join(", ");
   }
 
+  /** The entry of a link that could not be tested. */
+  private skip(
+    link: PostgresNormalizationLink,
+    { message }: PostgresNormalizationUntestedError,
+  ): PostgresNormalizationSkip {
+    return {
+      columns: this.references.listColumns(link),
+      reason: message,
+      table: link.table,
+    };
+  }
+
   /** What only the schema suggests, where the rows cannot tell. */
   private suspect(
     candidate: PostgresNormalizationLink,
@@ -274,11 +289,7 @@ FROM (
         if (!(error instanceof PostgresNormalizationUntestedError)) {
           throw error;
         }
-        skipped.push({
-          columns: "columns" in link ? link.columns : [link.column],
-          reason: error.message,
-          table: link.table,
-        });
+        skipped.push(this.skip(link, error));
       }
     }
   }
@@ -287,7 +298,7 @@ FROM (
 
   /** Tests the candidates that follow a foreign key and leaves the others out. A table without rows leaves its own suspected. */
   async test(
-    query: PostgresQuery,
+    query: PostgresNormalizationQuery,
     candidates: PostgresNormalizationCandidate[],
     limits: PostgresNormalizationLimits,
   ): Promise<PostgresNormalizationTested> {
@@ -311,6 +322,10 @@ FROM (
       } catch (error) {
         if (!(error instanceof PostgresNormalizationUntestedError)) {
           throw error;
+        }
+        if (error.isLate) {
+          tested.skipped.push(...own.map((link) => this.skip(link, error)));
+          continue;
         }
         tested.skipped.push({ reason: error.message, table });
         // Without a code no query failed: there were no rows to read.

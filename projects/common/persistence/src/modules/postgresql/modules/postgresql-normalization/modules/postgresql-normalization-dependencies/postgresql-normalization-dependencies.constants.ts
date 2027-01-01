@@ -16,11 +16,12 @@ export const POSTGRES_NORMALIZATION_DISCARD_SHARE = 0.2;
 /** The least μ+ of a near dependency. */
 export const POSTGRES_NORMALIZATION_NEAR_SCORE = 0.95;
 
-/** What grouping by a determinant gives; sums are null without rows. */
+/** What grouping by a determinant gives; sums are null without repeats. */
 export const POSTGRES_NORMALIZATION_MEASURE_SCHEMA = z.tuple([
   z.object({
     excesses: z.array(z.number().nullable()),
-    groups: z.number(),
+    repeatedGroups: z.number(),
+    repeatedRows: z.number(),
     repeats: z.array(z.number().nullable()),
     rows: z.number(),
   }),

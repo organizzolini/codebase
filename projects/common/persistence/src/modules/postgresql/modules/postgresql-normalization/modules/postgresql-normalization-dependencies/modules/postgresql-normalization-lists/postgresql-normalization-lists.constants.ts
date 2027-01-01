@@ -4,7 +4,7 @@ import { z } from "zod";
 
 // 🔑 Public Constants
 
-/** The fewest groups with several values of both lists that show a rule. */
+/** The fewest groups with several of both lists that confirm them. */
 export const POSTGRES_NORMALIZATION_CROSSED_MINIMUM = 2;
 
 /** How two lists pair up, `lefts` and `rights` summed over the groups. */

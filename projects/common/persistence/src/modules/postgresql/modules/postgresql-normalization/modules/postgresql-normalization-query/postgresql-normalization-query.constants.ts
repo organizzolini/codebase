@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { POSTGRES_NORMALIZATION_TABLE_MILLISECONDS } from "../../postgresql-normalization.constants";
+
 // 🔐 Private Constants
 
 // 🔑 Public Constants
@@ -19,6 +21,12 @@ export const POSTGRES_NORMALIZATION_EMPTY_SAMPLE_REASON =
 export const POSTGRES_NORMALIZATION_CHANGED_REASON =
   "it changed while the run was going on";
 
+/** Postgres's error code for a canceled query. */
+export const POSTGRES_NORMALIZATION_CANCELED_CODE = "57014";
+
+/** What a table's time did not suffice for, and why. */
+export const POSTGRES_NORMALIZATION_LATE_REASON = `some of its tests, since a table gets ${POSTGRES_NORMALIZATION_TABLE_MILLISECONDS / 60_000} minutes`;
+
 /** Why a test could not run, by Postgres's error code. */
 export const POSTGRES_NORMALIZATION_UNTESTED_REASONS: ReadonlyMap<
   string,
@@ -32,7 +40,11 @@ export const POSTGRES_NORMALIZATION_UNTESTED_REASONS: ReadonlyMap<
   ["42703", POSTGRES_NORMALIZATION_CHANGED_REASON],
   ["42804", POSTGRES_NORMALIZATION_INCOMPARABLE_REASON],
   ["42883", POSTGRES_NORMALIZATION_INCOMPARABLE_REASON],
-  ["57014", "a query was canceled, for example by the statement timeout"],
+  ["53400", "a test needs more temporary disk space than the server allows"],
+  [
+    POSTGRES_NORMALIZATION_CANCELED_CODE,
+    "a query was canceled, for example by the statement timeout",
+  ],
 ]);
 
 /** An error of Postgres, whatever wraps it. */
@@ -64,4 +76,9 @@ export class PostgresNormalizationUntestedError extends Error {
 
   /** Postgres's error code, when a query failed. */
   readonly code: string | undefined;
+
+  /** Whether the time of its table is up. */
+  get isLate(): boolean {
+    return this.message === POSTGRES_NORMALIZATION_LATE_REASON;
+  }
 }

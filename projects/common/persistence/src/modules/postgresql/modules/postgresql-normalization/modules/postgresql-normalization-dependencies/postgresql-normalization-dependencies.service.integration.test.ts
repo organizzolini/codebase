@@ -6,6 +6,8 @@ import { PostgresqlTablesService } from "../../../../../postgresql-utilities/mod
 import { PostgresqlNormalizationQueryService } from "../postgresql-normalization-query/postgresql-normalization-query.service";
 
 import { PostgresqlNormalizationListsService } from "./modules/postgresql-normalization-lists/postgresql-normalization-lists.service";
+import { PostgresqlNormalizationMeasureService } from "./modules/postgresql-normalization-measure/postgresql-normalization-measure.service";
+import { PostgresqlNormalizationSupportService } from "./modules/postgresql-normalization-support/postgresql-normalization-support.service";
 import { PostgresqlNormalizationDependenciesService } from "./postgresql-normalization-dependencies.service";
 
 import type { StartedPostgresContainer } from "../../../../../../../testing/postgres-container/postgres-container.types";
@@ -15,6 +17,7 @@ import type {
   PostgresNormalizationLimits,
   PostgresNormalizationTested,
 } from "../../postgresql-normalization.types";
+import type { PostgresNormalizationQuery } from "../postgresql-normalization-query/postgresql-normalization-query.types";
 import type { DataSource } from "typeorm";
 
 const LIMITS = { maximumRows: 1_000_000, minimumSupport: 2 };
@@ -51,13 +54,15 @@ const TABLES = {
     "(zip, city, mixed, region) AS SELECT filled.* FROM generate_series(1, 10), (VALUES (1, 'a', 'a', NULL), (1, 'a', NULL, NULL), (2, 'b', 'b', 'r'), (2, 'b', 'b', 'r'), (NULL, 'c', 'c', 's'), (NULL, 'd', 'd', 't')) AS filled",
   exact:
     "(zip, city) AS SELECT i % 5, 'c' || i % 5 % 3 FROM generate_series(1, 15) AS i",
+  filled_pairs:
+    "(a, b, both_parts) AS SELECT CASE WHEN i < 20000 THEN i % 100 ELSE i END, CASE WHEN i < 20000 THEN i / 100 % 10 END, CASE WHEN i < 20000 THEN i % 1000 ELSE i END FROM generate_series(0, 119999) AS i",
   gaps: "(zip, city, padding) AS SELECT CASE WHEN i % 10 = 0 THEN i / 10 % 20 END, i / 10 % 20 % 7, repeat('x', 100) FROM generate_series(0, 39999) AS i",
   large:
     "(zip, city, dirty, noise, padding) AS SELECT i % 3000, i % 3000 % 97, CASE WHEN i % 499 = 0 THEN -1 ELSE i % 3000 % 97 END, i * 7919 % 1009, repeat('x', 100) FROM generate_series(0, 119999) AS i",
-  luck_one:
-    "(shelf, note) AS SELECT CASE WHEN i = 500 THEN -1 ELSE i % 97 END, CASE WHEN i = 500 THEN 'x' END FROM generate_series(1, 1000) AS i",
   luck_few:
     "(shelf, note) AS VALUES ('x', 'p'), ('x', 'p'), ('y', 'q'), ('y', 'q')",
+  luck_one:
+    "(shelf, note) AS SELECT CASE WHEN i = 500 THEN -1 ELSE i % 97 END, CASE WHEN i = 500 THEN 'x' END FROM generate_series(1, 1000) AS i",
   medium:
     "(zip, city, dirty, noise, padding) AS SELECT i % 1000, i % 1000 % 97, CASE WHEN i % 499 = 0 THEN -1 ELSE i % 1000 % 97 END, i, repeat('x', 100) FROM generate_series(0, 39999) AS i",
   mixed_types:
@@ -68,6 +73,8 @@ const TABLES = {
     "(zip, city) AS SELECT CASE WHEN i * 7 % 1000 < 24 THEN 0 ELSE 1 + i % 200000 END, CASE WHEN i * 7 % 1000 < 24 THEN i % 1009 ELSE i % 200000 % 97 END FROM generate_series(0, 399999) AS i",
   sparse:
     "(zip, city) AS SELECT i % 10, i % 10 FROM generate_series(1, 19) AS i",
+  sparse_large:
+    "(a, b, c, d) AS SELECT i % 90000, i % 90007, CASE WHEN i > 99 THEN i % 90011 END, i % 90017 FROM generate_series(1, 110000) AS i",
   tiny: "(zip, city) AS SELECT i % 20, i % 20 FROM generate_series(1, 200) AS i",
   twins:
     "(zip, city) AS SELECT CASE WHEN i < 12 THEN i % 3 ELSE 100 + i / 2 END, CASE WHEN i < 12 THEN i % 3 END FROM generate_series(0, 311) AS i",
@@ -83,6 +90,8 @@ describe(PostgresqlNormalizationDependenciesService, () => {
   const service = new PostgresqlNormalizationDependenciesService(
     queries,
     new PostgresqlNormalizationListsService(queries),
+    new PostgresqlNormalizationMeasureService(queries),
+    new PostgresqlNormalizationSupportService(queries),
   );
   let container: StartedPostgresContainer;
   let dataSource: DataSource;
@@ -115,7 +124,8 @@ describe(PostgresqlNormalizationDependenciesService, () => {
   const runTest = async (
     candidates: PostgresNormalizationCandidate[],
     limits: Partial<PostgresNormalizationLimits> = {},
-    wrap: (query: PostgresQuery) => PostgresQuery = (query) => query,
+    wrap: (query: PostgresQuery) => PostgresNormalizationQuery = (query) =>
+      query,
   ): Promise<PostgresNormalizationTested> => {
     const runner = dataSource.createQueryRunner();
     try {
@@ -529,6 +539,73 @@ describe(PostgresqlNormalizationDependenciesService, () => {
       expect(findings[0]?.score).toBeCloseTo(0.953, 2);
     });
 
+    it("rules pairs out by their single columns, which hardly repeat", async () => {
+      expect.hasAssertions();
+
+      const statements: string[] = [];
+      const columns = ["a", "b", "c", "d"];
+      const tested = await runTest(
+        [
+          ...columns.map((column) => [column]),
+          ...columns.flatMap((column, index) =>
+            columns.slice(index + 1).map((other) => [column, other]),
+          ),
+        ].map((determinant) =>
+          dependency(
+            "sparse_large",
+            determinant,
+            columns.filter((column) => !determinant.includes(column)),
+          ),
+        ),
+        {},
+        (query) => async (sql, parameters) => {
+          statements.push(sql);
+          return query(sql, parameters);
+        },
+      );
+
+      expect(tested).toStrictEqual({ findings: [], skipped: [] });
+      // One count per column, and no grouping of the whole table by a pair.
+      expect(
+        statements.filter(
+          (sql) => sql.includes("GROUP BY") && !sql.includes("TABLESAMPLE"),
+        ),
+      ).toHaveLength(4);
+    });
+
+    it("finds a pair that repeats only where the other column is filled", async () => {
+      expect.hasAssertions();
+
+      // `a` has 1.2 rows per value, yet 200 where `b` is filled.
+      const tested = await runTest([
+        dependency("filled_pairs", ["a"], ["both_parts"]),
+        dependency("filled_pairs", ["b"], ["both_parts"]),
+        dependency("filled_pairs", ["a", "b"], ["both_parts"]),
+      ]);
+
+      expect(summarize(tested)).toStrictEqual(["a+b -> both_parts observed"]);
+      expect(tested.findings[0]).toMatchObject({ rows: 20_000, support: 20 });
+    });
+
+    it("lists a determinant that a large table's sample hardly repeats", async () => {
+      expect.hasAssertions();
+
+      await expect(
+        runTest([dependency("large", ["zip"], ["city"])], {
+          maximumRows: 2000,
+        }),
+      ).resolves.toStrictEqual({
+        findings: [],
+        skipped: [
+          {
+            columns: ["zip"],
+            reason: "too few repeated values in the sample",
+            table: "fixture.large",
+          },
+        ],
+      });
+    });
+
     it("lists once the determinants a sample repeats too little", async () => {
       expect.hasAssertions();
 
@@ -741,6 +818,61 @@ describe(PostgresqlNormalizationDependenciesService, () => {
       ]);
     });
 
+    it("lists in one entry what a table's time leaves untested", async () => {
+      expect.hasAssertions();
+
+      const tested = await runTest(
+        [
+          dependency("combined", ["a"], ["a_only"]),
+          dependency("combined", ["b"], ["a_only"]),
+          dependency("combined", ["b", "noise"], ["a_only"]),
+          lists("combined", ["both_parts"], ["a"], ["b"]),
+        ],
+        {},
+        (query) => {
+          const timed = Object.assign<PostgresQuery, { end: number }>(
+            async (sql, parameters) => {
+              // The time is up as the first determinant is done.
+              if (sql.includes("AS spread")) timed.end = 0;
+              return query(sql, parameters);
+            },
+            { end: Date.now() + 120_000 },
+          );
+          return timed;
+        },
+      );
+
+      expect(summarize(tested)).toStrictEqual(["a -> a_only observed"]);
+      expect(tested.skipped).toStrictEqual([
+        {
+          columns: ["a", "b", "both_parts", "noise"],
+          reason: "some of its tests, since a table gets 2 minutes",
+          table: "fixture.combined",
+        },
+      ]);
+    });
+
+    it("lists every determinant when the time is up before the first", async () => {
+      expect.hasAssertions();
+
+      const tested = await runTest(
+        [dependency("combined", ["a"], ["a_only"])],
+        {},
+        (query) => Object.assign(query, { end: 0 }),
+      );
+
+      expect(tested).toStrictEqual({
+        findings: [],
+        skipped: [
+          {
+            columns: ["a"],
+            reason: "some of its tests, since a table gets 2 minutes",
+            table: "fixture.combined",
+          },
+        ],
+      });
+    });
+
     it("still lists what a sample could not judge before a canceled query", async () => {
       expect.hasAssertions();
 
@@ -761,12 +893,12 @@ describe(PostgresqlNormalizationDependenciesService, () => {
 
       expect(skipped).toStrictEqual([
         {
-          columns: ["zip"],
-          reason: "too few repeated values in the sample",
+          reason: "a query was canceled, for example by the statement timeout",
           table: "fixture.scattered",
         },
         {
-          reason: "a query was canceled, for example by the statement timeout",
+          columns: ["zip"],
+          reason: "too few repeated values in the sample",
           table: "fixture.scattered",
         },
       ]);

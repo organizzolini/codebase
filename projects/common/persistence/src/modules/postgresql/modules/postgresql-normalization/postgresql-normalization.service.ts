@@ -7,6 +7,7 @@ import { PostgresqlNormalizationExamplesService } from "./modules/postgresql-nor
 import { PostgresqlNormalizationLinksService } from "./modules/postgresql-normalization-links/postgresql-normalization-links.service";
 import {
   POSTGRES_NORMALIZATION_EMPTY_REASON,
+  POSTGRES_NORMALIZATION_LATE_REASON,
   PostgresNormalizationUntestedError,
 } from "./modules/postgresql-normalization-query/postgresql-normalization-query.constants";
 import { PostgresqlNormalizationQueryService } from "./modules/postgresql-normalization-query/postgresql-normalization-query.service";
@@ -15,6 +16,7 @@ import {
   POSTGRES_NORMALIZATION_BEGIN_SQL,
   POSTGRES_NORMALIZATION_PROGRESS_MILLISECONDS,
   POSTGRES_NORMALIZATION_ROWS_SCHEMA,
+  POSTGRES_NORMALIZATION_TABLE_MILLISECONDS,
   PostgresqlNormalizationOptionsError,
 } from "./postgresql-normalization.constants";
 
@@ -72,6 +74,34 @@ export class PostgresqlNormalizationService {
     } catch (error) {
       return this.skipTable(name, error);
     }
+  }
+
+  /** Makes one entry of all that a table's time did not suffice for. */
+  private joinLate(
+    table: string,
+    skipped: readonly PostgresNormalizationSkip[],
+  ): PostgresNormalizationSkip[] {
+    const reason = POSTGRES_NORMALIZATION_LATE_REASON;
+    const columns = new Set(
+      skipped
+        .filter((entry) => entry.reason === reason)
+        .flatMap((entry) => entry.columns ?? []),
+    );
+
+    return [
+      ...skipped.filter((entry) => entry.reason !== reason),
+      ...(columns.size === 0
+        ? []
+        : [
+            {
+              columns: [...columns].toSorted((left, right) =>
+                left.localeCompare(right, "en", { numeric: true }),
+              ),
+              reason,
+              table,
+            },
+          ]),
+    ];
   }
 
   /** What the schema alone shows: of every candidate, or only of those that no rows can test. */
@@ -209,17 +239,28 @@ export class PostgresqlNormalizationService {
   /** Tests one table, then checks that it still shows the rows counted, so that none emptied meanwhile looks clean. */
   private async testTable(
     query: PostgresQuery,
-    { estimatedRows, name }: PostgresNormalizationTable,
-    candidates: PostgresNormalizationCandidate[],
     options: PostgresNormalizationOptions,
+    {
+      candidates,
+      table: { estimatedRows, name },
+    }: {
+      readonly candidates: PostgresNormalizationCandidate[];
+      readonly table: PostgresNormalizationTable;
+    },
   ): Promise<PostgresNormalizationTested> {
+    const timed = Object.assign<PostgresQuery, { readonly end: number }>(
+      async (sql, parameters) => query(sql, parameters),
+      { end: Date.now() + POSTGRES_NORMALIZATION_TABLE_MILLISECONDS },
+    );
     const findings: PostgresNormalizationFinding[] = [];
-    const skipped: PostgresNormalizationSkip[] = [];
-    for (const tester of [this.dependencies, this.links]) {
-      const tested = await tester.test(query, candidates, options);
+    const left: PostgresNormalizationSkip[] = [];
+    // Links are few, and pairs of columns can take all of the time.
+    for (const tester of [this.links, this.dependencies]) {
+      const tested = await tester.test(timed, candidates, options);
       findings.push(...tested.findings);
-      skipped.push(...tested.skipped);
+      left.push(...tested.skipped);
     }
+    const skipped = this.joinLate(name, left);
 
     try {
       await this.queries.requireRows(
@@ -266,9 +307,8 @@ export class PostgresqlNormalizationService {
         const own = candidates.filter((item) => item.table === table.name);
         const { findings, skipped: left } = await this.testTable(
           query,
-          counted,
-          own,
           options,
+          { candidates: own, table: counted },
         );
         tested.findings.push(...findings);
         tested.skipped.push(...left);

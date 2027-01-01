@@ -248,7 +248,8 @@ workspace, which a newer Docker Compose than the runner's allows on its own.
   names and rounded counts.
 - **Run every query of `postgresql-normalization` through
   `PostgresqlNormalizationQueryService.run`** once the catalog is read, so that
-  a timeout or a lock costs one table and not the run, and no table stays locked
+  a timeout or a lock costs one table and not the run, no table takes more than its
+  2 minutes, and no table stays locked
   after its query, where it would hold up a migration.
 - **Draw a diagram only through `RenderService`.** It writes the diagram to
   stdout, or to the files named, and the warnings to stderr. Never send the

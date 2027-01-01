@@ -1,10 +1,12 @@
-import type { PostgresQuery } from "../../../../../postgresql-utilities/postgresql-utilities.types";
 import type {
   PostgresNormalizationCandidate,
   PostgresNormalizationForeignKey,
   PostgresNormalizationLimits,
 } from "../../postgresql-normalization.types";
-import type { PostgresNormalizationSource } from "../postgresql-normalization-query/postgresql-normalization-query.types";
+import type {
+  PostgresNormalizationQuery,
+  PostgresNormalizationSource,
+} from "../postgresql-normalization-query/postgresql-normalization-query.types";
 import type { POSTGRES_NORMALIZATION_LINK_SCHEMA } from "./postgresql-normalization-links.constants";
 import type { z } from "zod";
 
@@ -56,7 +58,7 @@ export type PostgresNormalizationLinkMeasure = z.infer<
 /** The rows that links from one table are tested against. */
 export interface PostgresNormalizationLinkRun {
   readonly limits: PostgresNormalizationLimits;
-  readonly query: PostgresQuery;
+  readonly query: PostgresNormalizationQuery;
   readonly source: PostgresNormalizationSource;
 }
 

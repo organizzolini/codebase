@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import { POSTGRES_NORMALIZATION_MAXIMUM_LUCK } from "../../../../postgresql-normalization.constants";
+import { PostgresNormalizationUntestedError } from "../../../postgresql-normalization-query/postgresql-normalization-query.constants";
 import { PostgresqlNormalizationQueryService } from "../../../postgresql-normalization-query/postgresql-normalization-query.service";
 
 import {
@@ -72,6 +73,27 @@ export class PostgresqlNormalizationListsService {
     }
 
     return true;
+  }
+
+  /** Tests two lists, or notes them when the table's time is up. */
+  private async testInTime(
+    run: PostgresNormalizationTableRun,
+    candidate: PostgresNormalizationLists,
+  ): Promise<PostgresNormalizationFinding | undefined> {
+    try {
+      return await this.testPair(run, candidate);
+    } catch (error) {
+      if (!(
+        error instanceof PostgresNormalizationUntestedError && error.isLate
+      )) {
+        throw error;
+      }
+      const { determinant, lists } = candidate;
+      for (const column of [...determinant, ...lists.flat()]) {
+        run.late.add(column);
+      }
+      return undefined;
+    }
   }
 
   /** The finding of two lists that pair in full, counting the cells that one table per list would save. */
@@ -158,7 +180,7 @@ FROM (
     )) {
       const finding = this.isListsImplied(candidate, confirmed)
         ? undefined
-        : await this.testPair(run, candidate);
+        : await this.testInTime(run, candidate);
       const isSuspected = finding?.grade === "suspected";
       // One that luck explains still implies larger ones that it explains too.
       if (

@@ -15,6 +15,7 @@ import type {
   PostgresNormalizationForeignKey,
   PostgresNormalizationTested,
 } from "../../postgresql-normalization.types";
+import type { PostgresNormalizationQuery } from "../postgresql-normalization-query/postgresql-normalization-query.types";
 import type { DataSource } from "typeorm";
 
 /** What fills each table, whose undeclared keys a row can break. */
@@ -140,7 +141,8 @@ describe(PostgresqlNormalizationLinksService, () => {
   const runTest = async (
     candidates: PostgresNormalizationCandidate[],
     maximumRows = 1_000_000,
-    wrap: (query: PostgresQuery) => PostgresQuery = (query) => query,
+    wrap: (query: PostgresQuery) => PostgresNormalizationQuery = (query) =>
+      query,
   ): Promise<PostgresNormalizationTested> => {
     const runner = dataSource.createQueryRunner();
     try {
@@ -673,6 +675,25 @@ describe(PostgresqlNormalizationLinksService, () => {
           table: "fixture.sites",
         },
       ]);
+    });
+
+    it("lists the links that a table's time leaves, and suspects none", async () => {
+      expect.hasAssertions();
+
+      await expect(
+        runTest(
+          [copy("lines", "exact"), copy("lines", "dirty")],
+          undefined,
+          (query) => Object.assign(query, { end: 0 }),
+        ),
+      ).resolves.toStrictEqual({
+        findings: [],
+        skipped: ["exact", "dirty"].map((column) => ({
+          columns: [column],
+          reason: "some of its tests, since a table gets 2 minutes",
+          table: "fixture.lines",
+        })),
+      });
     });
 
     it("lists a table or a parent that another session dropped", async () => {

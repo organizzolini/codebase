@@ -428,16 +428,16 @@ describe("postgresql-normalization", () => {
       );
       /** What another session does once a query on a table is over. */
       const changes = new Map([
+        [/"replies"[^]*LIMIT \$/u, "TRUNCATE shop.replies"],
+        [
+          /"rewritten"[^]*LIMIT \$/u,
+          "ALTER TABLE shop.rewritten ALTER COLUMN zip TYPE bigint",
+        ],
         // Between the two queries of one dependency.
         [/AS excesses[^]*"emptied"/u, "TRUNCATE shop.emptied"],
         [
           /LIMIT \$[^]*"partly"|"partly"[^]*LIMIT \$/u,
           "TRUNCATE shop.partly_low",
-        ],
-        [/"replies"[^]*LIMIT \$/u, "TRUNCATE shop.replies"],
-        [
-          /"rewritten"[^]*LIMIT \$/u,
-          "ALTER TABLE shop.rewritten ALTER COLUMN zip TYPE bigint",
         ],
       ]);
       const { run } = PostgresqlNormalizationQueryService.prototype;

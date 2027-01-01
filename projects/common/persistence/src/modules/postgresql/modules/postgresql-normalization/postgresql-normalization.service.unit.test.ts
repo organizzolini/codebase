@@ -114,6 +114,7 @@ describe(PostgresqlNormalizationService, () => {
       "BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY",
       "SET LOCAL statement_timeout = '60s'",
       "SET LOCAL lock_timeout = '5s'",
+      "SET LOCAL max_parallel_workers_per_gather = 0",
       "ROLLBACK",
     ]);
     expect(runner.release).toHaveBeenCalledTimes(1);
@@ -172,6 +173,61 @@ describe(PostgresqlNormalizationService, () => {
       "connection lost",
     );
     expect(runner.release).toHaveBeenCalledTimes(1);
+  });
+
+  it("gives each table 2 minutes, and lists once what they left untested", async () => {
+    captureOutput();
+    const { dataSource, module, service } = await build([
+      "sample.a",
+      "sample.b",
+    ]);
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const start = Date.now();
+    const queries = vi.mocked(module.get(PostgresqlNormalizationQueryService));
+    queries.countTable.mockResolvedValue(1);
+    const reason = "some of its tests, since a table gets 2 minutes";
+    const other = { columns: ["z"], reason: "other", table: "sample.a" };
+    const dependencies = vi.mocked(
+      module.get(PostgresqlNormalizationDependenciesService),
+    );
+    const links = vi.mocked(module.get(PostgresqlNormalizationLinksService));
+    dependencies.test.mockImplementationOnce(async () => {
+      await Promise.resolve();
+      vi.setSystemTime(start + 5000);
+      return {
+        findings: [],
+        skipped: [{ columns: ["a10", "a2"], reason, table: "sample.a" }, other],
+      };
+    });
+    links.test.mockResolvedValueOnce({
+      findings: [],
+      skipped: [{ columns: ["a1", "a2"], reason, table: "sample.a" }],
+    });
+
+    await service.analyze(dataSource, OPTIONS);
+
+    const ends = [
+      ...dependencies.test.mock.calls,
+      ...links.test.mock.calls,
+    ].map(([query]) => query.end);
+
+    expect(ends.toSorted()).toStrictEqual([
+      start + 120_000,
+      start + 120_000,
+      start + 125_000,
+      start + 125_000,
+    ]);
+    // The check that a table still has its rows comes on top.
+    expect(
+      queries.requireRows.mock.calls.map(([query]) => "end" in query),
+    ).toStrictEqual([false, false]);
+    expect(
+      vi.mocked(module.get(PostgresqlNormalizationReportService)).build.mock
+        .lastCall?.[1].skipped,
+    ).toStrictEqual([
+      other,
+      { columns: ["a1", "a2", "a10"], reason, table: "sample.a" },
+    ]);
   });
 
   it("says how far it is, but not after every table", async () => {

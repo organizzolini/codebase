@@ -944,6 +944,15 @@ row, only names and rounded counts. An output file needs a writable folder that
 exists, which is checked before the run starts. Relative output paths resolve
 from the persistence project directory.
 
+A run costs the server one connection, which keeps at most one processor busy: no
+query runs in parallel. Each column, and each pair of up to 20 columns, takes a
+sort of the rows tested, on disk when it does not fit in `work_mem`. In tables
+over 100,000 rows, a small sample and then a count of the distinct values first
+rule out what need not be sorted, such as every pair with a column that hardly
+repeats. One million rows of 20 random columns took 13 to 95 seconds in a local container,
+and the full 2 minutes when every pair repeats often enough to need its sort. A
+run wrote up to 6 GB of temporary files in all, and under 1 GB at a time.
+
 ### What each finding means
 
 | Finding               | In the report                                        | What it means                                                                                   | Breaks      |
@@ -997,8 +1006,12 @@ materialized views, foreign tables, DuckLake tables, tables that the login canno
 read in full, empty tables, and columns of types that Postgres cannot compare,
 such as `json` and `point`. Beyond that:
 
-- **Time limits:** each query may take 60 seconds and wait 5 seconds for a lock.
-  One that takes longer is listed, and the run goes on.
+- **Time limits:** each query may take 60 seconds and wait 5 seconds for a lock,
+  and all tests of one table share 2 minutes. Foreign keys are tested first, then single
+  columns, then pairs. What is left when the time is up is one entry under "Not
+  tested", so a slower server may leave more out.
+- **Disk space:** a test that needs more temporary files than the server's
+  `temp_file_limit` allows is listed, and ends the tests of its table.
 - **Determining columns:** timestamps, floating-point numbers, and JSON are never
   tried as the column that decides others. Pairs of columns are tried in tables
   with up to 20 such columns, and three or more only as part of a key of up to 6.

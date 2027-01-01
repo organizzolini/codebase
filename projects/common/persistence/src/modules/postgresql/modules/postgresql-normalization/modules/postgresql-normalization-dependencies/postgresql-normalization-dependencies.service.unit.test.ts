@@ -5,6 +5,8 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { PostgresqlNormalizationQueryService } from "../postgresql-normalization-query/postgresql-normalization-query.service";
 
 import { PostgresqlNormalizationListsService } from "./modules/postgresql-normalization-lists/postgresql-normalization-lists.service";
+import { PostgresqlNormalizationMeasureService } from "./modules/postgresql-normalization-measure/postgresql-normalization-measure.service";
+import { PostgresqlNormalizationSupportService } from "./modules/postgresql-normalization-support/postgresql-normalization-support.service";
 import { PostgresqlNormalizationDependenciesService } from "./postgresql-normalization-dependencies.service";
 
 describe(PostgresqlNormalizationDependenciesService, () => {
@@ -14,7 +16,9 @@ describe(PostgresqlNormalizationDependenciesService, () => {
       {
         mocks: [
           PostgresqlNormalizationListsService,
+          PostgresqlNormalizationMeasureService,
           PostgresqlNormalizationQueryService,
+          PostgresqlNormalizationSupportService,
         ],
       },
     );

@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -35,6 +35,10 @@ describe(PostgresqlNormalizationQueryService, () => {
     ));
   });
 
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(
       PostgresqlNormalizationQueryService,
@@ -60,6 +64,7 @@ describe(PostgresqlNormalizationQueryService, () => {
 
   it.each([
     ["57014", "a query was canceled, for example by the statement timeout"],
+    ["53400", "a test needs more temporary disk space than the server allows"],
     ["55P03", "another session kept it locked"],
     ["42P01", "it changed while the run was going on"],
     ["42501", "it changed while the run was going on"],
@@ -95,6 +100,62 @@ describe(PostgresqlNormalizationQueryService, () => {
       .mockRejectedValueOnce(error);
 
     await expect(service.run(query, "SELECT 1")).rejects.toBe(error);
+  });
+
+  describe("a table's time", () => {
+    const OUT_OF_TIME = "some of its tests, since a table gets 2 minutes";
+
+    it.each([
+      ["leaves the run's own timeout while more is left", 60_001, []],
+      [
+        "lets a query take only what is left",
+        1500.5,
+        ["SET LOCAL statement_timeout = 1501"],
+      ],
+    ])("%s", async (_, left, limits) => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      const query = vi.fn<PostgresQuery>().mockResolvedValue([]);
+
+      await service.run(
+        Object.assign(query, { end: Date.now() + left }),
+        "SELECT 1",
+      );
+
+      expect(statements(query)).toStrictEqual([
+        "SAVEPOINT normalization",
+        ...limits,
+        "SELECT 1",
+        "ROLLBACK TO SAVEPOINT normalization",
+        "RELEASE SAVEPOINT normalization",
+      ]);
+    });
+
+    it("sends nothing once it is over", async () => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      const query = vi.fn<PostgresQuery>();
+
+      await expect(
+        service.run(Object.assign(query, { end: Date.now() }), "SELECT 1"),
+      ).rejects.toThrow(OUT_OF_TIME);
+      expect(query).not.toHaveBeenCalled();
+    });
+
+    it("tells a query that it canceled from any other canceled one", async () => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      const end = Date.now() + 1000;
+      const query = failing("57014", (sql) => {
+        if (sql === "SELECT 1") vi.setSystemTime(end);
+        return sql.startsWith("SELECT");
+      });
+
+      await expect(
+        service.run(Object.assign(query, { end }), "SELECT 2"),
+      ).rejects.toThrow("a query was canceled");
+      await expect(
+        service.run(Object.assign(query, { end }), "SELECT 1"),
+      ).rejects.toThrow(OUT_OF_TIME);
+      expect(statements(query).at(-1)).toBe("RELEASE SAVEPOINT normalization");
+    });
   });
 
   it("asks about each column only when they do not all compare", async () => {

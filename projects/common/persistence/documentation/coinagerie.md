@@ -35,7 +35,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **employee**: A fixture entity with an inherited identifier and a many-to-one department relation, defined by `ErdEmployee` in `employee.entities.ts`.
 - **entrypoint**: The Postgres image's startup script, which runs `/docker-entrypoint-initdb.d` on an empty volume; `databases.sh` there creates the project databases, and `recreate-database.sh` runs it again for one.
 - **errand**: A root in the render tests' sample tree, the fixture label `--page` tests draw alone.
-- **estimate**: The planner's row count of a table, as `estimatedRows`, read by `PostgresqlNormalizationCatalogService`; zero before the first analyze.
+- **estimate**: A table's row count as `estimatedRows`: the planner's from `PostgresqlNormalizationCatalogService`, zero before the first analyze, then the real one once `PostgresqlNormalizationService` has counted the rows, up to `--maximum-rows`. In a report, a count scaled up from a sample.
 - **excess**: The dependent values beyond the first within each group of a determinant, summed as `excess` on a `PostgresNormalizationMeasure`; 0 when the dependency holds exactly.
 - **family**: The fixture table `families` in the normalization links test, whose two-valued column its child tables copy.
 - **few**: In the normalization links test, a fixture with too few rows to tell agreement from luck, `children_few`, or with few parents that have children, `comments_few`.
@@ -140,7 +140,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **unquoted**: A schema name written bare in SQL, which only names matching `PROJECT_NAME_PATTERN` can be; `postgresSearchPathOption` and `postgresSetLocalSearchPath` refuse any other.
 - **unreached**: A row no root's walk reaches, such as one in a cycle, which the batched loader reads by id.
 - **unrepeated**: A determinant whose values a sample repeats too little to confirm what they determine, listed once per table as skipped.
-- **untested**: A candidate that could not be tested, for a canceled query, an incomparable type, or no rows, raised as `PostgresNormalizationUntestedError` and listed as skipped.
+- **untested**: Of a normalization candidate: one whose test could not run, for a canceled query, a lock, a type that cannot be compared, a table that changed or is empty, or its table's 2 minutes being up, raised as `PostgresNormalizationUntestedError` and listed as skipped; also one that no rows can test, which `listUntested` reports from the schema alone.
 - **untold**: The property of the query SQL fixture's entities that has no sort key, so sorting by it is refused, in `query-sql.fixtures.ts`.
 - **updatable**: The entity base layer that adds update tracking columns, third in the identifiable, creatable, updatable, deletable chain.
 - **verb**: The verb in a log message that the export log convention test expects after the subject emoji, such as exists.

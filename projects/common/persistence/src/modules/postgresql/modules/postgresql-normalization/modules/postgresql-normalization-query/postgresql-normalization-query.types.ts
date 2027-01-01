@@ -1,4 +1,12 @@
+import type { PostgresQuery } from "../../../../../postgresql-utilities/postgresql-utilities.types";
+
 // 🏷️ Types
+
+/** Runs the SQL of a table's tests. */
+export interface PostgresNormalizationQuery extends PostgresQuery {
+  /** When the table's time is up, in milliseconds since 1970. */
+  readonly end?: number;
+}
 
 /** What to select a table's rows from, whole or as a sample. */
 export interface PostgresNormalizationSource {

@@ -1,21 +1,26 @@
 import { Injectable } from "@nestjs/common";
 
 import { PostgresqlTablesService } from "../../../../../postgresql-utilities/modules/postgresql-tables/postgresql-tables.service";
+import { POSTGRES_NORMALIZATION_STATEMENT_MILLISECONDS } from "../../postgresql-normalization.constants";
 
 import {
+  POSTGRES_NORMALIZATION_CANCELED_CODE,
   POSTGRES_NORMALIZATION_CHANGED_REASON,
   POSTGRES_NORMALIZATION_COUNT_SCHEMA,
   POSTGRES_NORMALIZATION_EMPTY_REASON,
   POSTGRES_NORMALIZATION_EMPTY_SAMPLE_REASON,
   POSTGRES_NORMALIZATION_ERROR_SCHEMA,
   POSTGRES_NORMALIZATION_INCOMPARABLE_REASON,
+  POSTGRES_NORMALIZATION_LATE_REASON,
   POSTGRES_NORMALIZATION_PLAN_SCHEMA,
   POSTGRES_NORMALIZATION_UNTESTED_REASONS,
   PostgresNormalizationUntestedError,
 } from "./postgresql-normalization-query.constants";
 
-import type { PostgresQuery } from "../../../../../postgresql-utilities/postgresql-utilities.types";
-import type { PostgresNormalizationSource } from "./postgresql-normalization-query.types";
+import type {
+  PostgresNormalizationQuery,
+  PostgresNormalizationSource,
+} from "./postgresql-normalization-query.types";
 
 /**
  * Runs the queries that test candidates, so that one failing does not end the run's transaction, and decides which rows they read.
@@ -32,9 +37,19 @@ export class PostgresqlNormalizationQueryService {
 
   // 🔏 Private Methods
 
+  /** Why an error's test is left out. None of most errors, which end the run. */
+  private findReason(
+    code: string,
+    { end = Infinity }: PostgresNormalizationQuery,
+  ): string | undefined {
+    return code === POSTGRES_NORMALIZATION_CANCELED_CODE && Date.now() >= end
+      ? POSTGRES_NORMALIZATION_LATE_REASON
+      : POSTGRES_NORMALIZATION_UNTESTED_REASONS.get(code);
+  }
+
   /** Asks Postgres to plan, not run, a sort by the columns. */
   private async isComparable(
-    query: PostgresQuery,
+    query: PostgresNormalizationQuery,
     table: string,
     columns: readonly string[],
   ): Promise<boolean> {
@@ -56,7 +71,7 @@ export class PostgresqlNormalizationQueryService {
   }
 
   /** Releasing alone would keep the query's locks until the run ends, and a migration waiting for one blocks every later reader. */
-  private async undo(query: PostgresQuery): Promise<void> {
+  private async undo(query: PostgresNormalizationQuery): Promise<void> {
     await query("ROLLBACK TO SAVEPOINT normalization");
     await query("RELEASE SAVEPOINT normalization");
   }
@@ -65,7 +80,7 @@ export class PostgresqlNormalizationQueryService {
 
   /** Counts a source's rows, stopping at `limit` if given. */
   async countRows(
-    query: PostgresQuery,
+    query: PostgresNormalizationQuery,
     {
       parameters,
       sql,
@@ -85,7 +100,7 @@ export class PostgresqlNormalizationQueryService {
 
   /** Counts a table's rows, or asks the planner when there are more than `maximumRows`. */
   async countTable(
-    query: PostgresQuery,
+    query: PostgresNormalizationQuery,
     table: string,
     maximumRows: number,
   ): Promise<number> {
@@ -109,7 +124,7 @@ export class PostgresqlNormalizationQueryService {
 
   /** The columns whose type cannot tell equal values apart, such as `json` and `point`. */
   async listIncomparable(
-    query: PostgresQuery,
+    query: PostgresNormalizationQuery,
     table: string,
     columns: readonly string[],
   ): Promise<string[]> {
@@ -149,7 +164,7 @@ export class PostgresqlNormalizationQueryService {
    * @throws PostgresNormalizationUntestedError when either holds no rows.
    */
   async readSource(
-    query: PostgresQuery,
+    query: PostgresNormalizationQuery,
     table: string,
     maximumRows: number,
   ): Promise<PostgresNormalizationSource> {
@@ -179,11 +194,11 @@ export class PostgresqlNormalizationQueryService {
   }
 
   /**
-   * Checks that a table still shows at least `rows` rows. A truncated or rewritten one shows none, even to an older snapshot.
+   * Checks that a table still has `rows` rows. Truncated or rewritten, it shows none, even to older snapshots.
    * @throws PostgresNormalizationUntestedError when it shows fewer.
    */
   async requireRows(
-    query: PostgresQuery,
+    query: PostgresNormalizationQuery,
     table: string,
     rows: number,
   ): Promise<void> {
@@ -204,19 +219,29 @@ export class PostgresqlNormalizationQueryService {
    * @throws PostgresNormalizationUntestedError when other tests can still run.
    */
   async run(
-    query: PostgresQuery,
+    query: PostgresNormalizationQuery,
     sql: string,
     parameters: readonly unknown[] = [],
   ): Promise<unknown[]> {
+    const left = Math.ceil((query.end ?? Infinity) - Date.now());
+    if (left <= 0) {
+      throw new PostgresNormalizationUntestedError(
+        POSTGRES_NORMALIZATION_LATE_REASON,
+      );
+    }
+
     await query("SAVEPOINT normalization");
     try {
+      if (left < POSTGRES_NORMALIZATION_STATEMENT_MILLISECONDS) {
+        // Undoing the savepoint brings the run's own timeout back.
+        await query(`SET LOCAL statement_timeout = ${left}`);
+      }
       const rows = await query(sql, parameters);
       await this.undo(query);
       return rows;
     } catch (error) {
       const { data } = POSTGRES_NORMALIZATION_ERROR_SCHEMA.safeParse(error);
-      const reason =
-        data && POSTGRES_NORMALIZATION_UNTESTED_REASONS.get(data.code);
+      const reason = data && this.findReason(data.code, query);
       if (data === undefined || reason === undefined) {
         throw error;
       }
