@@ -70,9 +70,9 @@ start the next one. It applies `lexico-db`'s pending migrations when it
 starts. It is not for `embeddings`, whose OpenRouter key it is not given, nor
 `clear`.
 
-Size it from measured peaks, recorded beside the request. The request covers
-every step but `library` and `literature`, which borrow free node memory and are
-the first evicted when the node runs short. The limit sizes Node's heap (about
+Size its limit from measured peaks, recorded beside it. Every step borrows free
+node memory beyond [the chart's small request](../../../infrastructure/AGENTS.md#kubernetes-job-chart),
+so the Job is the first pod killed when the node runs short. The limit sizes Node's heap (about
 half of 3Gi), which `literature` needs for the whole dictionary's words, even over
 a short range. Measure again, with a full-size dictionary and library, before
 lowering it.
