@@ -38,6 +38,10 @@ terraform {
       source  = "integrations/github"
       version = "~> 6.0"
     }
+    tls = {
+      source  = "hashicorp/tls"
+      version = "~> 4.1"
+    }
     openrouter = {
       source  = "OpenRouterTeam/openrouter"
       version = "~> 0.3"
@@ -298,6 +302,13 @@ module "caelundas_database" {
   platform_namespace = module.kubernetes.platform_namespace
   registry_username  = var.ghcr_pull_username
   registry_token     = var.ghcr_pull_token
+}
+
+# The key the API signs push notifications with.
+module "caelundas_push_key" {
+  source = "../../projects/caelundas/caelundas-api/infrastructure/terraform/push-key"
+
+  namespace = module.caelundas_database.namespace
 }
 
 module "enumerrans_database" {
