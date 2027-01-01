@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.39.0](https://github.com/organizzolini/codebase/compare/v8.38.0...v8.39.0) (2027-01-01)
+
+### ✨ Features
+
+* **meanderaw,presentation:** ✨ show a pattern's note on its group card ([#4544](https://github.com/organizzolini/codebase/issues/4544)) ([d525c93](https://github.com/organizzolini/codebase/commit/d525c93f0d8d3348b0c14f38dbb0f5de00751217)), closes [#4542](https://github.com/organizzolini/codebase/issues/4542), references [#4293](https://github.com/organizzolini/codebase/issues/4293)
+
 ## [8.38.0](https://github.com/organizzolini/codebase/compare/v8.37.0...v8.38.0) (2027-01-01)
 
 ### ✨ Features

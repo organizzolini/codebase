@@ -1,3 +1,7 @@
+## 0.0.133 (2027-01-01)
+
+This was a version bump only for caelundas-web to align it with other projects, there were no code changes.
+
 ## 0.0.132 (2027-01-01)
 
 ### 🚀 Features

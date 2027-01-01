@@ -9,6 +9,7 @@ query Facet($paths: [[String!]!]!, $query: QueryInput!) {
           value
         }
         name
+        note
       }
       pageInfo {
         total
