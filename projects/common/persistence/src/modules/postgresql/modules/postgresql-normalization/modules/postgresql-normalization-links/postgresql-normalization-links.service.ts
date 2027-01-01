@@ -3,7 +3,10 @@ import { Injectable } from "@nestjs/common";
 import { PostgresqlTablesService } from "../../../../../postgresql-utilities/modules/postgresql-tables/postgresql-tables.service";
 import { POSTGRES_NORMALIZATION_MAXIMUM_LUCK } from "../../postgresql-normalization.constants";
 import { PostgresqlNormalizationReferencesService } from "../postgresql-normalization-candidates/modules/postgresql-normalization-references/postgresql-normalization-references.service";
-import { PostgresNormalizationUntestedError } from "../postgresql-normalization-query/postgresql-normalization-query.constants";
+import {
+  POSTGRES_NORMALIZATION_LATE_REASON,
+  PostgresNormalizationUntestedError,
+} from "../postgresql-normalization-query/postgresql-normalization-query.constants";
 import { PostgresqlNormalizationQueryService } from "../postgresql-normalization-query/postgresql-normalization-query.service";
 
 import {
@@ -323,7 +326,7 @@ FROM (
         if (!(error instanceof PostgresNormalizationUntestedError)) {
           throw error;
         }
-        if (error.isLate) {
+        if (error.message === POSTGRES_NORMALIZATION_LATE_REASON) {
           tested.skipped.push(...own.map((link) => this.skip(link, error)));
           continue;
         }
