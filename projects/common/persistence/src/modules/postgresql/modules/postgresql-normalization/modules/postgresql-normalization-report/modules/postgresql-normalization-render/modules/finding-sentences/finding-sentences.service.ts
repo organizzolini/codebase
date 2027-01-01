@@ -229,7 +229,12 @@ export class FindingSentencesService {
 
   /** Writes quoted names as in a sentence. */
   private join(names: readonly string[]): string {
-    return this.enumerate(names.map((name) => this.quote(name)));
+    const quoted: string[] = [];
+    for (const name of names) {
+      quoted.push(this.quote(name));
+    }
+
+    return this.enumerate(quoted);
   }
 
   // 🌎 Public Methods

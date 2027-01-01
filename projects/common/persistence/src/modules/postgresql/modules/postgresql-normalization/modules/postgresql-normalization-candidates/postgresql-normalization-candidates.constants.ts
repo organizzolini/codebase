@@ -25,6 +25,16 @@ export const POSTGRES_NORMALIZATION_FLAG_TYPE = "boolean";
 /** Types holding several values: arrays and JSON. */
 export const POSTGRES_NORMALIZATION_GROUP_TYPE_PATTERN = /^jsonb?$|\[\]$/u;
 
+/** What a key with too many parts leaves untested. */
+export const POSTGRES_NORMALIZATION_KEY_PARTS =
+  "parts of a key of 3 or more columns";
+
+/** What a wide key or a sample leaves untested. */
+export const POSTGRES_NORMALIZATION_LISTS = "independent lists";
+
+/** What a table with too many determining columns leaves untested. */
+export const POSTGRES_NORMALIZATION_PAIRS = "pairs of determining columns";
+
 /** Shorter keys leave no two lists beside a determining column. */
 export const POSTGRES_NORMALIZATION_LIST_KEY_MINIMUM = 3;
 

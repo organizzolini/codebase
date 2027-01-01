@@ -192,6 +192,85 @@ describe("postgresql-normalization", () => {
   );
 
   it(
+    "records a report, and raises what is new or gone since, without rows",
+    async () => {
+      expect.hasAssertions();
+
+      const directory = createTemporaryDirectory("fixture-normalization");
+      const files = ["comparison.md", "normalization.json", "normalization.md"];
+      const [comparison, json, markdown] = files.map((name) =>
+        path.join(directory, name),
+      );
+      /** What is recorded, and when it was last written. */
+      const readRecord = (): unknown[] =>
+        files.slice(1).map((name) => {
+          const file = path.join(directory, name);
+
+          return [fs.readFileSync(file, "utf8"), fs.statSync(file).mtimeMs];
+        });
+      const record = [`--output-json=${json}`, `--output-markdown=${markdown}`];
+      const check = [...record, "--check", `--output-comparison=${comparison}`];
+      /** The headings of the section and the tables in each part. */
+      const readHeadings = (): string[] =>
+        fs
+          .readFileSync(path.join(directory, "comparison.md"), "utf8")
+          .split("\n")
+          .filter((line) => line.startsWith("#"));
+
+      await runNormalization(...record, "--write");
+      const recorded = readRecord();
+      const again = await runNormalization(...record, "--write");
+
+      expect(again.stderr).toContain("is up to date");
+      expect(readRecord()).toStrictEqual(recorded);
+
+      const same = await runNormalization(...check);
+
+      expect(same.exitCode).toBe(0);
+      expect(same.stdout).toContain("Nothing is new or gone");
+      expect(readHeadings()).toStrictEqual([]);
+
+      await owner.query(
+        `CREATE TABLE shop.stores (id integer PRIMARY KEY, zip text, city text);
+         INSERT INTO shop.stores SELECT id, "Zip Code", city FROM shop.addresses;
+         GRANT SELECT ON shop.stores TO fixture_reader;
+         UPDATE shop.addresses SET city = 'zqx moved ' || id % 11`,
+      );
+      try {
+        const changed = await runNormalization(...check);
+
+        expect(changed.exitCode).toBe(0);
+        expect(readHeadings()).toStrictEqual([
+          "## Repeated facts",
+          "### New",
+          "#### `shop.stores`",
+          "### Gone",
+          "#### `shop.addresses`",
+        ]);
+        expect(changed.stdout).toContain("### Gone");
+        expect(changed.stdout).not.toContain(FIXTURE_VALUE);
+
+        await runNormalization(...check, "--schema-only");
+
+        // Nothing is proven gone, and only tables never tested are suspected.
+        expect(readHeadings()).toStrictEqual([
+          "## Repeated facts",
+          "### New",
+          "#### `shop.empties`",
+          "#### `shop.stores`",
+        ]);
+        expect(readRecord()).toStrictEqual(recorded);
+      } finally {
+        await owner.query(
+          `UPDATE shop.addresses AS a SET city = s.city FROM shop.stores AS s WHERE s.id = a.id;
+           DROP TABLE shop.stores`,
+        );
+      }
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
     "prints rows of near dependencies with --examples, and writes none to a file",
     async () => {
       expect.hasAssertions();

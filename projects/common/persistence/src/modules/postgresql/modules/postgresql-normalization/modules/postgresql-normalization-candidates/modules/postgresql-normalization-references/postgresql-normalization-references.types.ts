@@ -2,6 +2,14 @@ import type { PostgresNormalizationForeignKey } from "../../../../postgresql-nor
 
 // 🏷️ Types
 
+/** Columns that a test reads of one table. */
+export interface PostgresNormalizationNeed {
+  readonly columns: readonly string[];
+
+  /** Schema-qualified. */
+  readonly table: string;
+}
+
 /** Foreign keys followed one after another from a table. */
 export interface PostgresNormalizationRoute {
   /** The table the last key points to. */

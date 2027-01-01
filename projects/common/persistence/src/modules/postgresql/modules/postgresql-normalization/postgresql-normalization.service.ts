@@ -439,7 +439,10 @@ export class PostgresqlNormalizationService {
     }
 
     return {
-      ...this.reports.build(tested.counted, tested, { schemaOnly }),
+      ...this.reports.build(tested.counted, tested, {
+        maximumRows: options.maximumRows,
+        schemaOnly,
+      }),
       examples,
     };
   }

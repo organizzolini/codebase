@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import { POSTGRES_NORMALIZATION_MAXIMUM_LUCK } from "../../../../postgresql-normalization.constants";
+import { POSTGRES_NORMALIZATION_LISTS } from "../../../postgresql-normalization-candidates/postgresql-normalization-candidates.constants";
 import { PostgresNormalizationUntestedError } from "../../../postgresql-normalization-query/postgresql-normalization-query.constants";
 import { PostgresqlNormalizationQueryService } from "../../../postgresql-normalization-query/postgresql-normalization-query.service";
 
@@ -167,7 +168,7 @@ FROM (
         ].toSorted((left, right) =>
           left.localeCompare(right, "en", { numeric: true }),
         ),
-        reason: `independent lists, since a sample leaves out pairings of a table over ${limits.maximumRows} rows`,
+        reason: `${POSTGRES_NORMALIZATION_LISTS}, since a sample leaves out pairings of a table over ${limits.maximumRows} rows`,
         table,
       });
       return;

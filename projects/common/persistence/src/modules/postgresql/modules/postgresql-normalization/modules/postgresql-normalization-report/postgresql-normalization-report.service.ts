@@ -16,6 +16,7 @@ import {
 import type {
   PostgresNormalizationCatalog,
   PostgresNormalizationFinding,
+  PostgresNormalizationOptions,
   PostgresNormalizationReport,
   PostgresNormalizationReportTable,
   PostgresNormalizationTable,
@@ -45,6 +46,7 @@ export class PostgresqlNormalizationReportService {
   /** What one table's findings say of it. */
   private buildTable(
     evidence: PostgresNormalizationEvidence,
+    maximumRows: number,
   ): PostgresNormalizationReportTable {
     const { schemaOnly, skipped, table } = evidence;
     const findings = this.sortBy(
@@ -62,10 +64,14 @@ export class PostgresqlNormalizationReportService {
       ...(table.estimatedRows === 0
         ? {}
         : { cells: table.estimatedRows * table.columns.length }),
+      columns: this.listColumns(evidence),
       findings,
       name: table.name,
       ...this.forms.judge(evidence),
       ...(isTested ? { redundantCells } : {}),
+      ...(isTested && table.estimatedRows > maximumRows
+        ? { sampled: true }
+        : {}),
     };
   }
 
@@ -102,6 +108,19 @@ export class PostgresqlNormalizationReportService {
     return isTable || joined.length > POSTGRES_NORMALIZATION_LINE_WIDTH
       ? spread
       : joined;
+  }
+
+  /** A table's columns by name. Those that no deployed table has yet are named as skipped alone. */
+  private listColumns({
+    skipped,
+    table,
+  }: PostgresNormalizationEvidence): string[] {
+    const names = new Set([
+      ...table.columns.map(({ name }) => name),
+      ...skipped.flatMap(({ columns = [] }) => columns),
+    ]);
+
+    return this.sortBy([...names], (name) => name);
   }
 
   /** Where a finding stands: by certainty, then kind, then columns. */
@@ -204,7 +223,10 @@ export class PostgresqlNormalizationReportService {
   build(
     catalog: PostgresNormalizationCatalog,
     tested: PostgresNormalizationTested,
-    { schemaOnly }: { readonly schemaOnly: boolean },
+    {
+      maximumRows,
+      schemaOnly,
+    }: Pick<PostgresNormalizationOptions, "maximumRows" | "schemaOnly">,
   ): PostgresNormalizationReport {
     const skipped = new Map(
       [...catalog.skipped, ...tested.skipped].map((entry) => [
@@ -218,14 +240,19 @@ export class PostgresqlNormalizationReportService {
         ([, entry]) => entry,
       ),
       tables: this.sortBy(catalog.tables, ({ name }) => name).map((table) =>
-        this.buildTable({
-          findings: tested.findings.filter(
-            ({ candidate }) => candidate.table === table.name,
-          ),
-          schemaOnly,
-          skipped: tested.skipped.filter((entry) => entry.table === table.name),
-          table,
-        }),
+        this.buildTable(
+          {
+            findings: tested.findings.filter(
+              ({ candidate }) => candidate.table === table.name,
+            ),
+            schemaOnly,
+            skipped: tested.skipped.filter(
+              (entry) => entry.table === table.name,
+            ),
+            table,
+          },
+          maximumRows,
+        ),
       ),
     };
   }
@@ -236,6 +263,21 @@ export class PostgresqlNormalizationReportService {
    */
   parseJson(contents: string): PostgresNormalizationReport {
     return POSTGRES_NORMALIZATION_REPORT_SCHEMA.parse(JSON.parse(contents));
+  }
+
+  /** Renders findings alone in Markdown, by table, in the order given. */
+  renderFindings(findings: readonly PostgresNormalizationFinding[]): string {
+    const names = new Set(findings.map(({ candidate }) => candidate.table));
+    const { tables } = this.round({
+      skipped: [],
+      tables: [...names].map((name) => ({
+        columns: [],
+        findings: findings.filter(({ candidate }) => candidate.table === name),
+        name,
+      })),
+    });
+
+    return this.renderer.renderFindings(tables, "####");
   }
 
   /** Writes what `parseJson` reads, formatted as oxfmt would. */

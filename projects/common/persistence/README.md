@@ -940,8 +940,11 @@ tested, and gets no clean result. Findings made before the change stay.
 | `--minimum-support <n>`       | The average rows per distinct value that a dependency needs, a number of at least 1. Default 2. Raise it when chance looks like a rule                                                 |
 | `--maximum-rows <n>`          | Tables with more rows are tested on a sample only, a whole number of at least 1. Default 1,000,000                                                                                     |
 | `--examples`                  | Prints, after the report, up to 3 values of each near dependency with the values that disagree. **These are private rows.** They go to stdout alone, never to a file or a log          |
-| `--output-json <path>`        | Also writes the report as JSON, replacing the file                                                                                                                                     |
-| `--output-markdown <path>`    | Also writes the report as Markdown, replacing the file                                                                                                                                 |
+| `--check`                     | Compares with the report recorded in `--output-json`, prints what is new and gone, and changes no recorded file. See [below](#recording-findings-and-checking-against-them)            |
+| `--write`                     | Records the report in `--output-json` and `--output-markdown`                                                                                                                          |
+| `--output-json <path>`        | Also writes the report as JSON, replacing the file. With `--check` or `--write`, the recorded report, and then required                                                                |
+| `--output-markdown <path>`    | Also writes the report as Markdown, replacing the file. With `--check` it is left alone                                                                                                |
+| `--output-comparison <path>`  | With `--check`, also writes what is new and gone, as a Markdown section for a pull request. The file is empty when nothing is                                                          |
 
 The report goes to stdout and progress to stderr. Findings never fail the
 command: it exits 1 only on an error, such as a refused connection or a schema or
@@ -1010,6 +1013,50 @@ Tables and columns are matched by name, as the cluster has them when the tests s
 - **It is linked to such a table or column:** a finding about a foreign key
   needs both ends, so it stays suspected too.
 - **Only the cluster has it:** it is left out.
+
+### Recording findings and checking against them
+
+A recorded report lets a pull request show only what it changes. Record one with
+`--write`, commit both files, and compare with them later with `--check`, each
+time with the other options the same:
+
+```bash
+cd projects/enumerrans/enumerrans-db
+normalization() {
+  SWC_NODE_PROJECT=../../common/persistence/configuration/tsconfig.json node --import @swc-node/register/esm-register \
+    ../../common/persistence/src/persistence.main.ts postgresql-normalization --project enumerrans --environment production \
+    --output-json documentation/normalization.json --output-markdown documentation/normalization.md "$@"
+}
+
+normalization --write
+normalization --check --output-comparison /tmp/comparison.md
+```
+
+The JSON file is the record, which `--check` reads; the Markdown one is for
+people. Counts are rounded, so a few rows more or less rarely change a file, and
+one that is up to date is not touched. Nor is either when only the columns that
+ran out of time differ, since those depend on how fast the server is.
+
+`--check` prints the report and then what is new and what is gone. It exits 0
+whatever it finds, and 1 on an error, such as a recorded file that it cannot read.
+Without a recorded file, every finding is new. Two findings are the same when
+their kind, tables, and columns are.
+
+- **New:** the record does not have it, or only suspected it and the rows now
+  bear it out, in all of them or nearly all. A suspicion counts as new only when
+  the record had not tested it: its table was missing or untested then, or one of
+  its columns was missing. Otherwise the rows had already refuted it. What the
+  schema alone shows, such as an array column, is new whenever the record lacks it.
+- **Gone:** the record has it, this run did not find it, and the run proves that
+  it is over. Either the schema lost its table or one of its columns, or the run
+  read every table and column it needs. A finding stays when its table was
+  skipped, held no rows, or ran out of time, when `--schema-only` read no rows,
+  and when the table has outgrown `--maximum-rows` since and only a sample was
+  read. What the schema alone shows needs no rows to be gone.
+- **Neither:** a count or a grade that changed, such as a confirmed finding that
+  is only almost true now.
+
+The record covers every table, so neither flag goes with `--table`.
 
 ### What each finding means
 

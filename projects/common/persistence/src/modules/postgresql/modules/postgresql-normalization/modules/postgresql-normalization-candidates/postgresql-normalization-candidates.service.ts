@@ -9,9 +9,12 @@ import {
   POSTGRES_NORMALIZATION_FLAG_TYPE,
   POSTGRES_NORMALIZATION_GROUP_TYPE_PATTERN,
   POSTGRES_NORMALIZATION_KEY_MAXIMUM,
+  POSTGRES_NORMALIZATION_KEY_PARTS,
   POSTGRES_NORMALIZATION_LIST_KEY_MINIMUM,
+  POSTGRES_NORMALIZATION_LISTS,
   POSTGRES_NORMALIZATION_NUMBER_PATTERN,
   POSTGRES_NORMALIZATION_PAIR_MAXIMUM,
+  POSTGRES_NORMALIZATION_PAIRS,
 } from "./postgresql-normalization-candidates.constants";
 
 import type {
@@ -290,17 +293,17 @@ export class PostgresqlNormalizationCandidatesService {
       {
         columns: this.listDeterminingColumns(table),
         maximum: POSTGRES_NORMALIZATION_PAIR_MAXIMUM,
-        reason: `pairs of determining columns, since more than ${POSTGRES_NORMALIZATION_PAIR_MAXIMUM} columns may determine others`,
+        reason: `${POSTGRES_NORMALIZATION_PAIRS}, since more than ${POSTGRES_NORMALIZATION_PAIR_MAXIMUM} columns may determine others`,
       },
       ...this.listKeys(table).map((columns) => ({
         columns,
         maximum: POSTGRES_NORMALIZATION_KEY_MAXIMUM,
-        reason: `parts of a key of 3 or more columns, since the key has more than ${POSTGRES_NORMALIZATION_KEY_MAXIMUM} columns`,
+        reason: `${POSTGRES_NORMALIZATION_KEY_PARTS}, since the key has more than ${POSTGRES_NORMALIZATION_KEY_MAXIMUM} columns`,
       })),
       {
         columns: this.listAllKeyColumns(table),
         maximum: POSTGRES_NORMALIZATION_KEY_MAXIMUM,
-        reason: `independent lists, since the key has more than ${POSTGRES_NORMALIZATION_KEY_MAXIMUM} columns`,
+        reason: `${POSTGRES_NORMALIZATION_LISTS}, since the key has more than ${POSTGRES_NORMALIZATION_KEY_MAXIMUM} columns`,
       },
     ]
       .filter(({ columns, maximum }) => columns.length > maximum)

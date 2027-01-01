@@ -6,6 +6,7 @@ import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
+import { PostgresqlNormalizationRecordService } from "./modules/postgresql-normalization-report/modules/postgresql-normalization-record/postgresql-normalization-record.service";
 import { PostgresqlNormalizationReportService } from "./modules/postgresql-normalization-report/postgresql-normalization-report.service";
 import { PostgresqlNormalizationSourcesService } from "./modules/postgresql-normalization-sources/postgresql-normalization-sources.service";
 import {
@@ -16,12 +17,13 @@ import { PostgresqlNormalizationService } from "./postgresql-normalization.servi
 
 import type {
   PostgresNormalizationAnalysis,
+  PostgresNormalizationReport,
   PostgresqlNormalizationCommandOptions,
   PostgresqlNormalizationCommandPlan,
 } from "./postgresql-normalization.types";
 
 /**
- * Prints where the tables of a database repeat facts, and writes the report to files when asked. Findings never fail it; only an error does.
+ * Prints where the tables of a database repeat facts, and compares with a recorded report or writes one when asked. Findings never fail it; only an error does.
  */
 @Command({
   description:
@@ -33,6 +35,7 @@ export class PostgresqlNormalizationCommand extends CommandRunner {
   // 🏗 Dependency Injection
 
   constructor(
+    private readonly records: PostgresqlNormalizationRecordService,
     private readonly reports: PostgresqlNormalizationReportService,
     private readonly service: PostgresqlNormalizationService,
     private readonly sources: PostgresqlNormalizationSourcesService,
@@ -57,6 +60,24 @@ export class PostgresqlNormalizationCommand extends CommandRunner {
       throw new PostgresqlNormalizationOptionsError(
         `${flag} cannot write ${file}: name a file in a folder that exists and can be written`,
       );
+    }
+  }
+
+  /** Prints what is new and gone since the recorded report, and writes it to a file when asked. */
+  private compare(
+    { outputComparison, source }: PostgresqlNormalizationCommandPlan,
+    recorded: PostgresNormalizationReport | undefined,
+    report: PostgresNormalizationReport,
+  ): void {
+    const section = this.records.renderComparison(
+      `Repeated facts${source.project === undefined ? "" : ` in ${source.project}`}`,
+      this.records.compare(recorded, report),
+    );
+    process.stdout.write(
+      `\n${section || "Nothing is new or gone since the recorded report.\n"}`,
+    );
+    if (outputComparison !== undefined) {
+      this.writeFile(outputComparison, section);
     }
   }
 
@@ -102,8 +123,11 @@ export class PostgresqlNormalizationCommand extends CommandRunner {
       table,
       ...outputs
     } = data;
-    this.checkOutput("--output-json", outputs.outputJson);
-    this.checkOutput("--output-markdown", outputs.outputMarkdown);
+    this.checkOutput("--output-comparison", outputs.outputComparison);
+    if (!outputs.check) {
+      this.checkOutput("--output-json", outputs.outputJson);
+      this.checkOutput("--output-markdown", outputs.outputMarkdown);
+    }
 
     return {
       ...outputs,
@@ -126,10 +150,11 @@ export class PostgresqlNormalizationCommand extends CommandRunner {
     };
   }
 
-  /** Prints the report, then any examples, which go to no file, and writes the files named. */
-  private write(
-    { options, outputJson, outputMarkdown }: PostgresqlNormalizationCommandPlan,
-    { examples, ...report }: PostgresNormalizationAnalysis,
+  /** Prints the report, then any examples, which go to no file. */
+  private print(
+    { options }: PostgresqlNormalizationCommandPlan,
+    examples: readonly string[],
+    report: PostgresNormalizationReport,
   ): void {
     process.stdout.write(this.reports.renderText(report));
     if (options.examples) {
@@ -139,7 +164,76 @@ export class PostgresqlNormalizationCommand extends CommandRunner {
           : ["Examples", ...examples];
       process.stdout.write(`\n${lines.join("\n")}\n`);
     }
+  }
 
+  /** What a file holds, unless there is none. */
+  private readFile(file: string): string | undefined {
+    try {
+      return fs.readFileSync(file, "utf8");
+    } catch (error) {
+      if (
+        error instanceof Error &&
+        "code" in error &&
+        error.code === "ENOENT"
+      ) {
+        return undefined;
+      }
+      throw error;
+    }
+  }
+
+  /**
+   * Reads the recorded report, if the run needs it and there is one. `--write` replaces a bad one.
+   * @throws PostgresqlNormalizationOptionsError.
+   */
+  private readRecord({
+    check,
+    outputJson,
+    write,
+  }: PostgresqlNormalizationCommandPlan):
+    | PostgresNormalizationReport
+    | undefined {
+    if (outputJson === undefined || !(check || write)) {
+      return undefined;
+    }
+
+    try {
+      const contents = this.readFile(outputJson);
+      if (contents !== undefined) {
+        return this.reports.parseJson(contents);
+      }
+    } catch (error) {
+      if (check) {
+        const problem =
+          error instanceof Error && "code" in error
+            ? error.message
+            : "it holds no report of this command. Record it anew with --write";
+        throw new PostgresqlNormalizationOptionsError(
+          `--check cannot read ${outputJson}: ${problem}`,
+        );
+      }
+    }
+    if (check) {
+      process.stderr.write(
+        `🔍 No report is recorded in ${outputJson} yet, so every finding is new\n`,
+      );
+    }
+    return undefined;
+  }
+
+  /** Writes a file, and says so. */
+  private writeFile(file: string, contents: string): void {
+    fs.writeFileSync(file, contents);
+    process.stderr.write(`📝 Wrote ${file}\n`);
+  }
+
+  /** Writes the files named. Recorded ones that are up to date stay untouched. */
+  private writeReport(
+    { outputJson, outputMarkdown, write }: PostgresqlNormalizationCommandPlan,
+    recorded: PostgresNormalizationReport | undefined,
+    current: PostgresNormalizationReport,
+  ): void {
+    const report = write ? this.records.settle(recorded, current) : current;
     for (const { contents, file } of [
       { contents: this.reports.renderJson(report), file: outputJson },
       {
@@ -147,14 +241,28 @@ export class PostgresqlNormalizationCommand extends CommandRunner {
         file: outputMarkdown,
       },
     ]) {
-      if (file !== undefined) {
-        fs.writeFileSync(file, contents);
-        process.stderr.write(`📝 Wrote ${file}\n`);
+      if (file === undefined) {
+        continue;
+      }
+      if (write && this.readFile(file) === contents) {
+        process.stderr.write(`📝 ${file} is up to date\n`);
+      } else {
+        this.writeFile(file, contents);
       }
     }
   }
 
   // 🌎 Public Methods
+
+  /** Parses the boolean `--check` flag. */
+  @Option({
+    description:
+      "Compare with the report recorded in --output-json, and print what is new and what is gone. Changes no recorded file, and succeeds whatever it finds",
+    flags: "--check",
+  })
+  parseCheck(): boolean {
+    return true;
+  }
 
   /** Parses `--environment`, whose rows the project's schema is tested on. */
   @Option({
@@ -206,10 +314,20 @@ export class PostgresqlNormalizationCommand extends CommandRunner {
     return value;
   }
 
+  /** Parses `--output-comparison`, the path of what changed. */
+  @Option({
+    description:
+      "With --check, also write what is new and gone to this file, as a Markdown section for a pull request. Empty when nothing is",
+    flags: "--output-comparison <path>",
+  })
+  parseOutputComparison(value: string): string {
+    return value;
+  }
+
   /** Parses `--output-json`, the path of the JSON report. */
   @Option({
     description:
-      "Also write the report as JSON to this file, replacing it if it exists",
+      "Also write the report as JSON to this file, replacing it if it exists. With --check or --write, the recorded report",
     flags: "--output-json <path>",
   })
   parseOutputJson(value: string): string {
@@ -219,7 +337,7 @@ export class PostgresqlNormalizationCommand extends CommandRunner {
   /** Parses `--output-markdown`, the path of the Markdown report. */
   @Option({
     description:
-      "Also write the report as Markdown to this file, replacing it if it exists",
+      "Also write the report as Markdown to this file, replacing it if it exists. Left alone with --check",
     flags: "--output-markdown <path>",
   })
   parseOutputMarkdown(value: string): string {
@@ -286,8 +404,18 @@ export class PostgresqlNormalizationCommand extends CommandRunner {
     return [...previous, value];
   }
 
+  /** Parses the boolean `--write` flag. */
+  @Option({
+    description:
+      "Record the report in --output-json and --output-markdown, for --check to compare with. Leaves a file alone when it is up to date",
+    flags: "--write",
+  })
+  parseWrite(): boolean {
+    return true;
+  }
+
   /**
-   * Reads the database, then prints and writes its report.
+   * Reads the database, prints its report, and compares or writes it.
    * @throws When an option or the database cannot be used, the password masked.
    */
   async run(
@@ -295,6 +423,7 @@ export class PostgresqlNormalizationCommand extends CommandRunner {
     options: PostgresqlNormalizationCommandOptions,
   ): Promise<void> {
     const plan = this.plan(options);
+    const recorded = this.readRecord(plan);
     const sources = await this.sources.open(plan.source);
     let analysis: PostgresNormalizationAnalysis;
     try {
@@ -307,6 +436,12 @@ export class PostgresqlNormalizationCommand extends CommandRunner {
       throw sources.maskError(error);
     }
 
-    this.write(plan, analysis);
+    const { examples, ...report } = analysis;
+    this.print(plan, examples, report);
+    if (plan.check) {
+      this.compare(plan, recorded, report);
+    } else {
+      this.writeReport(plan, recorded, report);
+    }
   }
 }

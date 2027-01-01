@@ -124,10 +124,12 @@ export const POSTGRES_NORMALIZATION_REPORT_SCHEMA = z.object({
   tables: z.array(
     z.object({
       cells: z.number().exactOptional(),
+      columns: z.array(z.string()),
       findings: z.array(findingSchema),
       name: z.string(),
       normalForm: z.enum(["1NF", "2NF", "3NF", "4NF", "BCNF"]).exactOptional(),
       redundantCells: z.number().exactOptional(),
+      sampled: z.boolean().exactOptional(),
       unjudged: z
         .enum(["no rows", "no unique key", "not tested", "schema only"])
         .exactOptional(),

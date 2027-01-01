@@ -116,8 +116,11 @@ export class PostgresqlNormalizationRenderService {
   }
 
   /** The findings of one table, the surest first. */
-  private renderSection(table: PostgresNormalizationReportTable): string[] {
-    const section = [`## ${this.sentences.quote(table.name)}`];
+  private renderSection(
+    table: PostgresNormalizationReportTable,
+    heading: string,
+  ): string[] {
+    const section = [`${heading} ${this.sentences.quote(table.name)}`];
     for (const { findings, title } of this.splitFindings(table)) {
       const sentences = this.sentences.list(findings);
       section.push(
@@ -175,15 +178,25 @@ export class PostgresqlNormalizationRenderService {
 
   // 🌎 Public Methods
 
-  /** Renders a page with a summary and one section per table with findings. */
-  renderMarkdown({ skipped, tables }: PostgresNormalizationReport): string {
-    const untested = this.listSkipped(skipped, (reason) => this.escape(reason));
+  /** Renders one section per table with findings, each under a heading of the level given, such as `##`. */
+  renderFindings(
+    tables: readonly PostgresNormalizationReportTable[],
+    heading: string,
+  ): string {
     const sections: string[] = [];
     for (const table of tables) {
       if (table.findings.length > 0) {
-        sections.push(...this.renderSection(table));
+        sections.push(...this.renderSection(table, heading));
       }
     }
+
+    return sections.join("\n\n");
+  }
+
+  /** Renders a page with a summary and one section per table with findings. */
+  renderMarkdown({ skipped, tables }: PostgresNormalizationReport): string {
+    const untested = this.listSkipped(skipped, (reason) => this.escape(reason));
+    const sections = this.renderFindings(tables, "##");
 
     return `${[
       "# Normalization",
@@ -192,7 +205,7 @@ export class PostgresqlNormalizationRenderService {
       tables.length === 0
         ? POSTGRES_NORMALIZATION_NO_TABLES
         : this.renderSummary(tables),
-      ...sections,
+      ...(sections === "" ? [] : [sections]),
       ...(untested.length === 0 ? [] : ["## Not tested", untested.join("\n")]),
     ].join("\n\n")}\n`;
   }

@@ -10,14 +10,13 @@ import {
 import type {
   PostgresNormalizationCandidate,
   PostgresNormalizationCatalog,
-  PostgresNormalizationForeignKey,
   PostgresNormalizationScope,
   PostgresNormalizationSkip,
   PostgresNormalizationTable,
 } from "../../../../postgresql-normalization.types";
+import type { PostgresNormalizationNeed } from "../postgresql-normalization-references/postgresql-normalization-references.types";
 import type {
   PostgresNormalizationDeployment,
-  PostgresNormalizationNeed,
   PostgresNormalizationThere,
 } from "./postgresql-normalization-deployment.types";
 
@@ -38,21 +37,6 @@ export class PostgresqlNormalizationDeploymentService {
 
   // 🔏 Private Methods
 
-  /** What following a foreign key from `table` reads. */
-  private followKey(
-    table: string,
-    {
-      columns,
-      referencedColumns,
-      referencedTable,
-    }: PostgresNormalizationForeignKey,
-  ): PostgresNormalizationNeed[] {
-    return [
-      { columns, table },
-      { columns: referencedColumns, table: referencedTable },
-    ];
-  }
-
   /** Whether every column needed is there. */
   private isThere(
     there: PostgresNormalizationThere,
@@ -63,42 +47,6 @@ export class PostgresqlNormalizationDeploymentService {
 
       return found !== undefined && columns.every((name) => found.has(name));
     });
-  }
-
-  /** The columns that testing a candidate reads, by table. */
-  private listNeeds(
-    candidate: PostgresNormalizationCandidate,
-  ): PostgresNormalizationNeed[] {
-    const { table } = candidate;
-    const own = { columns: this.references.listColumns(candidate), table };
-    if ("determinant" in candidate) {
-      return [own, { columns: candidate.determinant, table }];
-    }
-    if (candidate.kind === "copied-parent-column") {
-      const { column, foreignKey } = candidate;
-
-      return [
-        own,
-        { columns: [column], table: foreignKey.referencedTable },
-        ...this.followKey(table, foreignKey),
-      ];
-    }
-    if (candidate.kind === "stored-total") {
-      return [own, ...this.followKey(candidate.childTable, candidate.childKey)];
-    }
-    if (candidate.kind !== "shortcut-foreign-key") {
-      return [own];
-    }
-
-    const { path, shortcut } = candidate;
-
-    return [
-      ...this.followKey(table, shortcut),
-      // Each step starts where the one before it ended.
-      ...path.flatMap((key, step) =>
-        this.followKey(path[step - 1]?.referencedTable ?? table, key),
-      ),
-    ];
   }
 
   /** Why a table, or some of its columns, cannot be tested. None when all of it can. */
@@ -134,7 +82,7 @@ export class PostgresqlNormalizationDeploymentService {
     const untested: PostgresNormalizationCandidate[] = [];
     for (const candidate of candidates) {
       const { table } = candidate;
-      const needs = this.listNeeds(candidate);
+      const needs = this.references.listNeeds(candidate);
       if (this.isThere(there, needs)) {
         tested.push(candidate);
         continue;

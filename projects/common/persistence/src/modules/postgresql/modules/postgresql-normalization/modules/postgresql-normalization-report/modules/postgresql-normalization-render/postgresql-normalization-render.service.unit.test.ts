@@ -16,6 +16,7 @@ const table = (
   overrides: Partial<PostgresNormalizationReportTable> = {},
 ): PostgresNormalizationReportTable => ({
   cells: 1000,
+  columns: ["id", "label"],
   findings: [],
   name: "sample.notes",
   normalForm: "4NF",
@@ -26,6 +27,7 @@ const table = (
 const untested = (
   unjudged: NonNullable<PostgresNormalizationReportTable["unjudged"]>,
 ): PostgresNormalizationReportTable => ({
+  columns: ["id", "label"],
   findings: [],
   name: "sample.notes",
   unjudged,

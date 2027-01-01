@@ -193,6 +193,9 @@ export interface PostgresNormalizationReportTable {
   /** Rows times columns, absent without rows. */
   readonly cells?: number;
 
+  /** The names of all its columns, those left untested included. */
+  readonly columns: string[];
+
   readonly findings: PostgresNormalizationFinding[];
 
   /** Schema-qualified and unquoted. */
@@ -202,6 +205,9 @@ export interface PostgresNormalizationReportTable {
 
   /** Cells repeating another one, absent when no rows were tested. */
   readonly redundantCells?: number;
+
+  /** Whether only a sample of its rows was tested. */
+  readonly sampled?: boolean;
 
   /** Why `normalForm` is absent. */
   readonly unjudged?: PostgresNormalizationUnjudged;
@@ -268,10 +274,17 @@ export type PostgresqlNormalizationCommandOptions = z.input<
   typeof POSTGRESQL_NORMALIZATION_OPTIONS_SCHEMA
 >;
 
-/** Validated options, with what to read and the files to write. */
+/** Validated options, with what to read and the files named. */
 export interface PostgresqlNormalizationCommandPlan {
+  /** Whether to compare with the recorded files, and leave them alone. */
+  readonly check: boolean;
+
   readonly options: PostgresNormalizationOptions;
+  readonly outputComparison?: string;
   readonly outputJson?: string;
   readonly outputMarkdown?: string;
   readonly source: PostgresNormalizationSourcePlan;
+
+  /** Whether to bring the recorded files up to date. */
+  readonly write: boolean;
 }

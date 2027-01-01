@@ -11,14 +11,6 @@ export interface PostgresNormalizationDeployment {
   readonly untested: PostgresNormalizationScope;
 }
 
-/** Columns that a test reads of one table. */
-export interface PostgresNormalizationNeed {
-  readonly columns: readonly string[];
-
-  /** Schema-qualified. */
-  readonly table: string;
-}
-
 /** The columns of every table that is there and may be read. */
 export type PostgresNormalizationThere = ReadonlyMap<
   string,

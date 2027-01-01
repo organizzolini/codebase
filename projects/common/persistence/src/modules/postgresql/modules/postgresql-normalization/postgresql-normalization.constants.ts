@@ -1,3 +1,5 @@
+import path from "node:path";
+
 import { z } from "zod";
 
 import { PROJECT_NAME_PATTERN } from "../../postgresql.constants";
@@ -43,6 +45,7 @@ export const POSTGRES_NORMALIZATION_ROWS_SCHEMA = z.array(z.unknown());
 /** The options, and the message each bad one fails with. */
 export const POSTGRESQL_NORMALIZATION_OPTIONS_SCHEMA = z
   .object({
+    check: z.boolean().default(false),
     environment: z
       .enum(
         ["production", "staging"],
@@ -60,6 +63,7 @@ export const POSTGRESQL_NORMALIZATION_OPTIONS_SCHEMA = z
       .number("--minimum-support must be a number of at least 1")
       .min(1, "--minimum-support must be a number of at least 1")
       .default(2),
+    outputComparison: z.string().exactOptional(),
     outputJson: z.string().exactOptional(),
     outputMarkdown: z.string().exactOptional(),
     project: z
@@ -81,6 +85,7 @@ export const POSTGRESQL_NORMALIZATION_OPTIONS_SCHEMA = z
     seedCommand: z.string().exactOptional(),
     sourceUri: z.string().exactOptional(),
     table: z.array(z.string()).exactOptional(),
+    write: z.boolean().default(false),
   })
   .refine(
     ({ project, sourceUri }) =>
@@ -111,6 +116,33 @@ export const POSTGRESQL_NORMALIZATION_OPTIONS_SCHEMA = z
   .refine(
     ({ examples, schemaOnly }) => !(examples && schemaOnly),
     "--examples shows rows, and --schema-only reads none: pass one of them",
+  )
+  .refine(
+    ({ check, write }) => !(check && write),
+    "pass one of --check, which changes no recorded file, and --write, which records",
+  )
+  .refine(
+    ({ check, outputJson, write }) =>
+      !(check || write) || outputJson !== undefined,
+    "--check and --write need --output-json, the recorded report",
+  )
+  .refine(
+    ({ check, table, write }) => !(check || write) || table === undefined,
+    "--table leaves tables out, and the report that --check and --write keep covers them all",
+  )
+  .refine(
+    ({ check, outputComparison }) => check || outputComparison === undefined,
+    "--output-comparison needs --check, which finds what is new and gone",
+  )
+  .refine(
+    ({ outputComparison, outputJson, outputMarkdown }) =>
+      outputComparison === undefined ||
+      [outputJson, outputMarkdown].every(
+        (file) =>
+          file === undefined ||
+          path.resolve(file) !== path.resolve(outputComparison),
+      ),
+    "--check changes no recorded file, so --output-comparison needs a file of its own",
   );
 
 /** Options that cannot be used, or that name what the database lacks. */

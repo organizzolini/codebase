@@ -114,16 +114,18 @@ describe(PostgresqlNormalizationReportService, () => {
     service.build(
       { skipped: [], tables },
       { findings, skipped },
-      { schemaOnly },
+      { maximumRows: 1_000_000, schemaOnly },
     );
 
-  /** Each table of a report, without its findings. */
+  /** Each table of a report, without its columns and findings. */
   const sumUp = (
     ...parameters: Parameters<typeof build>
   ): Record<string, unknown>[] =>
     build(...parameters).tables.map((one) =>
       Object.fromEntries(
-        Object.entries(one).filter(([property]) => property !== "findings"),
+        Object.entries(one).filter(
+          ([property]) => property !== "columns" && property !== "findings",
+        ),
       ),
     );
 
@@ -297,6 +299,38 @@ describe(PostgresqlNormalizationReportService, () => {
     });
   });
 
+  describe("what later reports compare with", () => {
+    it("names every column, with those that no deployed table has yet", () => {
+      const skipped = [
+        { columns: ["tone", "id"], reason: "a reason", table: NAME },
+        { columns: ["other"], reason: "a reason", table: "sample.others" },
+      ];
+
+      expect(
+        build([fingerings], [], { skipped }).tables.map(
+          ({ columns }) => columns,
+        ),
+      ).toStrictEqual([
+        ["finger_id", "id", "planet_id", "planet_name", "tone"],
+      ]);
+    });
+
+    it("says which tables were tested on a sample", () => {
+      const large = { ...fingerings, estimatedRows: 1_000_001 };
+
+      expect(build([large]).tables).toMatchObject([{ sampled: true }]);
+      expect(
+        [
+          ...build([{ ...fingerings, estimatedRows: 1_000_000 }]).tables,
+          ...build([large], [], { schemaOnly: true }).tables,
+        ].map(({ sampled }) => sampled),
+      ).toStrictEqual([undefined, undefined]);
+      expect(
+        service.parseJson(service.renderJson(build([large]))).tables,
+      ).toMatchObject([{ sampled: true }]);
+    });
+  });
+
   describe("order", () => {
     it("sorts findings by certainty, kind, and columns, whatever comes first", () => {
       const sorted = [
@@ -333,7 +367,7 @@ describe(PostgresqlNormalizationReportService, () => {
       const report = service.build(
         { skipped, tables },
         { findings: [], skipped },
-        { schemaOnly: false },
+        { maximumRows: 1_000_000, schemaOnly: false },
       );
 
       expect(report.skipped).toStrictEqual([
