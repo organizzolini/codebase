@@ -312,7 +312,11 @@ export class PostgresqlNormalizationDependenciesService {
     if (values < 2) {
       return undefined;
     }
-    if (score < POSTGRES_NORMALIZATION_NEAR_SCORE) {
+    // Empty cells alone can make one almost hold that repeats nothing.
+    if (
+      score < POSTGRES_NORMALIZATION_NEAR_SCORE ||
+      (!isExact && repeats === 0)
+    ) {
       this.refute(run, [measure]);
       return undefined;
     }

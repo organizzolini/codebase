@@ -54,6 +54,8 @@ const TABLES = {
     "(zip, closed) AS SELECT i % 10, (i = 5)::int FROM generate_series(1, 200) AS i",
   empties:
     "(zip, city, mixed, region) AS SELECT filled.* FROM generate_series(1, 10), (VALUES (1, 'a', 'a', NULL), (1, 'a', NULL, NULL), (2, 'b', 'b', 'r'), (2, 'b', 'b', 'r'), (NULL, 'c', 'c', 's'), (NULL, 'd', 'd', 't')) AS filled",
+  empties_once:
+    "(zip, code) AS SELECT CASE WHEN i < 150 THEN i / 10 ELSE i END, CASE WHEN i = 0 OR i >= 150 THEN i END FROM generate_series(0, 199) AS i",
   exact:
     "(zip, city) AS SELECT i % 5, 'c' || i % 5 % 3 FROM generate_series(1, 15) AS i",
   filled_pairs:
@@ -487,6 +489,13 @@ describe(PostgresqlNormalizationDependenciesService, () => {
     it.each([
       ["in most rows", "combined", "a", "noise", {}],
       ["no less often than chance would", "dirty_once", "zip", "closed", {}],
+      [
+        "where the dependent repeats no value",
+        "empties_once",
+        "zip",
+        "code",
+        {},
+      ],
       ["in a small sample of a large table", "large", "zip", "noise", {}],
       ["in the sample read", "medium", "zip", "dirty", { maximumRows: 20_000 }],
     ] as const)(

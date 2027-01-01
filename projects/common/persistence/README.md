@@ -1112,7 +1112,7 @@ Luck is ruled out when the chance of it is at most 1 in 1,000:
   enough, whether all agree or only most. So 4 of 7 rows that match a parent's
   value are not reported, and 6 of 7 are almost true.
 
-A finding that repeats no cell is never confirmed.
+A finding that repeats no cell is never confirmed, and never almost true.
 
 ### What is not tested
 
