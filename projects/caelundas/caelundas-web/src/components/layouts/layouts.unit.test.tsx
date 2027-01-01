@@ -89,6 +89,57 @@ describe(Layouts, () => {
     expect(document.activeElement).toBe(selector);
   });
 
+  it("keeps a card's width through a load and another layout", () => {
+    const properties = {
+      anchor: new Date("2026-03-01T12:00:00.000Z"),
+      events: [createEventRecord()],
+      grouping: { facets: [] },
+      loadedMetrics: null,
+      onDateChange: () => {},
+      timeZone: "America/New_York",
+      tree: null,
+      valuedAttributes: [],
+    };
+    const { rerender } = renderWithCatalog(
+      <Layouts
+        {...properties}
+        layout="grid"
+      />,
+    );
+    const handle = screen.getByLabelText("Width of card 1");
+    // What the packing says of a grid of three columns.
+    handle.setAttribute("aria-valuemax", "3");
+    handle.setAttribute("aria-valuenow", "1");
+    fireEvent.keyDown(handle, { key: "ArrowRight" });
+
+    rerender(
+      <Layouts
+        {...properties}
+        layout="grid"
+        isLoading
+      />,
+    );
+    rerender(
+      <Layouts
+        {...properties}
+        layout="table"
+      />,
+    );
+
+    expect(screen.queryByTestId("layout-database-cards")).toBeNull();
+
+    rerender(
+      <Layouts
+        {...properties}
+        layout="grid"
+      />,
+    );
+
+    expect(
+      screen.getByLabelText("Width of card 1").parentElement?.dataset["width"],
+    ).toBe("2");
+  });
+
   it.each([
     { isSized: true, layout: "calendar-month" },
     { isSized: false, layout: "calendar-week" },

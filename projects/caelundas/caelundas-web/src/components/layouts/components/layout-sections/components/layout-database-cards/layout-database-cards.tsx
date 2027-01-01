@@ -1,5 +1,3 @@
-import { useState } from "react";
-
 import { LayoutGroupsError } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/components/layout-groups-error/layout-groups-error";
 import { useGroupFacets } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/use-group-facets";
 import { useLayoutOpen } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
@@ -23,6 +21,8 @@ import type { ReactNode } from "react";
 export interface LayoutDatabaseCardsProperties extends TableLayoutProperties {
   className?: string;
   layout: ResultCardsLayout;
+  /** The columns each widened card takes, by its row's id. */
+  widths: CardWidths;
 }
 
 // 🧩 Component
@@ -33,10 +33,9 @@ export interface LayoutDatabaseCardsProperties extends TableLayoutProperties {
 export function LayoutDatabaseCards(
   properties: Readonly<LayoutDatabaseCardsProperties>,
 ): ReactNode {
-  const { className, grouping, layout, timeZone, tree } = properties;
+  const { className, grouping, layout, timeZone, tree, widths } = properties;
 
   // 🪝 Hooks
-  const [widths] = useState<CardWidths>(() => new Map());
   // The table's own reads: the list only draws its rows as cards.
   const { columns } = useTableColumns(properties);
   const open = useLayoutOpen();

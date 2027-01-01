@@ -74,6 +74,7 @@ function renderList(
         store: emptyStore(""),
       }}
       valuedAttributes={DERIVED_ATTRIBUTES}
+      widths={new Map()}
       {...properties}
     />,
   );
@@ -97,6 +98,7 @@ describe(LayoutDatabaseCards, () => {
         timeZone="UTC"
         tree={null}
         valuedAttributes={[]}
+        widths={new Map()}
       />,
     );
 

@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import { LayoutLoading } from "../layouts-skeleton/components/layout-loading/layout-loading";
 import { isComparing } from "../query-bar/hooks/use-group-query/event-group-layouts.utilities";
 import { DEFAULT_TIMELINE_SCALE } from "../query-bar/hooks/use-layout-parameters/layout-names.constants";
@@ -36,6 +38,7 @@ import type {
 import type { DayOpener } from "./components/layout-calendar/layout-calendar.types";
 import type { LoadedMetrics } from "./components/layout-database-metrics/hooks/use-metric-values/calendar-metrics.types";
 import type {
+  CardWidths,
   DateRangeValue,
   FilterDateRange,
   QueryFilterRule,
@@ -167,6 +170,7 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
   const compact = Boolean(properties.compact);
 
   // 🪝 Hooks
+  const [cardWidths] = useState<CardWidths>(() => new Map());
   const { handleNavigationChange, layoutClassName, toolbarFilters } =
     useLayoutToolbar({
       ...properties,
@@ -233,6 +237,7 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
         ) : isPagedLayout(layout) || layout === "timeline" ? (
           <LayoutSections
             {...listed}
+            cardWidths={cardWidths}
             className={`flex flex-col ${layoutClassName}`}
             columns={properties.columns}
             compact={compact}

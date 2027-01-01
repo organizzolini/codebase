@@ -10,6 +10,7 @@ describe(LayoutSections, () => {
     render(
       <LayoutSections
         anchor={new Date("2026-03-04T12:00:00.000Z")}
+        cardWidths={new Map()}
         className="layout-sections"
         events={[]}
         grouping={{ facets: [] }}
@@ -35,6 +36,7 @@ describe(LayoutSections, () => {
       render(
         <LayoutSections
           anchor={new Date("2026-03-04T12:00:00.000Z")}
+          cardWidths={new Map()}
           events={[]}
           grouping={{ facets: [] }}
           layout={layout}
@@ -56,6 +58,7 @@ describe(LayoutSections, () => {
     render(
       <LayoutSections
         anchor={new Date("2026-03-04T12:00:00.000Z")}
+        cardWidths={new Map()}
         events={[]}
         grouping={{ facets: [] }}
         layout="timeline"
