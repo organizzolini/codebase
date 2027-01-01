@@ -76,9 +76,4 @@ export class PostgresNormalizationUntestedError extends Error {
 
   /** Postgres's error code, when a query failed. */
   readonly code: string | undefined;
-
-  /** Whether the time of its table is up. */
-  get isLate(): boolean {
-    return this.message === POSTGRES_NORMALIZATION_LATE_REASON;
-  }
 }

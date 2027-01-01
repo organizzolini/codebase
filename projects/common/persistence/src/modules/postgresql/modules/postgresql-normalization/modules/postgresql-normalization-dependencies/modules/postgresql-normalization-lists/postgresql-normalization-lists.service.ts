@@ -2,7 +2,10 @@ import { Injectable } from "@nestjs/common";
 
 import { POSTGRES_NORMALIZATION_MAXIMUM_LUCK } from "../../../../postgresql-normalization.constants";
 import { POSTGRES_NORMALIZATION_LISTS } from "../../../postgresql-normalization-candidates/postgresql-normalization-candidates.constants";
-import { PostgresNormalizationUntestedError } from "../../../postgresql-normalization-query/postgresql-normalization-query.constants";
+import {
+  POSTGRES_NORMALIZATION_LATE_REASON,
+  PostgresNormalizationUntestedError,
+} from "../../../postgresql-normalization-query/postgresql-normalization-query.constants";
 import { PostgresqlNormalizationQueryService } from "../../../postgresql-normalization-query/postgresql-normalization-query.service";
 
 import {
@@ -85,7 +88,8 @@ export class PostgresqlNormalizationListsService {
       return await this.testPair(run, candidate);
     } catch (error) {
       if (!(
-        error instanceof PostgresNormalizationUntestedError && error.isLate
+        error instanceof PostgresNormalizationUntestedError &&
+        error.message === POSTGRES_NORMALIZATION_LATE_REASON
       )) {
         throw error;
       }
