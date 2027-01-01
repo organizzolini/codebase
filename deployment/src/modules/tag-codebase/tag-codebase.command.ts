@@ -9,15 +9,15 @@ import { TagCodebaseService } from "./tag-codebase.service";
 import type { TagCodebaseOptions } from "./tag-codebase.types";
 
 /**
- * CLI command that runs semantic-release for the codebase version, or steps
- * aside when `main` moved, as the 🔖 Tag Codebase release step.
+ * CLI command that commits what the release steps wrote and tags and releases
+ * the codebase, as the 🔖 Tag Codebase release step.
  *
- * Writes `RELEASE_SUPERSEDED=true` to `GITHUB_ENV` when `main` moved. Exits 0
- * when released or stepped aside, 1 otherwise. With `--dry-run` it only previews.
+ * Reads `GITHUB_REPOSITORY` and `GITHUB_SHA`, and `GITHUB_TOKEN` through `gh`.
+ * Exits 1 on any failure, else 0. With `--dry-run` it only previews.
  */
 @Command({
   description:
-    "Version and tag the codebase with semantic-release, stepping aside when main moved",
+    "Version the codebase with semantic-release, commit the release, and tag the merged commit",
   name: "tag-codebase",
 })
 @Injectable()

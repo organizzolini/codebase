@@ -5,7 +5,7 @@
 ### Project
 
 ![Lines of Code](https://img.shields.io/badge/Lines_of_Code-21407-22c55e?style=flat-square)
-![Repository Size](https://img.shields.io/badge/Repository_Size-990.00_kB-6b7280?style=flat-square)
+![Repository Size](https://img.shields.io/badge/Repository_Size-990.36_kB-6b7280?style=flat-square)
 ![Folders](https://img.shields.io/badge/Folders-50-4a4a4a?style=flat-square)
 ![Source Files](https://img.shields.io/badge/Source_Files-183-3178c6?style=flat-square)
 
@@ -205,20 +205,20 @@
 ### Markdown
 
 ![Markdown Files](https://img.shields.io/badge/Markdown_Files-6-083fa1?style=flat-square)
-![Markdown Lines](https://img.shields.io/badge/Markdown_Lines-2443-1f6feb?style=flat-square)
+![Markdown Lines](https://img.shields.io/badge/Markdown_Lines-2455-1f6feb?style=flat-square)
 ![H1](https://img.shields.io/badge/H1-1-7c3aed?style=flat-square)
-![H2](https://img.shields.io/badge/H2-45-8b5cf6?style=flat-square)
-![H3](https://img.shields.io/badge/H3-57-a78bfa?style=flat-square)
+![H2](https://img.shields.io/badge/H2-47-8b5cf6?style=flat-square)
+![H3](https://img.shields.io/badge/H3-59-a78bfa?style=flat-square)
 ![H4](https://img.shields.io/badge/H4-0-c4b5fd?style=flat-square)
 ![H5](https://img.shields.io/badge/H5-0-ddd6fe?style=flat-square)
 ![H6](https://img.shields.io/badge/H6-0-ede9fe?style=flat-square)
-![Paragraphs](https://img.shields.io/badge/Paragraphs-250-64748b?style=flat-square)
-![Lists](https://img.shields.io/badge/Lists-55-16a34a?style=flat-square)
-![List Items](https://img.shields.io/badge/List_Items-151-22c55e?style=flat-square)
+![Paragraphs](https://img.shields.io/badge/Paragraphs-252-64748b?style=flat-square)
+![Lists](https://img.shields.io/badge/Lists-57-16a34a?style=flat-square)
+![List Items](https://img.shields.io/badge/List_Items-153-22c55e?style=flat-square)
 ![Task List Items](https://img.shields.io/badge/Task_List_Items-0-4ade80?style=flat-square)
 ![Tables](https://img.shields.io/badge/Tables-7-0284c7?style=flat-square)
 ![Table Rows](https://img.shields.io/badge/Table_Rows-279-0ea5e9?style=flat-square)
-![Links](https://img.shields.io/badge/Links-56-059669?style=flat-square)
+![Links](https://img.shields.io/badge/Links-58-059669?style=flat-square)
 ![Images](https://img.shields.io/badge/Images-0-10b981?style=flat-square)
 ![Code Blocks](https://img.shields.io/badge/Code_Blocks-41-dc2626?style=flat-square)
 ![Inline Code](https://img.shields.io/badge/Inline_Code-1333-ef4444?style=flat-square)

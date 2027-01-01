@@ -1,4 +1,3 @@
-import { ConfigService } from "@nestjs/config";
 import { describe, expect, it } from "vitest";
 
 import { ExecutionService } from "@codebase/processes";
@@ -13,7 +12,7 @@ describe(LandCommitService, () => {
     expect.hasAssertions();
 
     const { instance } = await buildTestingModule(LandCommitService, {
-      mocks: [ConfigService, ExecutionService, MainTipService],
+      mocks: [ExecutionService, MainTipService],
     });
 
     expect(instance).toBeInstanceOf(LandCommitService);
