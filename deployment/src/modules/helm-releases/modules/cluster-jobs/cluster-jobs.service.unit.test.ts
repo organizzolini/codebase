@@ -39,12 +39,9 @@ const INGESTION: ClusterJob = {
 };
 
 /** The Job the cluster holds. */
-const held = (
-  conditions?: { status: string; type: string }[],
-  name = "lexico-cli-kubernetes-job",
-): string =>
+const held = (conditions?: { status: string; type: string }[]): string =>
   JSON.stringify({
-    metadata: { name, namespace: "lexico", uid: "uid-1" },
+    metadata: { uid: "uid-1" },
     status: conditions === undefined ? {} : { conditions },
   });
 
@@ -231,28 +228,5 @@ describe(ClusterJobsService, () => {
 
     expect(run).toThrow("helm template");
     expect(calls).toHaveLength(1);
-  });
-
-  it("lists the Jobs of every namespace that have not ended", async () => {
-    expect.hasAssertions();
-
-    const {
-      fake: { execution },
-      module,
-    } = await buildProcessesTestingModule(ClusterJobsService, {
-      mocks: [HelmReleasesService],
-    });
-    execution.script(
-      ["kubectl", "get", "jobs", "--all-namespaces", "--output", "json"],
-      {
-        stdout: `{"items":[${[
-          held([{ status: "True", type: "Complete" }], "finished"),
-          held(undefined, "running"),
-        ].join(",")}]}`,
-      },
-    );
-    const service = await module.resolve(ClusterJobsService);
-
-    expect(service.listRunning()).toStrictEqual(["lexico/running"]);
   });
 });

@@ -24,11 +24,7 @@ export const projectOptionSchema = z
 /** Which Job it is, and whether it ended. */
 export const jobSchema = z
   .object({
-    metadata: z.object({
-      name: z.string().min(1),
-      namespace: z.string().min(1),
-      uid: z.string().min(1),
-    }),
+    metadata: z.object({ uid: z.string().min(1) }),
     status: z
       .object({
         conditions: z
@@ -42,13 +38,8 @@ export const jobSchema = z
       ({ status: state, type }) =>
         state === "True" && FINISHED_CONDITIONS.has(type),
     ),
-    name: metadata.name,
-    namespace: metadata.namespace,
     uid: metadata.uid,
   }));
-
-/** The Jobs of a `kubectl get jobs`. */
-export const jobListSchema = z.object({ items: z.array(jobSchema) });
 
 /** Message: a project none of whose command lines runs as a Job. */
 export const unknownProjectMessage = (
