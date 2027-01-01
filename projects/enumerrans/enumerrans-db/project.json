@@ -30,6 +30,11 @@
         "module": "src/modules/database"
       }
     },
+    "normalization": {
+      "options": {
+        "args": ["--environment production", "--project enumerrans"]
+      }
+    },
     "oxfmt": {},
     "oxlint": {},
     "prettier": {},
