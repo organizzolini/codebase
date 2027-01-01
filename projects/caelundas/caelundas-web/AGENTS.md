@@ -429,8 +429,8 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   - **Width** (`useGridGeometry`): a day is at least its share of the page, and wider where its
     columns need it: 56 pixels for each event side by side, and at least 120 for a column a group heads. Only the cells and lanes near the screen are in the page.
   - **A scrolling page**: under the floating query bar, and on a phone, the page scrolls the hours and the headings stay at its top.
-    The hours' own sideways scroller would hold an event's sticky label still, so `useGridScroll` writes how much of the hours
-    the headings cover as `--grid-covered`, and the label sticks that far down.
+    The hours' own sideways scroller would hold an event's sticky label still, so `useLabelPlace` sets each label's `top` to how much
+    of the hours the headings cover. Never pass that through an inherited property: each scroll would restyle the whole grid.
   - **Scrolling past the period**: the week shown and the one on either side are read (`useNearWeeks`) and drawn.
     Once scrolling rests with a day outside the period in the middle, the link takes that day's
     period in the same history entry (`handleDayScroll`), and the day on screen stays where it was while the next week loads

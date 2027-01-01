@@ -167,24 +167,6 @@ describe(useGridScroll, () => {
     expect(gutter.scrollTop).toBe(90);
   });
 
-  it("tells the events' labels how much of the hours the headings cover as the page scrolls", () => {
-    const { heading, hours, root } = setup();
-    const readCovered = (): string =>
-      root.style.getPropertyValue("--grid-covered");
-
-    expect(readCovered()).toBe("0px");
-
-    vi.spyOn(heading, "getBoundingClientRect").mockReturnValue(
-      new DOMRect(0, 0, 700, 34),
-    );
-    vi.spyOn(hours, "getBoundingClientRect").mockReturnValue(
-      new DOMRect(0, -266, 700, 1536),
-    );
-    fireEvent.scroll(document);
-
-    expect(readCovered()).toBe("300px");
-  });
-
   it("ignores a scroll of anything inside the rows", () => {
     const { heading, hours, onDayScroll } = setup();
     const list = document.createElement("div");

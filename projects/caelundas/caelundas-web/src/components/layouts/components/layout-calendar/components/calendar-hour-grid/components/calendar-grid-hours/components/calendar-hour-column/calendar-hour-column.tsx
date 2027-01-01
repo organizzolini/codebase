@@ -30,7 +30,7 @@ export interface CalendarHourColumnProperties {
   column: HourColumn;
   span: GridSpan;
   /**
-   * The stretch of the page to draw, for a crowded column is far wider.
+   * The part of the page to draw, for a crowded column is far wider.
    */
   window: GridWindow;
 }

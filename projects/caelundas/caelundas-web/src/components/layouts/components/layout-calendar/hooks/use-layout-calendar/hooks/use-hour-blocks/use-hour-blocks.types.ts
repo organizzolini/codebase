@@ -7,7 +7,7 @@ import type { CalendarEvent } from "@codebase/presentation";
 /**
  * The events read, and the days and layout drawing them.
  */
-export type UseEventCalendarEventsProperties = Pick<
+export type UseHourBlocksProperties = Pick<
   UseLayoutCalendarProperties,
   "days" | "events" | "layout" | "timeZone"
 >;
@@ -15,7 +15,7 @@ export type UseEventCalendarEventsProperties = Pick<
 /**
  * What the hours draw.
  */
-export interface UseEventCalendarEventsResult {
+export interface UseHourBlocksResult {
   /**
    * Each event of one day, and the ends of each longer one.
    */

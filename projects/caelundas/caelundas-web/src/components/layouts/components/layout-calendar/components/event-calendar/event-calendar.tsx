@@ -53,7 +53,7 @@ export function EventCalendar(
       {drawing.variant === "list" && (
         <EventCalendarList
           event={event}
-          time={drawing.time}
+          showTime={drawing.showTime}
           timeZone={drawing.timeZone}
         />
       )}

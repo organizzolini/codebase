@@ -55,7 +55,7 @@ export type GridStyle = CSSProperties &
   Readonly<Record<`--${string}`, number | string>>;
 
 /**
- * The stretch of the rows drawn, in pixels past the hour labels.
+ * The part of the rows drawn, in pixels past the hour labels.
  */
 export type GridWindow = readonly [from: number, to: number];
 

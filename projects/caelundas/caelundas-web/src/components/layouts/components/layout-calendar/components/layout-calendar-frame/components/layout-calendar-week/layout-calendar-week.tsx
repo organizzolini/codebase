@@ -73,7 +73,7 @@ export function LayoutCalendarWeek(
       <ReuiEventCalendar<CalendarEventRecord>
         {...calendar.frame}
         {...calendar.grid}
-        className={`min-h-0 flex-1 [--ec-event-min-h:2.25rem] ${SCROLLABLE_EVENTS_CLASS_NAME}`}
+        className={`min-h-0 flex-1 [--ec-event-min-h:2rem] ${SCROLLABLE_EVENTS_CLASS_NAME}`}
         onDateChange={onDateChange}
       >
         <WeekNavigation onNavigationChange={onNavigationChange} />

@@ -1,4 +1,5 @@
 import { EventMenu } from "../../../../../../../calendar-page/components/index-calendar/components/event-menu/event-menu";
+import { LABEL_ATTRIBUTE } from "../../../../layout-calendar.constants";
 import { EventHoverOverlay } from "../event-hover-overlay/event-hover-overlay";
 import { EventPill } from "../event-pill/event-pill";
 
@@ -61,8 +62,9 @@ export function EventCalendarGrid(
         >
           {/* The label stays at the top of the visible part of a tall block, until the block's end pushes it out. */}
           <span
-            className="sticky top-(--grid-covered,0px) flex h-(--ec-event-min-h,2.25rem) items-center"
+            className="sticky top-0 flex h-(--ec-event-min-h,2.25rem) items-center"
             data-testid="calendar-grid-event-label"
+            {...{ [LABEL_ATTRIBUTE]: "" }}
           >
             <EventPill
               description={description}

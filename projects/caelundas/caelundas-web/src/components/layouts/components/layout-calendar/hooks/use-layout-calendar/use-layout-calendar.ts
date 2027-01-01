@@ -5,7 +5,7 @@ import { NO_EVENTS } from "../../components/layout-calendar-frame/components/lay
 import { NO_NATIVE_TOOLTIP } from "../../layout-calendar.constants";
 
 import { useCalendarGridRenderers } from "./hooks/use-calendar-grid-renderers/use-calendar-grid-renderers";
-import { useEventCalendarEvents } from "./hooks/use-event-calendar-events/use-event-calendar-events";
+import { useHourBlocks } from "./hooks/use-hour-blocks/use-hour-blocks";
 
 import type {
   UseLayoutCalendarProperties,
@@ -24,7 +24,7 @@ export function useLayoutCalendar(
 
   // 🪝 Hooks
   const { toEventCalendarView } = useLayoutNames();
-  const { blocks, origins } = useEventCalendarEvents(properties);
+  const { blocks, origins } = useHourBlocks(properties);
   const { renderEvent } = useCalendarGridRenderers({ origins });
 
   // 🏗 Setup

@@ -8,7 +8,6 @@ import {
 } from "react";
 
 import {
-  HOURS_ATTRIBUTE,
   SIDEWAYS_ATTRIBUTE,
   UNMEASURED_WIDTH,
   UPWARD_ATTRIBUTE,
@@ -121,7 +120,6 @@ export function useGridScroll(
     };
     alignRows(root.current, SIDEWAYS_ATTRIBUTE, { left });
     hold(left);
-    coverHours(root.current);
   });
 
   // ♻️ Lifecycle
@@ -141,16 +139,11 @@ export function useGridScroll(
 
   useEffect(() => {
     const element = root.current;
-    const handlePageScroll = (): void => {
-      if (element !== null) coverHours(element);
-    };
 
     // A scroll does not bubble, so the rows' are caught on the way down.
     element?.addEventListener("scroll", handleScroll, { capture: true });
-    document.addEventListener("scroll", handlePageScroll);
 
     return () => {
-      document.removeEventListener("scroll", handlePageScroll);
       element?.removeEventListener("scroll", handleScroll, { capture: true });
       clearTimeout(timer.current ?? undefined);
     };
@@ -179,19 +172,6 @@ function alignRows(
       row.scrollTop = top;
     }
   }
-}
-
-/**
- * Writes how much of the hours the headings cover, which a page scrolling behind them moves the events' labels down by.
- */
-function coverHours(root: HTMLElement): void {
-  const headings = root.firstElementChild?.getBoundingClientRect();
-  const hours = root
-    .querySelector(`[${HOURS_ATTRIBUTE}]`)
-    ?.getBoundingClientRect();
-  const covered = Math.max(0, (headings?.bottom ?? 0) - (hours?.top ?? 0));
-
-  root.style.setProperty("--grid-covered", `${String(covered)}px`);
 }
 
 /**

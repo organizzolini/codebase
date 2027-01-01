@@ -10,7 +10,6 @@ import {
   EDGE_LINES,
   PHONE_WEEK_WIDTH,
   STICKY_HEADINGS_CLASS_NAME,
-  UNMEASURED_WIDTH,
 } from "./calendar-hour-grid.constants";
 import { CalendarGridHeadings } from "./components/calendar-grid-headings/calendar-grid-headings";
 import { CalendarGridHours } from "./components/calendar-grid-hours/calendar-grid-hours";
@@ -18,6 +17,7 @@ import { useGridGeometry } from "./hooks/use-grid-geometry/use-grid-geometry";
 import { useGridScroll } from "./hooks/use-grid-scroll/use-grid-scroll";
 import { useGridWidth } from "./hooks/use-grid-width/use-grid-width";
 import { useHourDays } from "./hooks/use-hour-days/use-hour-days";
+import { useLabelPlace } from "./hooks/use-label-place/use-label-place";
 
 import type { SortingFacetInput } from "../../../../../../graphql/generated/operations";
 import type { DayOpener } from "../../layout-calendar.types";
@@ -88,9 +88,8 @@ export function CalendarHourGrid(
   );
   const isWeek = scale === "week";
   const { days, weeks } = useHourDays({ ...properties, isWeek, view });
-  const { width } = useGridWidth(root);
+  const { pageWidth, width } = useGridWidth(root);
   const facets = isDivided ? grouping.facets : [];
-  const pageWidth = width || UNMEASURED_WIDTH;
   const shownWidth = Math.max(
     pageWidth,
     compact && isWeek ? PHONE_WEEK_WIDTH : 0,
@@ -108,6 +107,7 @@ export function CalendarHourGrid(
     root,
     width,
   });
+  useLabelPlace({ geometry, root, window });
 
   // 🏗 Setup
   const getEdge = (isLast: boolean): string =>

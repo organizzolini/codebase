@@ -40,7 +40,7 @@ describe(EventCalendar, () => {
   it("draws a row in a list with the time it is told", () => {
     render(
       <EventCalendar
-        drawing={{ time: "start", timeZone: "UTC", variant: "list" }}
+        drawing={{ showTime: true, timeZone: "UTC", variant: "list" }}
         event={EVENT}
       />,
     );

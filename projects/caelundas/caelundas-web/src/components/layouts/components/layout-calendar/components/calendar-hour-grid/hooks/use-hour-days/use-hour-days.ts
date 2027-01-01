@@ -11,9 +11,11 @@ import {
   toSunday,
 } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { useCalendarDays } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days";
-import { MINUTES_PER_DAY } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-event-format/calendar-format.constants";
+import {
+  MINUTE_MILLISECONDS,
+  MINUTES_PER_DAY,
+} from "../../../../../../../calendar-page/components/index-calendar/hooks/use-event-format/calendar-format.constants";
 import { useKeyedGroups } from "../../../../hooks/use-keyed-groups/use-keyed-groups";
-import { MINUTE_MILLISECONDS } from "../../../../hooks/use-layout-calendar/hooks/use-week-edges/use-week-edges.constants";
 
 import { LATEST_START, NO_EVENTS } from "./use-hour-days.constants";
 

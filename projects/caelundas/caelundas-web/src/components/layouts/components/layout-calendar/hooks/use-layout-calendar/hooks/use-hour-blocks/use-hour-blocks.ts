@@ -7,9 +7,9 @@ import { useCalendarLoader } from "./hooks/use-calendar-loader/use-calendar-load
 
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 import type {
-  UseEventCalendarEventsProperties,
-  UseEventCalendarEventsResult,
-} from "./use-event-calendar-events.types";
+  UseHourBlocksProperties,
+  UseHourBlocksResult,
+} from "./use-hour-blocks.types";
 import type { CalendarEvent } from "@codebase/presentation";
 
 // 🧩 Hook
@@ -17,9 +17,9 @@ import type { CalendarEvent } from "@codebase/presentation";
 /**
  * Gives the blocks the hours draw, none in a layout without hours; a long event's blocks hold the event.
  */
-export function useEventCalendarEvents(
-  properties: Readonly<UseEventCalendarEventsProperties>,
-): UseEventCalendarEventsResult {
+export function useHourBlocks(
+  properties: Readonly<UseHourBlocksProperties>,
+): UseHourBlocksResult {
   const {
     days: [firstDay, lastDay],
     events,

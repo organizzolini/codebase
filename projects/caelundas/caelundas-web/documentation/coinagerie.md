@@ -343,7 +343,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **station**: The moment a planet stands still before it turns, drawn as an S ahead of the direction it turns to.
 - **stellium**: Three or more bodies all in conjunction with one another, named by its count and given a glyph icon.
 - **stereographic**: The default sky map, drawn about a pole and keeping the shape of small figures; bodies always ease across it. Its radius is in `POLAR_PROJECTIONS`.
-- **stretch**: How much wider a day's columns are drawn than they need, to fill the day's share of the page; also the part of a wide row near the screen, the only part drawn. See `useGridGeometry`.
+- **stretch**: How much wider a day's columns are drawn than they need, to fill the day's share of the page. See `useGridGeometry`.
 - **subdivision**: A decan or half-sign tick within a zodiac sign, served to the web as `signSubdivisions` in the skyfield `sky` data.
 - **subtotal**:
 - **summer**: Names the June solstice in the Yearly cycle values, the Sun's northernmost point.

@@ -25,7 +25,7 @@ describe(useGridWidth, () => {
   it("returns its result", () => {
     const { result } = renderHook(() => useGridWidth({ current: null }));
 
-    expect(result.current).toStrictEqual({ width: 0 });
+    expect(result.current).toStrictEqual({ pageWidth: 1024, width: 0 });
   });
 
   it("measures the hours, and again as they change", () => {
@@ -48,7 +48,7 @@ describe(useGridWidth, () => {
     const root = { current: createGrid(width) };
     const { result, unmount } = renderHook(() => useGridWidth(root));
 
-    expect(result.current.width).toBe(900);
+    expect(result.current).toStrictEqual({ pageWidth: 900, width: 900 });
 
     width.current = 600;
     act(() => {

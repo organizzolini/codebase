@@ -143,6 +143,14 @@ describe(useHourDays, () => {
     });
   });
 
+  it("orders a column's blocks by their start, whatever order they come in", () => {
+    const day = readDay(build({ blocks: [toBlock(ASPECT), toBlock(BOTH)] }));
+
+    expect(
+      day.columns[0]?.segments.map(({ occurrence }) => occurrence.eventId),
+    ).toStrictEqual(["both", "aspect"]);
+  });
+
   it("leaves a day whole when nothing divides it, its all-day groups of what runs through it", () => {
     const day = readDay(
       build({

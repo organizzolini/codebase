@@ -1,8 +1,7 @@
 import { useCallback } from "react";
 
+import { MINUTE_MILLISECONDS } from "../../../../../../../../../calendar-page/components/index-calendar/hooks/use-event-format/calendar-format.constants";
 import { useEventLabel } from "../../../../../../../layout-sections/components/layout-timeline/hooks/use-event-label/use-event-label";
-
-import { MINUTE_MILLISECONDS } from "./use-calendar-loader.constants";
 
 import type { CalendarEventRecord } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { UseCalendarLoaderResult } from "./use-calendar-loader.types";

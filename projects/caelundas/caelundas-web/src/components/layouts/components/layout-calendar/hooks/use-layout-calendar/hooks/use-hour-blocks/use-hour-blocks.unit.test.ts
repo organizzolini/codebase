@@ -3,12 +3,12 @@ import { describe, expect, it } from "vitest";
 
 import { createRecord } from "../../../../../../../../../testing/calendar/calendar-records";
 
-import { useEventCalendarEvents } from "./use-event-calendar-events";
+import { useHourBlocks } from "./use-hour-blocks";
 
 import type {
-  UseEventCalendarEventsProperties,
-  UseEventCalendarEventsResult,
-} from "./use-event-calendar-events.types";
+  UseHourBlocksProperties,
+  UseHourBlocksResult,
+} from "./use-hour-blocks.types";
 
 const SHORT = createRecord(
   "short",
@@ -22,11 +22,9 @@ const LONG = createRecord(
 );
 const EVENTS = [SHORT, LONG];
 
-function read(
-  layout: UseEventCalendarEventsProperties["layout"],
-): UseEventCalendarEventsResult {
+function read(layout: UseHourBlocksProperties["layout"]): UseHourBlocksResult {
   return renderHook(() =>
-    useEventCalendarEvents({
+    useHourBlocks({
       days: ["2026-03-01", "2026-03-07"],
       events: EVENTS,
       layout,
@@ -35,10 +33,10 @@ function read(
   ).result.current;
 }
 
-describe(useEventCalendarEvents, () => {
+describe(useHourBlocks, () => {
   it("returns its result", () => {
     const { result } = renderHook(() =>
-      useEventCalendarEvents({
+      useHourBlocks({
         days: ["2026-03-01", "2026-03-07"],
         events: [],
         layout: "calendar-week",

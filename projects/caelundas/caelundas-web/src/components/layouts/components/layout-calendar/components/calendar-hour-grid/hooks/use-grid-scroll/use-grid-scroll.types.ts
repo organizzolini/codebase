@@ -45,7 +45,7 @@ export interface UseGridScrollProperties {
  */
 export interface UseGridScrollResult {
   /**
-   * The stretch to draw: what is on screen and a little around it.
+   * The part to draw: what is on screen and a little around it.
    */
   window: GridWindow;
 }

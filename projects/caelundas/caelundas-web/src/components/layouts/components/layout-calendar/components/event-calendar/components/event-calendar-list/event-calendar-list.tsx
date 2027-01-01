@@ -17,7 +17,7 @@ export interface EventCalendarListProperties {
   /**
    * Whether the row starts with the event's start.
    */
-  time: "none" | "start";
+  showTime: boolean;
   timeZone: string;
 }
 
@@ -29,7 +29,7 @@ export interface EventCalendarListProperties {
 export function EventCalendarList(
   properties: Readonly<EventCalendarListProperties>,
 ): ReactNode {
-  const { className, event, time, timeZone } = properties;
+  const { className, event, showTime, timeZone } = properties;
 
   // 🪝 Hooks
   const { describeEvent, formatEventTime } = useEventFormat();
@@ -54,7 +54,7 @@ export function EventCalendarList(
         event={event}
         triggerClassName="flex min-h-6 max-w-full min-w-0 items-center gap-x-1.5 px-1.5"
       >
-        {time === "none" ? null : (
+        {showTime && (
           <span className="text-muted-foreground w-16 shrink-0 whitespace-nowrap tabular-nums">
             {formatEventTime(event.start, timeZone)}
           </span>

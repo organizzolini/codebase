@@ -62,7 +62,7 @@ export function CalendarGroupList(
           >
             <EventCalendar
               drawing={{
-                time: showTime ? "start" : "none",
+                showTime,
                 timeZone,
                 variant: "list",
               }}

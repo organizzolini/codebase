@@ -1,6 +1,9 @@
 import { useLayoutEffect, useState } from "react";
 
-import { HOURS_ATTRIBUTE } from "../../calendar-hour-grid.constants";
+import {
+  HOURS_ATTRIBUTE,
+  UNMEASURED_WIDTH,
+} from "../../calendar-hour-grid.constants";
 
 import type { UseGridWidthResult } from "./use-grid-width.types";
 import type { RefObject as ReferenceObject } from "react";
@@ -37,5 +40,5 @@ export function useGridWidth(
   }, [root]);
 
   // 🎁 Result
-  return { width };
+  return { pageWidth: width || UNMEASURED_WIDTH, width };
 }

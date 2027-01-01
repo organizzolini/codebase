@@ -23,6 +23,9 @@ export const NO_NATIVE_TOOLTIP = {
 export const SCROLLABLE_EVENTS_CLASS_NAME =
   "[&_[data-slot=event-calendar-event]]:touch-auto";
 
+/** Marks an event's label in the hours, kept below the headings. */
+export const LABEL_ATTRIBUTE = "data-grid-label";
+
 /**
  * No attribute fields, one array for every render.
  */

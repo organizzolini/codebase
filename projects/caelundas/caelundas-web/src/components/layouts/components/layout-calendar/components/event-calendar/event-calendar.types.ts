@@ -27,9 +27,9 @@ export interface EventCalendarGridDrawing {
  */
 export interface EventCalendarListDrawing {
   /**
-   * What the row starts with.
+   * Whether the row starts with the event's time.
    */
-  time: "none" | "start";
+  showTime: boolean;
   timeZone: string;
   variant: "list";
 }
