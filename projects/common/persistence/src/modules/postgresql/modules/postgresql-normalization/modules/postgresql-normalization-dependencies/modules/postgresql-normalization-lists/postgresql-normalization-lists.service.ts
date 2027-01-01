@@ -107,6 +107,16 @@ FROM (
     }
     if (source.sampled) {
       tested.skipped.push({
+        columns: [
+          ...new Set(
+            candidates.flatMap(({ determinant, lists }) => [
+              ...determinant,
+              ...lists.flat(),
+            ]),
+          ),
+        ].toSorted((left, right) =>
+          left.localeCompare(right, "en", { numeric: true }),
+        ),
         reason: `independent lists, since a sample leaves out pairings of a table over ${limits.maximumRows} rows`,
         table,
       });

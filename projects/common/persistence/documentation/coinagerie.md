@@ -12,6 +12,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **cainfo**: The certificate-authority file apt or git trusts, apt's `Acquire::https::CaInfo` and git's `GIT_SSL_CAINFO`, set by `infrastructure/docker/trust-ca-bundle.sh` only while a build step has the `ca-bundle` secret.
 - **cardinality**: The relation category that distinguishes one-to-one, one-to-many, many-to-one, and many-to-many links in the ERD model.
 - **cert**: Certificate, as in `SSL_CERT_FILE`: the file of certificate authorities a build trusts behind a gateway that re-signs TLS.
+- **certainty**: A part of the normalization report, confirmed, almost true, or suspected, each covering the grades that `POSTGRES_NORMALIZATION_CERTAINTIES` lists.
 - **city**: A place that sites belong to in the normalization links test, and the value a `zip` determines in the dependencies test.
 - **cloth**: A link value of the query SQL fixture that no record holds, in `query-sql.fixtures.ts`.
 - **clover**:
@@ -38,6 +39,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **family**: The fixture table `families` in the normalization links test, whose two-valued column its child tables copy.
 - **few**: In the normalization links test, a fixture with too few rows to tell agreement from luck, `children_few`, or with few parents that have children, `comments_few`.
 - **filetree**:
+- **finger**: The fixture table `fingers` in the normalization report tests, whose key settles the planet columns of `fingerings`.
 - **forest**: The rows of a tree table taken together, whose roots `--limit` and `--page` count and page.
 - **gamma**: A placeholder project name in the extractor's unit test fixtures, with no meaning beyond the test.
 - **gap**:
@@ -51,6 +53,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **incomparable**: A column whose type Postgres cannot sort, such as `json` or `point`, so `listIncomparable` finds it and no test reads it.
 - **ingest**: Copying a schema's tables into their DuckLake analytical twins, by the procedure `AnalyticalIngestService.install` creates and schedules with pg_cron; `ingest-analytical-data` runs it on demand.
 - **initdb**:
+- **introduction**: The paragraphs that open the Markdown normalization report, kept as `POSTGRES_NORMALIZATION_INTRODUCTION`.
 - **isready**:
 - **jobid**: The id pg_cron gives a scheduled job, in `cron.job` and `cron.job_run_details`, which the DuckLake tests poll and then unschedule.
 - **jobname**: The name a pg_cron job is scheduled under, unique per role, which the scheduling test reads back from `cron.job`.
@@ -123,9 +126,11 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **tiny**: The fixture table of 200 rows in the normalization dependencies test, so few pages that a sample of it is empty.
 - **translatable**: A foreign key `PostgresqlMergeLinksService` can rewrite from source ids to target ids: one column to a known one-column primary key, which gets an id map.
 - **twin**:
+- **uncounted**: A dependent column without a count of repeats, since the finding in the opposite direction has it, as `describeUncounted` says.
 - **under**:
 - **undirected**: A graph marked `@Graph({ directed: false })`, whose edges have no direction.
 - **uninstall**:
+- **unjudged**: Why the normalization report names no normal form for a table, as `PostgresNormalizationUnjudged`.
 - **unmarked**:
 - **unnamed**: An entity with no `@Entity` name in the `expectNaturalKeys` fixtures, so TypeORM's naming strategy names its table and its `_natural_key` constraint.
 - **unplaced**: A row that a sort rank does not name, which keeps its place after every ranked row.

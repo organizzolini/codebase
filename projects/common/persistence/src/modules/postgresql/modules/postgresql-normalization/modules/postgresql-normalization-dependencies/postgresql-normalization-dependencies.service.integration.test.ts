@@ -564,6 +564,7 @@ describe(PostgresqlNormalizationDependenciesService, () => {
         findings: [],
         skipped: [
           {
+            columns: ["city", "noise", "zip"],
             reason:
               "independent lists, since a sample leaves out pairings of a table over 30000 rows",
             table: "fixture.large",

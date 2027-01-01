@@ -1,0 +1,207 @@
+import { beforeAll, describe, expect, it } from "vitest";
+
+import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import { FindingSentencesService } from "./modules/finding-sentences/finding-sentences.service";
+import { PostgresqlNormalizationRenderService } from "./postgresql-normalization-render.service";
+
+import type {
+  PostgresNormalizationReport,
+  PostgresNormalizationReportTable,
+} from "../../../../postgresql-normalization.types";
+
+const table = (
+  overrides: Partial<PostgresNormalizationReportTable> = {},
+): PostgresNormalizationReportTable => ({
+  cells: 1000,
+  findings: [],
+  name: "sample.notes",
+  normalForm: "4NF",
+  redundantCells: 0,
+  ...overrides,
+});
+
+const untested = (
+  unjudged: NonNullable<PostgresNormalizationReportTable["unjudged"]>,
+): PostgresNormalizationReportTable => ({
+  findings: [],
+  name: "sample.notes",
+  unjudged,
+});
+
+const group = (
+  column: string,
+  grade: "declared" | "near" | "suspected",
+): PostgresNormalizationReportTable["findings"][number] => ({
+  candidate: {
+    columns: [column],
+    kind: "repeated-group",
+    table: "sample.notes",
+  },
+  grade,
+});
+
+describe(PostgresqlNormalizationRenderService, () => {
+  let service: PostgresqlNormalizationRenderService;
+
+  const renderRow = (one: PostgresNormalizationReportTable): string =>
+    service
+      .renderMarkdown({ skipped: [], tables: [one] })
+      .split("\n")
+      .filter((line) => line.startsWith("| `"))
+      .join("\n")
+      .replaceAll(/ +/gu, " ");
+
+  beforeAll(async () => {
+    ({ instance: service } = await buildTestingModule(
+      PostgresqlNormalizationRenderService,
+      { providers: [FindingSentencesService] },
+    ));
+  });
+
+  it("resolves with its dependencies", async () => {
+    const { instance } = await buildTestingModule(
+      PostgresqlNormalizationRenderService,
+      { providers: [FindingSentencesService] },
+    );
+
+    expect(instance).toBeInstanceOf(PostgresqlNormalizationRenderService);
+  });
+
+  it.each([
+    [table(), "no violation found up to 4NF", "none"],
+    [
+      table({ normalForm: "2NF", redundantCells: 190 }),
+      "no violation found up to 2NF",
+      "190 (19%)",
+    ],
+    [
+      table({ cells: 1_200_000, redundantCells: 1200 }),
+      "no violation found up to 4NF",
+      "1,200 (under 1%)",
+    ],
+    [
+      untested("schema only"),
+      "not judged, only the schema was read",
+      "not tested",
+    ],
+    [
+      untested("no unique key"),
+      "not judged, it has no unique key",
+      "not tested",
+    ],
+    [untested("no rows"), "not judged, it holds no rows", "not tested"],
+    [
+      untested("not tested"),
+      "not judged, its rows were not tested",
+      "not tested",
+    ],
+  ])("sums a table up: %#", (one, form, repeats) => {
+    expect(renderRow(one)).toBe(
+      `| \`sample.notes\` | ${form} | ${repeats} | none |`,
+    );
+    expect(service.renderText({ skipped: [], tables: [one] })).toContain(
+      `\`sample.notes\`: ${form}. Repeated cells: ${repeats}.`,
+    );
+  });
+
+  it("aligns the summary as oxfmt does", () => {
+    expect(
+      service.renderMarkdown({
+        skipped: [],
+        tables: [table(), { ...untested("no rows"), name: "sample.a" }],
+      }),
+    ).toContain(
+      [
+        "| Table          | Normal form                  | Repeated cells | Findings |",
+        "| -------------- | ---------------------------- | -------------- | -------- |",
+        "| `sample.notes` | no violation found up to 4NF | none           | none     |",
+        "| `sample.a`     | not judged, it holds no rows | not tested     | none     |",
+      ].join("\n"),
+    );
+  });
+
+  it("counts the findings of each certainty", () => {
+    expect(
+      renderRow(
+        table({
+          findings: [
+            group("a", "declared"),
+            group("b", "suspected"),
+            group("c", "suspected"),
+          ],
+        }),
+      ),
+    ).toContain("| 1 confirmed, 2 suspected |");
+  });
+
+  it("escapes pipes inside the summary table alone", () => {
+    const markdown = service.renderMarkdown({
+      skipped: [],
+      tables: [table({ findings: [group("a|b", "near")], name: "sample.x|y" })],
+    });
+
+    expect(markdown).toContain(String.raw`| ${"`"}sample.x\|y${"`"} `);
+    expect(markdown).toContain("## `sample.x|y`");
+    expect(markdown).toContain("- `a|b` may");
+  });
+
+  const report: PostgresNormalizationReport = {
+    skipped: [
+      { reason: "a view", table: "sample.old" },
+      { columns: ["a", "b"], reason: "too *wide*_", table: "sample.notes" },
+      { reason: "a view", table: "sample.older" },
+    ],
+    tables: [
+      table({ name: "sample.clean" }),
+      table({ findings: [group("a", "declared"), group("b", "suspected")] }),
+    ],
+  };
+
+  it("gives only tables with findings a section, and groups what was not tested", () => {
+    const markdown = service.renderMarkdown(report);
+
+    expect(
+      markdown.split("\n").filter((line) => /^[#-]|:$/u.test(line)),
+    ).toStrictEqual([
+      "# Normalization",
+      "## Summary",
+      "## `sample.notes`",
+      "Confirmed:",
+      "- `a` may hold several values in one cell.",
+      "Suspected:",
+      "- `b` may hold several values in one cell.",
+      "## Not tested",
+      "- a view: `sample.old`, `sample.older`",
+      String.raw`- too \*wide\*\_: ${"`"}sample.notes${"`"} (${"`"}a${"`"}, ${"`"}b${"`"})`,
+    ]);
+    expect(markdown.endsWith("\n")).toBe(true);
+    expect(markdown.endsWith("\n\n")).toBe(false);
+  });
+
+  it("renders the same as text", () => {
+    expect(service.renderText(report)).toBe(
+      [
+        "`sample.clean`: no violation found up to 4NF. Repeated cells: none.",
+        "`sample.notes`: no violation found up to 4NF. Repeated cells: none.",
+        "  Confirmed",
+        "  - `a` may hold several values in one cell.",
+        "  Suspected",
+        "  - `b` may hold several values in one cell.",
+        "",
+        "Not tested",
+        "- a view: `sample.old`, `sample.older`",
+        "- too *wide*_: `sample.notes` (`a`, `b`)",
+        "",
+      ].join("\n"),
+    );
+  });
+
+  it("says when there is nothing to report", () => {
+    const empty = { skipped: [], tables: [] };
+
+    expect(service.renderText(empty)).toBe("No tables were read.\n");
+    expect(service.renderMarkdown(empty)).toContain("No tables were read.");
+    expect(service.renderMarkdown(empty)).not.toContain("| ---");
+  });
+});

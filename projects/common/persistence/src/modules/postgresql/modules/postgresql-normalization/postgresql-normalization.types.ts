@@ -117,6 +117,9 @@ export interface PostgresNormalizationForeignKey {
   readonly referencedTable: string;
 }
 
+/** The highest normal form whose rules the findings do not break. */
+export type PostgresNormalizationForm = "1NF" | "2NF" | "3NF" | "4NF" | "BCNF";
+
 /** How sure a finding is. */
 export type PostgresNormalizationGrade =
   | "declared"
@@ -132,6 +135,31 @@ export interface PostgresNormalizationLimits {
 
   /** The least average rows per distinct determinant. */
   readonly minimumSupport: number;
+}
+
+/** What the findings say of a database. */
+export interface PostgresNormalizationReport {
+  readonly skipped: PostgresNormalizationSkip[];
+  readonly tables: PostgresNormalizationReportTable[];
+}
+
+/** What the findings say of one table. */
+export interface PostgresNormalizationReportTable {
+  /** Rows times columns, absent without rows. */
+  readonly cells?: number;
+
+  readonly findings: PostgresNormalizationFinding[];
+
+  /** Schema-qualified and unquoted. */
+  readonly name: string;
+
+  readonly normalForm?: PostgresNormalizationForm;
+
+  /** Cells repeating another one, absent when no rows were tested. */
+  readonly redundantCells?: number;
+
+  /** Why `normalForm` is absent. */
+  readonly unjudged?: PostgresNormalizationUnjudged;
 }
 
 /** Something left untested, and why. */
@@ -168,3 +196,10 @@ export interface PostgresNormalizationTested {
   readonly findings: PostgresNormalizationFinding[];
   readonly skipped: PostgresNormalizationSkip[];
 }
+
+/** Why a table has no normal form. */
+export type PostgresNormalizationUnjudged =
+  | "no rows"
+  | "not tested"
+  | "no unique key"
+  | "schema only";
