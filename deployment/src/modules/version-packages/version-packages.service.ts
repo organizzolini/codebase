@@ -6,7 +6,7 @@ import { ConfigService } from "@nestjs/config";
 
 import { ExecutionService } from "@codebase/processes";
 
-import { MainTipService } from "../main-tip/main-tip.service";
+import { LandReleaseService } from "../land-commit/modules/land-release/land-release.service";
 import { TagPackagesService } from "../tag-packages/tag-packages.service";
 
 import { ImageBuildFilesService } from "./modules/image-build-files/image-build-files.service";
@@ -21,7 +21,7 @@ import type { Environment } from "../../deployment.types";
 
 /**
  * Versions ic-suite packages and images, and their changelogs, uncommitted, for
- * semantic-release.
+ * `tag-codebase` to commit.
  *
  * Nx's own commit and tags are off, so a release is one commit. The
  * `configuration` project is ignored. Bumps images whose shared build files
@@ -34,8 +34,8 @@ export class VersionPackagesService {
   constructor(
     private readonly configService: ConfigService<Environment>,
     private readonly imageBuildFilesService: ImageBuildFilesService,
-    private readonly mainTipService: MainTipService,
     private readonly execution: ExecutionService,
+    private readonly landReleaseService: LandReleaseService,
     private readonly tagPackagesService: TagPackagesService,
   ) {}
 
@@ -90,19 +90,14 @@ export class VersionPackagesService {
   // 🌎 Public Methods
 
   /**
-   * Pushes missed tags before versioning, since Nx would otherwise bump an
-   * untagged version again. Steps aside, returning 0, when `main` has moved.
+   * Brings in earlier releases' commits, then pushes missed tags before
+   * versioning, since Nx would otherwise bump an untagged version again.
    */
   public async run(): Promise<number> {
     this.pointRemoteAtToken();
 
-    const base = this.mainTipService.head();
-
-    if (this.mainTipService.fetchTip() !== base) {
-      this.mainTipService.stepAsideFrom(base);
-
-      return 0;
-    }
+    this.landReleaseService.tryToLand();
+    this.landReleaseService.carryEarlierReleases();
 
     const tagged = await this.tagPackagesService.run();
 
