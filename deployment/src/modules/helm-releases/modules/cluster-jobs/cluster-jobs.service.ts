@@ -45,7 +45,7 @@ export class ClusterJobsService {
    * @throws When a Job is still running.
    */
   private clearFinished(job: string, namespace: string): void {
-    const finished = this.listFinished().find(
+    const finished = this.requireNoneRunning().find(
       (found) => found.name === job && found.namespace === namespace,
     );
     if (finished === undefined) return;
@@ -93,30 +93,6 @@ export class ClusterJobsService {
     this.execution.executeOrThrow(command, { input: manifest });
   }
 
-  /**
-   * Every project's Jobs, all finished.
-   * @throws When one is still running, naming it.
-   */
-  private listFinished(): z.infer<typeof jobListSchema> {
-    const listed = this.execution.executeOrThrow([
-      "kubectl",
-      "get",
-      "jobs",
-      "--all-namespaces",
-      "--selector",
-      JOB_SELECTOR,
-      "--output",
-      "json",
-    ]).stdout;
-    const jobs = jobListSchema.parse(JSON.parse(listed));
-    const running = jobs.find(({ finished }) => !finished);
-    if (running !== undefined) {
-      throw new Error(runningJobMessage(running.name, running.namespace));
-    }
-
-    return jobs;
-  }
-
   /** Renders the Job's manifest from the shared chart and the project's values. */
   private render(
     { arguments: given, project, settings = {} }: ClusterJob,
@@ -138,6 +114,31 @@ export class ClusterJobsService {
       ["helm", "template", `${project}-cli`, ...chart, "--values", "-"],
       { input },
     ).stdout;
+  }
+
+  /**
+   * Refuses while any project's Job runs.
+   * @returns Every project's Jobs, all finished.
+   * @throws When one is still running, naming it.
+   */
+  private requireNoneRunning(): z.infer<typeof jobListSchema> {
+    const listed = this.execution.executeOrThrow([
+      "kubectl",
+      "get",
+      "jobs",
+      "--all-namespaces",
+      "--selector",
+      JOB_SELECTOR,
+      "--output",
+      "json",
+    ]).stdout;
+    const jobs = jobListSchema.parse(JSON.parse(listed));
+    const running = jobs.find(({ finished }) => !finished);
+    if (running !== undefined) {
+      throw new Error(runningJobMessage(running.name, running.namespace));
+    }
+
+    return jobs;
   }
 
   /**
@@ -188,7 +189,7 @@ export class ClusterJobsService {
       this.helmReleases.chartArguments(root, release),
     );
 
-    this.listFinished();
+    this.requireNoneRunning();
     this.create(name, project, manifest);
 
     return startedJobMessage(name, project, database);
