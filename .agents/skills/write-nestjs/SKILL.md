@@ -15,6 +15,7 @@ nx g conformetry:nestjs-service-module --name=<domain>   # module, service, unit
 nx g conformetry:nestjs-command-module --name=<domain>   # a nest-commander command beside them
 nx g conformetry:nestjs-graphql-module --name=<domain>   # resolver, dataloader, entities, args; see references/graphql.md
 nx g conformetry:nestjs-entity-module --name=<entity>    # an entity folder with no service: <entity>.entities.ts
+nx g conformetry:nestjs-entity-file --name=<entity> --module=<domain> --project=<project>          # <entity>.entities.ts in an existing folder
 nx g conformetry:typescript-types-file --name=<domain> --module=<domain> --project=<project>       # <domain>.types.ts
 nx g conformetry:typescript-constants-file --name=<domain> --module=<domain> --project=<project>   # <domain>.constants.ts
 nx g conformetry:typescript-utilities-file --name=<domain> --module=<domain> --project=<project>   # <domain>.utilities.ts and its unit test
@@ -30,10 +31,11 @@ Each domain is a folder `src/modules/<domain>/` holding one file per concern, na
 | `<domain>.service.ts`     | The domain logic, the only place it lives                                           |
 | `<domain>.constants.ts`   | Regular expressions, enums, Zod schemas, static values: no inline magic values      |
 | `<domain>.types.ts`       | Types and interfaces scoped to this module                                          |
+| `<domain>.entities.ts`    | TypeORM or GraphQL classes, with the enums and connections they use                 |
 | `<domain>.utilities.ts`   | Only functions a module-load caller needs, with a `<domain>.utilities.unit.test.ts` |
 | `<domain>.<tier>.test.ts` | Tests beside the service or command; a module or constants file has no unit test    |
 
-The constants, types and utilities files are optional: generate one only when the module needs it. A constants file always carries both banners, non-exported constants under `// 🔐 Private Constants` ahead of the exported ones under `// 🔑 Public Constants`, even when one section is empty; a utilities file puts exported functions under `// 🌎 Public Functions` first, then the rest under `// 🔏 Private Functions`.
+The constants, types, entities and utilities files are optional: generate one only when the module needs it. An entities file declares its entities under a `// 🧬 Entities` banner, below the imports. A constants file always carries both banners, non-exported constants under `// 🔐 Private Constants` ahead of the exported ones under `// 🔑 Public Constants`, even when one section is empty; a utilities file puts exported functions under `// 🌎 Public Functions` first, then the rest under `// 🔏 Private Functions`.
 
 > ✅ **Best practice:** Put logic in a service method, never a utilities file: injection is cheap, and a service past 512 lines splits into child services under `modules/`. A utilities file stays only for a caller that cannot inject, such as a function run at module load (a decorator argument or a `*.constants.ts` value), and says so in its header. A dependency cycle is broken by a third service, not by keeping the free function.
 >
