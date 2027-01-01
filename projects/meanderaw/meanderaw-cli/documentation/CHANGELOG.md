@@ -1,3 +1,9 @@
+## 0.0.37 (2027-01-01)
+
+### 🚀 Features
+
+- **deployment,infrastructure:** ✨ run one ingestion or copy job at a time across projects ([#4548](https://github.com/organizzolini/codebase/pull/4548), [#4547](https://github.com/organizzolini/codebase/issues/4547))
+
 ## 0.0.36 (2027-01-01)
 
 ### 🩹 Fixes

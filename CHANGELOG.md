@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.43.0](https://github.com/organizzolini/codebase/compare/v8.42.0...v8.43.0) (2027-01-01)
+
+### ✨ Features
+
+* **deployment,infrastructure:** ✨ run one ingestion or copy job at a time across projects ([#4548](https://github.com/organizzolini/codebase/issues/4548)) ([e4e10f1](https://github.com/organizzolini/codebase/commit/e4e10f119bbf74e602069e76feb8821d83189cbd)), closes [#4547](https://github.com/organizzolini/codebase/issues/4547)
+
 ## [8.42.0](https://github.com/organizzolini/codebase/compare/v8.41.0...v8.42.0) (2027-01-01)
 
 ### ✨ Features
