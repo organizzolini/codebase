@@ -1,16 +1,13 @@
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import moment from "moment-timezone";
-import { In, LessThan, Repository } from "typeorm";
+import { In, Repository } from "typeorm";
 
 import { PushSubscription } from "@codebase/caelundas-db";
-
-import { NOTIFICATION_ZONE } from "../notification-query/notification-query.constants";
 
 import {
   CLAIM_MINUTES,
   CLAIM_SQL,
-  KEPT_DAYS,
   MAXIMUM_SUBSCRIPTIONS,
   MOMENTS_SCHEMA,
 } from "./push-subscriptions.constants";
@@ -69,14 +66,12 @@ export class PushSubscriptionsService {
     endpoint: string,
   ): Promise<null | Pick<
     StoredSubscription,
-    "firstDay" | "lastDay" | "link" | "moments" | "summaryTime" | "summaryZone"
+    "link" | "moments" | "summaryTime" | "summaryZone"
   >> {
     const row = await this.pushSubscriptionRepository.findOneBy({ endpoint });
 
     return (
       row && {
-        firstDay: row.firstDay,
-        lastDay: row.lastDay,
         link: row.link,
         moments: MOMENTS_SCHEMA.parse(row.moments),
         summaryTime: row.summaryTime,
@@ -110,18 +105,6 @@ export class PushSubscriptionsService {
     });
 
     return affected === 1;
-  }
-
-  /** Forgets the subscriptions whose last day is too long past to extend. */
-  public async removeExpired(now: Date): Promise<void> {
-    await this.pushSubscriptionRepository.delete({
-      lastDay: LessThan(
-        moment
-          .tz(now, NOTIFICATION_ZONE)
-          .subtract(KEPT_DAYS, "days")
-          .format("YYYY-MM-DD"),
-      ),
-    });
   }
 
   /** Stores a browser's query from now on, in place of any other. */

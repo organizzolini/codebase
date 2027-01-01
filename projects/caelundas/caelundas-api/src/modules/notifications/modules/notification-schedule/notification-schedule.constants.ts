@@ -7,6 +7,9 @@ import type { RangeWarning } from "../notification-message/notification-message.
 /** How late a moment can still be sent, such as after an outage. */
 export const LATEST_MILLISECONDS = 3_600_000;
 
+/** The days a subscription is kept past its last, for it to be extended. */
+export const KEPT_DAYS = 30;
+
 /** The most pushes sent at once. */
 export const CONCURRENT_PUSHES = 50;
 

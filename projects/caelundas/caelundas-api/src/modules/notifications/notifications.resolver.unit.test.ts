@@ -45,18 +45,19 @@ describe(NotificationsResolver, () => {
         },
       ],
     });
-    const filtering = { root: { and: [] } };
     const input = {
       authenticationSecret: "auth",
       endpoint: "endpoint",
-      filtering,
       link: "",
       moments: ["start" as const],
       publicKey: "p256dh",
     };
 
-    await expect(instance.estimate(filtering, ["start"])).resolves.toBe(3);
-    expect(estimate).toHaveBeenCalledWith({ filtering, moments: ["start"] });
+    await expect(instance.estimate("?link", ["start"])).resolves.toBe(3);
+    expect(estimate).toHaveBeenCalledWith({
+      link: "?link",
+      moments: ["start"],
+    });
     await expect(instance.find("endpoint")).resolves.toStrictEqual({
       publicKey: "key",
       subscription,

@@ -41,11 +41,11 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **ecdsa**: The elliptic-curve signature, on the P-256 curve, by which a push service knows a notification is from this API.
 - **ecliptic**: The Sun's yearly path across the sky, which the night sky draws as a line on request.
 - **edgeless**: A time key without its `end-` edge prefix, so a period's start and end keys order alike in `toEdgelessSql`.
+- **either**: The name the rules of a link share when an event needs to match only one of them, which `readLinkFiltering` joins by `or`.
 - **ephemeris**: The Swiss Ephemeris, which computes where each body is at a given time, from `.se1` data files or its built-in fallback. Set up by `initializeEphemeris` in `SkyfieldBodiesService` in `skyfield-bodies.service.ts`.
 - **epoch**: The Unix epoch, whose Julian day converts a timestamp for the sidereal-time calculation.
 - **equatorial**: Right ascension and declination coordinates returned by `EquatorFromVector` in `SkyfieldService`.
 - **estimate**: How many notifications a query would send over the next 30 days, shown before subscribing and capped by `MAXIMUM_ESTIMATE`.
-- **expire**: To pass 30 days beyond a subscription's last day, when `PushSubscriptionsService.removeExpired` forgets it.
 - **filterable**:
 - **gamma**:
 - **gap**: The angle between neighbouring points of a curve, which the `sky` data keeps to at most one degree; measured in `skyfield-sky.service.unit.test.ts`.

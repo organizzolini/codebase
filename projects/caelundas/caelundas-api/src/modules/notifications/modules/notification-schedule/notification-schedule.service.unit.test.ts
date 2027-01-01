@@ -14,15 +14,15 @@ import type {
   EventMoment,
   OngoingEvent,
 } from "../notification-query/notification-query.types";
-import type { ClaimedSubscription } from "../push-subscriptions/push-subscriptions.types";
+import type { LinkedSubscription } from "./notification-schedule.types";
 
 const NOW = new Date("2027-03-10T15:24:30.000Z");
 const MINUTE = new Date("2027-03-10T15:24:00.000Z");
 const SINCE = new Date("2027-03-10T15:23:00.000Z");
 
 const claimed = (
-  overrides: Partial<ClaimedSubscription> = {},
-): ClaimedSubscription => ({
+  overrides: Partial<LinkedSubscription> = {},
+): LinkedSubscription => ({
   authenticationSecret: "auth",
   endpoint: "one",
   filtering: { root: { and: [] } },
@@ -56,13 +56,23 @@ async function build({
   moments = [event],
   ongoing = [lasting],
   publicKey = "key",
+  // A subscription here holds what its link reads as.
+  readLink = (link) => {
+    const found = subscriptions.find(
+      (subscription) => subscription.link === link,
+    );
+    const { filtering, firstDay, lastDay } = found ?? claimed();
+
+    return { filtering, firstDay, lastDay };
+  },
   subscriptions = [claimed()],
 }: {
   hasMoments?: boolean;
   moments?: EventMoment[];
   ongoing?: OngoingEvent[];
   publicKey?: null | string;
-  subscriptions?: ClaimedSubscription[];
+  readLink?: NotificationQueryService["readLink"];
+  subscriptions?: LinkedSubscription[];
 } = {}): Promise<{
   claim: ReturnType<typeof vi.fn<PushSubscriptionsService["claim"]>>;
   error: ReturnType<typeof vi.fn<LoggerService["error"]>>;
@@ -103,9 +113,6 @@ async function build({
   const remove = vi
     .fn<PushSubscriptionsService["remove"]>()
     .mockResolvedValue(true);
-  const removeExpired = vi
-    .fn<PushSubscriptionsService["removeExpired"]>()
-    .mockResolvedValue();
   const send = vi
     .fn<NotificationDeliveryService["send"]>()
     .mockResolvedValue("sent");
@@ -128,11 +135,12 @@ async function build({
             findMoments,
             findOngoing,
             hasMoments: hasMomentsAsked,
+            readLink,
           },
         },
         {
           provide: PushSubscriptionsService,
-          useValue: { claim, finish, release, remove, removeExpired },
+          useValue: { claim, finish, release, remove },
         },
       ],
     },
@@ -414,6 +422,55 @@ describe(NotificationScheduleService, () => {
 
     expect(send).not.toHaveBeenCalled();
     expect(finish).toHaveBeenCalledExactlyOnceWith(["1"], MINUTE);
+  });
+
+  it.each([
+    { kept: true, lastDay: "2027-02-08" },
+    { kept: false, lastDay: "2027-02-07" },
+  ])(
+    "keeps a browser 30 days past $lastDay: $kept",
+    async ({ kept, lastDay }) => {
+      expect.hasAssertions();
+
+      const { finish, remove, service } = await build({
+        hasMoments: false,
+        subscriptions: [claimed({ lastDay })],
+      });
+
+      await service.tick();
+
+      expect(remove.mock.calls).toStrictEqual(kept ? [] : [["one"]]);
+      expect(finish.mock.calls).toStrictEqual(kept ? [[["1"], MINUTE]] : []);
+    },
+  );
+
+  it("keeps a subscription whose link it cannot read, and sends the others", async () => {
+    expect.hasAssertions();
+
+    const { error, release, remove, send, service } = await build({
+      readLink: (link) => {
+        if (link === "?old") throw new Error("unreadable");
+
+        return {
+          filtering: claimed().filtering,
+          firstDay: null,
+          lastDay: null,
+        };
+      },
+      subscriptions: [
+        claimed({ link: "?old" }),
+        claimed({ endpoint: "two", id: "2" }),
+      ],
+    });
+
+    await service.tick();
+
+    expect(error).toHaveBeenCalledTimes(1);
+    expect(release).toHaveBeenNthCalledWith(1, ["1"], MINUTE);
+    expect(remove).not.toHaveBeenCalled();
+    expect(send.mock.calls.map(([{ endpoint }]) => endpoint)).toStrictEqual([
+      "two",
+    ]);
   });
 
   it("sends nothing without a key", async () => {

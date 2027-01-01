@@ -1,15 +1,18 @@
-import { Injectable } from "@nestjs/common";
+import { BadRequestException, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import moment from "moment-timezone";
 import { Between, Repository } from "typeorm";
 
 import { CalendarEvent } from "@codebase/caelundas-db";
+import { ConditionOperator } from "@codebase/interface";
+import { readLinkFiltering } from "@codebase/presentation/query-language";
 
 import { AttributesService } from "../../../attributes/attributes.service";
 import { EventsService } from "../../../events/events.service";
 import { CalendarEventsInputService } from "../../../events/modules/calendar-events/modules/calendar-events-input/calendar-events-input.service";
 import { EventsQueryService } from "../../../events/modules/events-query/events-query.service";
 import { OPEN_DAYS } from "../../../filtering/filtering.constants";
+import { FilteringService } from "../../../filtering/filtering.service";
 import { EventsBinder } from "../../../filtering/modules/events-binder/events-binder.entities";
 
 import { MOMENT_SQL, NOTIFICATION_ZONE } from "./notification-query.constants";
@@ -19,12 +22,14 @@ import type { DateRange } from "../../../filtering/filtering.types";
 import type { NotificationMoment } from "../../notifications.entities";
 import type {
   EventMoment,
+  LinkedQuery,
+  LinkNode,
   NotificationQuery,
   NotificationRange,
   NotificationWindow,
   OngoingEvent,
 } from "./notification-query.types";
-import type { FilteringInput, GraphQLData } from "@codebase/interface";
+import type { FilterNodeInput, GraphQLData } from "@codebase/interface";
 
 /**
  * Reads the moments of a query's events: when each happens, starts or ends.
@@ -40,6 +45,7 @@ export class NotificationQueryService {
     private readonly calendarEventRepository: Repository<CalendarEvent>,
     private readonly eventsQueryService: EventsQueryService,
     private readonly eventsService: EventsService,
+    private readonly filteringService: FilteringService,
   ) {}
 
   // 🔐 Private Fields
@@ -67,7 +73,10 @@ export class NotificationQueryService {
 
   /** `moments`: those of the query's events in the window. */
   private compileMoments(moments: readonly NotificationMoment[]): string {
-    const edges = moments.map((name) => MOMENT_SQL[name]).join(" union all ");
+    const edges =
+      moments.length === 0
+        ? `${MOMENT_SQL.happen} and false`
+        : moments.map((name) => MOMENT_SQL[name]).join(" union all ");
 
     return `moments as (select edges.* from (${edges}) as edges, due where instant > due.since and instant <= due.until)`;
   }
@@ -124,6 +133,20 @@ export class NotificationQueryService {
     return moment.tz(instant, NOTIFICATION_ZONE).format("YYYY-MM-DD");
   }
 
+  /** A link's filter node as GraphQL reads it, its operators by value. */
+  private toNode(node: LinkNode): GraphQLData<FilterNodeInput> {
+    if ("and" in node)
+      return { and: node.and.map((inner) => this.toNode(inner)) };
+    if ("or" in node) return { or: node.or.map((inner) => this.toNode(inner)) };
+    if ("not" in node) return { not: this.toNode(node.not) };
+
+    const { field, operator, values } = node.condition;
+
+    return {
+      condition: { field, operator: ConditionOperator[operator], values },
+    };
+  }
+
   /** The days of a range, an open end as null. */
   private toRange(dates: DateRange | null): NotificationRange {
     const [first, last] = dates ?? OPEN_DAYS;
@@ -136,13 +159,23 @@ export class NotificationQueryService {
 
   // 🌎 Public Methods
 
-  /** How many minutes of the window have a moment. */
+  /** A link's query, refused when the calendar could not answer it. */
+  public async checkLink(link: string): Promise<LinkedQuery> {
+    const query = this.readLink(link);
+
+    this.calendarEventsInputService.readFiltering(
+      query.filtering,
+      await this.attributesService.index(),
+    );
+
+    return query;
+  }
+
+  /** How many minutes of the window have a moment; a filter it cannot read is refused even when none is asked for. */
   public async count(
     { filtering, moments }: NotificationQuery,
     window: NotificationWindow,
   ): Promise<number> {
-    if (moments.length === 0) return 0;
-
     const [row] = await this.read<{ count: string }>(filtering, window, {
       expressions: [this.compileMoments(moments)],
       sort: ["count"],
@@ -203,15 +236,22 @@ export class NotificationQueryService {
     });
   }
 
-  /** The days a filter binds its query to. */
-  public async readRange(
-    filtering: GraphQLData<FilteringInput>,
-  ): Promise<NotificationRange> {
-    const { dates } = this.calendarEventsInputService.readFiltering(
-      filtering,
-      await this.attributesService.index(),
-    );
+  /**
+   * A link's query, read as the site reads it. Its names are not checked, which
+   * is too slow to do for every subscription each minute.
+   */
+  public readLink(link: string): LinkedQuery {
+    const filtering = readLinkFiltering(link);
 
-    return this.toRange(dates);
+    if (filtering === undefined) {
+      throw new BadRequestException(
+        "The link has no filter besides its dates that can be read.",
+      );
+    }
+
+    const root = this.toNode(filtering.root);
+    const { dates } = this.filteringService.readDates(root);
+
+    return { filtering: { root }, ...this.toRange(dates) };
   }
 }

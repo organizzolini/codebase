@@ -16,7 +16,7 @@ import {
 import { PushSubscriptionsService } from "./modules/push-subscriptions/push-subscriptions.service";
 
 import type {
-  NotificationQuery,
+  NotificationRange,
   NotificationWindow,
 } from "./modules/notification-query/notification-query.types";
 import type {
@@ -62,6 +62,18 @@ export class NotificationsService {
     };
   }
 
+  /** A stored link's days; open when it cannot be read, so it can still be turned off. */
+  private readDays(link: string): NotificationRange {
+    try {
+      const { firstDay, lastDay } =
+        this.notificationQueryService.readLink(link);
+
+      return { firstDay, lastDay };
+    } catch {
+      return { firstDay: null, lastDay: null };
+    }
+  }
+
   /** The value within its schema, its problems as one refusal. */
   private validate<Schema extends z.ZodType>(
     schema: Schema,
@@ -82,17 +94,17 @@ export class NotificationsService {
 
   /** How many notifications to expect of a query in its first days. */
   public async estimate({
-    filtering,
+    link,
     moments,
-  }: NotificationQuery): Promise<number> {
-    const query = {
-      filtering,
-      moments: this.validate(MOMENTS_SCHEMA, moments),
-    };
-    const { firstDay } =
-      await this.notificationQueryService.readRange(filtering);
+  }: Pick<NotificationSubscriptionInput, "link" | "moments">): Promise<number> {
+    const asked = this.validate(MOMENTS_SCHEMA, moments);
+    const { filtering, firstDay } =
+      await this.notificationQueryService.checkLink(link);
 
-    return this.notificationQueryService.count(query, this.firstDays(firstDay));
+    return this.notificationQueryService.count(
+      { filtering, moments: asked },
+      this.firstDays(firstDay),
+    );
   }
 
   /** The key to subscribe with, and the query the browser is notified of. */
@@ -100,13 +112,17 @@ export class NotificationsService {
     endpoint: null | string | undefined,
   ): Promise<GraphQLData<NotificationsEntity>> {
     const { publicKey } = this.notificationDeliveryService;
+    const subscription =
+      publicKey === null || !endpoint
+        ? null
+        : await this.pushSubscriptionsService.find(endpoint);
 
     return {
       publicKey,
-      subscription:
-        publicKey === null || !endpoint
-          ? null
-          : await this.pushSubscriptionsService.find(endpoint),
+      subscription: subscription && {
+        ...subscription,
+        ...this.readDays(subscription.link),
+      },
     };
   }
 
@@ -114,14 +130,12 @@ export class NotificationsService {
    * Notifies a browser of a query from now on, in place of any other. It is
    * told so at once, which proves that it can be.
    */
-  public async subscribe({
-    filtering,
-    ...input
-  }: GraphQLData<NotificationSubscriptionInput>): Promise<
-    GraphQLData<NotificationSubscriptionEntity>
-  > {
+  public async subscribe(
+    input: GraphQLData<NotificationSubscriptionInput>,
+  ): Promise<GraphQLData<NotificationSubscriptionEntity>> {
     const browser = this.validate(SUBSCRIPTION_SCHEMA, input);
-    const range = await this.notificationQueryService.readRange(filtering);
+    const { filtering, ...range } =
+      await this.notificationQueryService.checkLink(browser.link);
 
     if (
       range.lastDay !== null &&
@@ -167,11 +181,7 @@ export class NotificationsService {
       );
     }
 
-    return this.pushSubscriptionsService.save({
-      ...browser,
-      ...range,
-      filtering,
-    });
+    return { ...(await this.pushSubscriptionsService.save(browser)), ...range };
   }
 
   /** Forgets a browser; whether it was known. */

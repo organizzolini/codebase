@@ -6,8 +6,6 @@ import {
   Resolver,
 } from "@nestjs/graphql";
 
-import { FilteringInput } from "@codebase/interface";
-
 import {
   NotificationMoment,
   NotificationsEntity,
@@ -36,12 +34,15 @@ export class NotificationsResolver {
     name: "notificationEstimate",
   })
   public async estimate(
-    @Arguments("filtering", { type: () => FilteringInput })
-    filtering: GraphQLData<FilteringInput>,
+    @Arguments("link", {
+      description: "The query string that opens the query on the site.",
+      type: () => String,
+    })
+    link: string,
     @Arguments("moments", { type: () => [NotificationMoment] })
     moments: NotificationMoment[],
   ): Promise<number> {
-    return this.notificationsService.estimate({ filtering, moments });
+    return this.notificationsService.estimate({ link, moments });
   }
 
   /** The key to subscribe with, and what a browser is notified of. */

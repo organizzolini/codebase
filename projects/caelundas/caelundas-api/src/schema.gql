@@ -508,10 +508,9 @@ input NotificationSubscriptionInput {
   """
   endpoint: String!
 
-  """The events to notify of, and the days to do so on."""
-  filtering: FilteringInput!
-
-  """The query string that opens the query on the site."""
+  """
+  The query, as the query string that opens it on the site: its filter says which events to notify of, and its dates when.
+  """
   link: String!
   moments: [NotificationMoment!]!
 
@@ -606,7 +605,11 @@ type Query {
   """
   How many notifications a query would send in its first 30 days from now on, moments in one minute sharing one.
   """
-  notificationEstimate(filtering: FilteringInput!, moments: [NotificationMoment!]!): Int!
+  notificationEstimate(
+    """The query string that opens the query on the site."""
+    link: String!
+    moments: [NotificationMoment!]!
+  ): Int!
 
   """The key to subscribe with, and the query a browser is notified of."""
   notifications(

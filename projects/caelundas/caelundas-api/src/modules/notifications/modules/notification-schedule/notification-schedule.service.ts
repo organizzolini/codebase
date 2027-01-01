@@ -12,6 +12,7 @@ import { PushSubscriptionsService } from "../push-subscriptions/push-subscriptio
 
 import {
   CONCURRENT_PUSHES,
+  KEPT_DAYS,
   LATEST_MILLISECONDS,
   WARNING_HOUR,
   WARNINGS,
@@ -27,7 +28,11 @@ import type {
   NotificationWindow,
 } from "../notification-query/notification-query.types";
 import type { ClaimedSubscription } from "../push-subscriptions/push-subscriptions.types";
-import type { ClaimedGroup, DueEvents } from "./notification-schedule.types";
+import type {
+  ClaimedGroup,
+  DueEvents,
+  LinkedSubscription,
+} from "./notification-schedule.types";
 
 /**
  * Sends each subscription, every minute, the moments of its query since the
@@ -56,7 +61,7 @@ export class NotificationScheduleService {
 
   /** Writes a subscription all that is due to it. */
   private compose(
-    subscription: ClaimedSubscription,
+    subscription: LinkedSubscription,
     window: NotificationWindow,
     { moments: [first, ...others], ongoing, summaryAt }: DueEvents,
   ): PushNotification[] {
@@ -79,7 +84,7 @@ export class NotificationScheduleService {
 
   /** Sends a subscription what is due, until its push service stops taking it. */
   private async deliver(
-    subscription: ClaimedSubscription,
+    subscription: LinkedSubscription,
     notifications: readonly PushNotification[],
   ): Promise<Delivery> {
     for (const notification of notifications) {
@@ -96,7 +101,7 @@ export class NotificationScheduleService {
 
   /** When in the window a subscription's summary is due, if it is. */
   private findSummary(
-    { summaryTime, summaryZone }: ClaimedSubscription,
+    { summaryTime, summaryZone }: LinkedSubscription,
     { from, to }: NotificationWindow,
   ): Date | null {
     if (summaryTime === null || summaryZone === null) return null;
@@ -112,8 +117,8 @@ export class NotificationScheduleService {
 
   /** The subscriptions that share a key, each group with its first. */
   private group(
-    claimed: readonly ClaimedSubscription[],
-    toKey: (subscription: ClaimedSubscription) => string,
+    claimed: readonly LinkedSubscription[],
+    toKey: (subscription: LinkedSubscription) => string,
   ): ClaimedGroup[] {
     const groups = new Map<string, ClaimedGroup>();
 
@@ -154,9 +159,38 @@ export class NotificationScheduleService {
     });
   }
 
+  /**
+   * Reads each subscription's link. One whose last day is too long past to
+   * extend is forgotten, and one that cannot be read is kept for a later minute.
+   */
+  private async readLinks(
+    claimed: readonly ClaimedSubscription[],
+    now: Date,
+  ): Promise<LinkedSubscription[]> {
+    const linked: LinkedSubscription[] = [];
+    const earliest = moment
+      .tz(now, NOTIFICATION_ZONE)
+      .subtract(KEPT_DAYS, "days")
+      .format("YYYY-MM-DD");
+
+    for (const subscription of claimed) {
+      try {
+        const query = this.notificationQueryService.readLink(subscription.link);
+
+        if (query.lastDay !== null && query.lastDay < earliest) {
+          await this.pushSubscriptionsService.remove(subscription.endpoint);
+        } else linked.push({ ...subscription, ...query });
+      } catch (error) {
+        await this.recover([subscription], now, error);
+      }
+    }
+
+    return linked;
+  }
+
   /** Logs a group's failure, and gives back those not settled before it. */
   private async recover(
-    group: ClaimedGroup,
+    group: readonly ClaimedSubscription[],
     now: Date,
     error: unknown,
   ): Promise<void> {
@@ -192,7 +226,7 @@ export class NotificationScheduleService {
     };
 
     for (let at = 0; at < group.length; at += CONCURRENT_PUSHES) {
-      const settled: Record<Delivery, ClaimedSubscription[]> = {
+      const settled: Record<Delivery, LinkedSubscription[]> = {
         gone: [],
         later: [],
         refused: [],
@@ -215,7 +249,7 @@ export class NotificationScheduleService {
 
   /** Keeps, gives back or forgets subscriptions by what became of their sends. */
   private async settle(
-    { gone, later, sent }: Record<Delivery, readonly ClaimedSubscription[]>,
+    { gone, later, sent }: Record<Delivery, readonly LinkedSubscription[]>,
     now: Date,
   ): Promise<void> {
     // Kept first, so that a failure after it cannot have them sent to again.
@@ -246,9 +280,9 @@ export class NotificationScheduleService {
 
     const to = moment().startOf("minute").toDate();
 
-    await this.pushSubscriptionsService.removeExpired(to);
     const claimed = await this.pushSubscriptionsService.claim(to);
-    const batches = this.group(claimed, ({ since }) => since.toISOString());
+    const linked = await this.readLinks(claimed, to);
+    const batches = this.group(linked, ({ since }) => since.toISOString());
 
     for (const batch of batches) {
       const earliest = to.getTime() - LATEST_MILLISECONDS;

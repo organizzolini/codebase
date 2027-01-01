@@ -45,8 +45,8 @@ const SUBSCRIBE = `mutation ($subscription: NotificationSubscriptionInput!) {
 const FIND = `query ($endpoint: String) {
   notifications(endpoint: $endpoint) { publicKey subscription { firstDay lastDay link moments summaryTime summaryZone } }
 }`;
-const ESTIMATE = `query ($filtering: FilteringInput!, $moments: [NotificationMoment!]!) {
-  notificationEstimate(filtering: $filtering, moments: $moments)
+const ESTIMATE = `query ($link: String!, $moments: [NotificationMoment!]!) {
+  notificationEstimate(link: $link, moments: $moments)
 }`;
 
 /** Real clocks elsewhere: only the date is set, so the database still answers. */
@@ -55,9 +55,12 @@ const NOW = new Date("2026-03-01T12:00:10.000Z");
 describe("notifications suite", { timeout: 60_000 }, () => {
   let application: EventsApplication;
 
-  const filtering = (...nodes: Node[]): { root: Node } => ({
-    root: { and: nodes },
-  });
+  /** The link of these conditions, as the site writes it. */
+  const toLink = (...nodes: Node[]): string => {
+    const rules = nodes.map((node) => "condition" in node && node.condition);
+
+    return `?${new URLSearchParams({ filtering: JSON.stringify({ rules }) }).toString()}`;
+  };
 
   const subscribe = async (
     overrides: Record<string, unknown> = {},
@@ -66,8 +69,7 @@ describe("notifications suite", { timeout: 60_000 }, () => {
       subscription: {
         authenticationSecret: "YXV0aA",
         endpoint: ENDPOINT,
-        filtering: filtering(on("body", "IS", "body-mars")),
-        link: "?filtering=mars",
+        link: toLink(on("body", "IS", "body-mars")),
         moments: ["START", "END"],
         publicKey: "cDI1NmRo",
         ...overrides,
@@ -139,9 +141,13 @@ describe("notifications suite", { timeout: 60_000 }, () => {
     expect.hasAssertions();
 
     await subscribe();
+    const link = toLink(
+      on("body", "IS", "body-mars"),
+      on("date", "BETWEEN", "2026-03-04", "2026-03-31"),
+    );
+
     await subscribe({
-      filtering: filtering(on("date", "BETWEEN", "2026-03-04", "2026-03-31")),
-      link: "?filtering=march",
+      link,
       moments: ["HAPPEN"],
     });
     const { data } = await application.query(FIND, { endpoint: ENDPOINT });
@@ -152,7 +158,7 @@ describe("notifications suite", { timeout: 60_000 }, () => {
         subscription: {
           firstDay: "2026-03-04",
           lastDay: "2026-03-31",
-          link: "?filtering=march",
+          link,
           moments: ["HAPPEN"],
           summaryTime: null,
           summaryZone: null,
@@ -190,7 +196,7 @@ describe("notifications suite", { timeout: 60_000 }, () => {
       ...nodes: Node[]
     ): Promise<unknown> => {
       const { data } = await application.query(ESTIMATE, {
-        filtering: filtering(...nodes),
+        link: toLink(...nodes),
         moments,
       });
 
@@ -225,7 +231,7 @@ describe("notifications suite", { timeout: 60_000 }, () => {
 
     // It starts at 10:30 PM on the 4th in New York and ends at midnight.
     await subscribe({
-      filtering: filtering(
+      link: toLink(
         on("body", "IS", "body-mars"),
         on("date", "BETWEEN", "2026-03-04", "2026-03-04"),
       ),
@@ -236,7 +242,7 @@ describe("notifications suite", { timeout: 60_000 }, () => {
     ).resolves.toStrictEqual(["Mars Retrograde starts"]);
 
     await subscribe({
-      filtering: filtering(
+      link: toLink(
         on("body", "IS", "body-mars"),
         on("date", "BETWEEN", "2026-03-05", ""),
       ),
@@ -258,7 +264,7 @@ describe("notifications suite", { timeout: 60_000 }, () => {
 
     // The retrograde goes on from 10:30 PM on the 4th in New York to midnight.
     const summary = {
-      filtering: filtering(
+      link: toLink(
         on("body", "IS", "body-mars"),
         on("date", "BETWEEN", "2026-03-04", "2026-03-04"),
       ),
@@ -290,7 +296,7 @@ describe("notifications suite", { timeout: 60_000 }, () => {
     expect.hasAssertions();
 
     await subscribe({
-      filtering: filtering(
+      link: toLink(
         on("body", "IS", "body-mars"),
         on("date", "BETWEEN", "2026-05-13", "2026-05-14"),
       ),
@@ -388,7 +394,10 @@ describe("notifications suite", { timeout: 60_000 }, () => {
     await expect(rows.count()).resolves.toBe(0);
 
     await subscribe({
-      filtering: filtering(on("date", "BETWEEN", "2026-03-01", "2026-03-04")),
+      link: toLink(
+        on("body", "IS", "body-mars"),
+        on("date", "BETWEEN", "2026-03-01", "2026-03-04"),
+      ),
     });
     await tickAt("2026-04-03T12:00:00.000Z");
 
@@ -397,6 +406,23 @@ describe("notifications suite", { timeout: 60_000 }, () => {
     await tickAt("2026-04-04T12:00:00.000Z");
 
     await expect(rows.count()).resolves.toBe(0);
+  });
+
+  it.each([
+    ["days alone", on("date", "BETWEEN", "2026-03-04", "2026-03-31")],
+    ["a name it does not know", on("nowhere", "IS", "nowhere-one")],
+  ])("stores nothing for a link of %s", async (_title, node) => {
+    expect.hasAssertions();
+
+    const { errors } = await subscribe({
+      link: toLink(node),
+      moments: [],
+      summaryTime: "08:30",
+      summaryZone: "America/New_York",
+    });
+
+    expect(errors).toHaveLength(1);
+    expect(sendNotification).not.toHaveBeenCalled();
   });
 
   it("stores nothing of a browser its push service refuses", async () => {

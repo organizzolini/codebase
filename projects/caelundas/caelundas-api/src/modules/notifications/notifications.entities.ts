@@ -5,8 +5,6 @@ import {
   registerEnumType,
 } from "@nestjs/graphql";
 
-import { FilteringInput } from "@codebase/interface";
-
 // 🧬 Entities
 
 /** What of an event to be notified of. */
@@ -100,13 +98,9 @@ export class NotificationSubscriptionInput {
   })
   endpoint!: string;
 
-  @Field(() => FilteringInput, {
-    description: "The events to notify of, and the days to do so on.",
-  })
-  filtering!: FilteringInput;
-
   @Field(() => String, {
-    description: "The query string that opens the query on the site.",
+    description:
+      "The query, as the query string that opens it on the site: its filter says which events to notify of, and its dates when.",
   })
   link!: string;
 

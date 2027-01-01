@@ -1,5 +1,5 @@
 import { getRepositoryToken } from "@nestjs/typeorm";
-import { In, LessThan } from "typeorm";
+import { In } from "typeorm";
 import { describe, expect, it, vi } from "vitest";
 
 import { PushSubscription } from "@codebase/caelundas-db";
@@ -15,9 +15,6 @@ const SINCE = new Date("2027-03-31T01:59:00.000Z");
 const STORED: StoredSubscription = {
   authenticationSecret: "auth",
   endpoint: "one",
-  filtering: { root: { and: [] } },
-  firstDay: null,
-  lastDay: "2027-03-31",
   link: "?one",
   moments: ["start"],
   publicKey: "p256dh",
@@ -137,8 +134,6 @@ describe(PushSubscriptionsService, () => {
     const { repository, service } = await build();
 
     await expect(service.find("one")).resolves.toStrictEqual({
-      firstDay: null,
-      lastDay: "2027-03-31",
       link: "?one",
       moments: ["start"],
       summaryTime: "08:30",
@@ -156,18 +151,15 @@ describe(PushSubscriptionsService, () => {
     await expect(service.remove("one")).resolves.toBe(false);
   });
 
-  it("removes a browser, and those whose last day is 30 days past in New York", async () => {
+  it("removes a browser", async () => {
     expect.hasAssertions();
 
     const { repository, service } = await build();
 
     await expect(service.remove("one")).resolves.toBe(true);
-    await service.removeExpired(NOW);
-
-    expect(repository.delete.mock.calls).toStrictEqual([
-      [{ endpoint: "one" }],
-      [{ lastDay: LessThan("2027-02-28") }],
-    ]);
+    expect(repository.delete).toHaveBeenCalledExactlyOnceWith({
+      endpoint: "one",
+    });
   });
 
   it("saves over what the browser had, from this minute on", async () => {

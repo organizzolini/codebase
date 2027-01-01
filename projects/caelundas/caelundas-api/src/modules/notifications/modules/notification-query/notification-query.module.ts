@@ -7,6 +7,7 @@ import { AttributesModule } from "../../../attributes/attributes.module";
 import { EventsModule } from "../../../events/events.module";
 import { CalendarEventsInputModule } from "../../../events/modules/calendar-events/modules/calendar-events-input/calendar-events-input.module";
 import { EventsQueryModule } from "../../../events/modules/events-query/events-query.module";
+import { FilteringModule } from "../../../filtering/filtering.module";
 
 import { NotificationQueryService } from "./notification-query.service";
 
@@ -23,6 +24,7 @@ import { NotificationQueryService } from "./notification-query.service";
     CalendarEventsInputModule,
     EventsModule,
     EventsQueryModule,
+    FilteringModule,
   ],
   providers: [NotificationQueryService],
 })

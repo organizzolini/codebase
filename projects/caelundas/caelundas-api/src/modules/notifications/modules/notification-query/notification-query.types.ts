@@ -1,5 +1,6 @@
 import type { NotificationMoment } from "../../notifications.entities";
 import type { FilteringInput, GraphQLData } from "@codebase/interface";
+import type { readLinkFiltering } from "@codebase/presentation/query-language";
 
 // 🏷️ Types
 
@@ -9,6 +10,15 @@ export interface EventMoment {
   moment: NotificationMoment;
   name: string;
 }
+
+/** A link's filter, and the days it binds its query to. */
+export interface LinkedQuery
+  extends NotificationRange, Pick<NotificationQuery, "filtering"> {}
+
+/** A node of the filter a link holds. */
+export type LinkNode = NonNullable<
+  ReturnType<typeof readLinkFiltering>
+>["root"];
 
 /** What a browser asks to be notified of. */
 export interface NotificationQuery {

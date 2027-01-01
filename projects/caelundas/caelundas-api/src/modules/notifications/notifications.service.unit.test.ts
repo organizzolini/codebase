@@ -14,7 +14,6 @@ const FILTERING = { root: { and: [] } };
 const INPUT = {
   authenticationSecret: "YXV0aA",
   endpoint: "https://fcm.googleapis.com/fcm/send/one",
-  filtering: FILTERING,
   link: "?filtering=one",
   moments: ["start", "end", "start"] as ("end" | "start")[],
   publicKey: "cDI1NmRo",
@@ -28,12 +27,14 @@ async function build({
   expected = 1,
   publicKey = "key",
   range = OPEN,
+  readLink = () => ({ filtering: FILTERING, ...range }),
 }: {
   canStore?: boolean;
   delivered?: Awaited<ReturnType<NotificationDeliveryService["send"]>>;
   expected?: number;
   publicKey?: null | string;
   range?: NotificationRange;
+  readLink?: NotificationQueryService["readLink"];
 } = {}): Promise<{
   count: ReturnType<typeof vi.fn<NotificationQueryService["count"]>>;
   find: ReturnType<typeof vi.fn<PushSubscriptionsService["find"]>>;
@@ -71,10 +72,12 @@ async function build({
       {
         provide: NotificationQueryService,
         useValue: {
-          count,
-          readRange: vi
-            .fn<NotificationQueryService["readRange"]>()
-            .mockResolvedValue(range),
+          checkLink: async (link: string) => {
+            await Promise.resolve();
+
+            return readLink(link);
+          },
+          readLink,
         },
       },
       {
@@ -122,7 +125,7 @@ describe(NotificationsService, () => {
     const { count, service } = await build({ expected: 12 });
 
     await expect(
-      service.estimate({ filtering: FILTERING, moments: ["start", "end"] }),
+      service.estimate({ link: "?one", moments: ["start", "end"] }),
     ).resolves.toBe(12);
     expect(count).toHaveBeenCalledWith(
       { filtering: FILTERING, moments: ["end", "start"] },
@@ -140,7 +143,7 @@ describe(NotificationsService, () => {
       range: { firstDay: "2027-06-01", lastDay: null },
     });
 
-    await service.estimate({ filtering: FILTERING, moments: ["start"] });
+    await service.estimate({ link: "?one", moments: ["start"] });
 
     // From midnight on the first in New York, which is counted.
     expect(count.mock.calls[0]?.[1]).toStrictEqual({
@@ -165,6 +168,42 @@ describe(NotificationsService, () => {
     expect(find).toHaveBeenCalledWith("endpoint");
   });
 
+  it.each([
+    {
+      days: { firstDay: "2027-03-01", lastDay: null },
+      readLink: () => ({
+        filtering: FILTERING,
+        firstDay: "2027-03-01",
+        lastDay: null,
+      }),
+      title: "its days",
+    },
+    {
+      days: OPEN,
+      readLink: () => {
+        throw new Error("unreadable");
+      },
+      title: "no days of a link it cannot read",
+    },
+  ])("finds a browser's query and $title", async ({ days, readLink }) => {
+    expect.hasAssertions();
+
+    const stored = {
+      link: "?one",
+      moments: ["start" as const],
+      summaryTime: null,
+      summaryZone: null,
+    };
+    const { find, service } = await build({ readLink });
+
+    find.mockResolvedValue(stored);
+
+    await expect(service.read("endpoint")).resolves.toStrictEqual({
+      publicKey: "key",
+      subscription: { ...stored, ...days },
+    });
+  });
+
   it("finds nothing while notifications are off", async () => {
     expect.hasAssertions();
 
@@ -183,11 +222,9 @@ describe(NotificationsService, () => {
     const range = { firstDay: "2027-03-01", lastDay: "2027-03-31" };
     const { save, service } = await build({ range });
 
-    await service.subscribe(INPUT);
-
+    await expect(service.subscribe(INPUT)).resolves.toMatchObject(range);
     expect(save).toHaveBeenCalledExactlyOnceWith({
       ...INPUT,
-      ...range,
       moments: ["end", "start"],
       summaryTime: null,
       summaryZone: null,

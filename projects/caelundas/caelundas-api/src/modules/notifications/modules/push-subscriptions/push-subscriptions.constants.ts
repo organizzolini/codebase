@@ -14,9 +14,6 @@ const MAXIMUM_LENGTH = 4096;
 
 // 🔑 Public Constants
 
-/** The days a subscription is kept past its last, for it to be extended. */
-export const KEPT_DAYS = 30;
-
 /** How long a replica has to send to what it claimed, before another may. */
 export const CLAIM_MINUTES = 10;
 
@@ -24,14 +21,14 @@ export const CLAIM_MINUTES = 10;
 export const MAXIMUM_SUBSCRIPTIONS = 1000;
 
 /** Takes each subscription not checked up to the minute nor held by a replica. */
-export const CLAIM_SQL = `with claimed as (update caelundas_private.push_subscriptions set claimed_until = $2 where checked_until < $1 and (claimed_until is null or claimed_until <= $1) returning *) select id, endpoint, public_key as "publicKey", authentication_secret as "authenticationSecret", filtering, moments, link, cast(first_day as text) as "firstDay", cast(last_day as text) as "lastDay", summary_time as "summaryTime", summary_zone as "summaryZone", checked_until as since from claimed order by id`;
+export const CLAIM_SQL = `with claimed as (update caelundas_private.push_subscriptions set claimed_until = $2 where checked_until < $1 and (claimed_until is null or claimed_until <= $1) returning *) select id, endpoint, public_key as "publicKey", authentication_secret as "authenticationSecret", link, moments, summary_time as "summaryTime", summary_zone as "summaryZone", checked_until as since from claimed order by id`;
 
 /** The moments a query is notified of, each once. */
 export const MOMENTS_SCHEMA = z
   .array(z.enum(NotificationMoment))
   .transform((moments) => [...new Set(moments)].toSorted());
 
-/** A browser's push subscription, its query's filter checked apart. */
+/** A browser's push subscription, its link's query checked apart. */
 export const SUBSCRIPTION_SCHEMA = z
   .object({
     authenticationSecret: z.base64url().max(MAXIMUM_LENGTH),

@@ -2,6 +2,7 @@ import { getRepositoryToken } from "@nestjs/typeorm";
 import { describe, expect, it, vi } from "vitest";
 
 import { CalendarEvent } from "@codebase/caelundas-db";
+import { ConditionOperator } from "@codebase/interface";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createAttributeIndex } from "../../../../../testing/attributes/attribute-index";
@@ -9,6 +10,7 @@ import { AttributesService } from "../../../attributes/attributes.service";
 import { EventsService } from "../../../events/events.service";
 import { CalendarEventsInputService } from "../../../events/modules/calendar-events/modules/calendar-events-input/calendar-events-input.service";
 import { EventsQueryService } from "../../../events/modules/events-query/events-query.service";
+import { FilteringService } from "../../../filtering/filtering.service";
 import { EventsBinder } from "../../../filtering/modules/events-binder/events-binder.entities";
 
 import { NotificationQueryService } from "./notification-query.service";
@@ -16,7 +18,22 @@ import { NotificationQueryService } from "./notification-query.service";
 import type { AttributeIndex } from "../../../attributes/attributes.types";
 import type { EventsStatement } from "../../../events/modules/events-query/events-query.types";
 import type { DateRange } from "../../../filtering/filtering.types";
+import type { FilterNodeInput, GraphQLData } from "@codebase/interface";
 
+const condition = (
+  field: string,
+  operator: ConditionOperator,
+  ...values: string[]
+): GraphQLData<FilterNodeInput> => ({ condition: { field, operator, values } });
+
+/** A link whose filter holds these rules, as the site writes it. */
+const toLink = (rules: readonly object[]): string =>
+  `?${new URLSearchParams({ filtering: JSON.stringify({ rules }) }).toString()}`;
+
+const LINK = toLink([{ field: "body", operator: "IS", values: ["body-mars"] }]);
+const LINKED = {
+  root: { and: [condition("body", ConditionOperator.IS, "body-mars")] },
+};
 const FILTERING = { root: { and: [] } };
 const WINDOW = {
   from: new Date("2027-03-10T15:23:00.000Z"),
@@ -37,6 +54,10 @@ async function build(
   query: ReturnType<
     typeof vi.fn<(statement: EventsStatement) => Promise<object[]>>
   >;
+  readDates: ReturnType<typeof vi.fn<FilteringService["readDates"]>>;
+  readFiltering: ReturnType<
+    typeof vi.fn<CalendarEventsInputService["readFiltering"]>
+  >;
   service: NotificationQueryService;
 }> {
   const compileFiltering = vi
@@ -54,6 +75,12 @@ async function build(
   const query = vi
     .fn<(statement: EventsStatement) => Promise<object[]>>()
     .mockResolvedValue(rows);
+  const readDates = vi
+    .fn<FilteringService["readDates"]>()
+    .mockReturnValue({ dates, spanDates: dates });
+  const readFiltering = vi
+    .fn<CalendarEventsInputService["readFiltering"]>()
+    .mockReturnValue({ dates, filter: null });
   const { instance: service } = await buildTestingModule(
     NotificationQueryService,
     {
@@ -67,9 +94,7 @@ async function build(
         {
           provide: CalendarEventsInputService,
           useValue: {
-            readFiltering: vi
-              .fn<CalendarEventsInputService["readFiltering"]>()
-              .mockReturnValue({ dates, filter: null }),
+            readFiltering,
           },
         },
         {
@@ -78,11 +103,23 @@ async function build(
         },
         { provide: EventsQueryService, useValue: { compileFiltering } },
         { provide: EventsService, useValue: { query } },
+        {
+          provide: FilteringService,
+          useValue: { readDates },
+        },
       ],
     },
   );
 
-  return { compileFiltering, exists, index, query, service };
+  return {
+    compileFiltering,
+    exists,
+    index,
+    query,
+    readDates,
+    readFiltering,
+    service,
+  };
 }
 
 describe(NotificationQueryService, () => {
@@ -94,6 +131,7 @@ describe(NotificationQueryService, () => {
         { provide: getRepositoryToken(CalendarEvent), useValue: {} },
         { provide: EventsQueryService, useValue: {} },
         { provide: EventsService, useValue: {} },
+        { provide: FilteringService, useValue: {} },
       ],
     });
 
@@ -129,9 +167,12 @@ describe(NotificationQueryService, () => {
     const asked = { filtering: FILTERING, moments: [] };
     const { query, service } = await build(null);
 
-    await expect(service.count(asked, WINDOW)).resolves.toBe(0);
     await expect(service.findMoments(asked, WINDOW)).resolves.toStrictEqual([]);
     expect(query).not.toHaveBeenCalled();
+
+    // Counted all the same, which refuses a filter that cannot be read.
+    await expect(service.count(asked, WINDOW)).resolves.toBe(0);
+    expect(query.mock.calls[0]?.[0].sql).toContain("and false");
   });
 
   it("reads the events going on at an instant", async () => {
@@ -197,7 +238,60 @@ describe(NotificationQueryService, () => {
 
       const { service } = await build(dates);
 
-      await expect(service.readRange(FILTERING)).resolves.toStrictEqual(range);
+      expect(service.readLink(LINK)).toStrictEqual({
+        filtering: LINKED,
+        ...range,
+      });
     },
   );
+
+  it("reads a link's alternatives and exceptions", async () => {
+    const rules = [
+      { either: "a", field: "body", operator: "IS", values: ["body-mars"] },
+      { either: "a", field: "sign", operator: "ANY", values: [] },
+      { field: "aspect", negated: true, operator: "IS", values: ["trine"] },
+    ];
+    const { readDates, service } = await build(null);
+    const { filtering } = service.readLink(toLink(rules));
+
+    expect(filtering).toStrictEqual({
+      root: {
+        and: [
+          {
+            or: [
+              condition("body", ConditionOperator.IS, "body-mars"),
+              condition("sign", ConditionOperator.ANY),
+            ],
+          },
+          { not: condition("aspect", ConditionOperator.IS, "trine") },
+        ],
+      },
+    });
+    expect(readDates).toHaveBeenCalledExactlyOnceWith(filtering.root);
+  });
+
+  it("refuses a link with no filter besides its days", async () => {
+    const { service } = await build(null);
+
+    expect(() => service.readLink("?layout=table")).toThrow(
+      "no filter besides its dates",
+    );
+  });
+
+  it("checks a link's names against the attributes", async () => {
+    expect.hasAssertions();
+
+    const { index, readFiltering, service } = await build(null);
+
+    await expect(service.checkLink(LINK)).resolves.toStrictEqual(
+      service.readLink(LINK),
+    );
+    expect(readFiltering).toHaveBeenCalledExactlyOnceWith(LINKED, index);
+
+    readFiltering.mockImplementation(() => {
+      throw new Error("unknown name");
+    });
+
+    await expect(service.checkLink(LINK)).rejects.toThrow("unknown name");
+  });
 });
