@@ -19,9 +19,9 @@ import {
 
 import { useFlatProjection } from "./hooks/use-flat-projection/use-flat-projection";
 import { useSkyfieldBackdrop } from "./hooks/use-skyfield-backdrop/use-skyfield-backdrop";
+import { useSkyfieldBlend } from "./hooks/use-skyfield-blend/use-skyfield-blend";
 import { useSkyfieldOrientation } from "./hooks/use-skyfield-orientation/use-skyfield-orientation";
 
-import type { SkyfieldTransition } from "../../../../../../hooks/use-skyfield-camera/use-skyfield-camera.types";
 import type {
   SkyfieldCameraPose,
   SkyfieldPolarProjectionName,
@@ -50,13 +50,13 @@ export function useSkyfieldProjection(): UseSkyfieldProjectionResult {
   // 🪝 Hooks
   const { computeBackdropView, computeTuningView, measurePixelsPerRadian } =
     useSkyfieldBackdrop();
+  const { blendFrames, blendMap } = useSkyfieldBlend();
   const { aimVectors, restorePoint, tiltCoordinates } =
     useSkyfieldOrientation();
   const {
     computeEllipseEdge,
     computeFlatView,
     computeRectangleEdge,
-    crossesSeam,
     cutAtSeam,
     projectOntoCylinder,
     projectOntoEllipse,
@@ -76,22 +76,34 @@ export function useSkyfieldProjection(): UseSkyfieldProjectionResult {
     };
     const mapOf = (name: SkyfieldProjectionName): FlatMap =>
       SKYFIELD_PROJECTION_FAMILIES[name] === "ellipse" ? ellipse : cylinder;
-    const projectCoordinates: UseSkyfieldProjectionResult["projectCoordinates"] =
-      (frame, coordinates) => {
-        const tilted = tiltCoordinates(frame, coordinates);
+    const projectOntoMap: UseSkyfieldProjectionResult["projectCoordinates"] = (
+      frame,
+      coordinates,
+    ) => {
+      const tilted = tiltCoordinates(frame, coordinates);
 
-        if (!isPolar(frame.projection)) {
-          return mapOf(frame.projection).projectCoordinates(frame, tilted);
-        }
+      if (!isPolar(frame.projection)) {
+        return mapOf(frame.projection).projectCoordinates(frame, tilted);
+      }
 
-        const polar = POLAR_PROJECTIONS[frame.projection];
+      const polar = POLAR_PROJECTIONS[frame.projection];
 
-        return frame.aimDegrees === 0
-          ? projectAboutPole(frame, polar, tilted)
-          : projectAimed(frame, polar, aimVectors(frame, tilted));
-      };
+      return frame.aimDegrees === 0
+        ? projectAboutPole(frame, polar, tilted)
+        : projectAimed(frame, polar, aimVectors(frame, tilted));
+    };
+    const blended = blendMap({
+      computeMapEdge: (frame) =>
+        isPolar(frame.projection)
+          ? computeCircleEdge(frame, POLAR_PROJECTIONS[frame.projection])
+          : mapOf(frame.projection).computeMapEdge(frame),
+      cutAtSeam: (frame, from, to) =>
+        isPolar(frame.projection) ? undefined : cutAtSeam(frame, from, to),
+      projectCoordinates: projectOntoMap,
+    });
 
     return {
+      ...blended,
       computeCameraView: (camera, viewport, settings) =>
         isPolar(settings.projection)
           ? computePolarView(camera, viewport, {
@@ -99,17 +111,8 @@ export function useSkyfieldProjection(): UseSkyfieldProjectionResult {
               projection: settings.projection,
             })
           : computeFlatView(camera, viewport, settings),
-      computeMapEdge: (frame) =>
-        isPolar(frame.projection)
-          ? computeCircleEdge(frame, POLAR_PROJECTIONS[frame.projection])
-          : mapOf(frame.projection).computeMapEdge(frame),
-      crossesSeam: (frame, from, to) =>
-        !isPolar(frame.projection) && crossesSeam(frame, from, to),
-      cutAtSeam: (frame, from, to) =>
-        isPolar(frame.projection) ? undefined : cutAtSeam(frame, from, to),
-      projectCoordinates,
       projectSkyPoint: (frame, [rightAscensionHours, declinationDegrees]) => {
-        const [x = Number.NaN, y = Number.NaN] = projectCoordinates(
+        const [x = Number.NaN, y = Number.NaN] = blended.projectCoordinates(
           frame,
           Float64Array.of(rightAscensionHours, declinationDegrees),
         );
@@ -130,10 +133,10 @@ export function useSkyfieldProjection(): UseSkyfieldProjectionResult {
     } satisfies Partial<UseSkyfieldProjectionResult>;
   }, [
     aimVectors,
+    blendMap,
     computeEllipseEdge,
     computeFlatView,
     computeRectangleEdge,
-    crossesSeam,
     cutAtSeam,
     projectOntoCylinder,
     projectOntoEllipse,
@@ -197,53 +200,6 @@ function aimPlaneFrame(
       Math.atan2(Math.hypot(first, second), up + spread ** 4 / 2) /
       RADIANS_PER_DEGREE,
     rotationDegrees: 180 - Math.atan2(second, first) / RADIANS_PER_DEGREE,
-  };
-}
-
-/** The view part of the way through a glide, slow at both ends, turning the shorter way at the start and keeping to it. */
-function blendFrames(
-  transition: SkyfieldTransition | undefined,
-  to: SkyfieldFrame,
-): SkyfieldFrame {
-  if (transition === undefined) {
-    return to;
-  }
-
-  const { progress } = transition;
-  const from =
-    transition.from.pole === to.pole || !isPolar(to.projection)
-      ? transition.from
-      : lookFromOtherPole(transition.from, to);
-  const eased = progress ** 2 * (3 - 2 * progress);
-  const rest = 1 - eased;
-  const turn = to.rotationDegrees - from.rotationDegrees;
-
-  // The goal moves too: the turn nearest the last never flips to the other way.
-  transition.turnDegrees =
-    turn - 360 * Math.round((turn - transition.turnDegrees) / 360);
-
-  const reach = Math.max(from.outerPolarDegrees, to.outerPolarDegrees);
-
-  return {
-    ...to,
-    aimDegrees: from.aimDegrees * rest + to.aimDegrees * eased,
-    centerDeclinationDegrees:
-      from.centerDeclinationDegrees * rest +
-      to.centerDeclinationDegrees * eased,
-    origin: {
-      x: from.origin.x * rest + to.origin.x * eased,
-      y: from.origin.y * rest + to.origin.y * eased,
-    },
-    // The backdrop reaches farther than a half-sky map can draw.
-    outerPolarDegrees: isPolar(to.projection)
-      ? Math.min(reach, POLAR_PROJECTIONS[to.projection].maximumPolarDegrees)
-      : reach,
-    rotationDegrees: from.rotationDegrees + transition.turnDegrees * eased,
-    scale: from.scale ** rest * to.scale ** eased,
-    standardParallelDegrees:
-      from.standardParallelDegrees * rest + to.standardParallelDegrees * eased,
-    tiltDegrees: from.tiltDegrees * rest + to.tiltDegrees * eased,
-    zoom: from.zoom ** rest * to.zoom ** eased,
   };
 }
 
@@ -376,20 +332,6 @@ function isPolar(
   return SKYFIELD_PROJECTION_FAMILIES[projection] === "polar";
 }
 
-/** The same view as drawn about the other pole, so that a glide between poles starts where it was. */
-function lookFromOtherPole(
-  from: SkyfieldFrame,
-  to: SkyfieldFrame,
-): SkyfieldFrame {
-  return {
-    ...from,
-    aimDegrees:
-      from.aimDegrees + (to.aimDegrees < from.aimDegrees ? -180 : 180),
-    pole: to.pole,
-    rotationDegrees: from.rotationDegrees + 180,
-  };
-}
-
 /** Each hour and degree pair's x and y; NaN where not drawn. Hours run clockwise about the north pole, reversed about the south. */
 function projectAboutPole(
   frame: SkyfieldFrame,
@@ -397,8 +339,9 @@ function projectAboutPole(
   { angleShare, maximumPolarDegrees, toRadius }: PolarProjection,
   coordinates: Float64Array,
 ): Float64Array {
-  const { origin, rotationDegrees, scale } = frame;
+  const { origin, rotationDegrees, scale, spillShare = 0 } = frame;
   const outerPolar = Math.min(frame.outerPolarDegrees, maximumPolarDegrees);
+  const farthest = outerPolar + (180 - outerPolar) * spillShare;
   const poleSign = frame.pole === "north" ? 1 : -1;
   const { inner, outer } = frame.tuning ?? {
     inner: Number.NEGATIVE_INFINITY,
@@ -409,10 +352,13 @@ function projectAboutPole(
   for (let index = 0; index < coordinates.length; index += 2) {
     const polar = 90 - poleSign * Number(coordinates[index + 1]);
     const radius =
-      (scale * toRadius(polar * RADIANS_PER_DEGREE * angleShare)) /
+      (scale *
+        toRadius(
+          Math.min(polar, outerPolar) * RADIANS_PER_DEGREE * angleShare,
+        )) /
       (2 * angleShare);
 
-    if (polar <= outerPolar && radius >= inner && radius <= outer) {
+    if (polar <= farthest && radius >= inner && radius <= outer) {
       const angle =
         (Number(coordinates[index]) * 15 + rotationDegrees) *
         RADIANS_PER_DEGREE;
@@ -427,12 +373,13 @@ function projectAboutPole(
 
 /** Each aimed unit vector's x and y; NaN where not drawn. */
 function projectAimed(
-  { origin, outerPolarDegrees, pole, scale }: SkyfieldFrame,
+  { origin, outerPolarDegrees, pole, scale, spillShare = 0 }: SkyfieldFrame,
   { angleShare, maximumPolarDegrees, toRadius }: PolarProjection,
   vectors: Float64Array,
 ): Float64Array {
   const outer =
     Math.min(outerPolarDegrees, maximumPolarDegrees) * RADIANS_PER_DEGREE;
+  const farthest = outer + (Math.PI - outer) * spillShare;
   const poleSign = pole === "north" ? 1 : -1;
   const points = new Float64Array((vectors.length / 3) * 2).fill(Number.NaN);
 
@@ -442,12 +389,13 @@ function projectAimed(
     const level = Math.hypot(down, east);
     const polar = Math.atan2(level, poleSign * Number(vectors[index + 2]));
 
-    if (polar <= outer) {
+    if (polar <= farthest) {
       // Every map is true to scale at its pole.
       const stretch =
         level === 0
           ? scale / 2
-          : (scale * toRadius(polar * angleShare)) / (2 * angleShare * level);
+          : (scale * toRadius(Math.min(polar, outer) * angleShare)) /
+            (2 * angleShare * level);
 
       points[(index / 3) * 2] = origin.x - poleSign * stretch * east;
       points[(index / 3) * 2 + 1] = origin.y + stretch * down;

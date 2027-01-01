@@ -3,8 +3,9 @@ import { DEFAULT_OBSERVER } from "../../../../../../../../hooks/use-skyfield/sky
 import { RADIANS_PER_DEGREE } from "../../../../../../skyfield-canvas.constants";
 import {
   EDGE_TOLERANCE,
-  ELLIPSE_LEVELS,
+  HAMMER_LEVELS,
   MERCATOR_OUTER_DEGREES,
+  MOLLWEIDE_LEVELS,
   MOLLWEIDE_STEPS,
   REFERENCE_SPAN,
 } from "../../../../skyfield-projection.constants";
@@ -187,21 +188,24 @@ function projectOntoCylinder(
   frame: SkyfieldFrame,
   coordinates: Float64Array,
 ): Float64Array {
-  const { origin, projection, scale } = frame;
+  const { origin, projection, scale, spillShare = 0 } = frame;
   const outer = readOuterDegrees(projection) * RADIANS_PER_DEGREE;
+  const farthest = outer + (Math.PI / 2 - outer) * spillShare;
   const radian = measureRadian(frame);
   // Placed where they were turned: this runs for every star of every frame.
   const points = turnToCenter(frame, coordinates);
 
   for (let index = 0; index < points.length; index += 2) {
     const latitude = Number(points[index + 1]);
-    const isDrawn = Math.abs(latitude) <= outer;
+    const isDrawn = Math.abs(latitude) <= farthest;
 
     points[index] = isDrawn
       ? origin.x - radian * Number(points[index])
       : Number.NaN;
     points[index + 1] = isDrawn
-      ? origin.y - (scale / 2) * toHeight(projection, latitude)
+      ? origin.y -
+        (scale / 2) *
+          toHeight(projection, Math.max(-outer, Math.min(outer, latitude)))
       : Number.NaN;
   }
 
@@ -248,10 +252,11 @@ function readLevels(
   projection: SkyfieldFrame["projection"],
   coordinates: Float64Array,
 ): Float64Array {
-  const kept = ELLIPSE_LEVELS.get(coordinates);
+  const cache = projection === "mollweide" ? MOLLWEIDE_LEVELS : HAMMER_LEVELS;
+  const kept = cache.get(coordinates);
 
-  if (kept?.projection === projection) {
-    return kept.levels;
+  if (kept) {
+    return kept;
   }
 
   const levels = new Float64Array(coordinates.length);
@@ -267,7 +272,7 @@ function readLevels(
     levels[index + 1] = Math.sign(latitude) * Math.cos(gap);
   }
 
-  ELLIPSE_LEVELS.set(coordinates, { levels, projection });
+  cache.set(coordinates, levels);
 
   return levels;
 }

@@ -1,7 +1,9 @@
 import type { UseSkyfieldPlaybackResult } from "../../../../components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-playback/use-skyfield-playback.types";
-import type { UseSkyfieldProjectionResult } from "../../../../components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection.types";
 import type { UseSkyfieldStoreResult } from "../../../use-skyfield-store/use-skyfield-store.types";
-import type { SkyfieldCommitted } from "../../../use-skyfield/use-skyfield.types";
+import type {
+  SkyfieldCommitted,
+  SkyfieldOptions,
+} from "../../../use-skyfield/use-skyfield.types";
 import type {
   SkyfieldLinkCamera,
   SkyfieldMotionState,
@@ -15,10 +17,6 @@ import type { UseSkyfieldMotionTargetsResult } from "../use-skyfield-motion/hook
  * What a glide is started with.
  */
 export type GlideReads = Pick<UseSkyfieldEasingResult, "prefersReducedMotion"> &
-  Pick<
-    UseSkyfieldProjectionResult,
-    "computeBackdropView" | "computeCameraView"
-  > &
   Pick<UseSkyfieldStoreResult, "getSkyfieldDrawing">;
 
 /**
@@ -35,6 +33,14 @@ export type IncomingReads = Omit<
  * What the hook gives.
  */
 export interface UseSkyfieldIncomingResult {
+  /**
+   * Glides to another map, before its options are taken on.
+   */
+  receiveMap: (
+    motion: SkyfieldMotionState,
+    options: Readonly<SkyfieldOptions>,
+    target: Readonly<SkyfieldLinkCamera>,
+  ) => void;
   /**
    * Takes on a sky, gliding to a new view; says whether to animate.
    */

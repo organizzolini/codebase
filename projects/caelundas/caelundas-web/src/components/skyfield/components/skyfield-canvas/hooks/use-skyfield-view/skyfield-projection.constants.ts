@@ -1,10 +1,7 @@
 import { GNOMONIC_OUTER_DEGREES } from "../../../../hooks/use-skyfield/projection-tables.constants";
 import { POLE_MARGIN_DEGREES } from "../../../../hooks/use-skyfield/skyfield.constants";
 
-import type {
-  SkyfieldPolarProjectionName,
-  SkyfieldProjectionName,
-} from "../../../../hooks/use-skyfield/skyfield.types";
+import type { SkyfieldPolarProjectionName } from "../../../../hooks/use-skyfield/skyfield.types";
 import type { PolarProjection } from "./use-skyfield-view.types";
 
 // 🔐 Private Constants
@@ -16,6 +13,9 @@ export const MERCATOR_OUTER_DEGREES = 89;
 
 /** Newton's steps to a Mollweide angle: three settle it everywhere. */
 export const MOLLWEIDE_STEPS = 4;
+
+/** Points of an outline between maps: eighths of a turn are corners. */
+export const OUTLINE_POINTS = 128;
 
 /** Farthest polar distance elsewhere, just short of the antipode. */
 export const OUTER_DEGREES = 179;
@@ -75,11 +75,11 @@ export const SKY_COORDINATES = new WeakMap<object, Float64Array>();
 /** Coordinates as unit vectors, worked out once. */
 export const SKY_VECTORS = new WeakMap<Float64Array, Float64Array>();
 
-/** An ellipse's width and height at each latitude, worked out once. */
-export const ELLIPSE_LEVELS = new WeakMap<
-  Float64Array,
-  Readonly<{ levels: Float64Array; projection: SkyfieldProjectionName }>
->();
+/** A Hammer map's width and height at each latitude, worked out once. */
+export const HAMMER_LEVELS = new WeakMap<Float64Array, Float64Array>();
+
+/** A Mollweide map's, kept apart: a glide between the two reads both. */
+export const MOLLWEIDE_LEVELS = new WeakMap<Float64Array, Float64Array>();
 
 /** Coordinates turned onto the ecliptic, with the tilt they were turned by. */
 export const TILTED_COORDINATES = new WeakMap<

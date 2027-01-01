@@ -16,7 +16,7 @@ import type { UseSkyfieldMotionLoopResult } from "../use-skyfield-motion/hooks/u
  * What the frames are redrawn from.
  */
 export interface SkyfieldRedrawParameters extends Readonly<
-  Pick<UseSkyfieldIncomingResult, "receiveSky"> &
+  Pick<UseSkyfieldIncomingResult, "receiveMap" | "receiveSky"> &
     Pick<UseSkyfieldMotionLoopResult, "renderMotionFrame" | "startMotionLoop">
 > {
   /**

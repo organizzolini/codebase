@@ -154,10 +154,13 @@ The app draws the skyfield (the star-field behind the calendar) on a canvas. The
 `constellations` and `constellation_edges` tables that `caelundas-cli`'s
 `skyfield` command fills and returns the sky's coordinates, which `useSkyfield` asks for.
 `useSkyfieldCamera` runs the one animation loop, which eases the Skyfield layout's camera and
-drifts the backdrop behind the others, gliding between the two as the layout changes (`blendFrames` in `use-skyfield-projection`), over the last sky until the
+drifts the backdrop behind the others, gliding as the layout or the map changes, over the last sky until the
 layout's own arrives, and publishing a `{ background, frame, options, scene }` drawing each frame;
 `SkyfieldCanvas` projects and paints it, and hover and click read the published view.
-The `use-skyfield-projection` hook alone holds the projection. The stars are the HYG star database v4.1 (CC BY-SA 4.0, David Nash
+The `use-skyfield-projection` hook alone holds the projection. Its `use-skyfield-blend` draws a glide:
+the frame carries every map it is between (`maps`, more than two once interrupted), and every coordinate lands part way between where each puts it,
+so draw through `projectCoordinates`, `projectCurve` and `cutAtSeam` and nothing is left behind. Sky one of the maps
+lacks comes and goes by that map's edge (`spillShare`). The stars are the HYG star database v4.1 (CC BY-SA 4.0, David Nash
 and the HYG contributors, <https://github.com/astronexus/HYG-Database>), stored
 from pole to pole to magnitude 6.5; the stored catalog is a
 derived work under the same license, so keep this credit wherever it is
@@ -292,6 +295,8 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   sort and open groups exactly as the table does. Presentation's `ResultCards` lays the cards out, the Grid's packed
   into columns. `isPagedLayout` is true for the three: what this file says the table or the List reads, selects,
   pages or offers holds for the Grid as well.
+- The Table (`LayoutDatabaseTable`) is presentation's `ResultsTable` with pinned headings. `EventsTable` gives it each
+  row's cells and each column's width and head (`TableColumnHead`, whose menu sorts, moves and removes it).
 - Charts and Totals measure the events of the table's days (the date rule's,
   the same days and the same filter and grouping) instead of listing them. `calendarEvents`
   returns one facet of their groups (`CalendarGroup`), the only facet a read sends, so the same grouping gives the labels the tree has, and a

@@ -19,6 +19,7 @@ describe(useSkyfieldIncoming, () => {
     const { result } = renderHook(() => useSkyfieldIncoming());
 
     expect(result.current).toStrictEqual({
+      receiveMap: expect.any(Function),
       receiveSky: expect.any(Function),
     });
   });

@@ -25,5 +25,6 @@ export interface UseResultFormatResult {
   /** Words an attribute's value, such as a year, its digits not grouped. */
   formatValue: (value: null | number | undefined) => string;
   toCardsLayout: (options: Readonly<CardsLayoutOptions>) => CardsLayout;
-  toIndent: (depth: number) => string;
+  /** A row's indent, each heading over it adding a step in rem. */
+  toIndent: (depth: number, step?: number) => string;
 }

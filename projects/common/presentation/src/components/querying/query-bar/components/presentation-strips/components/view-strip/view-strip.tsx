@@ -14,6 +14,7 @@ import { useShownView } from "./hooks/use-shown-view/use-shown-view";
 import type { QueryMenuModel } from "../../../../../query-strip/query-strip.types";
 import type {
   QueryBarStripProperties,
+  QueryCatalogOption,
   QueryState,
 } from "../../../../query-bar.types";
 import type { ReactNode } from "react";
@@ -53,15 +54,16 @@ export function ViewStrip(
   const { toNodes, toSingle } = useMenuNodes();
 
   // 🏗 Setup
-  const views = [CUSTOM_VIEW, ...catalog.views];
   const { required } = findRequired(value.filtering?.rules ?? [], catalog);
   const view =
     toShownView(catalog.views, value, { findOption, required }) ??
     CUSTOM_VIEW.slug;
-  const shown = findOption(views, view);
+  // A view only the link names is a row too, so picking it again clears it.
+  const unknown: QueryCatalogOption = { name: view, slug: view };
+  const shown = findOption([CUSTOM_VIEW, ...catalog.views], view) ?? unknown;
   const menu: QueryMenuModel = {
     items: toNodes([
-      CUSTOM_VIEW,
+      ...(shown === unknown ? [unknown] : []),
       ...toLinkedViews(value, catalog.views, {
         isModified,
         required,
@@ -71,16 +73,12 @@ export function ViewStrip(
     ]),
     multiple: false,
     onValueChange: toSingle((next) => {
-      // Picking the view again clears it, as picking Custom does.
-      const isCleared = next === view || next === CUSTOM_VIEW.slug;
-
-      if (isCleared && value.viewing === undefined) return;
-
+      // Picking the view again clears it.
       onChange(
-        isCleared
+        next === view
           ? setSlice(value, "viewing", undefined)
           : setSlice(
-              toViewed(value, findOption(views, next), required),
+              toViewed(value, findOption(catalog.views, next), required),
               "viewing",
               { view: next },
             ),
@@ -114,9 +112,9 @@ export function ViewStrip(
         closeOnPick: true,
         facets: [
           {
-            icon: shown?.icon,
+            icon: shown.icon,
             key: view,
-            label: shown?.name ?? view,
+            label: shown.name,
             menu,
           },
         ],

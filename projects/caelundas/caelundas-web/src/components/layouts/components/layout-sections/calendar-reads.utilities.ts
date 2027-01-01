@@ -37,7 +37,7 @@ import {
 import { dropMetricSorts } from "../layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog.utilities";
 
 import { CALENDAR_PAGE_SIZE } from "./calendar-reads.constants";
-import { resolveColumns } from "./components/layout-database-table/hooks/use-table/hooks/use-table-columns/use-table-columns.utilities";
+import { resolveColumns } from "./components/layout-database-table/hooks/use-table/use-table.utilities";
 import { GROUP_COLUMN } from "./components/layout-database-table/layout-database-table.constants";
 
 import type {

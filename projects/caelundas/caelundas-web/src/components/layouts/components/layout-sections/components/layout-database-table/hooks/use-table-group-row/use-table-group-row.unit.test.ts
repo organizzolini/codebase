@@ -32,13 +32,8 @@ vi.mock(
 
 import type { EventGroupNode } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
 
-const {
-  createNodeColors,
-  getGroupHeight,
-  getGroupIndent,
-  getGroupTint,
-  getGroupTop,
-} = renderHook(() => useTableGroupRow()).result.current;
+const { createNodeColors, getGroupTint } = renderHook(() => useTableGroupRow())
+  .result.current;
 
 describe(useTableGroupRow, () => {
   describe(createNodeColors, () => {
@@ -116,30 +111,6 @@ describe(useTableGroupRow, () => {
     });
   });
 
-  describe(getGroupIndent, () => {
-    it("indents a group by a step for each facet beneath", () => {
-      expect(getGroupIndent(0)).toBe("0rem");
-      expect(getGroupIndent(2)).toBe("2.5rem");
-    });
-  });
-
-  describe(getGroupTop, () => {
-    it("sticks the first facet at the top of the scroller", () => {
-      expect(getGroupTop(0)).toBe("0rem");
-    });
-
-    it("stacks each deeper facet one header lower", () => {
-      expect(getGroupTop(1)).toBe("2.25rem");
-      expect(getGroupTop(2)).toBe("4.5rem");
-    });
-  });
-
-  describe(getGroupHeight, () => {
-    it("is the height the offsets are counted in", () => {
-      expect(getGroupHeight()).toBe("2.25rem");
-    });
-  });
-
   it("returns the same functions across a rerender, and builds anew for a changed deriveChildColor", () => {
     const { rerender, result } = renderHook(() => useTableGroupRow());
     const first = result.current;
@@ -159,9 +130,6 @@ describe(useTableGroupRow, () => {
     expect(result.current.createNodeColors).toBe(first.createNodeColors);
     expect(result.current.createRowColors).toBe(first.createRowColors);
     expect(result.current.getGroupTint).toBe(first.getGroupTint);
-    expect(result.current.getGroupHeight).toBe(first.getGroupHeight);
-    expect(result.current.getGroupIndent).toBe(first.getGroupIndent);
-    expect(result.current.getGroupTop).toBe(first.getGroupTop);
 
     replaced.deriveChildColor = () => "derived";
 
@@ -171,7 +139,6 @@ describe(useTableGroupRow, () => {
       expect(result.current.createNodeColors).not.toBe(first.createNodeColors);
       expect(result.current.createRowColors).not.toBe(first.createRowColors);
       expect(result.current.getGroupTint).toBe(first.getGroupTint);
-      expect(result.current.getGroupHeight).toBe(first.getGroupHeight);
       expect(
         result.current
           .createNodeColors([root], new Map([["p", "#ff0000"]]))
@@ -188,10 +155,7 @@ describe(useTableGroupRow, () => {
     expect(result.current).toStrictEqual({
       createNodeColors: expect.any(Function),
       createRowColors: expect.any(Function),
-      getGroupHeight: expect.any(Function),
-      getGroupIndent: expect.any(Function),
       getGroupTint: expect.any(Function),
-      getGroupTop: expect.any(Function),
     });
   });
 });

@@ -1,3 +1,9 @@
+## 0.0.51 (2027-01-01)
+
+### 🩹 Fixes
+
+- **infrastructure:** 🐛 request only the memory the node can spare for the cli jobs ([#4528](https://github.com/organizzolini/codebase/pull/4528), [#4527](https://github.com/organizzolini/codebase/issues/4527))
+
 ## 0.0.50 (2027-01-01)
 
 ### 🧱 Updated Dependencies

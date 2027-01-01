@@ -6,12 +6,12 @@ Call stacks traced through `projects/lexico/lexico-api`, deepest first. Each fra
 
 | Measure | Value |
 | --- | --- |
-| Callables | 973 |
-| Files | 202 |
-| Calls traced | 849 |
-| Call stacks | 68 |
+| Callables | 848 |
+| Files | 193 |
+| Calls traced | 711 |
+| Call stacks | 64 |
 | Deepest stack | 16 |
-| Stacks through recursion | 14 |
+| Stacks through recursion | 11 |
 | Unfollowable calls | 26 |
 
 ### Limits
@@ -128,7 +128,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```
 
 <details>
-<summary>65 more call stacks</summary>
+<summary>61 more call stacks</summary>
 
 **4. `LibraryTextsResolver.libraryTextsByPath`** — depth ≥ 16 · decorated-method
 
@@ -457,30 +457,7 @@ What this project is judged against, as declared in its own `callidescope.config
                          ↳ Encodes structured data into an opaque Base64 cursor string.
 ```
 
-**15. `LibraryResolver.library`** — depth ≥ 11 · decorated-method
-
-```text
-🚀 LibraryResolver.library(arguments_: LibraryArguments): Promise<LibraryPageType> [projects/lexico/lexico-api/src/modules/literature/modules/library/library.resolver.ts:35]
-   ↳ Pages the library's author cards, filtered, sorted, and searched.
-  └─> LibraryQueryService.toLibraryPageType(page: LibraryPageRecord): LibraryPageType [projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-query/library-query.service.ts:196]
-     ↳ Maps a library page to its GraphQL type.
-    └─> LibraryQueryService.map(…)(author: LibraryAuthorRecord): LibraryAuthorType [projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-query/library-query.service.ts:198]
-      └─> LibraryQueryService.toLibraryAuthorType(record: LibraryAuthorRecord): LibraryAuthorType [projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-query/library-query.service.ts:75]
-         ↳ Maps an author card to its GraphQL type.
-        └─> LibraryQueryService.map(…)(text: LibraryTextRecord): LibraryTextType [projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-query/library-query.service.ts:80]
-          └─> LibraryQueryService.toLibraryTextType(record: LibraryTextRecord): LibraryTextType [projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-query/library-query.service.ts:85]
-             ↳ Maps a Text on an author card to its GraphQL type.
-            └─> LiteratureMappingService.toTextType(text: Text): TextType (cycle) [projects/lexico/lexico-api/src/modules/literature/modules/literature-mapping/literature-mapping.service.ts:70]
-               ↳ Maps a text, and each relation it loaded, to its GraphQL type.
-              └─> LiteratureMappingService.mapNullableRelation(…)(value: Text): TextType (cycle) [projects/lexico/lexico-api/src/modules/literature/modules/literature-mapping/literature-mapping.service.ts:86]
-                └─> LiteratureMappingService.mapRelation(…)(value: Author): AuthorType [projects/lexico/lexico-api/src/modules/literature/modules/literature-mapping/literature-mapping.service.ts:73]
-                  └─> LiteratureMappingService.toAuthorType(author: Author): AuthorType [projects/lexico/lexico-api/src/modules/literature/modules/literature-mapping/literature-mapping.service.ts:41]
-                     ↳ Maps an author to its GraphQL type.
-                    └─> GraphqlServerService.toDeletableFields(entity: DeletableEntityFields): DeletableFields [projects/common/interface/src/modules/graphql-server/graphql-server.service.ts:157]
-                       ↳ Copies the shared base columns every soft-deletable entity exposes.
-```
-
-**16. `LiteratureResolver.searchLiterature`** — depth ≥ 10 · decorated-method
+**15. `LiteratureResolver.searchLiterature`** — depth ≥ 10 · decorated-method
 
 ```text
 🚀 LiteratureResolver.searchLiterature(arguments_: SearchLiteratureArguments): Promise<LiteratureSearchResult> [projects/lexico/lexico-api/src/modules/literature/literature.resolver.ts:32]
@@ -505,7 +482,7 @@ What this project is judged against, as declared in its own `callidescope.config
                      ↳ Decodes an opaque Base64 cursor string into structured data.
 ```
 
-**17. `LibraryAttributesService.constructor`** — depth ≥ 10 · orphan-root
+**16. `LibraryAttributesService.constructor`** — depth ≥ 10 · orphan-root
 
 ```text
 🚀 LibraryAttributesService.constructor(…): LibraryAttributesService [projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-attributes/library-attributes.service.ts:38]
@@ -525,10 +502,10 @@ What this project is judged against, as declared in its own `callidescope.config
                   └─> AnalyticalIngestService.anonymous(_: (value: PromiseLike<never>) => void, reject: (reason?: any) => void): void [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:154]
 ```
 
-**18. `LibraryMapService.filter`** — depth ≥ 10 · orphan-root
+**17. `LibraryMapService.filter`** — depth ≥ 10 · orphan-root
 
 ```text
-🚀 LibraryMapService.filter(condition: QuerySqlCondition, binder: QuerySqlBinder): Promise<string> [projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-requests/modules/library-map/library-map.service.ts:87]
+🚀 LibraryMapService.filter(condition: QuerySqlCondition, binder: QuerySqlBinder): Promise<string> [projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-map/library-map.service.ts:87]
   └─> QuerySqlFilteringService.compileFilter(…): Promise<string> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:368]
      ↳ A filter tree's condition, never null. The binder's `joins` answers its links.
     └─> QuerySqlFilteringService.map(…)(condition: QuerySqlCondition): Promise<readonly [QuerySqlCondition, string]> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:379]
@@ -547,7 +524,7 @@ What this project is judged against, as declared in its own `callidescope.config
                      ↳ Whether a reader's value is a number.
 ```
 
-**19. `LexemesResolver.lexemes`** — depth ≥ 9 · decorated-method
+**18. `LexemesResolver.lexemes`** — depth ≥ 9 · decorated-method
 
 ```text
 🚀 LexemesResolver.lexemes(arguments_: LexemesArguments): Promise<LexemeType[]> [projects/lexico/lexico-api/src/modules/lexemes/lexemes.resolver.ts:42]
@@ -568,47 +545,7 @@ What this project is judged against, as declared in its own `callidescope.config
                    ↳ Encodes structured data into an opaque Base64 cursor string.
 ```
 
-**20. `LibraryResolver.libraryChildren`** — depth ≥ 9 · decorated-method
-
-```text
-🚀 LibraryResolver.libraryChildren(arguments_: LibraryChildrenArguments): Promise<LibraryTextsPageType> [projects/lexico/lexico-api/src/modules/literature/modules/library/library.resolver.ts:50]
-   ↳ Pages the Texts under a Text, numbered titles in numeric order.
-  └─> LibraryQueryService.toLibraryTextsPageType(page: LibraryTextsPageRecord): LibraryTextsPageType [projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-query/library-query.service.ts:205]
-     ↳ Maps a page of Texts to its GraphQL type.
-    └─> LibraryQueryService.map(…)(text: LibraryTextRecord): LibraryTextType [projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-query/library-query.service.ts:210]
-      └─> LibraryQueryService.toLibraryTextType(record: LibraryTextRecord): LibraryTextType [projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-query/library-query.service.ts:85]
-         ↳ Maps a Text on an author card to its GraphQL type.
-        └─> LiteratureMappingService.toTextType(text: Text): TextType (cycle) [projects/lexico/lexico-api/src/modules/literature/modules/literature-mapping/literature-mapping.service.ts:70]
-           ↳ Maps a text, and each relation it loaded, to its GraphQL type.
-          └─> LiteratureMappingService.mapNullableRelation(…)(value: Text): TextType (cycle) [projects/lexico/lexico-api/src/modules/literature/modules/literature-mapping/literature-mapping.service.ts:86]
-            └─> LiteratureMappingService.mapRelation(…)(value: Author): AuthorType [projects/lexico/lexico-api/src/modules/literature/modules/literature-mapping/literature-mapping.service.ts:73]
-              └─> LiteratureMappingService.toAuthorType(author: Author): AuthorType [projects/lexico/lexico-api/src/modules/literature/modules/literature-mapping/literature-mapping.service.ts:41]
-                 ↳ Maps an author to its GraphQL type.
-                └─> GraphqlServerService.toDeletableFields(entity: DeletableEntityFields): DeletableFields [projects/common/interface/src/modules/graphql-server/graphql-server.service.ts:157]
-                   ↳ Copies the shared base columns every soft-deletable entity exposes.
-```
-
-**21. `LibraryResolver.libraryWorks`** — depth ≥ 9 · decorated-method
-
-```text
-🚀 LibraryResolver.libraryWorks(arguments_: LibraryWorksArguments): Promise<LibraryTextsPageType> [projects/lexico/lexico-api/src/modules/literature/modules/library/library.resolver.ts:77]
-   ↳ Pages one author's top-level works in scope, as its card lists them.
-  └─> LibraryQueryService.toLibraryTextsPageType(page: LibraryTextsPageRecord): LibraryTextsPageType [projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-query/library-query.service.ts:205]
-     ↳ Maps a page of Texts to its GraphQL type.
-    └─> LibraryQueryService.map(…)(text: LibraryTextRecord): LibraryTextType [projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-query/library-query.service.ts:210]
-      └─> LibraryQueryService.toLibraryTextType(record: LibraryTextRecord): LibraryTextType [projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-query/library-query.service.ts:85]
-         ↳ Maps a Text on an author card to its GraphQL type.
-        └─> LiteratureMappingService.toTextType(text: Text): TextType (cycle) [projects/lexico/lexico-api/src/modules/literature/modules/literature-mapping/literature-mapping.service.ts:70]
-           ↳ Maps a text, and each relation it loaded, to its GraphQL type.
-          └─> LiteratureMappingService.mapNullableRelation(…)(value: Text): TextType (cycle) [projects/lexico/lexico-api/src/modules/literature/modules/literature-mapping/literature-mapping.service.ts:86]
-            └─> LiteratureMappingService.mapRelation(…)(value: Author): AuthorType [projects/lexico/lexico-api/src/modules/literature/modules/literature-mapping/literature-mapping.service.ts:73]
-              └─> LiteratureMappingService.toAuthorType(author: Author): AuthorType [projects/lexico/lexico-api/src/modules/literature/modules/literature-mapping/literature-mapping.service.ts:41]
-                 ↳ Maps an author to its GraphQL type.
-                └─> GraphqlServerService.toDeletableFields(entity: DeletableEntityFields): DeletableFields [projects/common/interface/src/modules/graphql-server/graphql-server.service.ts:157]
-                   ↳ Copies the shared base columns every soft-deletable entity exposes.
-```
-
-**22. `LinesResolver.lines`** — depth ≥ 9 · decorated-method
+**19. `LinesResolver.lines`** — depth ≥ 9 · decorated-method
 
 ```text
 🚀 LinesResolver.lines(arguments_: LinesArguments): Promise<Connection<LineType>> [projects/lexico/lexico-api/src/modules/literature/modules/lines/lines.resolver.ts:53]
@@ -627,7 +564,7 @@ What this project is judged against, as declared in its own `callidescope.config
                    ↳ Copies the shared base columns every soft-deletable entity exposes.
 ```
 
-**23. `LinesResolver.searchLines`** — depth ≥ 9 · decorated-method
+**20. `LinesResolver.searchLines`** — depth ≥ 9 · decorated-method
 
 ```text
 🚀 LinesResolver.searchLines(arguments_: SearchLinesArguments): Promise<Connection<LineType>> [projects/lexico/lexico-api/src/modules/literature/modules/lines/lines.resolver.ts:71]
@@ -646,7 +583,7 @@ What this project is judged against, as declared in its own `callidescope.config
                    ↳ Copies the shared base columns every soft-deletable entity exposes.
 ```
 
-**24. `TextsResolver.linesForText`** — depth ≥ 9 · decorated-method
+**21. `TextsResolver.linesForText`** — depth ≥ 9 · decorated-method
 
 ```text
 🚀 TextsResolver.linesForText(text: TextType, arguments_: TextLinesArguments): Promise<Connection<LineType>> [projects/lexico/lexico-api/src/modules/literature/modules/texts/texts.resolver.ts:74]
@@ -665,7 +602,7 @@ What this project is judged against, as declared in its own `callidescope.config
                    ↳ Copies the shared base columns every soft-deletable entity exposes.
 ```
 
-**25. `LiteratureRelationsLoader.constructor`** — depth ≥ 9 · orphan-root
+**22. `LiteratureRelationsLoader.constructor`** — depth ≥ 9 · orphan-root
 
 ```text
 🚀 LiteratureRelationsLoader.constructor(…): LiteratureRelationsLoader [projects/lexico/lexico-api/src/modules/literature/modules/literature-relations/literature-relations.loader.ts:22]
@@ -686,7 +623,7 @@ What this project is judged against, as declared in its own `callidescope.config
                    ↳ Decodes an opaque Base64 cursor string into structured data.
 ```
 
-**26. `LexemesResolver.lexeme`** — depth ≥ 8 · decorated-method
+**23. `LexemesResolver.lexeme`** — depth ≥ 8 · decorated-method
 
 ```text
 🚀 LexemesResolver.lexeme(arguments_: LexemeArguments): Promise<LexemeType | null> [projects/lexico/lexico-api/src/modules/lexemes/lexemes.resolver.ts:27]
@@ -706,7 +643,7 @@ What this project is judged against, as declared in its own `callidescope.config
                  ↳ Encodes structured data into an opaque Base64 cursor string.
 ```
 
-**27. `AuthorsResolver.searchAuthors`** — depth ≥ 8 · decorated-method
+**24. `AuthorsResolver.searchAuthors`** — depth ≥ 8 · decorated-method
 
 ```text
 🚀 AuthorsResolver.searchAuthors(arguments_: SearchAuthorsArguments): Promise<Connection<AuthorType>> [projects/lexico/lexico-api/src/modules/literature/modules/authors/authors.resolver.ts:107]
@@ -727,7 +664,7 @@ What this project is judged against, as declared in its own `callidescope.config
                  ↳ Decodes an opaque Base64 cursor string into structured data.
 ```
 
-**28. `TextsNavigationResolver.ancestors`** — depth ≥ 8 · decorated-method
+**25. `TextsNavigationResolver.ancestors`** — depth ≥ 8 · decorated-method
 
 ```text
 🚀 TextsNavigationResolver.ancestors(text: TextType): Promise<TextType[]> [projects/lexico/lexico-api/src/modules/literature/modules/texts/modules/texts-navigation/texts-navigation.resolver.ts:25]
@@ -745,7 +682,7 @@ What this project is judged against, as declared in its own `callidescope.config
                  ↳ Copies the shared base columns every soft-deletable entity exposes.
 ```
 
-**29. `TextsNavigationResolver.nextText`** — depth ≥ 8 · decorated-method
+**26. `TextsNavigationResolver.nextText`** — depth ≥ 8 · decorated-method
 
 ```text
 🚀 TextsNavigationResolver.nextText(text: TextType): Promise<null | TextType> [projects/lexico/lexico-api/src/modules/literature/modules/texts/modules/texts-navigation/texts-navigation.resolver.ts:34]
@@ -763,7 +700,7 @@ What this project is judged against, as declared in its own `callidescope.config
                  ↳ Copies the shared base columns every soft-deletable entity exposes.
 ```
 
-**30. `TextsNavigationResolver.previousText`** — depth ≥ 8 · decorated-method
+**27. `TextsNavigationResolver.previousText`** — depth ≥ 8 · decorated-method
 
 ```text
 🚀 TextsNavigationResolver.previousText(text: TextType): Promise<null | TextType> [projects/lexico/lexico-api/src/modules/literature/modules/texts/modules/texts-navigation/texts-navigation.resolver.ts:43]
@@ -781,7 +718,7 @@ What this project is judged against, as declared in its own `callidescope.config
                  ↳ Copies the shared base columns every soft-deletable entity exposes.
 ```
 
-**31. `TextsResolver.searchTexts`** — depth ≥ 8 · decorated-method
+**28. `TextsResolver.searchTexts`** — depth ≥ 8 · decorated-method
 
 ```text
 🚀 TextsResolver.searchTexts(arguments_: SearchTextsArguments): Promise<Connection<TextType>> [projects/lexico/lexico-api/src/modules/literature/modules/texts/texts.resolver.ts:112]
@@ -802,7 +739,7 @@ What this project is judged against, as declared in its own `callidescope.config
                  ↳ Decodes an opaque Base64 cursor string into structured data.
 ```
 
-**32. `AuthorsResolver.resolveAuthorTexts`** — depth ≥ 7 · decorated-method
+**29. `AuthorsResolver.resolveAuthorTexts`** — depth ≥ 7 · decorated-method
 
 ```text
 🚀 AuthorsResolver.resolveAuthorTexts(…): Promise<Connection<TextType>> [projects/lexico/lexico-api/src/modules/literature/modules/authors/authors.resolver.ts:88]
@@ -818,7 +755,7 @@ What this project is judged against, as declared in its own `callidescope.config
                ↳ Copies the shared base columns every soft-deletable entity exposes.
 ```
 
-**33. `TextsResolver.childTexts`** — depth ≥ 7 · decorated-method
+**30. `TextsResolver.childTexts`** — depth ≥ 7 · decorated-method
 
 ```text
 🚀 TextsResolver.childTexts(text: TextType, arguments_: PaginationArguments): Promise<Connection<TextType>> [projects/lexico/lexico-api/src/modules/literature/modules/texts/texts.resolver.ts:56]
@@ -834,7 +771,7 @@ What this project is judged against, as declared in its own `callidescope.config
                ↳ Copies the shared base columns every soft-deletable entity exposes.
 ```
 
-**34. `TextsResolver.parentText`** — depth ≥ 7 · decorated-method
+**31. `TextsResolver.parentText`** — depth ≥ 7 · decorated-method
 
 ```text
 🚀 TextsResolver.parentText(text: TextType): Promise<null | TextType> [projects/lexico/lexico-api/src/modules/literature/modules/texts/texts.resolver.ts:91]
@@ -850,7 +787,7 @@ What this project is judged against, as declared in its own `callidescope.config
                ↳ Copies the shared base columns every soft-deletable entity exposes.
 ```
 
-**35. `TextsResolver.texts`** — depth ≥ 7 · decorated-method
+**32. `TextsResolver.texts`** — depth ≥ 7 · decorated-method
 
 ```text
 🚀 TextsResolver.texts(arguments_: TextsArguments): Promise<Connection<TextType>> [projects/lexico/lexico-api/src/modules/literature/modules/texts/texts.resolver.ts:148]
@@ -866,7 +803,7 @@ What this project is judged against, as declared in its own `callidescope.config
                ↳ Copies the shared base columns every soft-deletable entity exposes.
 ```
 
-**36. `AuthorsResolver.authors`** — depth ≥ 6 · decorated-method
+**33. `AuthorsResolver.authors`** — depth ≥ 6 · decorated-method
 
 ```text
 🚀 AuthorsResolver.authors(arguments_: PaginationArguments): Promise<Connection<AuthorType>> [projects/lexico/lexico-api/src/modules/literature/modules/authors/authors.resolver.ts:74]
@@ -883,7 +820,7 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ Decodes an opaque Base64 cursor string into structured data.
 ```
 
-**37. `LexemeWordFormResolver.wordForms`** — depth ≥ 6 · decorated-method
+**34. `LexemeWordFormResolver.wordForms`** — depth ≥ 6 · decorated-method
 
 ```text
 🚀 LexemeWordFormResolver.wordForms(lexeme: LexemeType): Promise<Connection<LexemeWordFormType>> [projects/lexico/lexico-api/src/modules/words/modules/lexeme-word-forms/lexeme-word-form.resolver.ts:45]
@@ -899,7 +836,7 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ Maps the gerund, supine, and adverb forms, the last of the kinds.
 ```
 
-**38. `TextsResolver.text`** — depth ≥ 6 · decorated-method
+**35. `TextsResolver.text`** — depth ≥ 6 · decorated-method
 
 ```text
 🚀 TextsResolver.text(arguments_: TextArguments): Promise<null | TextType> [projects/lexico/lexico-api/src/modules/literature/modules/texts/texts.resolver.ts:129]
@@ -914,7 +851,7 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ Copies the shared base columns every soft-deletable entity exposes.
 ```
 
-**39. `WordCandidatesResolver.wordCandidates`** — depth 6 · decorated-method
+**36. `WordCandidatesResolver.wordCandidates`** — depth 6 · decorated-method
 
 ```text
 🚀 WordCandidatesResolver.wordCandidates(arguments_: WordCandidatesArguments): Promise<WordCandidateType[]> [projects/lexico/lexico-api/src/modules/literature/modules/tokens/modules/word-candidates/word-candidates.resolver.ts:25]
@@ -930,31 +867,31 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ Describes the non-finite verb forms, gerunds, supines, and adverbs.
 ```
 
-**40. `LibraryMapService.read`** — depth 5 · orphan-root
+**37. `LibraryMapService.read`** — depth 5 · orphan-root
 
 ```text
-🚀 LibraryMapService.read(slug: string): QuerySqlStorage | undefined [projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-requests/modules/library-map/library-map.service.ts:48]
-  └─> LibraryMapService.storageOf(…): QuerySqlStorage | undefined [projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-requests/modules/library-map/library-map.service.ts:125]
+🚀 LibraryMapService.read(slug: string): QuerySqlStorage | undefined [projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-map/library-map.service.ts:48]
+  └─> LibraryMapService.storageOf(…): QuerySqlStorage | undefined [projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-map/library-map.service.ts:125]
      ↳ How an attribute is stored, undefined for an unknown one.
-    └─> LibraryMapService.categoryOf(…): QuerySqlStorage [projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-requests/modules/library-map/library-map.service.ts:59]
+    └─> LibraryMapService.categoryOf(…): QuerySqlStorage [projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-map/library-map.service.ts:59]
        ↳ Values by their slugs, headed in order: a key holds what sorts it too.
-      └─> LibraryMapService.customOf(…)(…): { or: ({ condition: { field: string; operator: QuerySqlOperator; values: string[]; }; not?: never; } | { condition?: never; not: { condition: { readonly field: string; readonly operator: "any"; readonly values: readonly []; }; }; })[]; condition?: never; } | { ...; } [projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-requests/modules/library-map/library-map.service.ts:66]
-        └─> LibraryMapService.filter(…)(value: string): boolean [projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-requests/modules/library-map/library-map.service.ts:67]
+      └─> LibraryMapService.customOf(…)(…): { or: ({ condition: { field: string; operator: QuerySqlOperator; values: string[]; }; not?: never; } | { condition?: never; not: { condition: { readonly field: string; readonly operator: "any"; readonly values: readonly []; }; }; })[]; condition?: never; } | { ...; } [projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-map/library-map.service.ts:66]
+        └─> LibraryMapService.filter(…)(value: string): boolean [projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-map/library-map.service.ts:67]
 ```
 
-**41. `LibraryMapService.read`** — depth 5 · orphan-root
+**38. `LibraryMapService.read`** — depth 5 · orphan-root
 
 ```text
-🚀 LibraryMapService.read(slug: string): QuerySqlStorage | undefined [projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-requests/modules/library-map/library-map.service.ts:105]
-  └─> LibraryMapService.storageOf(…): QuerySqlStorage | undefined [projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-requests/modules/library-map/library-map.service.ts:125]
+🚀 LibraryMapService.read(slug: string): QuerySqlStorage | undefined [projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-map/library-map.service.ts:105]
+  └─> LibraryMapService.storageOf(…): QuerySqlStorage | undefined [projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-map/library-map.service.ts:125]
      ↳ How an attribute is stored, undefined for an unknown one.
-    └─> LibraryMapService.categoryOf(…): QuerySqlStorage [projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-requests/modules/library-map/library-map.service.ts:59]
+    └─> LibraryMapService.categoryOf(…): QuerySqlStorage [projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-map/library-map.service.ts:59]
        ↳ Values by their slugs, headed in order: a key holds what sorts it too.
-      └─> LibraryMapService.customOf(…)(…): { or: ({ condition: { field: string; operator: QuerySqlOperator; values: string[]; }; not?: never; } | { condition?: never; not: { condition: { readonly field: string; readonly operator: "any"; readonly values: readonly []; }; }; })[]; condition?: never; } | { ...; } [projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-requests/modules/library-map/library-map.service.ts:66]
-        └─> LibraryMapService.filter(…)(value: string): boolean [projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-requests/modules/library-map/library-map.service.ts:67]
+      └─> LibraryMapService.customOf(…)(…): { or: ({ condition: { field: string; operator: QuerySqlOperator; values: string[]; }; not?: never; } | { condition?: never; not: { condition: { readonly field: string; readonly operator: "any"; readonly values: readonly []; }; }; })[]; condition?: never; } | { ...; } [projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-map/library-map.service.ts:66]
+        └─> LibraryMapService.filter(…)(value: string): boolean [projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-map/library-map.service.ts:67]
 ```
 
-**42. `AttributesResolver.attributes`** — depth 4 · decorated-method
+**39. `AttributesResolver.attributes`** — depth 4 · decorated-method
 
 ```text
 🚀 AttributesResolver.attributes(): GraphQLData<DictionaryAttributesEntity> [projects/lexico/lexico-api/src/modules/dictionary/modules/attributes/attributes.resolver.ts:24]
@@ -966,19 +903,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> AttributesService.every(…)(name: string): boolean [projects/lexico/lexico-api/src/modules/dictionary/modules/attributes/attributes.service.ts:41]
 ```
 
-**43. `LibraryResolver.libraryFacets`** — depth 4 · decorated-method
-
-```text
-🚀 LibraryResolver.libraryFacets(): Promise<LibraryFacetsType> [projects/lexico/lexico-api/src/modules/literature/modules/library/library.resolver.ts:65]
-   ↳ The distinct provinces, inscription types, and materials in the data.
-  └─> LibraryService.listLibraryFacets(): Promise<LibraryFacetsRecord> [projects/lexico/lexico-api/src/modules/literature/modules/library/library.service.ts:367]
-     ↳ The values present in the data for the province, type, and material filters.
-    └─> LibraryService.facetValues(…): Promise<LibraryFacetValueRecord[]> [projects/lexico/lexico-api/src/modules/literature/modules/library/library.service.ts:179]
-       ↳ The distinct non-null values of one indexed Text column with their counts, sorted by value.
-      └─> LibraryService.map(…)(row: { count: string; value: string; }): { count: number; value: string; } [projects/lexico/lexico-api/src/modules/literature/modules/library/library.service.ts:190]
-```
-
-**44. `DictionaryMapService.read`** — depth 4 · orphan-root
+**40. `DictionaryMapService.read`** — depth 4 · orphan-root
 
 ```text
 🚀 DictionaryMapService.read(slug: string): QuerySqlStorage | undefined [projects/lexico/lexico-api/src/modules/dictionary/modules/dictionary-filtering/modules/dictionary-map/dictionary-map.service.ts:126]
@@ -989,7 +914,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> DictionaryMapService.map(…)(type: string): string [projects/lexico/lexico-api/src/modules/dictionary/modules/dictionary-filtering/modules/dictionary-map/dictionary-map.service.ts:88]
 ```
 
-**45. `DictionaryLemmasService.anonymous`** — depth 4 · orphan-root
+**41. `DictionaryLemmasService.anonymous`** — depth 4 · orphan-root
 
 ```text
 🚀 DictionaryLemmasService.anonymous(…): { etymology?: null | string; forms?: { edges: { cursor: string; node: { id: string; }; }[]; pageInfo: { endCursor?: string | undefined | undefined; hasNextPage: boolean; hasPreviousPage: boolean; startCursor?: string | undefined | undefined; }; totalCount: number; } | null; ... 8 more ...; match: { ...; } | null; }[] [projects/lexico/lexico-api/src/modules/dictionary/modules/dictionary-lemmas/dictionary-lemmas.service.ts:133]
@@ -1000,7 +925,7 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ Names the Latin tier a lexeme's best score came from, reading a score no tier gives as the lowest tier, fuzzy matching.
 ```
 
-**46. `AuthorsResolver.author`** — depth 3 · decorated-method
+**42. `AuthorsResolver.author`** — depth 3 · decorated-method
 
 ```text
 🚀 AuthorsResolver.author(arguments_: AuthorArguments): Promise<AuthorType | null> [projects/lexico/lexico-api/src/modules/literature/modules/authors/authors.resolver.ts:53]
@@ -1011,7 +936,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Finds an author by id or slug.
 ```
 
-**47. `flatMap(…)`** — depth 3 · orphan-root
+**43. `flatMap(…)`** — depth 3 · orphan-root
 
 ```text
 🚀 flatMap(…)(…): { name: string; note: string; operators: ConditionOperator[]; slug: string; count?: null | number | undefined | undefined; defaultFilter?: { operator: ConditionOperator; values: string[]; } | null | undefined; ... 20 more ...; searchOperator?: ConditionOperator | ... 1 more ... | undefined; }[] [projects/lexico/lexico-api/src/modules/dictionary/modules/attributes/attributes.constants.ts:357]
@@ -1020,7 +945,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ A row, allowing what its uses say.
 ```
 
-**48. `LiteratureRelationsPagingService.cacheKeyFn`** — depth 3 · orphan-root
+**44. `LiteratureRelationsPagingService.cacheKeyFn`** — depth 3 · orphan-root
 
 ```text
 🚀 LiteratureRelationsPagingService.cacheKeyFn(request: ConnectionRequest): string [projects/lexico/lexico-api/src/modules/literature/modules/literature-relations/modules/literature-relations-paging/literature-relations-paging.service.ts:336]
@@ -1030,7 +955,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Keys one page's arguments, so requests asking the same page share a batch.
 ```
 
-**49. `LiteratureRelationsLoader.anonymous`** — depth 3 · orphan-root
+**45. `LiteratureRelationsLoader.anonymous`** — depth 3 · orphan-root
 
 ```text
 🚀 LiteratureRelationsLoader.anonymous(textIds: readonly string[]): Promise<Text[][]> [projects/lexico/lexico-api/src/modules/literature/modules/literature-relations/literature-relations.loader.ts:58]
@@ -1039,7 +964,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> LiteratureRelationsService.map(…)(link: AncestorLink): string [projects/lexico/lexico-api/src/modules/literature/modules/literature-relations/literature-relations.service.ts:107]
 ```
 
-**50. `LiteratureRelationsLoader.anonymous`** — depth 3 · orphan-root
+**46. `LiteratureRelationsLoader.anonymous`** — depth 3 · orphan-root
 
 ```text
 🚀 LiteratureRelationsLoader.anonymous(textIds: readonly string[]): Promise<(Text | null)[]> [projects/lexico/lexico-api/src/modules/literature/modules/literature-relations/literature-relations.loader.ts:82]
@@ -1048,7 +973,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> LiteratureRelationsService.map(…)(text: Text): [string, Text | null] [projects/lexico/lexico-api/src/modules/literature/modules/literature-relations/literature-relations.service.ts:139]
 ```
 
-**51. `LiteratureRelationsLoader.anonymous`** — depth 3 · orphan-root
+**47. `LiteratureRelationsLoader.anonymous`** — depth 3 · orphan-root
 
 ```text
 🚀 LiteratureRelationsLoader.anonymous(textIds: readonly string[]): Promise<TextSiblings[]> [projects/lexico/lexico-api/src/modules/literature/modules/literature-relations/literature-relations.loader.ts:92]
@@ -1057,16 +982,16 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> LiteratureRelationsService.flatMap(…)(this: undefined, neighbor: SiblingNeighbors): (string | null)[] [projects/lexico/lexico-api/src/modules/literature/modules/literature-relations/literature-relations.service.ts:165]
 ```
 
-**52. `eraOf`** — depth 3 · orphan-root
+**48. `eraOf`** — depth 3 · orphan-root
 
 ```text
-🚀 eraOf(era: string): LibraryColumn [projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-requests/modules/library-map/library-map.constants.ts:18]
+🚀 eraOf(era: string): LibraryColumn [projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-map/library-map.constants.ts:18]
    ↳ The stored era as its slug, in the order of the eras.
-  └─> caseOf(values: readonly string[]): string [projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-requests/modules/library-map/library-map.constants.ts:19]
-    └─> map(…)({ name }: LibraryValueRow, index: number): string [projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-requests/modules/library-map/library-map.constants.ts:21]
+  └─> caseOf(values: readonly string[]): string [projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-map/library-map.constants.ts:19]
+    └─> map(…)({ name }: LibraryValueRow, index: number): string [projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-map/library-map.constants.ts:21]
 ```
 
-**53. `WordLinkLoader.anonymous`** — depth 3 · orphan-root
+**49. `WordLinkLoader.anonymous`** — depth 3 · orphan-root
 
 ```text
 🚀 WordLinkLoader.anonymous(wordFormIds: readonly string[]): Promise<(Error | Word)[]> [projects/lexico/lexico-api/src/modules/words/modules/word-lexemes/word-link.loader.ts:32]
@@ -1075,7 +1000,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> WordLinkLoader.map(…)(link: { readonly id: string; readonly word: Word; }): [string, Word] [projects/lexico/lexico-api/src/modules/words/modules/word-lexemes/word-link.loader.ts:56]
 ```
 
-**54. `WordLinkLoader.anonymous`** — depth 3 · orphan-root
+**50. `WordLinkLoader.anonymous`** — depth 3 · orphan-root
 
 ```text
 🚀 WordLinkLoader.anonymous(wordLexemeIds: readonly string[]): Promise<(Error | Word)[]> [projects/lexico/lexico-api/src/modules/words/modules/word-lexemes/word-link.loader.ts:40]
@@ -1084,7 +1009,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> WordLinkLoader.map(…)(link: { readonly id: string; readonly word: Word; }): [string, Word] [projects/lexico/lexico-api/src/modules/words/modules/word-lexemes/word-link.loader.ts:56]
 ```
 
-**55. `bootstrap`** — depth 3 · orphan-root
+**51. `bootstrap`** — depth 3 · orphan-root
 
 ```text
 🚀 bootstrap(): Promise<void> [projects/lexico/lexico-api/src/lexico-api.ts:11]
@@ -1095,7 +1020,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ CORS options for the allowed origins: `*` allows all, an empty list none. `maxAge` is a preflight's lifetime in seconds.
 ```
 
-**56. `HealthResolver.health`** — depth 2 · decorated-method
+**52. `HealthResolver.health`** — depth 2 · decorated-method
 
 ```text
 🚀 HealthResolver.health(): boolean [projects/lexico/lexico-api/src/modules/health/health.resolver.ts:22]
@@ -1104,7 +1029,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Returns true if the service is operational.
 ```
 
-**57. `map(…)`** — depth 2 · orphan-root
+**53. `map(…)`** — depth 2 · orphan-root
 
 ```text
 🚀 map(…)(…): { name: string; note: string; operators: ConditionOperator[]; slug: string; count?: null | number | undefined | undefined; defaultFilter?: { operator: ConditionOperator; values: string[]; } | null | undefined; ... 20 more ...; searchOperator?: ConditionOperator | ... 1 more ... | undefined; } [projects/lexico/lexico-api/src/modules/dictionary/modules/attributes/attributes.constants.ts:336]
@@ -1112,21 +1037,21 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ A row, allowing what its uses say.
 ```
 
-**58. `map(…)`** — depth 2 · orphan-root
+**54. `map(…)`** — depth 2 · orphan-root
 
 ```text
 🚀 map(…)(…): { name: string; note: string; operators: ConditionOperator[]; slug: string; count?: null | number | undefined | undefined; defaultFilter?: { operator: ConditionOperator; values: string[]; } | null | undefined; ... 20 more ...; searchOperator?: ConditionOperator | ... 1 more ... | undefined; } [projects/lexico/lexico-api/src/modules/dictionary/modules/attributes/attributes.constants.ts:337]
   └─> filter(…)(candidate: DictionaryAttributeDefinition): boolean [projects/lexico/lexico-api/src/modules/dictionary/modules/attributes/attributes.constants.ts:340]
 ```
 
-**59. `DictionaryMapService.columnOf`** — depth 2 · orphan-root
+**55. `DictionaryMapService.columnOf`** — depth 2 · orphan-root
 
 ```text
 🚀 DictionaryMapService.columnOf(value: string): string [projects/lexico/lexico-api/src/modules/dictionary/modules/dictionary-filtering/modules/dictionary-map/dictionary-map.service.ts:46]
   └─> DictionaryMapService.find(…)(candidate: DictionaryOptionDefinition<string>): boolean [projects/lexico/lexico-api/src/modules/dictionary/modules/dictionary-filtering/modules/dictionary-map/dictionary-map.service.ts:47]
 ```
 
-**60. `DictionaryMapService.filter`** — depth 2 · orphan-root
+**56. `DictionaryMapService.filter`** — depth 2 · orphan-root
 
 ```text
 🚀 DictionaryMapService.filter(condition: QuerySqlCondition): Promise<string> [projects/lexico/lexico-api/src/modules/dictionary/modules/dictionary-filtering/modules/dictionary-map/dictionary-map.service.ts:111]
@@ -1134,7 +1059,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ A text condition's lemmas: a semi-join is faster when no score is read.
 ```
 
-**61. `DictionaryTiersService.condition`** — depth ≥ 2 · orphan-root
+**57. `DictionaryTiersService.condition`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 DictionaryTiersService.condition(column: string): string [projects/lexico/lexico-api/src/modules/dictionary/modules/dictionary-filtering/modules/dictionary-text/modules/dictionary-tiers/dictionary-tiers.service.ts:165]
@@ -1142,14 +1067,14 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Text with `like`'s wildcards made plain.
 ```
 
-**62. `DictionaryTiersService.condition`** — depth 2 · orphan-root
+**58. `DictionaryTiersService.condition`** — depth 2 · orphan-root
 
 ```text
 🚀 DictionaryTiersService.condition(column: string): string [projects/lexico/lexico-api/src/modules/dictionary/modules/dictionary-filtering/modules/dictionary-text/modules/dictionary-tiers/dictionary-tiers.service.ts:187]
   └─> DictionaryTiersService.within(column: string): string [projects/lexico/lexico-api/src/modules/dictionary/modules/dictionary-filtering/modules/dictionary-text/modules/dictionary-tiers/dictionary-tiers.service.ts:182]
 ```
 
-**63. `DictionaryTiersService.condition`** — depth ≥ 2 · orphan-root
+**59. `DictionaryTiersService.condition`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 DictionaryTiersService.condition(): string [projects/lexico/lexico-api/src/modules/dictionary/modules/dictionary-filtering/modules/dictionary-text/modules/dictionary-tiers/dictionary-tiers.service.ts:199]
@@ -1157,7 +1082,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Whether a translation holds the stems of a bound text's words.
 ```
 
-**64. `DictionaryTiersService.condition`** — depth ≥ 2 · orphan-root
+**60. `DictionaryTiersService.condition`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 DictionaryTiersService.condition(): string [projects/lexico/lexico-api/src/modules/dictionary/modules/dictionary-filtering/modules/dictionary-text/modules/dictionary-tiers/dictionary-tiers.service.ts:216]
@@ -1165,7 +1090,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Text with `like`'s wildcards made plain.
 ```
 
-**65. `LiteratureRelationsService.load`** — depth 2 · orphan-root
+**61. `LiteratureRelationsService.load`** — depth 2 · orphan-root
 
 ```text
 🚀 LiteratureRelationsService.load(): SelectQueryBuilder<Text> [projects/lexico/lexico-api/src/modules/literature/modules/literature-relations/literature-relations.service.ts:61]
@@ -1173,23 +1098,23 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Selects texts with their author and parent's author joined in, avoiding per-row lookups.
 ```
 
-**66. `LibraryMapService.entityOf`** — depth 2 · orphan-root
+**62. `LibraryMapService.entityOf`** — depth 2 · orphan-root
 
 ```text
-🚀 LibraryMapService.entityOf(attribute: string): QuerySqlEntity | undefined [projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-requests/modules/library-map/library-map.service.ts:46]
-  └─> LibraryMapService.entityOf(attribute: string): QuerySqlEntity | undefined [projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-requests/modules/library-map/library-map.service.ts:98]
+🚀 LibraryMapService.entityOf(attribute: string): QuerySqlEntity | undefined [projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-map/library-map.service.ts:46]
+  └─> LibraryMapService.entityOf(attribute: string): QuerySqlEntity | undefined [projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-map/library-map.service.ts:98]
      ↳ The authors or the works, for the attribute they head.
 ```
 
-**67. `LibraryMapService.termsOf`** — depth 2 · orphan-root
+**63. `LibraryMapService.termsOf`** — depth 2 · orphan-root
 
 ```text
-🚀 LibraryMapService.termsOf(slug: string): readonly string[] [projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-requests/modules/library-map/library-map.service.ts:106]
-  └─> LibraryMapService.shownOf(slug: string, columns: ReadonlyMap<string, LibraryColumn>): readonly string[] [projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-requests/modules/library-map/library-map.service.ts:112]
+🚀 LibraryMapService.termsOf(slug: string): readonly string[] [projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-map/library-map.service.ts:106]
+  └─> LibraryMapService.shownOf(slug: string, columns: ReadonlyMap<string, LibraryColumn>): readonly string[] [projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-map/library-map.service.ts:112]
      ↳ What an attribute shows, written as filters write it.
 ```
 
-**68. `LexemeWordFormLoader.anonymous`** — depth 2 · orphan-root
+**64. `LexemeWordFormLoader.anonymous`** — depth 2 · orphan-root
 
 ```text
 🚀 LexemeWordFormLoader.anonymous(lexemeIds: readonly string[]): Promise<WordForm[][]> [projects/lexico/lexico-api/src/modules/words/modules/lexeme-word-forms/lexeme-word-form.loader.ts:28]
@@ -1208,13 +1133,11 @@ What this project is judged against, as declared in its own `callidescope.config
 | `LexemesService.toLexemeRelations` | 8 | `LexemesService.mapRelationConnection(…)`, `GraphqlServerService.mapRelationConnection`, `LexemesService.mapNullableRelation(…)`, `GraphqlServerService.mapNullableRelation`, `LexemesService.mapRelationConnection(…)`, `LexemesService.mapNullableRelationConnection(…)`, `GraphqlServerService.mapNullableRelationConnection`, `LexemesService.mapNullableRelationConnection(…)` | `projects/lexico/lexico-api/src/modules/lexemes/lexemes.service.ts:41` |
 
 <details>
-<summary>397 more callables</summary>
+<summary>344 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
 | `DictionaryLemmasService.pagesOf` | 8 | `DictionaryLemmasService.map(…)`, `QueryPathsService.firstOf`, `DictionaryRequestsService.selectionOf`, `DictionaryRankingService.rank`, `DictionaryLemmasService.map(…)`, `DictionaryLemmasService.rankedLemmasOf`, `DictionaryLemmasService.map(…)`, `QueryPathsService.rowsOf` | `projects/lexico/lexico-api/src/modules/dictionary/modules/dictionary-lemmas/dictionary-lemmas.service.ts:88` |
-| `LibraryService.authorScope` | 8 | `authorFilterClause`, `orClauses`, `matchAuthorClause`, `LibraryService.existsText`, `matchTextClause`, `hasTextFilters`, `textScopeClause`, `andClauses` | `projects/lexico/lexico-api/src/modules/literature/modules/library/library.service.ts:106` |
-| `LibraryService.listLibraryPage` | 8 | `LibraryQueryService.searchPatternsOf`, `LibraryService.authorScope`, `LibraryService.authorQuery`, `LibraryService.orderedAuthors`, `LibraryService.map(…)`, `LibraryService.countWorks`, `LibraryService.loadWorks`, `LibraryService.map(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/library.service.ts:377` |
 | `LibraryFacetsService.pagesOf` | 8 | `LibraryRequestsService.read`, `QueryPathsService.firstOf`, `LibraryFacetsService.metricsOf`, `LibraryFacetsService.map(…)`, `LibraryFacetsService.fixedBy`, `LibraryFacetsService.rowsOf`, `LibraryFacetsService.map(…)`, `QueryPathsService.rowsOf` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-facets/library-facets.service.ts:148` |
 | `QueriesService.sortsOf` | 7 | `QueriesService.filter(…)`, `QueriesService.flatMap(…)`, `QueriesService.some(…)`, `QueryErrorsService.refusalOf`, `QueryErrorsService.notFound`, `QueriesService.filter(…)`, `QueryErrorsService.badInput` | `projects/lexico/lexico-api/src/modules/queries/queries.service.ts:162` |
 | `QueriesService.read` | 7 | `QueriesService.parse`, `QueriesService.asFacets`, `QueryErrorsService.notFound`, `QueriesService.facetsOf`, `QueriesService.pathOf`, `QueriesService.sortsOf`, `QueryRootsService.expandRootFilters` | `projects/lexico/lexico-api/src/modules/queries/queries.service.ts:209` |
@@ -1224,7 +1147,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `QueryFiltersService.readCondition` | 6 | `QueryFiltersService.find(…)`, `QueryErrorsService.notFound`, `QueryErrorsService.badInput`, `QueryFiltersService.filter(…)`, `QueryFiltersService.checkValues`, `QueryFiltersService.checkNumbers` | `projects/lexico/lexico-api/src/modules/queries/modules/query-filters/query-filters.service.ts:43` |
 | `QueryFiltersService.checkValues` | 6 | `QueryFiltersService.filter(…)`, `QueryFiltersService.some(…)`, `QueryErrorsService.badInput`, `QueryFiltersService.some(…)`, `QueryErrorsService.refusalOf`, `QueryErrorsService.notFound` | `projects/lexico/lexico-api/src/modules/queries/modules/query-filters/query-filters.service.ts:113` |
 | `DictionaryTextService.relationsOf` | 6 | `DictionaryTextService.writer`, `DictionaryTextService.map(…)`, `DictionaryTextService.map(…)`, `DictionaryTextService.queryText`, `DictionaryTextService.map(…)`, `DictionaryTextService.map(…)` | `projects/lexico/lexico-api/src/modules/dictionary/modules/dictionary-filtering/modules/dictionary-text/dictionary-text.service.ts:337` |
-| `LibraryRequestsService.read` | 6 | `LibraryRequestsService.map(…)`, `QueryPathsService.firstOf`, `QueriesService.selectionOf`, `QueryFiltersService.read`, `QuerySqlFilteringService.compileFilter`, `LibraryRequestsService.map(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-requests/library-requests.service.ts:57` |
+| `LibraryRequestsService.read` | 6 | `LibraryRequestsService.map(…)`, `QueryPathsService.firstOf`, `QueriesService.selectionOf`, `QueryFiltersService.read`, `QuerySqlFilteringService.compileFilter`, `LibraryRequestsService.map(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-requests/library-requests.service.ts:56` |
 | `DictionaryFilteringService.prepare` | 5 | `DictionaryFilteringService.readTree`, `DictionaryFilteringService.relationsOf`, `DictionaryFilteringService.mapOf(…)`, `DictionaryMapService.mapOf`, `DictionaryFilteringService.scoresOf` | `projects/lexico/lexico-api/src/modules/dictionary/modules/dictionary-filtering/dictionary-filtering.service.ts:192` |
 | `DictionaryFacetsService.rowsOf` | 5 | `DictionaryFilteringService.prepare`, `DictionaryFacetsService.map(…)`, `QuerySqlGroupingService.compileFacet`, `DictionaryFacetsService.filter(…)`, `AnalyticalIngestService.query` | `projects/lexico/lexico-api/src/modules/dictionary/modules/dictionary-facets/dictionary-facets.service.ts:99` |
 | `DictionaryRankingService.rank` | 5 | `DictionaryFilteringService.prepare`, `DictionaryRankingService.map(…)`, `QuerySqlPaginationService.compilePage`, `DictionaryRankingService.sortingOf`, `AnalyticalIngestService.query` | `projects/lexico/lexico-api/src/modules/dictionary/modules/dictionary-lemmas/modules/dictionary-ranking/dictionary-ranking.service.ts:46` |
@@ -1232,10 +1155,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `LiteratureResolver.searchLiterature` | 5 | `LiteratureService.searchLiterature`, `LiteratureResolver.mapConnection(…)`, `GraphqlServerService.mapConnection`, `LiteratureResolver.mapConnection(…)`, `LiteratureResolver.mapConnection(…)` | `projects/lexico/lexico-api/src/modules/literature/literature.resolver.ts:32` |
 | `LiteratureRelationsPagingService.paginateQueryByParent` | 5 | `PaginationService.readCount`, `LiteratureRelationsPagingService.findCursorPositions`, `LiteratureRelationsPagingService.countPartitions`, `LiteratureRelationsPagingService.loadPartitionPages`, `LiteratureRelationsPagingService.assembleConnection` | `projects/lexico/lexico-api/src/modules/literature/modules/literature-relations/modules/literature-relations-paging/literature-relations-paging.service.ts:345` |
 | `LiteratureRelationsLoader.constructor` | 5 | `LiteratureRelationsLoader.createConnectionLoader(…)`, `LiteratureRelationsPagingService.createConnectionLoader`, `LiteratureRelationsLoader.createConnectionLoader(…)`, `LiteratureRelationsLoader.createConnectionLoader(…)`, `LiteratureRelationsLoader.createConnectionLoader(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/literature-relations/literature-relations.loader.ts:22` |
-| `textFilterClause` | 5 | `hasValues`, `sqlClause`, `overlapClauses`, `boundedClauses`, `andClauses` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-query/library.functions.ts:143` |
-| `textScopeClause` | 5 | `orClauses`, `matchAuthorClause`, `matchTextClause`, `andClauses`, `textFilterClause` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-query/library.functions.ts:194` |
-| `LibraryService.loadWorks` | 5 | `LibraryQueryService.searchPatternsOf`, `LibraryService.scopedTexts`, `textOrderSql`, `LibraryService.loadRecords`, `LibraryService.map(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/library.service.ts:240` |
-| `LibraryMapService.storageOf` | 5 | `LibraryMapService.categoryOf`, `LibraryMapService.yearsOf`, `LibraryMapService.customOf(…)`, `LibraryMapService.customOf`, `LibraryMapService.customOf(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-requests/modules/library-map/library-map.service.ts:125` |
+| `LibraryMapService.storageOf` | 5 | `LibraryMapService.categoryOf`, `LibraryMapService.yearsOf`, `LibraryMapService.customOf(…)`, `LibraryMapService.customOf`, `LibraryMapService.customOf(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-map/library-map.service.ts:125` |
 | `LibraryFacetsService.metricsOf` | 5 | `QueryErrorsService.badInput`, `LibraryFacetsService.map(…)`, `LibraryFacetsService.find(…)`, `QueryErrorsService.refusalOf`, `QueryErrorsService.notFound` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-facets/library-facets.service.ts:120` |
 | `LibraryAttributesService.build` | 4 | `AnalyticalIngestService.query`, `LibraryAttributesService.map(…)`, `LibraryAttributesService.attributeRows`, `LibraryAttributesService.valueRows` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-attributes/library-attributes.service.ts:80` |
 | `DictionaryTextService.encliticsOf` | 4 | `DictionaryTextService.flatMap(…)`, `DictionaryTextService.some(…)`, `DictionaryTextService.isScoring`, `DictionaryTextService.flatMap(…)` | `projects/lexico/lexico-api/src/modules/dictionary/modules/dictionary-filtering/modules/dictionary-text/dictionary-text.service.ts:88` |
@@ -1251,10 +1171,6 @@ What this project is judged against, as declared in its own `callidescope.config
 | `WordsService.toWordType` | 4 | `GraphqlServerService.toDeletableFields`, `WordsService.mapRelationConnection(…)`, `GraphqlServerService.mapRelationConnection`, `WordsService.mapRelationConnection(…)` | `projects/lexico/lexico-api/src/modules/words/words.service.ts:56` |
 | `LiteratureMappingService.toLineType` | 4 | `GraphqlServerService.toDeletableFields`, `LiteratureMappingService.mapRelation(…)`, `GraphqlServerService.mapRelation`, `LiteratureMappingService.mapRelation(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/literature-mapping/literature-mapping.service.ts:54` |
 | `LiteratureRelationsService.findSiblingTexts` | 4 | `LiteratureRelationsService.flatMap(…)`, `LiteratureRelationsService.filter(…)`, `LiteratureRelationsService.map(…)`, `LiteratureRelationsService.map(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/literature-relations/literature-relations.service.ts:143` |
-| `authorFilterClause` | 4 | `hasValues`, `sqlClause`, `overlapClauses`, `andClauses` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-query/library.functions.ts:35` |
-| `LibraryService.authorOrderKey` | 4 | `sqlClause`, `sortColumnSql`, `textScopeClause`, `firstTextAggregate` | `projects/lexico/lexico-api/src/modules/literature/modules/library/library.service.ts:75` |
-| `LibraryService.orderedAuthors` | 4 | `LibraryService.authorQuery`, `LibraryService.authorOrderKey`, `orderDirection`, `LibraryService.some(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/library.service.ts:283` |
-| `LibraryService.listLibraryChildren` | 4 | `LibraryQueryService.searchPatternsOf`, `LibraryService.base`, `LibraryService.loadRecords`, `LibraryService.map(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/library.service.ts:334` |
 | `LibrarySelectionService.map(…)` | 4 | `LibrarySelectionService.map(…)`, `LibrarySelectionService.namedTermsOf`, `LibrarySelectionService.every(…)`, `LibrarySelectionService.map(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-texts/modules/library-selection/library-selection.service.ts:64` |
 | `WordCandidatesService.findCandidatesForToken` | 4 | `WordCandidatesService.findWordFormsForToken`, `WordCandidatesService.findWordLexemesForToken`, `WordCandidatesService.toWordCandidates`, `WordCandidatesService.toHeadwordCandidates` | `projects/lexico/lexico-api/src/modules/literature/modules/tokens/modules/word-candidates/word-candidates.service.ts:94` |
 | `QueryFiltersService.readNode` | 3 | `QueryFiltersService.flatMap(…)`, `QueryFiltersService.readCondition`, `QueryErrorsService.badInput` | `projects/lexico/lexico-api/src/modules/queries/modules/query-filters/query-filters.service.ts:73` |
@@ -1281,20 +1197,12 @@ What this project is judged against, as declared in its own `callidescope.config
 | `LiteratureRelationsService.findAncestorTexts` | 3 | `LiteratureRelationsService.map(…)`, `LiteratureRelationsService.map(…)`, `LiteratureRelationsService.toSorted(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/literature-relations/literature-relations.service.ts:84` |
 | `AuthorsResolver.authors` | 3 | `AuthorsResolver.mapConnection(…)`, `GraphqlServerService.mapConnection`, `AuthorsService.listAuthorsConnection` | `projects/lexico/lexico-api/src/modules/literature/modules/authors/authors.resolver.ts:74` |
 | `AuthorsResolver.searchAuthors` | 3 | `AuthorsResolver.mapConnection(…)`, `GraphqlServerService.mapConnection`, `AuthorsService.searchAuthors` | `projects/lexico/lexico-api/src/modules/literature/modules/authors/authors.resolver.ts:107` |
-| `LibraryQueryService.toLibraryAuthorType` | 3 | `LiteratureMappingService.toAuthorType`, `LibraryQueryService.map(…)`, `LibraryQueryService.map(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-query/library-query.service.ts:75` |
-| `LibraryQueryService.parseLibraryArguments` | 3 | `LibraryQueryService.badInput`, `LibraryQueryService.normalizeSearch`, `LibraryQueryService.normalizeSorts` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-query/library-query.service.ts:145` |
-| `rootScopeClause` | 3 | `andClauses`, `sqlClause`, `orClauses` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-query/library.functions.ts:107` |
-| `LibraryMatchingService.matchesOf` | 3 | `LibraryMatchingService.searchesOf`, `LibraryMatchingService.map(…)`, `LibraryMatchingService.flatMap(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-texts/modules/library-matching/library-matching.service.ts:80` |
-| `LibraryService.loadRecords` | 3 | `LibraryService.countChildren`, `LibraryService.map(…)`, `LibraryMatchingService.matchRangesOf` | `projects/lexico/lexico-api/src/modules/literature/modules/library/library.service.ts:197` |
-| `LibraryService.scopedTexts` | 3 | `rootScopeClause`, `textScopeClause`, `LibraryService.existsChild` | `projects/lexico/lexico-api/src/modules/literature/modules/library/library.service.ts:315` |
-| `LibraryService.listLibraryWorks` | 3 | `LibraryQueryService.searchPatternsOf`, `LibraryService.countWorks`, `LibraryService.loadWorks` | `projects/lexico/lexico-api/src/modules/literature/modules/library/library.service.ts:426` |
-| `LibraryResolver.library` | 3 | `LibraryQueryService.toLibraryPageType`, `LibraryService.listLibraryPage`, `LibraryQueryService.parseLibraryArguments` | `projects/lexico/lexico-api/src/modules/literature/modules/library/library.resolver.ts:35` |
-| `LibraryResolver.libraryChildren` | 3 | `LibraryQueryService.toLibraryTextsPageType`, `LibraryService.listLibraryChildren`, `LibraryQueryService.parseLibraryChildrenArguments` | `projects/lexico/lexico-api/src/modules/literature/modules/library/library.resolver.ts:50` |
-| `LibraryResolver.libraryWorks` | 3 | `LibraryQueryService.toLibraryTextsPageType`, `LibraryService.listLibraryWorks`, `LibraryQueryService.parseLibraryArguments` | `projects/lexico/lexico-api/src/modules/literature/modules/library/library.resolver.ts:77` |
-| `eraOf` | 3 | `caseOf`, `map(…)`, `map(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-requests/modules/library-map/library-map.constants.ts:18` |
+| `eraOf` | 3 | `caseOf`, `map(…)`, `map(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-map/library-map.constants.ts:18` |
 | `LibraryFacetsService.headingsOf` | 3 | `LibraryFacetsService.map(…)`, `LibraryFacetsService.filter(…)`, `LibraryFacetsService.flatMap(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-facets/library-facets.service.ts:76` |
 | `LibraryFacetsService.rowsOf` | 3 | `LibraryFacetsService.map(…)`, `LibraryFacetsService.run(…)`, `LibraryRequestsService.run` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-facets/library-facets.service.ts:201` |
 | `LibraryFacetsService.run(…)` | 3 | `QuerySqlGroupingService.compileFacet`, `LibraryFacetsService.filter(…)`, `LibraryFacetsService.map(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-facets/library-facets.service.ts:218` |
+| `LibraryMatchingService.searchesOf` | 3 | `LibraryMatchingService.filter(…)`, `LibraryMatchingService.map(…)`, `LibraryMatchingService.flatMap(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-texts/modules/library-matching/library-matching.service.ts:64` |
+| `LibraryMatchingService.matchesOf` | 3 | `LibraryMatchingService.searchesOf`, `LibraryMatchingService.map(…)`, `LibraryMatchingService.flatMap(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-texts/modules/library-matching/library-matching.service.ts:79` |
 | `LibrarySelectionService.columnsOf` | 3 | `LibrarySelectionService.flatMap(…)`, `LibrarySelectionService.map(…)`, `LibrarySelectionService.filter(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-texts/modules/library-selection/library-selection.service.ts:42` |
 | `LibrarySelectionService.shownOf` | 3 | `LibrarySelectionService.map(…)`, `LibrarySelectionService.flatMap(…)`, `LibrarySelectionService.filter(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-texts/modules/library-selection/library-selection.service.ts:81` |
 | `LibraryTextsService.run(…)` | 3 | `QuerySqlPaginationService.compilePage`, `LibrarySelectionService.columnsOf`, `LibraryTextsService.filter(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-texts/library-texts.service.ts:67` |
@@ -1354,26 +1262,23 @@ What this project is judged against, as declared in its own `callidescope.config
 | `LiteratureRelationsLoader.anonymous` | 2 | `LiteratureRelationsService.findSiblingTexts`, `LiteratureRelationsLoader.map(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/literature-relations/literature-relations.loader.ts:92` |
 | `AuthorsResolver.author` | 2 | `AuthorsService.findAuthorByLookup`, `LiteratureMappingService.toAuthorType` | `projects/lexico/lexico-api/src/modules/literature/modules/authors/authors.resolver.ts:53` |
 | `AuthorsResolver.resolveAuthorTexts` | 2 | `AuthorsResolver.mapConnection(…)`, `GraphqlServerService.mapConnection` | `projects/lexico/lexico-api/src/modules/literature/modules/authors/authors.resolver.ts:88` |
-| `LibraryQueryService.toLibraryTextType` | 2 | `LibraryQueryService.map(…)`, `LiteratureMappingService.toTextType` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-query/library-query.service.ts:85` |
-| `LibraryQueryService.parseLibraryChildrenArguments` | 2 | `LibraryQueryService.badInput`, `LibraryQueryService.normalizeSearch` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-query/library-query.service.ts:165` |
-| `hasTextFilters` | 2 | `hasValues`, `hasRange` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-query/library.functions.ts:58` |
-| `matchTextClause` | 2 | `map(…)`, `sqlClause` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-query/library.functions.ts:79` |
-| `textOrderSql` | 2 | `map(…)`, `filter(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-query/library.functions.ts:183` |
-| `map(…)` | 2 | `sortColumnSql`, `orderDirection` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-query/library.functions.ts:187` |
-| `overlapClauses` | 2 | `hasRange`, `sqlClause` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-query/library.functions.ts:255` |
-| `LibraryMatchingService.searchesOf` | 2 | `LibraryMatchingService.map(…)`, `LibraryMatchingService.flatMap(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-texts/modules/library-matching/library-matching.service.ts:67` |
-| `LibraryMatchingService.flatMap(…)` | 2 | `LibraryMatchingService.joinRanges`, `LibraryMatchingService.flatMap(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-texts/modules/library-matching/library-matching.service.ts:106` |
-| `LibraryService.countWorks` | 2 | `LibraryService.scopedTexts`, `LibraryService.map(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/library.service.ts:140` |
-| `LibraryMapService.categoryOf` | 2 | `LibraryMapService.customOf(…)`, `LibraryMapService.customOf` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-requests/modules/library-map/library-map.service.ts:59` |
-| `LibraryMapService.customOf(…)` | 2 | `LibraryMapService.map(…)`, `LibraryMapService.map(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-requests/modules/library-map/library-map.service.ts:146` |
-| `LibraryMapService.yearsOf` | 2 | `LibraryMapService.customOf(…)`, `LibraryMapService.customOf` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-requests/modules/library-map/library-map.service.ts:158` |
-| `LibraryMapService.customOf(…)` | 2 | `QueryErrorsService.badInput`, `LibraryMapService.over` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-requests/modules/library-map/library-map.service.ts:166` |
-| `LibraryRequestsService.map(…)` | 2 | `QueriesService.read`, `LibraryRequestsService.map(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-requests/library-requests.service.ts:61` |
+| `LibraryMapService.categoryOf` | 2 | `LibraryMapService.customOf(…)`, `LibraryMapService.customOf` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-map/library-map.service.ts:59` |
+| `LibraryMapService.customOf(…)` | 2 | `LibraryMapService.map(…)`, `LibraryMapService.map(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-map/library-map.service.ts:146` |
+| `LibraryMapService.yearsOf` | 2 | `LibraryMapService.customOf(…)`, `LibraryMapService.customOf` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-map/library-map.service.ts:158` |
+| `LibraryMapService.customOf(…)` | 2 | `QueryErrorsService.badInput`, `LibraryMapService.over` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-map/library-map.service.ts:166` |
+| `LibraryRequestsService.map(…)` | 2 | `QueriesService.read`, `LibraryRequestsService.map(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-requests/library-requests.service.ts:60` |
 | `LibraryFacetsService.fixedBy` | 2 | `LibraryFacetsService.filter(…)`, `LibraryFacetsService.filter(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-facets/library-facets.service.ts:52` |
 | `LibraryFacetsService.filter(…)` | 2 | `LibraryFacetsService.some(…)`, `LibraryFacetsService.isFixed` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-facets/library-facets.service.ts:67` |
 | `LibraryFacetsService.flatMap(…)` | 2 | `LibraryFacetsService.map(…)`, `LibraryFacetsService.propertiesOf` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-facets/library-facets.service.ts:94` |
 | `LibraryFacetsService.facet` | 2 | `QueryPathsService.firstOf`, `LibraryFacetsService.pagesOf` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-facets/library-facets.service.ts:246` |
 | `LibraryFacetsService.facetByPath` | 2 | `LibraryFacetsService.pagesOf`, `QueryPathsService.queriesOf` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-facets/library-facets.service.ts:259` |
+| `LibraryMatchingService.flatMap(…)` | 2 | `LibraryMatchingService.joinRanges`, `LibraryMatchingService.flatMap(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-texts/modules/library-matching/library-matching.service.ts:105` |
+| `LibrarySelectionService.namedTermsOf` | 2 | `LibrarySelectionService.map(…)`, `LibraryMapService.termsOf` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-texts/modules/library-selection/library-selection.service.ts:33` |
+| `LibraryTextsService.rowsOf` | 2 | `LibraryTextsService.run(…)`, `LibraryRequestsService.run` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-texts/library-texts.service.ts:61` |
+| `LibraryTextsService.flatMap(…)` | 2 | `LibrarySelectionService.propertiesOf`, `LibraryMatchingService.matchesOf` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-texts/library-texts.service.ts:94` |
+| `LibraryTextsService.texts` | 2 | `QueryPathsService.firstOf`, `LibraryTextsService.pagesOf` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-texts/library-texts.service.ts:115` |
+| `LibraryTextsService.textsByPath` | 2 | `LibraryTextsService.pagesOf`, `QueryPathsService.queriesOf` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-texts/library-texts.service.ts:125` |
+| `LinesResolver.tokensForLine` | 2 | `LinesResolver.mapConnection(…)`, `GraphqlServerService.mapConnection` | `projects/lexico/lexico-api/src/modules/literature/modules/lines/lines.resolver.ts:92` |
 | `LexemeWordFormLoader.anonymous` | 2 | `LexemeWordFormsService.findWordFormsByLexemeIds`, `LexemeWordFormLoader.map(…)` | `projects/lexico/lexico-api/src/modules/words/modules/lexeme-word-forms/lexeme-word-form.loader.ts:28` |
 | `LexemeWordFormResolver.wordForms` | 2 | `LexemeWordFormResolver.mapRelationConnection(…)`, `GraphqlServerService.mapRelationConnection` | `projects/lexico/lexico-api/src/modules/words/modules/lexeme-word-forms/lexeme-word-form.resolver.ts:45` |
 | `WordLinkLoader.anonymous` | 2 | `WordLinkLoader.loadWords`, `WordFormsService.findWordFormsByIds` | `projects/lexico/lexico-api/src/modules/words/modules/word-lexemes/word-link.loader.ts:32` |
@@ -1381,12 +1286,6 @@ What this project is judged against, as declared in its own `callidescope.config
 | `WordLinkLoader.loadWords` | 2 | `WordLinkLoader.map(…)`, `WordLinkLoader.map(…)` | `projects/lexico/lexico-api/src/modules/words/modules/word-lexemes/word-link.loader.ts:52` |
 | `WordsResolver.word` | 2 | `WordsService.findByData`, `WordsService.toWordType` | `projects/lexico/lexico-api/src/modules/words/words.resolver.ts:27` |
 | `WordsResolver.words` | 2 | `WordsService.findByDataList`, `WordsResolver.map(…)` | `projects/lexico/lexico-api/src/modules/words/words.resolver.ts:42` |
-| `LibrarySelectionService.namedTermsOf` | 2 | `LibrarySelectionService.map(…)`, `LibraryMapService.termsOf` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-texts/modules/library-selection/library-selection.service.ts:33` |
-| `LibraryTextsService.rowsOf` | 2 | `LibraryTextsService.run(…)`, `LibraryRequestsService.run` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-texts/library-texts.service.ts:61` |
-| `LibraryTextsService.flatMap(…)` | 2 | `LibrarySelectionService.propertiesOf`, `LibraryMatchingService.matchesOf` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-texts/library-texts.service.ts:94` |
-| `LibraryTextsService.texts` | 2 | `QueryPathsService.firstOf`, `LibraryTextsService.pagesOf` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-texts/library-texts.service.ts:115` |
-| `LibraryTextsService.textsByPath` | 2 | `LibraryTextsService.pagesOf`, `QueryPathsService.queriesOf` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-texts/library-texts.service.ts:125` |
-| `LinesResolver.tokensForLine` | 2 | `LinesResolver.mapConnection(…)`, `GraphqlServerService.mapConnection` | `projects/lexico/lexico-api/src/modules/literature/modules/lines/lines.resolver.ts:92` |
 | `TextsNavigationService.findNextText` | 2 | `TextsNavigationService.mapNullableRelation(…)`, `GraphqlServerService.mapNullableRelation` | `projects/lexico/lexico-api/src/modules/literature/modules/texts/modules/texts-navigation/texts-navigation.service.ts:42` |
 | `TextsNavigationService.findPreviousText` | 2 | `TextsNavigationService.mapNullableRelation(…)`, `GraphqlServerService.mapNullableRelation` | `projects/lexico/lexico-api/src/modules/literature/modules/texts/modules/texts-navigation/texts-navigation.service.ts:53` |
 | `TextsResolver.childTexts` | 2 | `TextsResolver.mapConnection(…)`, `GraphqlServerService.mapConnection` | `projects/lexico/lexico-api/src/modules/literature/modules/texts/texts.resolver.ts:56` |
@@ -1521,46 +1420,15 @@ What this project is judged against, as declared in its own `callidescope.config
 | `AuthorsResolver.mapConnection(…)` | 1 | `LiteratureMappingService.toAuthorType` | `projects/lexico/lexico-api/src/modules/literature/modules/authors/authors.resolver.ts:80` |
 | `AuthorsResolver.mapConnection(…)` | 1 | `LiteratureMappingService.toTextType` | `projects/lexico/lexico-api/src/modules/literature/modules/authors/authors.resolver.ts:97` |
 | `AuthorsResolver.mapConnection(…)` | 1 | `LiteratureMappingService.toAuthorType` | `projects/lexico/lexico-api/src/modules/literature/modules/authors/authors.resolver.ts:113` |
-| `LibraryQueryService.badInput` | 1 | `LibraryQueryService.map(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-query/library-query.service.ts:61` |
-| `LibraryQueryService.map(…)` | 1 | `LibraryQueryService.toMatchType` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-query/library-query.service.ts:78` |
-| `LibraryQueryService.map(…)` | 1 | `LibraryQueryService.toLibraryTextType` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-query/library-query.service.ts:80` |
-| `LibraryQueryService.map(…)` | 1 | `LibraryQueryService.toMatchType` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-query/library-query.service.ts:88` |
-| `LibraryQueryService.escapeLikePattern` | 1 | `LibraryQueryService.replaceAll(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-query/library-query.service.ts:108` |
-| `LibraryQueryService.normalizeSorts` | 1 | `LibraryQueryService.map(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-query/library-query.service.ts:113` |
-| `LibraryQueryService.map(…)` | 1 | `LibraryQueryService.find(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-query/library-query.service.ts:120` |
-| `LibraryQueryService.searchPatternsOf` | 1 | `LibraryQueryService.escapeLikePattern` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-query/library-query.service.ts:184` |
-| `LibraryQueryService.toLibraryPageType` | 1 | `LibraryQueryService.map(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-query/library-query.service.ts:196` |
-| `LibraryQueryService.map(…)` | 1 | `LibraryQueryService.toLibraryAuthorType` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-query/library-query.service.ts:198` |
-| `LibraryQueryService.toLibraryTextsPageType` | 1 | `LibraryQueryService.map(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-query/library-query.service.ts:205` |
-| `LibraryQueryService.map(…)` | 1 | `LibraryQueryService.toLibraryTextType` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-query/library-query.service.ts:210` |
-| `andClauses` | 1 | `combine` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-query/library.functions.ts:25` |
-| `matchAuthorClause` | 1 | `sqlClause` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-query/library.functions.ts:71` |
-| `orClauses` | 1 | `combine` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-query/library.functions.ts:93` |
-| `sortColumnSql` | 1 | `map(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-query/library.functions.ts:119` |
-| `boundedClauses` | 1 | `sqlClause` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-query/library.functions.ts:210` |
-| `combine` | 1 | `map(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-query/library.functions.ts:230` |
-| `LibraryMatchingService.findMatchRanges` | 1 | `LibraryMatchingService.map(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-texts/modules/library-matching/library-matching.service.ts:30` |
-| `LibraryMatchingService.joinRanges` | 1 | `LibraryMatchingService.toSorted(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-texts/modules/library-matching/library-matching.service.ts:50` |
-| `LibraryMatchingService.flatMap(…)` | 1 | `LibraryMatchingService.searchesOf` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-texts/modules/library-matching/library-matching.service.ts:72` |
-| `LibraryMatchingService.flatMap(…)` | 1 | `LibraryMatchingService.findMatchRanges` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-texts/modules/library-matching/library-matching.service.ts:108` |
-| `LibraryMatchingService.matchRangesOf` | 1 | `LibraryMatchingService.flatMap(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-texts/modules/library-matching/library-matching.service.ts:114` |
-| `LibraryMatchingService.flatMap(…)` | 1 | `LibraryMatchingService.findMatchRanges` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-texts/modules/library-matching/library-matching.service.ts:118` |
-| `LibraryService.countChildren` | 1 | `LibraryService.map(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/library.service.ts:128` |
-| `LibraryService.existsChild` | 1 | `sqlClause` | `projects/lexico/lexico-api/src/modules/literature/modules/library/library.service.ts:154` |
-| `LibraryService.existsText` | 1 | `sqlClause` | `projects/lexico/lexico-api/src/modules/literature/modules/library/library.service.ts:165` |
-| `LibraryService.facetValues` | 1 | `LibraryService.map(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/library.service.ts:179` |
-| `LibraryService.listLibraryFacets` | 1 | `LibraryService.facetValues` | `projects/lexico/lexico-api/src/modules/literature/modules/library/library.service.ts:367` |
-| `LibraryService.map(…)` | 1 | `LibraryMatchingService.matchRangesOf` | `projects/lexico/lexico-api/src/modules/literature/modules/library/library.service.ts:405` |
-| `LibraryResolver.libraryFacets` | 1 | `LibraryService.listLibraryFacets` | `projects/lexico/lexico-api/src/modules/literature/modules/library/library.resolver.ts:65` |
-| `caseOf` | 1 | `map(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-requests/modules/library-map/library-map.constants.ts:19` |
-| `LibraryMapService.entityOf` | 1 | `LibraryMapService.entityOf` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-requests/modules/library-map/library-map.service.ts:46` |
-| `LibraryMapService.read` | 1 | `LibraryMapService.storageOf` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-requests/modules/library-map/library-map.service.ts:48` |
-| `LibraryMapService.customOf(…)` | 1 | `LibraryMapService.filter(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-requests/modules/library-map/library-map.service.ts:66` |
-| `LibraryMapService.filter` | 1 | `QuerySqlFilteringService.compileFilter` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-requests/modules/library-map/library-map.service.ts:87` |
-| `LibraryMapService.read` | 1 | `LibraryMapService.storageOf` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-requests/modules/library-map/library-map.service.ts:105` |
-| `LibraryMapService.termsOf` | 1 | `LibraryMapService.shownOf` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-requests/modules/library-map/library-map.service.ts:106` |
-| `LibraryMapService.termsOf` | 1 | `LibraryMapService.shownOf` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-requests/modules/library-map/library-map.service.ts:196` |
-| `LibraryRequestsService.run` | 1 | `AnalyticalIngestService.query` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-requests/library-requests.service.ts:91` |
+| `caseOf` | 1 | `map(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-map/library-map.constants.ts:19` |
+| `LibraryMapService.entityOf` | 1 | `LibraryMapService.entityOf` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-map/library-map.service.ts:46` |
+| `LibraryMapService.read` | 1 | `LibraryMapService.storageOf` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-map/library-map.service.ts:48` |
+| `LibraryMapService.customOf(…)` | 1 | `LibraryMapService.filter(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-map/library-map.service.ts:66` |
+| `LibraryMapService.filter` | 1 | `QuerySqlFilteringService.compileFilter` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-map/library-map.service.ts:87` |
+| `LibraryMapService.read` | 1 | `LibraryMapService.storageOf` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-map/library-map.service.ts:105` |
+| `LibraryMapService.termsOf` | 1 | `LibraryMapService.shownOf` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-map/library-map.service.ts:106` |
+| `LibraryMapService.termsOf` | 1 | `LibraryMapService.shownOf` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-map/library-map.service.ts:196` |
+| `LibraryRequestsService.run` | 1 | `AnalyticalIngestService.query` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-requests/library-requests.service.ts:90` |
 | `LibraryFacetsService.isFixed` | 1 | `QueryPropertiesService.facetOf` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-facets/library-facets.service.ts:57` |
 | `LibraryFacetsService.filter(…)` | 1 | `LibraryFacetsService.isFixed` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-facets/library-facets.service.ts:63` |
 | `LibraryFacetsService.filter(…)` | 1 | `LibraryFacetsService.some(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-facets/library-facets.service.ts:90` |
@@ -1569,11 +1437,10 @@ What this project is judged against, as declared in its own `callidescope.config
 | `LibraryFacetsService.propertiesOf` | 1 | `LibraryFacetsService.flatMap(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-facets/library-facets.service.ts:187` |
 | `LibraryFacetsResolver.libraryFacet` | 1 | `LibraryFacetsService.facet` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-facets/library-facets.resolver.ts:25` |
 | `LibraryFacetsResolver.libraryFacetByPath` | 1 | `LibraryFacetsService.facetByPath` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-facets/library-facets.resolver.ts:40` |
-| `LexemeWordFormsService.toLexemeWordFormType` | 1 | `FormsService.toFormType` | `projects/lexico/lexico-api/src/modules/words/modules/lexeme-word-forms/lexeme-word-forms.service.ts:56` |
-| `LexemeWordFormResolver.mapRelationConnection(…)` | 1 | `LexemeWordFormsService.toLexemeWordFormType` | `projects/lexico/lexico-api/src/modules/words/modules/lexeme-word-forms/lexeme-word-form.resolver.ts:58` |
-| `WordFormResolver.word` | 1 | `WordsService.toWordType` | `projects/lexico/lexico-api/src/modules/words/modules/word-forms/word-form.resolver.ts:30` |
-| `WordLexemeResolver.word` | 1 | `WordsService.toWordType` | `projects/lexico/lexico-api/src/modules/words/modules/word-lexemes/word-lexeme.resolver.ts:31` |
-| `WordsResolver.map(…)` | 1 | `WordsService.toWordType` | `projects/lexico/lexico-api/src/modules/words/words.resolver.ts:50` |
+| `LibraryMatchingService.findMatchRanges` | 1 | `LibraryMatchingService.map(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-texts/modules/library-matching/library-matching.service.ts:30` |
+| `LibraryMatchingService.joinRanges` | 1 | `LibraryMatchingService.toSorted(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-texts/modules/library-matching/library-matching.service.ts:47` |
+| `LibraryMatchingService.flatMap(…)` | 1 | `LibraryMatchingService.searchesOf` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-texts/modules/library-matching/library-matching.service.ts:71` |
+| `LibraryMatchingService.flatMap(…)` | 1 | `LibraryMatchingService.findMatchRanges` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-texts/modules/library-matching/library-matching.service.ts:107` |
 | `LibrarySelectionService.flatMap(…)` | 1 | `LibrarySelectionService.namedTermsOf` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-texts/modules/library-selection/library-selection.service.ts:48` |
 | `LibrarySelectionService.filter(…)` | 1 | `LibrarySelectionService.namedTermsOf` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-texts/modules/library-selection/library-selection.service.ts:55` |
 | `LibrarySelectionService.propertiesOf` | 1 | `LibrarySelectionService.map(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-texts/modules/library-selection/library-selection.service.ts:60` |
@@ -1586,6 +1453,11 @@ What this project is judged against, as declared in its own `callidescope.config
 | `LinesResolver.mapConnection(…)` | 1 | `LiteratureMappingService.toLineType` | `projects/lexico/lexico-api/src/modules/literature/modules/lines/lines.resolver.ts:65` |
 | `LinesResolver.mapConnection(…)` | 1 | `LiteratureMappingService.toLineType` | `projects/lexico/lexico-api/src/modules/literature/modules/lines/lines.resolver.ts:80` |
 | `LinesResolver.mapConnection(…)` | 1 | `LiteratureMappingService.toTokenType` | `projects/lexico/lexico-api/src/modules/literature/modules/lines/lines.resolver.ts:101` |
+| `LexemeWordFormsService.toLexemeWordFormType` | 1 | `FormsService.toFormType` | `projects/lexico/lexico-api/src/modules/words/modules/lexeme-word-forms/lexeme-word-forms.service.ts:56` |
+| `LexemeWordFormResolver.mapRelationConnection(…)` | 1 | `LexemeWordFormsService.toLexemeWordFormType` | `projects/lexico/lexico-api/src/modules/words/modules/lexeme-word-forms/lexeme-word-form.resolver.ts:58` |
+| `WordFormResolver.word` | 1 | `WordsService.toWordType` | `projects/lexico/lexico-api/src/modules/words/modules/word-forms/word-form.resolver.ts:30` |
+| `WordLexemeResolver.word` | 1 | `WordsService.toWordType` | `projects/lexico/lexico-api/src/modules/words/modules/word-lexemes/word-lexeme.resolver.ts:31` |
+| `WordsResolver.map(…)` | 1 | `WordsService.toWordType` | `projects/lexico/lexico-api/src/modules/words/words.resolver.ts:50` |
 | `TextsNavigationService.findAncestors` | 1 | `TextsNavigationService.map(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/texts/modules/texts-navigation/texts-navigation.service.ts:33` |
 | `TextsNavigationService.map(…)` | 1 | `LiteratureMappingService.toTextType` | `projects/lexico/lexico-api/src/modules/literature/modules/texts/modules/texts-navigation/texts-navigation.service.ts:36` |
 | `TextsNavigationService.mapNullableRelation(…)` | 1 | `LiteratureMappingService.toTextType` | `projects/lexico/lexico-api/src/modules/literature/modules/texts/modules/texts-navigation/texts-navigation.service.ts:46` |

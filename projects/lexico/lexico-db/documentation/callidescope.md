@@ -6,8 +6,8 @@ Call stacks traced through `projects/lexico/lexico-db`, deepest first. Each fram
 
 | Measure | Value |
 | --- | --- |
-| Callables | 47 |
-| Files | 49 |
+| Callables | 49 |
+| Files | 50 |
 | Calls traced | 13 |
 | Call stacks | 7 |
 | Deepest stack | 3 |

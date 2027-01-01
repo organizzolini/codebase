@@ -20,10 +20,10 @@ const {
   computeMapEdge,
   computeTuningView,
   createPlaneFrame,
-  crossesSeam,
   cutAtSeam,
   isOnCanvas,
   projectCoordinates,
+  projectCurve,
   projectSkyPoint,
   unprojectScreenPoint,
 } = renderHook(() => useSkyfieldProjection()).result.current;
@@ -86,6 +86,11 @@ function declinationFrom(pole: SkyfieldPole, polarDegrees: number): number {
   return pole === "north" ? 90 - polarDegrees : polarDegrees - 90;
 }
 
+/** Whether the line between two points of the sky is drawn in one piece. */
+function isWhole(frame: SkyfieldFrame, from: SkyPoint, to: SkyPoint): boolean {
+  return projectCurve(frame, Float64Array.of(...from, ...to)).length === 1;
+}
+
 /** A Mercator map's height at a declination, in radians. */
 function mercatorHeight(degrees: number): number {
   return Math.log(Math.tan(Math.PI / 4 + (degrees * Math.PI) / 360));
@@ -124,11 +129,11 @@ describe(useSkyfieldProjection, () => {
       computeMapEdge: expect.any(Function) as unknown,
       computeTuningView: expect.any(Function) as unknown,
       createPlaneFrame: expect.any(Function) as unknown,
-      crossesSeam: expect.any(Function) as unknown,
       cutAtSeam: expect.any(Function) as unknown,
       isOnCanvas: expect.any(Function) as unknown,
       measurePixelsPerRadian: expect.any(Function) as unknown,
       projectCoordinates: expect.any(Function) as unknown,
+      projectCurve: expect.any(Function) as unknown,
       projectSkyPoint: expect.any(Function) as unknown,
       unprojectScreenPoint: expect.any(Function) as unknown,
     });
@@ -672,13 +677,12 @@ describe(useSkyfieldProjection, () => {
       (projection) => {
         const frame = { ...CYLINDER, projection };
         const { halfHeight, halfWidth, isRectangle } = computeMapEdge(frame);
-        const at = (hours: number): ScreenPoint => project(frame, [hours, 60]);
 
         expect(isRectangle).toBe(false);
         expect(project(frame, [6, 90]).y).toBeCloseTo(400 - halfHeight, 9);
         expect(project(frame, [18, 0]).x).toBeCloseTo(600 - halfWidth, 6);
-        expect(crossesSeam(frame, at(17.5), at(18.5))).toBe(true);
-        expect(crossesSeam(frame, at(5), at(7))).toBe(false);
+        expect(isWhole(frame, [17.5, 60], [18.5, 60])).toBe(false);
+        expect(isWhole(frame, [5, 60], [7, 60])).toBe(true);
       },
     );
   });
@@ -718,34 +722,26 @@ describe(useSkyfieldProjection, () => {
     });
   });
 
-  describe(crossesSeam, () => {
+  describe(projectCurve, () => {
     it("tells a line across the seam from one across the middle", () => {
-      const at = (hours: number): ScreenPoint => project(CYLINDER, [hours, 10]);
-
       // The edges are 12 hours from the middle, at 18h.
-      expect(crossesSeam(CYLINDER, at(17), at(19))).toBe(true);
-      expect(crossesSeam(CYLINDER, at(19), at(17))).toBe(true);
-      expect(crossesSeam(CYLINDER, at(5), at(7))).toBe(false);
+      expect(isWhole(CYLINDER, [17, 10], [19, 10])).toBe(false);
+      expect(isWhole(CYLINDER, [19, 10], [17, 10])).toBe(false);
+      expect(isWhole(CYLINDER, [5, 10], [7, 10])).toBe(true);
     });
 
     it("leaves a line near a map's pole whole", () => {
-      const at = (hours: number): ScreenPoint => project(CYLINDER, [hours, 88]);
-
-      expect(crossesSeam(CYLINDER, at(1), at(11))).toBe(false);
+      expect(isWhole(CYLINDER, [1, 88], [11, 88])).toBe(true);
     });
 
-    it("finds none on a polar map", () => {
-      expect(crossesSeam(FRAME, { x: -900, y: 0 }, { x: 900, y: 0 })).toBe(
-        false,
-      );
+    it("finds no seam on a polar map", () => {
+      expect(isWhole(FRAME, [17, -40], [19, -40])).toBe(true);
     });
   });
 
   describe(cutAtSeam, () => {
     it("cuts no line on a polar map", () => {
-      expect(
-        cutAtSeam(FRAME, { x: -500, y: 0 }, { x: 500, y: 0 }),
-      ).toBeUndefined();
+      expect(cutAtSeam(FRAME, [6, 0], [18, 0])).toBeUndefined();
     });
   });
 
@@ -915,12 +911,13 @@ describe(useSkyfieldProjection, () => {
         outerPolarDegrees: 90,
         projection: "orthographic",
       } as const;
+      // As the backdrop's frame reaches.
       const blended = blendFrames(
-        glideFrom({ ...FRAME, outerPolarDegrees: 179 }),
+        glideFrom({ ...half, outerPolarDegrees: 135 }),
         half,
       );
 
-      expect(blended.outerPolarDegrees).toBe(90);
+      expect(projectSkyPoint(blended, [0, -1])).toBeUndefined();
       expect(computeMapEdge(blended).halfWidth).toBeCloseTo(50, 9);
     });
   });

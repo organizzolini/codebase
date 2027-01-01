@@ -6,7 +6,9 @@ import {
   TableRow,
 } from "../../../../ui/table";
 
-import type { QueryCatalogOption } from "../../../query-bar/query-bar.types";
+import { PinnedTable } from "./components/pinned-table/pinned-table";
+
+import type { ResultsTableColumn } from "./results-table.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -14,22 +16,36 @@ import type { ReactNode } from "react";
 /**
  * Properties for the ResultsTable component.
  */
-export interface ResultsTableProperties {
+export type ResultsTableProperties = SharedProperties &
+  (
+    | {
+        /** Whether rows open into a detail, whose carets take the last column. */
+        hasDetail?: boolean;
+        hasPinnedHeadings?: false;
+        /** Whether headings are drawn, whose carets take the first column. */
+        isGrouped?: boolean;
+      }
+    | {
+        hasDetail?: never;
+        /** Whether it fills its parent, its open headings kept over their rows. */
+        hasPinnedHeadings: true;
+        isGrouped?: never;
+      }
+  );
+
+/** What a table takes, whichever way its headings are drawn. */
+interface SharedProperties {
   /** The body's rows: headings, results and pagers. */
   children?: ReactNode;
   className?: string;
   /** The application's columns, in order. */
-  columns: readonly QueryCatalogOption[];
-  /** Whether rows open into a detail, whose carets take the last column. */
-  hasDetail?: boolean;
-  /** Whether headings are drawn, whose carets take the first column. */
-  isGrouped?: boolean;
+  columns: readonly ResultsTableColumn[];
 }
 
 // 🧩 Component
 
 /**
- * Renders the one table of the results under a sticky header. It scrolls in its own box.
+ * Renders the one table of the results under a header that stays. It scrolls in its own box.
  */
 export function ResultsTable(
   properties: Readonly<ResultsTableProperties>,
@@ -39,18 +55,48 @@ export function ResultsTable(
     className,
     columns,
     hasDetail = false,
+    hasPinnedHeadings = false,
     isGrouped = false,
   } = properties;
 
   // 🪝 Hooks
 
   // 🏗 Setup
+  const open = { name: <span className="sr-only">Open</span>, slug: "$open" };
+  const details = {
+    name: <span className="sr-only">Details</span>,
+    slug: "$details",
+  };
+  const heads = [
+    ...(isGrouped ? [open] : []),
+    ...columns,
+    ...(hasDetail ? [details] : []),
+  ].map((column) => (
+    <TableHead
+      key={column.slug}
+      // A column of carets is only as wide as they are.
+      className={column === open || column === details ? "w-0" : undefined}
+    >
+      {column.name}
+    </TableHead>
+  ));
 
   // 💪 Handlers
 
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
+  if (hasPinnedHeadings) {
+    return (
+      <PinnedTable
+        className={className}
+        columns={columns}
+        heads={heads}
+      >
+        {children}
+      </PinnedTable>
+    );
+  }
 
   // 🎨 Markup
   return (
@@ -63,21 +109,7 @@ export function ResultsTable(
         <Table>
           {/* The cells draw the line: a row's border does not stick with them. */}
           <TableHeader className="bg-background sticky top-0 z-10 [&_th]:shadow-[inset_0_-1px_0_hsl(var(--border))] [&_tr]:border-b-0">
-            <TableRow>
-              {isGrouped ? (
-                <TableHead className="w-0">
-                  <span className="sr-only">Open</span>
-                </TableHead>
-              ) : null}
-              {columns.map(({ name, slug }) => (
-                <TableHead key={slug}>{name}</TableHead>
-              ))}
-              {hasDetail ? (
-                <TableHead className="w-0">
-                  <span className="sr-only">Details</span>
-                </TableHead>
-              ) : null}
-            </TableRow>
+            <TableRow>{heads}</TableRow>
           </TableHeader>
           <TableBody>{children}</TableBody>
         </Table>

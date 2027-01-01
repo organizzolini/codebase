@@ -2,6 +2,33 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.37.0](https://github.com/organizzolini/codebase/compare/v8.36.1...v8.37.0) (2027-01-01)
+
+### ✨ Features
+
+* **caelundas:** ✨ animate the sky between projections ([#4535](https://github.com/organizzolini/codebase/issues/4535)) ([af9c3a6](https://github.com/organizzolini/codebase/commit/af9c3a6673ad1f3d5395802c9ed9855ffea2c7cb)), closes [#4533](https://github.com/organizzolini/codebase/issues/4533)
+
+## [8.36.1](https://github.com/organizzolini/codebase/compare/v8.36.0...v8.36.1) (2027-01-01)
+
+### ♻️ Code Refactoring
+
+* **presentation,caelundas:** ♻️ draw every app's table with one component ([#4538](https://github.com/organizzolini/codebase/issues/4538)) ([eb19885](https://github.com/organizzolini/codebase/commit/eb1988540192675174d225fcc503a9fa88bf5ee7)), closes [#4482](https://github.com/organizzolini/codebase/issues/4482), references [#4526](https://github.com/organizzolini/codebase/issues/4526) [#4513](https://github.com/organizzolini/codebase/issues/4513)
+
+## [8.36.0](https://github.com/organizzolini/codebase/compare/v8.35.1...v8.36.0) (2027-01-01)
+
+### ✨ Features
+
+* **presentation,caelundas,lexico:** ✨ lay results out in a masonry grid ([#4526](https://github.com/organizzolini/codebase/issues/4526)) ([6533d24](https://github.com/organizzolini/codebase/commit/6533d247ce9eec7dab28fea701561b65d9fc84cd)), closes [#4481](https://github.com/organizzolini/codebase/issues/4481), references [#4501](https://github.com/organizzolini/codebase/issues/4501)
+
+### 🐛 Bug Fixes
+
+* **infrastructure:** 🐛 request only the memory the node can spare for the cli jobs ([#4528](https://github.com/organizzolini/codebase/issues/4528)) ([9fecf81](https://github.com/organizzolini/codebase/commit/9fecf81b637519ee8d82e512056739e677042c1a)), closes [#4527](https://github.com/organizzolini/codebase/issues/4527)
+* **presentation,caelundas:** 🐛 stop offering custom as a view to pick ([#4532](https://github.com/organizzolini/codebase/issues/4532)) ([4099572](https://github.com/organizzolini/codebase/commit/4099572227087cb3a21131af4e133a2688a2019a)), closes [#4529](https://github.com/organizzolini/codebase/issues/4529)
+
+### ♻️ Code Refactoring
+
+* **deployment,deployments,infrastructure:** 🔥 remove the grow-volume command and workflow ([#4531](https://github.com/organizzolini/codebase/issues/4531)) ([b17e984](https://github.com/organizzolini/codebase/commit/b17e9845f40b60fa491cd0f4474d2ed78a2edef8)), closes [#4530](https://github.com/organizzolini/codebase/issues/4530), references [#4498](https://github.com/organizzolini/codebase/issues/4498) [#4498](https://github.com/organizzolini/codebase/issues/4498)
+
 ## [8.35.1](https://github.com/organizzolini/codebase/compare/v8.35.0...v8.35.1) (2027-01-01)
 
 ### 🐛 Bug Fixes

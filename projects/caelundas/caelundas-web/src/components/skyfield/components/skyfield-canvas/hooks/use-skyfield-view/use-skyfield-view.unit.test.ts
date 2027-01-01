@@ -180,14 +180,14 @@ describe(useSkyfieldView, () => {
             frame,
           )?.runs ?? [];
 
-        expect(runs.map((run) => run.length)).toStrictEqual([2, 2]);
+        expect(runs.map((run) => run.length)).toStrictEqual([3, 3]);
 
         for (const run of runs) {
           const places = run.map(({ x }) => x);
 
-          // An hour and a half at most, of the 24 across.
+          // Two hours to the edge, up to three where the map is turned.
           expect(Math.max(...places) - Math.min(...places)).toBeLessThan(
-            (100 * Math.PI) / 16,
+            (100 * Math.PI) / 8,
           );
         }
       },
