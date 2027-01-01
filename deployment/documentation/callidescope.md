@@ -6,9 +6,9 @@ Call stacks traced through `deployment`, deepest first. Each frame shows what it
 
 | Measure | Value |
 | --- | --- |
-| Callables | 246 |
+| Callables | 247 |
 | Files | 89 |
-| Calls traced | 356 |
+| Calls traced | 360 |
 | Call stacks | 16 |
 | Deepest stack | 6 |
 | Stacks through recursion | 1 |
@@ -154,9 +154,9 @@ What this project is judged against, as declared in its own `callidescope.config
    ↳ Links the release group, and exits with the outcome.
   └─> LinkPackagesService.run(): Promise<number> [deployment/src/modules/release-group/modules/link-packages/link-packages.service.ts:268]
      ↳ Records each published version that has no storage record yet.
-    └─> ReleaseGroupService.readPublished(): ReleaseGroupMember[] [deployment/src/modules/release-group/release-group.service.ts:174]
+    └─> ReleaseGroupService.readPublished(): ReleaseGroupMember[] [deployment/src/modules/release-group/release-group.service.ts:159]
        ↳ Lists the group's members that are not `private`: the ones published to a registry.
-      └─> ReleaseGroupService.readGroup(): ReleaseGroupMember[] [deployment/src/modules/release-group/release-group.service.ts:134]
+      └─> ReleaseGroupService.readGroup(): ReleaseGroupMember[] [deployment/src/modules/release-group/release-group.service.ts:119]
          ↳ Lists each project in the Nx release group.
         └─> NxService.graph(file: string): void [projects/common/processes/src/modules/nx/nx.service.ts:57]
            ↳ Writes the project graph to `file`.
@@ -169,11 +169,11 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 PublishPackagesCommand.run(): Promise<void> [deployment/src/modules/release-group/modules/publish-packages/publish-packages.command.ts:44]
    ↳ Publishes and mirrors the release group, and exits with the outcome.
-  └─> PublishPackagesService.run(): Promise<number> [deployment/src/modules/release-group/modules/publish-packages/publish-packages.service.ts:253]
-     ↳ Publishes to npm, then mirrors; re-runs skip what exists.
-    └─> ReleaseGroupService.readPublished(): ReleaseGroupMember[] [deployment/src/modules/release-group/release-group.service.ts:174]
+  └─> PublishPackagesService.run(): Promise<number> [deployment/src/modules/release-group/modules/publish-packages/publish-packages.service.ts:304]
+     ↳ Publishes to npm, then mirrors, each package GitHub Packages lacks.
+    └─> ReleaseGroupService.readPublished(): ReleaseGroupMember[] [deployment/src/modules/release-group/release-group.service.ts:159]
        ↳ Lists the group's members that are not `private`: the ones published to a registry.
-      └─> ReleaseGroupService.readGroup(): ReleaseGroupMember[] [deployment/src/modules/release-group/release-group.service.ts:134]
+      └─> ReleaseGroupService.readGroup(): ReleaseGroupMember[] [deployment/src/modules/release-group/release-group.service.ts:119]
          ↳ Lists each project in the Nx release group.
         └─> NxService.graph(file: string): void [projects/common/processes/src/modules/nx/nx.service.ts:57]
            ↳ Writes the project graph to `file`.
@@ -275,7 +275,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | --- | --- | --- | --- |
 | `LinkPackagesService.run` | 8 | `LinkPackagesService.readInputs`, `LinkPackagesService.map(…)`, `ReleaseGroupService.readPublished`, `LinkPackagesService.readNewlyPublished`, `ReleaseGroupService.npmRegistry`, `ReleaseGroupService.isRehearsal`, `LinkPackagesService.runInParallel(…)`, `ReleaseGroupService.runInParallel` | `deployment/src/modules/release-group/modules/link-packages/link-packages.service.ts:268` |
 | `LinkPackagesService.runInParallel(…)` | 8 | `ReleaseGroupService.specifier`, `LinkPackagesService.packedDigest`, `LinkPackagesService.tarballDigest`, `ReleaseGroupService.isOnNpm`, `rehearsalMessage`, `LinkPackagesService.hasStorageRecord`, `alreadyLinkedMessage`, `LinkPackagesService.createStorageRecord` | `deployment/src/modules/release-group/modules/link-packages/link-packages.service.ts:296` |
-| `PublishPackagesService.run` | 8 | `PublishPackagesService.readInputs`, `PublishPackagesService.map(…)`, `ReleaseGroupService.readPublished`, `PublishPackagesService.refuseUnsealedRehearsal`, `PublishPackagesService.publishToNpm`, `PublishPackagesService.prepareMirrors`, `PublishPackagesService.runInParallel(…)`, `ReleaseGroupService.runInParallel` | `deployment/src/modules/release-group/modules/publish-packages/publish-packages.service.ts:253` |
+| `PublishPackagesService.run` | 8 | `PublishPackagesService.readInputs`, `ReleaseGroupService.readPublished`, `PublishPackagesService.refuseUnsealedRehearsal`, `PublishPackagesService.prepareMirrors`, `PublishPackagesService.readRemaining`, `PublishPackagesService.publishToNpm`, `PublishPackagesService.runInParallel(…)`, `ReleaseGroupService.runInParallel` | `deployment/src/modules/release-group/modules/publish-packages/publish-packages.service.ts:304` |
 
 <details>
 <summary>114 more callables</summary>
@@ -288,8 +288,8 @@ What this project is judged against, as declared in its own `callidescope.config
 | `TagPackagesService.run` | 7 | `TagPackagesService.commitLeftoverVersions`, `ReleaseGroupService.readGroup`, `TagPackagesService.tagBaselines`, `TagPackagesService.tagNewVersions`, `pushingMessage`, `TagPackagesService.map(…)`, `TagPackagesService.pushWithRetries` | `deployment/src/modules/tag-packages/tag-packages.service.ts:267` |
 | `VersionPackagesService.run` | 7 | `VersionPackagesService.pointRemoteAtToken`, `MainTipService.head`, `MainTipService.fetchTip`, `MainTipService.stepAsideFrom`, `TagPackagesService.run`, `VersionPackagesService.releaseWithoutConfiguration`, `ImageBuildFilesService.run` | `deployment/src/modules/version-packages/version-packages.service.ts:96` |
 | `ClusterJobsService.start` | 6 | `ClusterJobsService.selectRelease`, `HelmReleasesService.discover`, `ClusterJobsService.render`, `HelmReleasesService.chartArguments`, `ClusterJobsService.create`, `startedJobMessage` | `deployment/src/modules/helm-releases/modules/cluster-jobs/cluster-jobs.service.ts:183` |
-| `PublishPackagesService.publishToNpm` | 6 | `ReleaseGroupService.npmRegistry`, `authenticationLine`, `ExecutionService.execute`, `PublishPackagesService.flatMap(…)`, `ReleaseGroupService.isRehearsal`, `PublishPackagesService.map(…)` | `deployment/src/modules/release-group/modules/publish-packages/publish-packages.service.ts:134` |
-| `PublishPackagesService.runInParallel(…)` | 6 | `ReleaseGroupService.readManifest`, `ExecutionService.executeAsync`, `alreadyMirroredMessage`, `PublishPackagesService.packRenamed`, `ExecutionService.stderrOf`, `mirroringMessage` | `deployment/src/modules/release-group/modules/publish-packages/publish-packages.service.ts:270` |
+| `PublishPackagesService.publishToNpm` | 6 | `ReleaseGroupService.npmRegistry`, `authenticationLine`, `ExecutionService.execute`, `PublishPackagesService.flatMap(…)`, `ReleaseGroupService.isRehearsal`, `PublishPackagesService.map(…)` | `deployment/src/modules/release-group/modules/publish-packages/publish-packages.service.ts:142` |
+| `PublishPackagesService.runInParallel(…)` | 6 | `PublishPackagesService.mirrorName`, `PublishPackagesService.packRenamed`, `ExecutionService.stderrOf`, `ExecutionService.executeAsync`, `mirroringMessage`, `ReleaseGroupService.specifier` | `deployment/src/modules/release-group/modules/publish-packages/publish-packages.service.ts:320` |
 | `TagPackagesService.commitLeftoverVersions` | 6 | `TagPackagesService.mustStream`, `TagPackagesService.versionedFiles`, `ExecutionService.execute`, `MainTipService.head`, `MainTipService.fetchTip`, `MainTipService.stepAsideFrom` | `deployment/src/modules/tag-packages/tag-packages.service.ts:56` |
 | `ImageBuildFilesService.run` | 6 | `ReleaseGroupService.readGroup`, `ReleaseGroupService.readManifest`, `ImageBuildFilesService.latestTag`, `ImageBuildFilesService.buildFilesChangedSince`, `bumpedMessage`, `ImageBuildFilesService.writePatchBump` | `deployment/src/modules/version-packages/modules/image-build-files/image-build-files.service.ts:96` |
 | `HelmReleasesService.discover` | 5 | `HelmReleasesService.applicationNamespaces`, `HelmReleasesService.chartDirectories`, `HelmReleasesService.map(…)`, `HelmReleasesService.chartRelease`, `HelmReleasesService.projectRelease` | `deployment/src/modules/helm-releases/helm-releases.service.ts:197` |
@@ -299,7 +299,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `GrowVolumeService.check` | 5 | `GrowVolumeService.read`, `GrowVolumeService.readVolume`, `isGrown`, `GrowVolumeService.listWork`, `busyMessage` | `deployment/src/modules/helm-releases/modules/cluster-jobs/modules/grow-volume/grow-volume.service.ts:179` |
 | `GrowVolumeService.grow` | 5 | `GrowVolumeService.expand`, `ExecutionService.describeError`, `GrowVolumeService.start`, `stoppedMessage`, `failedMessage` | `deployment/src/modules/helm-releases/modules/cluster-jobs/modules/grow-volume/grow-volume.service.ts:209` |
 | `LandCommitService.releaseOf` | 5 | `ExecutionService.requireVariable`, `ExecutionService.execute`, `deploymentRunsPath`, `ExecutionService.stderrOf`, `LandCommitService.skipsWorkflows` | `deployment/src/modules/land-commit/land-commit.service.ts:135` |
-| `ReleaseGroupService.readGroup` | 5 | `NxService.graph`, `ReleaseGroupService.membersFrom`, `NxService.showProjects`, `ReleaseGroupService.releasePatterns`, `ExecutionService.describeError` | `deployment/src/modules/release-group/release-group.service.ts:134` |
+| `ReleaseGroupService.readGroup` | 5 | `NxService.graph`, `ReleaseGroupService.membersFrom`, `NxService.showProjects`, `ReleaseGroupService.releasePatterns`, `ExecutionService.describeError` | `deployment/src/modules/release-group/release-group.service.ts:119` |
 | `TagCodebaseService.run` | 5 | `SemanticReleaseService.release`, `MainTipService.head`, `MainTipService.hasMovedAfterQueueWait`, `MainTipService.stepAsideFrom`, `MainTipService.fetchTip` | `deployment/src/modules/tag-codebase/tag-codebase.service.ts:38` |
 | `TagPackagesService.tagBaselines` | 5 | `ReleaseGroupService.readManifest`, `ExecutionService.requireSuccess`, `ExecutionService.execute`, `TagPackagesService.createTag`, `TagPackagesService.parentOfAddition` | `deployment/src/modules/tag-packages/tag-packages.service.ts:201` |
 | `GrowVolumeService.confirm` | 4 | `GrowVolumeService.readVolume`, `isGrown`, `notGrownMessage`, `grewMessage` | `deployment/src/modules/helm-releases/modules/cluster-jobs/modules/grow-volume/grow-volume.service.ts:194` |
@@ -309,7 +309,8 @@ What this project is judged against, as declared in its own `callidescope.config
 | `PushImagesService.needsPush` | 4 | `PushImagesService.isReleased`, `PushImagesService.registryHas`, `skippedMessage`, `dryRunPushMessage` | `deployment/src/modules/push-images/push-images.service.ts:123` |
 | `PushImagesService.readRegistry` | 4 | `ExecutionService.execute`, `unreadableMessage`, `ExecutionService.stderrOf`, `retryingDigestMessage` | `deployment/src/modules/push-images/push-images.service.ts:269` |
 | `LinkPackagesService.createStorageRecord` | 4 | `LinkPackagesService.parse`, `ExecutionService.executeAsync`, `linkingMessage`, `ExecutionService.stderrOf` | `deployment/src/modules/release-group/modules/link-packages/link-packages.service.ts:66` |
-| `PublishPackagesService.refuseUnsealedRehearsal` | 4 | `ReleaseGroupService.isRehearsal`, `ReleaseGroupService.readManifest`, `ReleaseGroupService.npmRegistry`, `unsealedMessage` | `deployment/src/modules/release-group/modules/publish-packages/publish-packages.service.ts:221` |
+| `PublishPackagesService.runInParallel(…)` | 4 | `ReleaseGroupService.readManifest`, `PublishPackagesService.mirrorName`, `ExecutionService.executeAsync`, `alreadyMirroredMessage` | `deployment/src/modules/release-group/modules/publish-packages/publish-packages.service.ts:242` |
+| `PublishPackagesService.refuseUnsealedRehearsal` | 4 | `ReleaseGroupService.isRehearsal`, `ReleaseGroupService.readManifest`, `ReleaseGroupService.npmRegistry`, `unsealedMessage` | `deployment/src/modules/release-group/modules/publish-packages/publish-packages.service.ts:272` |
 | `TagPackagesService.parentOfAddition` | 4 | `TagPackagesService.findLast(…)`, `ExecutionService.requireSuccess`, `ExecutionService.execute`, `noBaselineMessage` | `deployment/src/modules/tag-packages/tag-packages.service.ts:127` |
 | `TagPackagesService.pushWithRetries` | 4 | `TagPackagesService.retryDelay`, `ExecutionService.execute`, `retryingMessage`, `TagPackagesService.anonymous` | `deployment/src/modules/tag-packages/tag-packages.service.ts:161` |
 | `VersionPackagesService.pointRemoteAtToken` | 4 | `ExecutionService.requireVariable`, `ExecutionService.requireSuccess`, `ExecutionService.execute`, `authenticatedRemote` | `deployment/src/modules/version-packages/version-packages.service.ts:49` |
@@ -322,8 +323,9 @@ What this project is judged against, as declared in its own `callidescope.config
 | `MainTipService.stepAsideFrom` | 3 | `ExecutionService.requireVariable`, `ExecutionService.execute`, `superseded` | `deployment/src/modules/main-tip/main-tip.service.ts:121` |
 | `LandCommitService.commitChanges` | 3 | `ExecutionService.requireSuccess`, `ExecutionService.execute`, `LandCommitService.succeeds` | `deployment/src/modules/land-commit/land-commit.service.ts:50` |
 | `LandCommitService.landOn` | 3 | `LandCommitService.succeeds`, `LandCommitService.hasConflicts`, `MainTipService.fetchTip` | `deployment/src/modules/land-commit/land-commit.service.ts:89` |
-| `ReleaseGroupService.map(…)` | 3 | `ReleaseGroupService.acquire`, `ReleaseGroupService.settle`, `ReleaseGroupService.release` | `deployment/src/modules/release-group/release-group.service.ts:210` |
+| `ReleaseGroupService.runInParallel` | 3 | `ReleaseGroupService.from(…)`, `ReleaseGroupService.flatMap(…)`, `ReleaseGroupService.every(…)` | `deployment/src/modules/release-group/release-group.service.ts:169` |
 | `LinkPackagesService.tarballDigest` | 3 | `LinkPackagesService.parse`, `ExecutionService.executeAsync`, `ExecutionService.stderrOf` | `deployment/src/modules/release-group/modules/link-packages/link-packages.service.ts:219` |
+| `PublishPackagesService.readRemaining` | 3 | `PublishPackagesService.runInParallel(…)`, `ReleaseGroupService.runInParallel`, `PublishPackagesService.filter(…)` | `deployment/src/modules/release-group/modules/publish-packages/publish-packages.service.ts:234` |
 | `TagPackagesService.tagNewVersions` | 3 | `ReleaseGroupService.readManifest`, `ExecutionService.execute`, `TagPackagesService.createTag` | `deployment/src/modules/tag-packages/tag-packages.service.ts:227` |
 | `ImageBuildFilesService.latestTag` | 3 | `ImageBuildFilesService.find(…)`, `ExecutionService.requireSuccess`, `ExecutionService.execute` | `deployment/src/modules/version-packages/modules/image-build-files/image-build-files.service.ts:60` |
 | `HelmReleasesService.chartRelease` | 2 | `HelmReleasesService.readYaml`, `HelmReleasesService.hasEmptyImageTag` | `deployment/src/modules/helm-releases/helm-releases.service.ts:92` |
@@ -347,8 +349,8 @@ What this project is judged against, as declared in its own `callidescope.config
 | `PushImagesService.pushImages` | 2 | `PushImagesService.recordSubjects`, `PushImagesService.find(…)` | `deployment/src/modules/push-images/push-images.service.ts:169` |
 | `PushImagesService.readImages` | 2 | `PushImagesService.readInputs`, `invalidImageMessage` | `deployment/src/modules/push-images/push-images.service.ts:205` |
 | `PushImagesCommand.run` | 2 | `PushImagesService.run`, `ExecutionService.describeError` | `deployment/src/modules/push-images/push-images.command.ts:43` |
-| `ReleaseGroupService.isOnNpm` | 2 | `ExecutionService.executeAsync`, `ReleaseGroupService.npmRegistry` | `deployment/src/modules/release-group/release-group.service.ts:97` |
-| `ReleaseGroupService.readPublished` | 2 | `ReleaseGroupService.filter(…)`, `ReleaseGroupService.readGroup` | `deployment/src/modules/release-group/release-group.service.ts:174` |
+| `ReleaseGroupService.isOnNpm` | 2 | `ExecutionService.executeAsync`, `ReleaseGroupService.npmRegistry` | `deployment/src/modules/release-group/release-group.service.ts:82` |
+| `ReleaseGroupService.readPublished` | 2 | `ReleaseGroupService.filter(…)`, `ReleaseGroupService.readGroup` | `deployment/src/modules/release-group/release-group.service.ts:159` |
 | `LinkPackagesService.hasStorageRecord` | 2 | `ExecutionService.executeAsync`, `LinkPackagesService.some(…)` | `deployment/src/modules/release-group/modules/link-packages/link-packages.service.ts:127` |
 | `LinkPackagesService.readNewlyPublished` | 2 | `LinkPackagesService.map(…)`, `LinkPackagesService.filter(…)` | `deployment/src/modules/release-group/modules/link-packages/link-packages.service.ts:201` |
 | `LinkPackagesCommand.run` | 2 | `LinkPackagesService.run`, `ExecutionService.describeError` | `deployment/src/modules/release-group/modules/link-packages/link-packages.command.ts:44` |
@@ -377,18 +379,16 @@ What this project is judged against, as declared in its own `callidescope.config
 | `PushImagesService.registryHas` | 1 | `ExecutionService.execute` | `deployment/src/modules/push-images/push-images.service.ts:347` |
 | `PushImagesService.writeTags` | 1 | `PushImagesService.readVersion` | `deployment/src/modules/push-images/push-images.service.ts:360` |
 | `ReleaseGroupService.membersFrom` | 1 | `ReleaseGroupService.map(…)` | `deployment/src/modules/release-group/release-group.service.ts:49` |
-| `ReleaseGroupService.settle` | 1 | `ExecutionService.describeError` | `deployment/src/modules/release-group/release-group.service.ts:78` |
-| `ReleaseGroupService.isRehearsal` | 1 | `ReleaseGroupService.npmRegistry` | `deployment/src/modules/release-group/release-group.service.ts:114` |
-| `ReleaseGroupService.filter(…)` | 1 | `ReleaseGroupService.readManifest` | `deployment/src/modules/release-group/release-group.service.ts:176` |
-| `ReleaseGroupService.runInParallel` | 1 | `ReleaseGroupService.map(…)` | `deployment/src/modules/release-group/release-group.service.ts:184` |
-| `ReleaseGroupService.acquire` | 1 | `ReleaseGroupService.anonymous` | `deployment/src/modules/release-group/release-group.service.ts:190` |
-| `ReleaseGroupService.specifier` | 1 | `ReleaseGroupService.readManifest` | `deployment/src/modules/release-group/release-group.service.ts:240` |
+| `ReleaseGroupService.isRehearsal` | 1 | `ReleaseGroupService.npmRegistry` | `deployment/src/modules/release-group/release-group.service.ts:99` |
+| `ReleaseGroupService.filter(…)` | 1 | `ReleaseGroupService.readManifest` | `deployment/src/modules/release-group/release-group.service.ts:161` |
+| `ReleaseGroupService.from(…)` | 1 | `ExecutionService.describeError` | `deployment/src/modules/release-group/release-group.service.ts:178` |
+| `ReleaseGroupService.specifier` | 1 | `ReleaseGroupService.readManifest` | `deployment/src/modules/release-group/release-group.service.ts:203` |
 | `LinkPackagesService.packedDigest` | 1 | `ExecutionService.executeAsync` | `deployment/src/modules/release-group/modules/link-packages/link-packages.service.ts:152` |
 | `LinkPackagesService.readInputs` | 1 | `LinkPackagesService.read` | `deployment/src/modules/release-group/modules/link-packages/link-packages.service.ts:185` |
 | `LinkPackagesService.read` | 1 | `ExecutionService.requireVariable` | `deployment/src/modules/release-group/modules/link-packages/link-packages.service.ts:186` |
-| `PublishPackagesService.packRenamed` | 1 | `ExecutionService.executeAsync` | `deployment/src/modules/release-group/modules/publish-packages/publish-packages.service.ts:61` |
-| `PublishPackagesService.prepareMirrors` | 1 | `authenticationLine` | `deployment/src/modules/release-group/modules/publish-packages/publish-packages.service.ts:113` |
-| `PublishPackagesService.readInputs` | 1 | `ExecutionService.requireVariable` | `deployment/src/modules/release-group/modules/publish-packages/publish-packages.service.ts:187` |
+| `PublishPackagesService.packRenamed` | 1 | `ExecutionService.executeAsync` | `deployment/src/modules/release-group/modules/publish-packages/publish-packages.service.ts:69` |
+| `PublishPackagesService.prepareMirrors` | 1 | `authenticationLine` | `deployment/src/modules/release-group/modules/publish-packages/publish-packages.service.ts:121` |
+| `PublishPackagesService.readInputs` | 1 | `ExecutionService.requireVariable` | `deployment/src/modules/release-group/modules/publish-packages/publish-packages.service.ts:201` |
 | `SemanticReleaseService.map(…)` | 1 | `SemanticReleaseService.describeFailure` | `deployment/src/modules/tag-codebase/modules/semantic-release/semantic-release.service.ts:47` |
 | `TagPackagesService.createTag` | 1 | `ExecutionService.execute` | `deployment/src/modules/tag-packages/tag-packages.service.ts:95` |
 | `TagPackagesService.mustStream` | 1 | `ExecutionService.execute` | `deployment/src/modules/tag-packages/tag-packages.service.ts:114` |

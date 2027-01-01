@@ -6,12 +6,12 @@ Call stacks traced through `projects/common/persistence`, deepest first. Each fr
 
 | Measure | Value |
 | --- | --- |
-| Callables | 1270 |
+| Callables | 1271 |
 | Files | 208 |
-| Calls traced | 1427 |
+| Calls traced | 1428 |
 | Call stacks | 99 |
 | Deepest stack | 11 |
-| Stacks through recursion | 1 |
+| Stacks through recursion | 3 |
 | Unfollowable calls | 132 |
 
 ### Limits
@@ -122,7 +122,47 @@ What this project is judged against, as declared in its own `callidescope.config
                    ↳ Whether a reader's value is a number.
 ```
 
-**5. `QuerySqlFilteringService.compileHeading`** — depth ≥ 8 · exported
+**5. `QuerySqlPropertiesService.compileProperties`** — depth ≥ 9 · exported
+
+```text
+🚀 QuerySqlPropertiesService.compileProperties(…): PropertiesSql | undefined [projects/common/persistence/src/modules/query-sql/modules/query-sql-properties/query-sql-properties.service.ts:185]
+   ↳ The properties `query` shows and `sorted` orders by, if any.
+  └─> QuerySqlPropertiesService.sortedEntity(…): { entity: QuerySqlEntity; terms: Map<string, string>; } [projects/common/persistence/src/modules/query-sql/modules/query-sql-properties/query-sql-properties.service.ts:160]
+     ↳ Sort terms by property, and the entity with the links they read.
+    └─> QuerySqlMatches.join(id: string): string (cycle) [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:306]
+       ↳ The pass, joined to a record's `id`.
+      └─> QuerySqlBinder.joins(id: string): string (cycle) [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:160]
+         ↳ What follows the records' `from`, once every condition and term is written: a pass over each link table and entity.
+        └─> QuerySqlBinder.map(…)(pass: QuerySqlMatches): string (cycle) [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:163]
+          └─> QuerySqlBinder.map(…)(pass: QuerySqlLinks): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:162]
+            └─> QuerySqlLinks.join(id: string, binder: QuerySqlBinder): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:73]
+               ↳ The pass, joined to a record's `id`.
+              └─> QuerySqlLinks.map(…)(held: string): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:81]
+                └─> QuerySqlBinder.bind(value: number | string, type: QuerySqlType): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:135]
+                   ↳ The placeholder of a value, the same one for the same value and type.
+```
+
+**6. `QuerySqlPropertiesService.compileSorted`** — depth ≥ 9 · exported
+
+```text
+🚀 QuerySqlPropertiesService.compileSorted({ sorting }: QuerySqlPaginationQuery, context: EntityContext): EntityJoin[] [projects/common/persistence/src/modules/query-sql/modules/query-sql-properties/query-sql-properties.service.ts:262]
+   ↳ The entities of the properties among a page's sorts.
+  └─> QuerySqlPropertiesService.sortedEntity(…): { entity: QuerySqlEntity; terms: Map<string, string>; } [projects/common/persistence/src/modules/query-sql/modules/query-sql-properties/query-sql-properties.service.ts:160]
+     ↳ Sort terms by property, and the entity with the links they read.
+    └─> QuerySqlMatches.join(id: string): string (cycle) [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:306]
+       ↳ The pass, joined to a record's `id`.
+      └─> QuerySqlBinder.joins(id: string): string (cycle) [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:160]
+         ↳ What follows the records' `from`, once every condition and term is written: a pass over each link table and entity.
+        └─> QuerySqlBinder.map(…)(pass: QuerySqlMatches): string (cycle) [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:163]
+          └─> QuerySqlBinder.map(…)(pass: QuerySqlLinks): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:162]
+            └─> QuerySqlLinks.join(id: string, binder: QuerySqlBinder): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:73]
+               ↳ The pass, joined to a record's `id`.
+              └─> QuerySqlLinks.map(…)(held: string): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:81]
+                └─> QuerySqlBinder.bind(value: number | string, type: QuerySqlType): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:135]
+                   ↳ The placeholder of a value, the same one for the same value and type.
+```
+
+**7. `QuerySqlFilteringService.compileHeading`** — depth ≥ 8 · exported
 
 ```text
 🚀 QuerySqlFilteringService.compileHeading(…): Promise<string> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:396]
@@ -142,7 +182,7 @@ What this project is judged against, as declared in its own `callidescope.config
                  ↳ Whether a reader's value is a number.
 ```
 
-**6. `QuerySqlSortingService.compileSorting`** — depth ≥ 8 · exported
+**8. `QuerySqlSortingService.compileSorting`** — depth ≥ 8 · exported
 
 ```text
 🚀 QuerySqlSortingService.compileSorting(…): QuerySqlSortTerm[] [projects/common/persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.ts:93]
@@ -152,51 +192,9 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ The term sorting a map's records, null for no value.
       └─> QuerySqlSortingService.keyOf(…): string | undefined [projects/common/persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.ts:28]
          ↳ The term of a storage holding one key, undefined for one without.
-        └─> QuerySqlBinder.numberOf(…): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:205]
+        └─> QuerySqlBinder.numberOf(…): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:206]
            ↳ The number a record's link stands for, or that of holding none.
-          └─> QuerySqlBinder.least(table: QuerySqlLinkTable, numbers: ReadonlyMap<string, number>): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:171]
-             ↳ The least number of the ids a record holds in a link table, null for none; read by `joins`.
-            └─> QuerySqlLinks.least(numbers: ReadonlyMap<string, number>): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:94]
-               ↳ The least number of those a record holds, null for none.
-              └─> QuerySqlLinks.placeOf<Asked>(questions: Map<string, Asked>, asked: Asked, key: string): number [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:28]
-                 ↳ The place of a question among those asked, once each.
-```
-
-**7. `QuerySqlPropertiesService.compileProperties`** — depth ≥ 8 · exported
-
-```text
-🚀 QuerySqlPropertiesService.compileProperties(…): PropertiesSql | undefined [projects/common/persistence/src/modules/query-sql/modules/query-sql-properties/query-sql-properties.service.ts:185]
-   ↳ The properties `query` shows and `sorted` orders by, if any.
-  └─> QuerySqlPropertiesService.sortedEntity(…): { entity: QuerySqlEntity; terms: Map<string, string>; } [projects/common/persistence/src/modules/query-sql/modules/query-sql-properties/query-sql-properties.service.ts:160]
-     ↳ Sort terms by property, and the entity with the links they read.
-    └─> QuerySqlSortingService.compileSort(field: string, map: QuerySqlMap, binder: QuerySqlBinder): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.ts:72]
-       ↳ The term sorting a map's records, null for no value.
-      └─> QuerySqlSortingService.keyOf(…): string | undefined [projects/common/persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.ts:28]
-         ↳ The term of a storage holding one key, undefined for one without.
-        └─> QuerySqlBinder.numberOf(…): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:205]
-           ↳ The number a record's link stands for, or that of holding none.
-          └─> QuerySqlBinder.least(table: QuerySqlLinkTable, numbers: ReadonlyMap<string, number>): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:171]
-             ↳ The least number of the ids a record holds in a link table, null for none; read by `joins`.
-            └─> QuerySqlLinks.least(numbers: ReadonlyMap<string, number>): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:94]
-               ↳ The least number of those a record holds, null for none.
-              └─> QuerySqlLinks.placeOf<Asked>(questions: Map<string, Asked>, asked: Asked, key: string): number [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:28]
-                 ↳ The place of a question among those asked, once each.
-```
-
-**8. `QuerySqlPropertiesService.compileSorted`** — depth ≥ 8 · exported
-
-```text
-🚀 QuerySqlPropertiesService.compileSorted({ sorting }: QuerySqlPaginationQuery, context: EntityContext): EntityJoin[] [projects/common/persistence/src/modules/query-sql/modules/query-sql-properties/query-sql-properties.service.ts:262]
-   ↳ The entities of the properties among a page's sorts.
-  └─> QuerySqlPropertiesService.sortedEntity(…): { entity: QuerySqlEntity; terms: Map<string, string>; } [projects/common/persistence/src/modules/query-sql/modules/query-sql-properties/query-sql-properties.service.ts:160]
-     ↳ Sort terms by property, and the entity with the links they read.
-    └─> QuerySqlSortingService.compileSort(field: string, map: QuerySqlMap, binder: QuerySqlBinder): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.ts:72]
-       ↳ The term sorting a map's records, null for no value.
-      └─> QuerySqlSortingService.keyOf(…): string | undefined [projects/common/persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.ts:28]
-         ↳ The term of a storage holding one key, undefined for one without.
-        └─> QuerySqlBinder.numberOf(…): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:205]
-           ↳ The number a record's link stands for, or that of holding none.
-          └─> QuerySqlBinder.least(table: QuerySqlLinkTable, numbers: ReadonlyMap<string, number>): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:171]
+          └─> QuerySqlBinder.least(table: QuerySqlLinkTable, numbers: ReadonlyMap<string, number>): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:172]
              ↳ The least number of the ids a record holds in a link table, null for none; read by `joins`.
             └─> QuerySqlLinks.least(numbers: ReadonlyMap<string, number>): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:94]
                ↳ The least number of those a record holds, null for none.
@@ -271,7 +269,23 @@ What this project is judged against, as declared in its own `callidescope.config
             └─> AnalyticalIngestService.anonymous(_: (value: PromiseLike<never>) => void, reject: (reason?: any) => void): void [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:154]
 ```
 
-**13. `QuerySqlPropertiesService.compileShown`** — depth ≥ 7 · exported
+**13. `QuerySqlBinder.joins`** — depth 7 · exported
+
+```text
+🚀 QuerySqlBinder.joins(id: string): string (cycle) [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:160]
+   ↳ What follows the records' `from`, once every condition and term is written: a pass over each link table and entity.
+  └─> QuerySqlBinder.map(…)(pass: QuerySqlMatches): string (cycle) [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:163]
+    └─> QuerySqlMatches.join(id: string): string (cycle) [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:306]
+       ↳ The pass, joined to a record's `id`.
+      └─> QuerySqlBinder.map(…)(pass: QuerySqlLinks): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:162]
+        └─> QuerySqlLinks.join(id: string, binder: QuerySqlBinder): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:73]
+           ↳ The pass, joined to a record's `id`.
+          └─> QuerySqlLinks.map(…)(held: string): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:81]
+            └─> QuerySqlBinder.bind(value: number | string, type: QuerySqlType): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:135]
+               ↳ The placeholder of a value, the same one for the same value and type.
+```
+
+**14. `QuerySqlPropertiesService.compileShown`** — depth ≥ 7 · exported
 
 ```text
 🚀 QuerySqlPropertiesService.compileShown(…): EntityJoin[] [projects/common/persistence/src/modules/query-sql/modules/query-sql-properties/query-sql-properties.service.ts:231]
@@ -280,9 +294,9 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ An attribute's entities joined to records, for terms over them by slug.
     └─> QuerySqlEntityService.compileKey(…): HeadingKey [projects/common/persistence/src/modules/query-sql/modules/query-sql-entity/query-sql-entity.service.ts:77]
        ↳ The one key an attribute heads each record by, stored or a project's own.
-      └─> QuerySqlBinder.numberOf(…): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:205]
+      └─> QuerySqlBinder.numberOf(…): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:206]
          ↳ The number a record's link stands for, or that of holding none.
-        └─> QuerySqlBinder.least(table: QuerySqlLinkTable, numbers: ReadonlyMap<string, number>): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:171]
+        └─> QuerySqlBinder.least(table: QuerySqlLinkTable, numbers: ReadonlyMap<string, number>): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:172]
            ↳ The least number of the ids a record holds in a link table, null for none; read by `joins`.
           └─> QuerySqlLinks.least(numbers: ReadonlyMap<string, number>): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:94]
              ↳ The least number of those a record holds, null for none.
@@ -290,7 +304,7 @@ What this project is judged against, as declared in its own `callidescope.config
                ↳ The place of a question among those asked, once each.
 ```
 
-**14. `PostgresqlImportCommand.run`** — depth ≥ 7 · decorated-method
+**15. `PostgresqlImportCommand.run`** — depth ≥ 7 · decorated-method
 
 ```text
 🚀 PostgresqlImportCommand.run(…): Promise<void> [projects/common/persistence/src/modules/postgresql-utilities/modules/postgresql-import/postgresql-import.command.ts:356]
@@ -307,7 +321,7 @@ What this project is judged against, as declared in its own `callidescope.config
             └─> PostgresqlTablesService.map(…)(part: string): string [projects/common/persistence/src/modules/postgresql-utilities/modules/postgresql-tables/postgresql-tables.service.ts:46]
 ```
 
-**15. `IngestAnalyticalDataCommand.run`** — depth ≥ 7 · decorated-method
+**16. `IngestAnalyticalDataCommand.run`** — depth ≥ 7 · decorated-method
 
 ```text
 🚀 IngestAnalyticalDataCommand.run(…): Promise<void> [projects/common/persistence/src/modules/postgresql/modules/ingest-analytical-data/ingest-analytical-data.command.ts:149]
@@ -324,7 +338,7 @@ What this project is judged against, as declared in its own `callidescope.config
             └─> PostgresqlPortForwardService.execFile(…)(failure: ExecException | null, output: string, errorOutput: string): void [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:112]
 ```
 
-**16. `RenderDirectedAcyclicGraphDataCommand.run`** — depth ≥ 7 · decorated-method
+**17. `RenderDirectedAcyclicGraphDataCommand.run`** — depth ≥ 7 · decorated-method
 
 ```text
 🚀 RenderDirectedAcyclicGraphDataCommand.run(_passedParameters: string[], options: GraphCommandOptions): Promise<void> [projects/common/persistence/src/modules/render/modules/render-command/modules/render-directed-acyclic-graph-data/render-directed-acyclic-graph-data.command.ts:176]
@@ -342,7 +356,7 @@ What this project is judged against, as declared in its own `callidescope.config
             └─> RenderEntitiesService.map(…)(candidate: GraphEdgeCandidate | GraphTreeCandidate): string [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:190]
 ```
 
-**17. `RenderGraphDataCommand.run`** — depth ≥ 7 · decorated-method
+**18. `RenderGraphDataCommand.run`** — depth ≥ 7 · decorated-method
 
 ```text
 🚀 RenderGraphDataCommand.run(_passedParameters: string[], options: GraphCommandOptions): Promise<void> [projects/common/persistence/src/modules/render/modules/render-command/modules/render-graph-data/render-graph-data.command.ts:176]
@@ -360,7 +374,7 @@ What this project is judged against, as declared in its own `callidescope.config
             └─> RenderEntitiesService.map(…)(candidate: GraphEdgeCandidate | GraphTreeCandidate): string [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:190]
 ```
 
-**18. `RenderTreeDataCommand.run`** — depth ≥ 7 · decorated-method
+**19. `RenderTreeDataCommand.run`** — depth ≥ 7 · decorated-method
 
 ```text
 🚀 RenderTreeDataCommand.run(_passedParameters: string[], options: GraphCommandOptions): Promise<void> [projects/common/persistence/src/modules/render/modules/render-command/modules/render-tree-data/render-tree-data.command.ts:203]
@@ -378,7 +392,7 @@ What this project is judged against, as declared in its own `callidescope.config
             └─> RenderMermaidSectionsService.map(…)(node: GraphNode): [string, string] [projects/common/persistence/src/modules/render/modules/render-mermaid/modules/render-mermaid-sections/render-mermaid-sections.service.ts:50]
 ```
 
-**19. `TypeormMigrationSqlCommand.run`** — depth 7 · decorated-method
+**20. `TypeormMigrationSqlCommand.run`** — depth 7 · decorated-method
 
 ```text
 🚀 TypeormMigrationSqlCommand.run(…): Promise<void> [projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql.command.ts:108]
@@ -396,7 +410,7 @@ What this project is judged against, as declared in its own `callidescope.config
             └─> TypeormMigrationSqlExtractorService.map(…)(entry: Dirent<string>): string [projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:60]
 ```
 
-**20. `GraphRepositoryModule.useFactory`** — depth ≥ 7 · orphan-root
+**21. `GraphRepositoryModule.useFactory`** — depth ≥ 7 · orphan-root
 
 ```text
 🚀 GraphRepositoryModule.useFactory(dataSource: DataSource): GraphRepository<object> [projects/common/persistence/src/modules/graph-repository/graph-repository.module.ts:32]
@@ -413,7 +427,7 @@ What this project is judged against, as declared in its own `callidescope.config
                ↳ `entity` and each class it extends, nearest first, up to the first class with no base.
 ```
 
-**21. `RenderDirectedAcyclicGraphDataCommand.read`** — depth ≥ 7 · orphan-root
+**22. `RenderDirectedAcyclicGraphDataCommand.read`** — depth ≥ 7 · orphan-root
 
 ```text
 🚀 RenderDirectedAcyclicGraphDataCommand.read(paging: GraphPaging | undefined): Promise<GraphModel> [projects/common/persistence/src/modules/render/modules/render-command/modules/render-directed-acyclic-graph-data/render-directed-acyclic-graph-data.command.ts:195]
@@ -430,7 +444,7 @@ What this project is judged against, as declared in its own `callidescope.config
                ↳ A key naming an edge: undirected, it is the same from either end.
 ```
 
-**22. `RenderGraphDataCommand.read`** — depth ≥ 7 · orphan-root
+**23. `RenderGraphDataCommand.read`** — depth ≥ 7 · orphan-root
 
 ```text
 🚀 RenderGraphDataCommand.read(paging: GraphPaging | undefined): Promise<GraphModel> [projects/common/persistence/src/modules/render/modules/render-command/modules/render-graph-data/render-graph-data.command.ts:195]
@@ -447,7 +461,7 @@ What this project is judged against, as declared in its own `callidescope.config
                ↳ A key naming an edge: undirected, it is the same from either end.
 ```
 
-**23. `RenderTreeDataCommand.read`** — depth ≥ 7 · orphan-root
+**24. `RenderTreeDataCommand.read`** — depth ≥ 7 · orphan-root
 
 ```text
 🚀 RenderTreeDataCommand.read(paging: GraphPaging | undefined): Promise<GraphModel> [projects/common/persistence/src/modules/render/modules/render-command/modules/render-tree-data/render-tree-data.command.ts:218]
@@ -465,7 +479,7 @@ What this project is judged against, as declared in its own `callidescope.config
                ↳ `entity` and each class it extends, nearest first, up to the first class with no base.
 ```
 
-**24. `GraphRepository.findAncestors`** — depth 6 · exported
+**25. `GraphRepository.findAncestors`** — depth 6 · exported
 
 ```text
 🚀 GraphRepository.findAncestors(nodes: GraphNodes<Node>, options?: GraphFindOptions<Node>): Promise<Node[]> [projects/common/persistence/src/modules/graph-repository/graph-repository.entities.ts:409]
@@ -481,7 +495,7 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ The entity has no single primary key to walk by.
 ```
 
-**25. `GraphRepository.findChildren`** — depth 6 · exported
+**26. `GraphRepository.findChildren`** — depth 6 · exported
 
 ```text
 🚀 GraphRepository.findChildren(nodes: GraphNodes<Node>, options?: GraphFindOptions<Node>): Promise<Node[]> [projects/common/persistence/src/modules/graph-repository/graph-repository.entities.ts:417]
@@ -497,7 +511,7 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ The entity has no single primary key to walk by.
 ```
 
-**26. `GraphRepository.findConnectedComponents`** — depth ≥ 6 · exported
+**27. `GraphRepository.findConnectedComponents`** — depth ≥ 6 · exported
 
 ```text
 🚀 GraphRepository.findConnectedComponents(options?: GraphFindOptions<Node>): Promise<GraphSubgraph<Node>[]> [projects/common/persistence/src/modules/graph-repository/graph-repository.entities.ts:425]
@@ -512,7 +526,7 @@ What this project is judged against, as declared in its own `callidescope.config
           └─> GraphRepository.map(…)(part: string): string [projects/common/persistence/src/modules/graph-repository/graph-repository.entities.ts:303]
 ```
 
-**27. `GraphRepository.findDescendants`** — depth 6 · exported
+**28. `GraphRepository.findDescendants`** — depth 6 · exported
 
 ```text
 🚀 GraphRepository.findDescendants(nodes: GraphNodes<Node>, options?: GraphFindOptions<Node>): Promise<Node[]> [projects/common/persistence/src/modules/graph-repository/graph-repository.entities.ts:447]
@@ -528,7 +542,7 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ The entity has no single primary key to walk by.
 ```
 
-**28. `GraphRepository.findLeaves`** — depth 6 · exported
+**29. `GraphRepository.findLeaves`** — depth 6 · exported
 
 ```text
 🚀 GraphRepository.findLeaves(options?: GraphFindOptions<Node>): Promise<Node[]> [projects/common/persistence/src/modules/graph-repository/graph-repository.entities.ts:455]
@@ -543,7 +557,7 @@ What this project is judged against, as declared in its own `callidescope.config
           └─> GraphRepository.map(…)(part: string): string [projects/common/persistence/src/modules/graph-repository/graph-repository.entities.ts:303]
 ```
 
-**29. `GraphRepository.findParents`** — depth 6 · exported
+**30. `GraphRepository.findParents`** — depth 6 · exported
 
 ```text
 🚀 GraphRepository.findParents(nodes: GraphNodes<Node>, options?: GraphFindOptions<Node>): Promise<Node[]> [projects/common/persistence/src/modules/graph-repository/graph-repository.entities.ts:460]
@@ -559,7 +573,7 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ The entity has no single primary key to walk by.
 ```
 
-**30. `GraphRepository.findPaths`** — depth ≥ 6 · exported
+**31. `GraphRepository.findPaths`** — depth ≥ 6 · exported
 
 ```text
 🚀 GraphRepository.findPaths(…): Promise<GraphSubgraph<Node>[]> [projects/common/persistence/src/modules/graph-repository/graph-repository.entities.ts:468]
@@ -574,7 +588,7 @@ What this project is judged against, as declared in its own `callidescope.config
           └─> GraphRepository.map(…)(part: string): string [projects/common/persistence/src/modules/graph-repository/graph-repository.entities.ts:303]
 ```
 
-**31. `GraphRepository.findRoots`** — depth 6 · exported
+**32. `GraphRepository.findRoots`** — depth 6 · exported
 
 ```text
 🚀 GraphRepository.findRoots(options?: GraphFindOptions<Node>): Promise<Node[]> [projects/common/persistence/src/modules/graph-repository/graph-repository.entities.ts:484]
@@ -589,7 +603,7 @@ What this project is judged against, as declared in its own `callidescope.config
           └─> GraphRepository.map(…)(part: string): string [projects/common/persistence/src/modules/graph-repository/graph-repository.entities.ts:303]
 ```
 
-**32. `GraphRepository.withEdges`** — depth ≥ 6 · exported
+**33. `GraphRepository.withEdges`** — depth ≥ 6 · exported
 
 ```text
 🚀 GraphRepository.withEdges(edge: GraphEntity): this [projects/common/persistence/src/modules/graph-repository/graph-repository.entities.ts:502]
@@ -606,7 +620,7 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ `entity` and each class it extends, nearest first, up to the first class with no base.
 ```
 
-**33. `PostgresqlErdModelService.readModel`** — depth ≥ 6 · exported
+**34. `PostgresqlErdModelService.readModel`** — depth ≥ 6 · exported
 
 ```text
 🚀 PostgresqlErdModelService.readModel(fileGlobs: string[]): Promise<PostgresqlErdModel> [projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-model/postgresql-erd-model.service.ts:330]
@@ -621,7 +635,7 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ Narrows decorator targets to class constructors.
 ```
 
-**34. `createDataSource`** — depth 6 · exported
+**35. `createDataSource`** — depth 6 · exported
 
 ```text
 🚀 createDataSource(…): DataSource [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:62]
@@ -638,7 +652,7 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ `entity` and each class it extends, nearest first, up to the first class with no base.
 ```
 
-**35. `PostgresqlService.createTypeOrmOptions`** — depth ≥ 6 · exported
+**36. `PostgresqlService.createTypeOrmOptions`** — depth ≥ 6 · exported
 
 ```text
 🚀 PostgresqlService.createTypeOrmOptions(): TypeOrmModuleOptions [projects/common/persistence/src/modules/postgresql/postgresql.service.ts:68]
@@ -655,21 +669,6 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ `entity` and each class it extends, nearest first, up to the first class with no base.
 ```
 
-**36. `QuerySqlBinder.joins`** — depth 6 · exported
-
-```text
-🚀 QuerySqlBinder.joins(id: string): string (cycle) [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:160]
-   ↳ What follows the records' `from`, once every condition and term is written: a pass over each link table and entity.
-  └─> QuerySqlBinder.map(…)(pass: QuerySqlLinks | QuerySqlMatches): string (cycle) [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:163]
-    └─> QuerySqlMatches.join(id: string): string (cycle) [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:305]
-       ↳ The pass, joined to a record's `id`.
-      └─> QuerySqlLinks.join(id: string, binder: QuerySqlBinder): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:73]
-         ↳ The pass, joined to a record's `id`.
-        └─> QuerySqlLinks.map(…)(held: string): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:81]
-          └─> QuerySqlBinder.bind(value: number | string, type: QuerySqlType): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:135]
-             ↳ The placeholder of a value, the same one for the same value and type.
-```
-
 **37. `QuerySqlEntityService.compileHeadings`** — depth ≥ 6 · exported
 
 ```text
@@ -677,9 +676,9 @@ What this project is judged against, as declared in its own `callidescope.config
    ↳ How a record's headings under an attribute are found.
   └─> QuerySqlEntityService.compileKey(…): HeadingKey [projects/common/persistence/src/modules/query-sql/modules/query-sql-entity/query-sql-entity.service.ts:77]
      ↳ The one key an attribute heads each record by, stored or a project's own.
-    └─> QuerySqlBinder.numberOf(…): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:205]
+    └─> QuerySqlBinder.numberOf(…): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:206]
        ↳ The number a record's link stands for, or that of holding none.
-      └─> QuerySqlBinder.least(table: QuerySqlLinkTable, numbers: ReadonlyMap<string, number>): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:171]
+      └─> QuerySqlBinder.least(table: QuerySqlLinkTable, numbers: ReadonlyMap<string, number>): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:172]
          ↳ The least number of the ids a record holds in a link table, null for none; read by `joins`.
         └─> QuerySqlLinks.least(numbers: ReadonlyMap<string, number>): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:94]
            ↳ The least number of those a record holds, null for none.
@@ -710,9 +709,9 @@ What this project is judged against, as declared in its own `callidescope.config
    ↳ The term sorting a map's records, null for no value.
   └─> QuerySqlSortingService.keyOf(…): string | undefined [projects/common/persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.ts:28]
      ↳ The term of a storage holding one key, undefined for one without.
-    └─> QuerySqlBinder.numberOf(…): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:205]
+    └─> QuerySqlBinder.numberOf(…): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:206]
        ↳ The number a record's link stands for, or that of holding none.
-      └─> QuerySqlBinder.least(table: QuerySqlLinkTable, numbers: ReadonlyMap<string, number>): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:171]
+      └─> QuerySqlBinder.least(table: QuerySqlLinkTable, numbers: ReadonlyMap<string, number>): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:172]
          ↳ The least number of the ids a record holds in a link table, null for none; read by `joins`.
         └─> QuerySqlLinks.least(numbers: ReadonlyMap<string, number>): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:94]
            ↳ The least number of those a record holds, null for none.
@@ -727,9 +726,9 @@ What this project is judged against, as declared in its own `callidescope.config
    ↳ Each record's headings to group by: a row for each, or one of nulls.
   └─> QuerySqlEntityService.compileKey(…): HeadingKey [projects/common/persistence/src/modules/query-sql/modules/query-sql-entity/query-sql-entity.service.ts:77]
      ↳ The one key an attribute heads each record by, stored or a project's own.
-    └─> QuerySqlBinder.numberOf(…): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:205]
+    └─> QuerySqlBinder.numberOf(…): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:206]
        ↳ The number a record's link stands for, or that of holding none.
-      └─> QuerySqlBinder.least(table: QuerySqlLinkTable, numbers: ReadonlyMap<string, number>): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:171]
+      └─> QuerySqlBinder.least(table: QuerySqlLinkTable, numbers: ReadonlyMap<string, number>): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:172]
          ↳ The least number of the ids a record holds in a link table, null for none; read by `joins`.
         └─> QuerySqlLinks.least(numbers: ReadonlyMap<string, number>): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:94]
            ↳ The least number of those a record holds, null for none.
@@ -816,9 +815,9 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 QuerySqlEntityService.compileKey(…): HeadingKey [projects/common/persistence/src/modules/query-sql/modules/query-sql-entity/query-sql-entity.service.ts:77]
    ↳ The one key an attribute heads each record by, stored or a project's own.
-  └─> QuerySqlBinder.numberOf(…): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:205]
+  └─> QuerySqlBinder.numberOf(…): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:206]
      ↳ The number a record's link stands for, or that of holding none.
-    └─> QuerySqlBinder.least(table: QuerySqlLinkTable, numbers: ReadonlyMap<string, number>): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:171]
+    └─> QuerySqlBinder.least(table: QuerySqlLinkTable, numbers: ReadonlyMap<string, number>): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:172]
        ↳ The least number of the ids a record holds in a link table, null for none; read by `joins`.
       └─> QuerySqlLinks.least(numbers: ReadonlyMap<string, number>): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:94]
          ↳ The least number of those a record holds, null for none.
@@ -897,9 +896,9 @@ What this project is judged against, as declared in its own `callidescope.config
 **52. `QuerySqlBinder.numberOf`** — depth 4 · exported
 
 ```text
-🚀 QuerySqlBinder.numberOf(…): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:205]
+🚀 QuerySqlBinder.numberOf(…): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:206]
    ↳ The number a record's link stands for, or that of holding none.
-  └─> QuerySqlBinder.least(table: QuerySqlLinkTable, numbers: ReadonlyMap<string, number>): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:171]
+  └─> QuerySqlBinder.least(table: QuerySqlLinkTable, numbers: ReadonlyMap<string, number>): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:172]
      ↳ The least number of the ids a record holds in a link table, null for none; read by `joins`.
     └─> QuerySqlLinks.least(numbers: ReadonlyMap<string, number>): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:94]
        ↳ The least number of those a record holds, null for none.
@@ -1026,7 +1025,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **64. `QuerySqlBinder.least`** — depth 3 · exported
 
 ```text
-🚀 QuerySqlBinder.least(table: QuerySqlLinkTable, numbers: ReadonlyMap<string, number>): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:171]
+🚀 QuerySqlBinder.least(table: QuerySqlLinkTable, numbers: ReadonlyMap<string, number>): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:172]
    ↳ The least number of the ids a record holds in a link table, null for none; read by `joins`.
   └─> QuerySqlLinks.least(numbers: ReadonlyMap<string, number>): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:94]
      ↳ The least number of those a record holds, null for none.
@@ -1037,11 +1036,11 @@ What this project is judged against, as declared in its own `callidescope.config
 **65. `QuerySqlBinder.matchesOf`** — depth ≥ 3 · exported
 
 ```text
-🚀 QuerySqlBinder.matchesOf(…): QuerySqlMatches [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:181]
+🚀 QuerySqlBinder.matchesOf(…): QuerySqlMatches [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:182]
    ↳ What the statement asks of an attribute's entities; read by `joins`.
-  └─> QuerySqlBinder.nested(): QuerySqlBinder [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:200]
+  └─> QuerySqlBinder.nested(): QuerySqlBinder [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:201]
      ↳ A binder for a subquery: this one's values, but links joined there.
-    └─> QuerySqlNestedBinder.constructor(statement: QuerySqlBinder): QuerySqlNestedBinder [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:227]
+    └─> QuerySqlNestedBinder.constructor(statement: QuerySqlBinder): QuerySqlNestedBinder [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:228]
 ```
 
 **66. `QuerySqlSelectingService.compileMeasures`** — depth 3 · exported
@@ -1228,9 +1227,9 @@ What this project is judged against, as declared in its own `callidescope.config
 **86. `QuerySqlBinder.nested`** — depth ≥ 2 · exported
 
 ```text
-🚀 QuerySqlBinder.nested(): QuerySqlBinder [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:200]
+🚀 QuerySqlBinder.nested(): QuerySqlBinder [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:201]
    ↳ A binder for a subquery: this one's values, but links joined there.
-  └─> QuerySqlNestedBinder.constructor(statement: QuerySqlBinder): QuerySqlNestedBinder [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:227]
+  └─> QuerySqlNestedBinder.constructor(statement: QuerySqlBinder): QuerySqlNestedBinder [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:228]
 ```
 
 **87. `QuerySqlEntityService.compileLinkRows`** — depth ≥ 2 · exported
@@ -1292,7 +1291,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **94. `QuerySqlNestedBinder.bind`** — depth 2 · orphan-root
 
 ```text
-🚀 QuerySqlNestedBinder.bind(value: number | string, type: QuerySqlType): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:242]
+🚀 QuerySqlNestedBinder.bind(value: number | string, type: QuerySqlType): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:243]
    ↳ The placeholder of a value in the statement.
   └─> QuerySqlBinder.bind(value: number | string, type: QuerySqlType): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:135]
      ↳ The placeholder of a value, the same one for the same value and type.
@@ -1301,18 +1300,18 @@ What this project is judged against, as declared in its own `callidescope.config
 **95. `QuerySqlNestedBinder.with`** — depth 2 · orphan-root
 
 ```text
-🚀 QuerySqlNestedBinder.with(sql: string): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:247]
+🚀 QuerySqlNestedBinder.with(sql: string): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:248]
    ↳ The quoted name of one of the statement's common table expressions.
-  └─> QuerySqlBinder.with(sql: string): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:214]
+  └─> QuerySqlBinder.with(sql: string): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:215]
      ↳ The quoted name of a common table expression.
 ```
 
 **96. `QuerySqlMatches.get columns`** — depth 2 · orphan-root
 
 ```text
-🚀 QuerySqlMatches.get columns(): [string, string][] [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:268]
+🚀 QuerySqlMatches.get columns(): [string, string][] [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:269]
    ↳ The conditions' columns, by name, over an entity.
-  └─> QuerySqlMatches.map(…)(condition: string, place: number): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:274]
+  └─> QuerySqlMatches.map(…)(condition: string, place: number): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:275]
 ```
 
 **97. `QuerySqlEntityService.anonymous`** — depth 2 · orphan-root
@@ -1349,7 +1348,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `PostgresqlErdModelService.readModel` | 7 | `PostgresqlErdModelService.findEntityFiles`, `PostgresqlErdModelService.importEntityFiles`, `PostgresqlErdModelService.map(…)`, `PostgresqlErdModelService.readDerivedTables`, `PostgresqlErdModelService.map(…)`, `PostgresqlErdModelService.flatMap(…)`, `PostgresqlErdModelService.map(…)` | `projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-model/postgresql-erd-model.service.ts:330` |
 
 <details>
-<summary>514 more callables</summary>
+<summary>515 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
@@ -1455,7 +1454,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `PostgresqlTransferService.tablesOf` | 4 | `PostgresqlUtilitiesService.listTables`, `PostgresqlTablesService.qualifyTableNames`, `PostgresqlTransferError.constructor`, `noTablesMessage` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.service.ts:237` |
 | `PostgresqlSyncCommand.filtersOf` | 4 | `PostgresqlTablesService.qualifyTableNames`, `PostgresqlSyncCommand.map(…)`, `PostgresqlSyncOptionsError.constructor`, `repeatedFilterMessage` | `projects/common/persistence/src/modules/postgresql-sync/postgresql-sync.command.ts:54` |
 | `AnalyticalIngestService.repairSession` | 4 | `AnalyticalIngestService.attempt(…)`, `AnalyticalIngestService.attempt`, `AnalyticalIngestService.attempt(…)`, `AnalyticalIngestService.attempt(…)` | `projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:165` |
-| `QuerySqlMatches.join` | 4 | `QuerySqlMatches.map(…)`, `QuerySqlBinder.joins`, `QuerySqlMatches.flatMap(…)`, `QuerySqlMatches.map(…)` | `projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:305` |
+| `QuerySqlMatches.join` | 4 | `QuerySqlMatches.map(…)`, `QuerySqlBinder.joins`, `QuerySqlMatches.flatMap(…)`, `QuerySqlMatches.map(…)` | `projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:306` |
 | `QuerySqlEntityService.compileHeadings` | 4 | `QuerySqlEntityService.map(…)`, `QuerySqlEntityService.compileLinkRows`, `QuerySqlEntityService.flatMap(…)`, `QuerySqlEntityService.compileKey` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-entity/query-sql-entity.service.ts:42` |
 | `QuerySqlFilteringService.namedValues` | 4 | `QuerySqlFilteringService.every(…)`, `QuerySqlFilteringService.numberTest`, `QuerySqlFilteringService.filter(…)`, `QuerySqlFilteringService.map(…)` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:122` |
 | `QuerySqlFilteringService.numberSql` | 4 | `QuerySqlFilteringService.numberTest`, `QuerySqlFilteringService.filter(…)`, `QuerySqlBinder.holds`, `QuerySqlFilteringService.map(…)` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:139` |
@@ -1596,9 +1595,9 @@ What this project is judged against, as declared in its own `callidescope.config
 | `PostgresqlConnectionService.readConnection` | 2 | `postgresEnvironmentKey`, `postgresSettingsSchema` | `projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.service.ts:41` |
 | `PostgresqlConnectionService.typeOrmOptions` | 2 | `postgresDataSourceOptions`, `generatedEntitiesOf` | `projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.service.ts:74` |
 | `QuerySqlBinder.holds` | 2 | `QuerySqlLinks.holds`, `QuerySqlBinder.linksOf` | `projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:152` |
-| `QuerySqlBinder.map(…)` | 2 | `QuerySqlLinks.join`, `QuerySqlMatches.join` | `projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:163` |
-| `QuerySqlBinder.least` | 2 | `QuerySqlLinks.least`, `QuerySqlBinder.linksOf` | `projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:171` |
-| `QuerySqlBinder.matchesOf` | 2 | `QuerySqlMatches.constructor`, `QuerySqlBinder.nested` | `projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:181` |
+| `QuerySqlBinder.joins` | 2 | `QuerySqlBinder.map(…)`, `QuerySqlBinder.map(…)` | `projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:160` |
+| `QuerySqlBinder.least` | 2 | `QuerySqlLinks.least`, `QuerySqlBinder.linksOf` | `projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:172` |
+| `QuerySqlBinder.matchesOf` | 2 | `QuerySqlMatches.constructor`, `QuerySqlBinder.nested` | `projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:182` |
 | `QuerySqlFilteringService.treeSql` | 2 | `QuerySqlFilteringService.map(…)`, `QuerySqlFilteringService.joined` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:262` |
 | `QuerySqlFilteringService.valuesSql` | 2 | `QuerySqlFilteringService.map(…)`, `QuerySqlFilteringService.joined` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:317` |
 | `QuerySqlFilteringService.compileValueHeading` | 2 | `QuerySqlFilteringService.valuesParts`, `QuerySqlFilteringService.valuesSql` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:464` |
@@ -1759,14 +1758,15 @@ What this project is judged against, as declared in its own `callidescope.config
 | `QuerySqlLinks.least` | 1 | `QuerySqlLinks.placeOf` | `projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:94` |
 | `QuerySqlBinder.linksOf` | 1 | `QuerySqlLinks.constructor` | `projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:115` |
 | `QuerySqlBinder.get expressions` | 1 | `QuerySqlBinder.map(…)` | `projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:125` |
-| `QuerySqlBinder.joins` | 1 | `QuerySqlBinder.map(…)` | `projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:160` |
-| `QuerySqlBinder.nested` | 1 | `QuerySqlNestedBinder.constructor` | `projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:200` |
-| `QuerySqlBinder.numberOf` | 1 | `QuerySqlBinder.least` | `projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:205` |
-| `QuerySqlNestedBinder.bind` | 1 | `QuerySqlBinder.bind` | `projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:242` |
-| `QuerySqlNestedBinder.with` | 1 | `QuerySqlBinder.with` | `projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:247` |
-| `QuerySqlMatches.get columns` | 1 | `QuerySqlMatches.map(…)` | `projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:268` |
-| `QuerySqlMatches.holds` | 1 | `QuerySqlMatches.map(…)` | `projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:287` |
-| `QuerySqlMatches.flatMap(…)` | 1 | `QuerySqlMatches.map(…)` | `projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:316` |
+| `QuerySqlBinder.map(…)` | 1 | `QuerySqlLinks.join` | `projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:162` |
+| `QuerySqlBinder.map(…)` | 1 | `QuerySqlMatches.join` | `projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:163` |
+| `QuerySqlBinder.nested` | 1 | `QuerySqlNestedBinder.constructor` | `projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:201` |
+| `QuerySqlBinder.numberOf` | 1 | `QuerySqlBinder.least` | `projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:206` |
+| `QuerySqlNestedBinder.bind` | 1 | `QuerySqlBinder.bind` | `projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:243` |
+| `QuerySqlNestedBinder.with` | 1 | `QuerySqlBinder.with` | `projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:248` |
+| `QuerySqlMatches.get columns` | 1 | `QuerySqlMatches.map(…)` | `projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:269` |
+| `QuerySqlMatches.holds` | 1 | `QuerySqlMatches.map(…)` | `projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:288` |
+| `QuerySqlMatches.flatMap(…)` | 1 | `QuerySqlMatches.map(…)` | `projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:317` |
 | `QuerySqlEntityService.map(…)` | 1 | `QuerySqlBinder.bind` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-entity/query-sql-entity.service.ts:49` |
 | `QuerySqlEntityService.flatMap(…)` | 1 | `QuerySqlEntityService.map(…)` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-entity/query-sql-entity.service.ts:57` |
 | `QuerySqlEntityService.map(…)` | 1 | `QuerySqlBinder.bind` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-entity/query-sql-entity.service.ts:58` |
