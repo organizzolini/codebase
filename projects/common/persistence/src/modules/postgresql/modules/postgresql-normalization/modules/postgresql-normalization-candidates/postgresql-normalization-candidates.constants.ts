@@ -28,8 +28,8 @@ export const POSTGRES_NORMALIZATION_ID_COLUMN = "id";
 /** Shorter keys leave no two lists beside a determining column. */
 export const POSTGRES_NORMALIZATION_LIST_KEY_MINIMUM = 3;
 
-/** Splits triple with each column: 6 give 270. */
-export const POSTGRES_NORMALIZATION_LIST_KEY_MAXIMUM = 6;
+/** Wider keys have too many parts, and splits, to test them all. */
+export const POSTGRES_NORMALIZATION_KEY_MAXIMUM = 6;
 
 /** Steps of the longest route beside a shortcut. */
 export const POSTGRES_NORMALIZATION_MAXIMUM_STEPS = 3;

@@ -125,6 +125,15 @@ describe(PostgresqlNormalizationCandidatesService, () => {
         foreignKeys: [keyTo("root")],
       }),
       table("root", ["id", "label"]),
+      ...["parent", "root"].map((name) =>
+        table(`${name}_closure`, ["id_ancestor", "id_descendant"], {
+          foreignKeys: [
+            keyTo(name, "id_ancestor"),
+            keyTo(name, "id_descendant"),
+          ],
+          primaryKey: ["id_ancestor", "id_descendant"],
+        }),
+      ),
     ];
     const reversed = tables.toReversed().map((entry) => ({
       ...entry,
@@ -307,6 +316,43 @@ describe(PostgresqlNormalizationCandidatesService, () => {
         "b+c+d",
       ]);
     });
+
+    it.each([
+      [6, 63, 0],
+      [7, 28, 1],
+    ])(
+      "gives the parts of a key of %i columns as %i determinants, with %i skips",
+      (size, parts, skips) => {
+        const key = ["a", "b", "c", "d", "e", "f", "g"].slice(0, size);
+        // Enough other columns to leave out pairs across the whole table.
+        const notes = Array.from(
+          { length: 20 },
+          (_, index) => `note${"x".repeat(index + 1)}`,
+        );
+        const { candidates, skipped } = list(
+          table("wide", [...notes, ...key, "deleted_at"], {
+            uniqueKeys: [[...key, "deleted_at"]],
+          }),
+        );
+
+        expect(
+          candidates.filter(
+            (candidate) =>
+              candidate.kind === "dependency" && candidate.breaks === "2NF",
+          ),
+        ).toHaveLength(parts);
+        expect(
+          skipped.filter(({ reason }) => reason.startsWith("parts of a key")),
+        ).toStrictEqual(
+          Array.from({ length: skips }, () => ({
+            columns: key,
+            reason:
+              "parts of a key of 3 or more columns, since the key has more than 6 columns",
+            table: "sample.wide",
+          })),
+        );
+      },
+    );
 
     it("never lets a timestamp, float, JSON, generated, or unique column determine", () => {
       const determinants = listKind(
@@ -668,13 +714,11 @@ describe(PostgresqlNormalizationCandidatesService, () => {
       expect(listed.candidates.map(({ kind }) => kind)).not.toContain(
         "independent-lists",
       );
-      expect(listed.skipped).toStrictEqual([
-        {
-          columns,
-          reason: "independent lists, since the key has more than 6 columns",
-          table: "sample.skills",
-        },
-      ]);
+      expect(listed.skipped).toContainEqual({
+        columns,
+        reason: "independent lists, since the key has more than 6 columns",
+        table: "sample.skills",
+      });
     });
   });
 });

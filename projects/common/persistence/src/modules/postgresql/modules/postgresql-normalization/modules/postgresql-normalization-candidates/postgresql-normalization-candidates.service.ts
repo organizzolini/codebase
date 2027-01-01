@@ -8,7 +8,7 @@ import {
   POSTGRES_NORMALIZATION_EXCLUDED_TYPE_PATTERN,
   POSTGRES_NORMALIZATION_GROUP_TYPE_PATTERN,
   POSTGRES_NORMALIZATION_ID_COLUMN,
-  POSTGRES_NORMALIZATION_LIST_KEY_MAXIMUM,
+  POSTGRES_NORMALIZATION_KEY_MAXIMUM,
   POSTGRES_NORMALIZATION_LIST_KEY_MINIMUM,
   POSTGRES_NORMALIZATION_MAXIMUM_STEPS,
   POSTGRES_NORMALIZATION_NUMBER_PATTERN,
@@ -226,22 +226,22 @@ export class PostgresqlNormalizationCandidatesService {
   /** Single columns, parts of keys, and pairs, each once and none holding a whole key. */
   private listDeterminants(table: PostgresNormalizationTable): string[][] {
     const columns = this.listDeterminingColumns(table);
-    const pairColumns =
-      columns.length > POSTGRES_NORMALIZATION_PAIR_MAXIMUM ? [] : columns;
-    const singlesAndPairs = columns.flatMap((first, index) => [
-      [first],
-      ...pairColumns.slice(index + 1).map((second) => [first, second]),
-    ]);
-    const parts = table.uniqueKeys.flatMap((key) =>
-      this.listSubsets(columns.filter((column) => key.includes(column))).slice(
-        1,
-      ),
-    );
+    const sources = [
+      {
+        from: columns,
+        size: columns.length > POSTGRES_NORMALIZATION_PAIR_MAXIMUM ? 1 : 2,
+      },
+      ...this.listKeys(table).map((key) => ({
+        from: columns.filter((column) => key.includes(column)),
+        size: key.length > POSTGRES_NORMALIZATION_KEY_MAXIMUM ? 2 : key.length,
+      })),
+    ];
     const determinants = new Map(
-      [...singlesAndPairs, ...parts].map((determinant) => [
-        JSON.stringify(determinant),
-        determinant,
-      ]),
+      sources.flatMap(({ from, size }) =>
+        this.listSubsets(from, size)
+          .slice(1)
+          .map((determinant) => [JSON.stringify(determinant), determinant]),
+      ),
     );
 
     return this.sortBy(
@@ -269,7 +269,7 @@ export class PostgresqlNormalizationCandidatesService {
     table: PostgresNormalizationTable,
   ): PostgresNormalizationCandidate[] {
     const columns = this.listAllKeyColumns(table);
-    if (columns.length > POSTGRES_NORMALIZATION_LIST_KEY_MAXIMUM) {
+    if (columns.length > POSTGRES_NORMALIZATION_KEY_MAXIMUM) {
       return [];
     }
     const determining = this.listDeterminingColumns(table).filter((column) =>
@@ -295,6 +295,16 @@ export class PostgresqlNormalizationCandidatesService {
             };
           });
       });
+  }
+
+  /** The unique keys, without audit columns. */
+  private listKeys({
+    columns,
+    uniqueKeys,
+  }: PostgresNormalizationTable): string[][] {
+    return uniqueKeys.map((key) =>
+      columns.map(({ name }) => name).filter((name) => key.includes(name)),
+    );
   }
 
   /** Columns holding facts of their own that are no key alone. */
@@ -359,10 +369,15 @@ export class PostgresqlNormalizationCandidatesService {
         maximum: POSTGRES_NORMALIZATION_PAIR_MAXIMUM,
         reason: `pairs of determining columns, since more than ${POSTGRES_NORMALIZATION_PAIR_MAXIMUM} columns may determine others`,
       },
+      ...this.listKeys(table).map((columns) => ({
+        columns,
+        maximum: POSTGRES_NORMALIZATION_KEY_MAXIMUM,
+        reason: `parts of a key of 3 or more columns, since the key has more than ${POSTGRES_NORMALIZATION_KEY_MAXIMUM} columns`,
+      })),
       {
         columns: this.listAllKeyColumns(table),
-        maximum: POSTGRES_NORMALIZATION_LIST_KEY_MAXIMUM,
-        reason: `independent lists, since the key has more than ${POSTGRES_NORMALIZATION_LIST_KEY_MAXIMUM} columns`,
+        maximum: POSTGRES_NORMALIZATION_KEY_MAXIMUM,
+        reason: `independent lists, since the key has more than ${POSTGRES_NORMALIZATION_KEY_MAXIMUM} columns`,
       },
     ]
       .filter(({ columns, maximum }) => columns.length > maximum)
@@ -400,11 +415,16 @@ export class PostgresqlNormalizationCandidatesService {
       );
   }
 
-  /** Every selection of `columns`, the empty one first. */
-  private listSubsets(columns: readonly string[]): string[][] {
+  /** Every selection of up to `size` of `columns`, the empty one first. */
+  private listSubsets(
+    columns: readonly string[],
+    size = columns.length,
+  ): string[][] {
     let subsets: string[][] = [[]];
     for (const column of columns) {
-      subsets = subsets.flatMap((subset) => [subset, [...subset, column]]);
+      subsets = subsets.flatMap((subset) =>
+        subset.length < size ? [subset, [...subset, column]] : [subset],
+      );
     }
     return this.sortBy(subsets, (subset) =>
       [subset.length, ...subset].join(" "),
@@ -456,6 +476,7 @@ export class PostgresqlNormalizationCandidatesService {
         ({ columns, referencedTable }) =>
           [...columns, referencedTable].join(" "),
       ),
+      uniqueKeys: this.sortBy(table.uniqueKeys, (key) => key.join(" ")),
     }));
   }
 
