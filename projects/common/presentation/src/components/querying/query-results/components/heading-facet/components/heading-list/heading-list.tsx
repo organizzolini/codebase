@@ -83,15 +83,16 @@ export function HeadingList<TRow>(
 
           return (
             <>
-              {lead ? (
+              {lead && layout === "table" ? (
                 <HeadingLead
                   columnCount={columnCount}
                   depth={path.length}
-                  layout={layout}
                 >
                   {lead}
                 </HeadingLead>
-              ) : null}
+              ) : (
+                lead
+              )}
               {renderOpen({ path: entry.path, title: entry.heading.name })}
             </>
           );

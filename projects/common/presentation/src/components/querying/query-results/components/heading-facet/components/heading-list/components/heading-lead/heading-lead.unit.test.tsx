@@ -5,15 +5,19 @@ import { HeadingLead } from "./heading-lead";
 
 describe(HeadingLead, () => {
   it("applies its class name", () => {
+    // A row is only valid in a table's body.
+    const container = document.createElement("tbody");
+    document.body.append(container);
+
     render(
       <HeadingLead
         className="heading-lead"
         columnCount={3}
         depth={0}
-        layout="list"
       >
         About red
       </HeadingLead>,
+      { container },
     );
 
     expect(screen.getByTestId("heading-lead").className).toBe("heading-lead");
@@ -26,7 +30,6 @@ describe(HeadingLead, () => {
           <HeadingLead
             columnCount={3}
             depth={1}
-            layout="table"
           >
             About red
           </HeadingLead>
