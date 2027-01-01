@@ -29,7 +29,7 @@ export const STRAND_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   pattern(
     {
       description:
-        "Whether every stroke is an upright bar the full height of the band.",
+        "Every stroke is an upright bar the full height of the band.",
       key: "isBars",
       name: "Is Bars",
     },
@@ -42,7 +42,7 @@ export const STRAND_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   pattern(
     {
       description:
-        "Whether the band is one unbroken line that steps up and down in a square wave.",
+        "The band is one unbroken line that steps up and down in a square wave.",
       key: "isBattlements",
       name: "Is Battlements",
     },
@@ -58,7 +58,7 @@ export const STRAND_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   pattern(
     {
       description:
-        "Whether closed rings sit among separate strokes, with no line running the length of the band.",
+        "Closed rings sit among separate strokes, with no line running the length of the band.",
       key: "isBeads",
       name: "Is Beads",
     },
@@ -67,7 +67,7 @@ export const STRAND_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   pattern(
     {
       description:
-        "Whether U-shaped strokes mix with straight or L-shaped ones, and no stroke turns back the other way.",
+        "U-shaped strokes mix with straight or L-shaped ones, and no stroke turns back the other way.",
       key: "isBrackets",
       name: "Is Brackets",
     },
@@ -82,7 +82,7 @@ export const STRAND_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   pattern(
     {
       description:
-        "Whether every stroke is horizontal and at least one row is broken into dashes.",
+        "Every stroke is horizontal and at least one row is broken into dashes.",
       key: "isDashes",
       name: "Is Dashes",
     },
@@ -94,7 +94,7 @@ export const STRAND_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   ),
   pattern(
     {
-      description: "Whether no point of the repeating unit carries ink.",
+      description: "Bare dots, with no lines drawn between them.",
       key: "isDots",
       name: "Is Dots",
     },
@@ -102,7 +102,7 @@ export const STRAND_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   ),
   pattern(
     {
-      description: "Whether every stroke is an L, turning exactly once.",
+      description: "Every stroke is an L, turning exactly once.",
       key: "isElbows",
       name: "Is Elbows",
     },
@@ -115,7 +115,7 @@ export const STRAND_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   ),
   pattern(
     {
-      description: "Whether every row is one unbroken horizontal line.",
+      description: "Every row is one unbroken horizontal line.",
       key: "isLines",
       name: "Is Lines",
     },
@@ -123,7 +123,7 @@ export const STRAND_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   ),
   pattern(
     {
-      description: "Whether the band is a row of separate closed rectangles.",
+      description: "The band is a row of separate closed rectangles.",
       key: "isLinks",
       name: "Is Links",
     },
@@ -137,7 +137,7 @@ export const STRAND_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   pattern(
     {
       description:
-        "Whether every piece is a separate closed ring that bends more than a rectangle does.",
+        "Every piece is a separate closed ring that bends more than a rectangle does.",
       key: "isLoops",
       name: "Is Loops",
     },
@@ -150,7 +150,7 @@ export const STRAND_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   pattern(
     {
       description:
-        "Whether U-shaped strokes nest one inside the next or around upright bars, filling the band with parallel uprights.",
+        "U-shaped strokes nest one inside the next or around upright bars, filling the band with parallel uprights.",
       key: "isParallel",
       name: "Is Parallel",
     },
@@ -197,7 +197,7 @@ export const STRAND_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   pattern(
     {
       description:
-        "Whether every stroke is straight, some upright and some horizontal.",
+        "Every stroke is straight, some upright and some horizontal.",
       key: "isParquet",
       name: "Is Parquet",
     },
@@ -211,7 +211,7 @@ export const STRAND_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   pattern(
     {
       description:
-        "Whether every stroke is upright and at least one falls short of the full height of the band.",
+        "Every stroke is upright and at least one falls short of the full height of the band.",
       key: "isPickets",
       name: "Is Pickets",
     },
@@ -230,7 +230,7 @@ export const STRAND_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   pattern(
     {
       description:
-        "Whether every piece is an unbroken line running the length of the band and at least one of them bends, short of a lone battlement or snake.",
+        "Every piece is an unbroken line running the length of the band and at least one of them bends, but it is not a lone battlement or snake.",
       key: "isRivers",
       name: "Is Rivers",
     },
@@ -244,8 +244,7 @@ export const STRAND_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   ),
   pattern(
     {
-      description:
-        "Whether every stroke is an S: a U one way, then a U the other.",
+      description: "Every stroke is an S: a U one way, then a U the other.",
       key: "isSBends",
       name: "Is S Bends",
     },
@@ -259,7 +258,7 @@ export const STRAND_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   pattern(
     {
       description:
-        "Whether two or more strokes all turn, stepping one way and then the other without ever doubling back.",
+        "Two or more strokes all turn, stepping one way and then the other without ever doubling back.",
       key: "isStairs",
       name: "Is Stairs",
     },
@@ -277,7 +276,7 @@ export const STRAND_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   pattern(
     {
       description:
-        "Whether every stroke is a U, turning twice the same way, neither nested nor clasped.",
+        "Every stroke is a U, turning twice the same way, neither nested nor clasped.",
       key: "isStaples",
       name: "Is Staples",
     },
@@ -293,7 +292,7 @@ export const STRAND_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   pattern(
     {
       description:
-        "Whether a bending line runs the length of the band beside separate strokes, with no straight line across it.",
+        "A bending line runs the length of the band beside separate strokes, with no straight line across it.",
       key: "isStreams",
       name: "Is Streams",
     },
@@ -302,7 +301,7 @@ export const STRAND_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   pattern(
     {
       description:
-        "Whether strokes double back in U-turns and also turn the other way, short of every one being an S.",
+        "Strokes double back in U-turns and also turn the other way, but not every one is an S.",
       key: "isSwitchbacks",
       name: "Is Switchbacks",
     },
@@ -316,7 +315,7 @@ export const STRAND_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   pattern(
     {
       description:
-        "Whether an unbroken straight line crosses the band beside separate strokes that turn.",
+        "An unbroken straight line crosses the band beside separate strokes that turn.",
       key: "isTracks",
       name: "Is Tracks",
     },
@@ -332,7 +331,7 @@ export const STRAND_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   pattern(
     {
       description:
-        "Whether the band repeats a single stroke that steps down like a staircase, each turn undoing the last.",
+        "The band repeats a single stroke that steps down like a staircase, each turn undoing the last.",
       key: "isWaterfalls",
       name: "Is Waterfalls",
     },
