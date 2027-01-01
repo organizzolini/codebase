@@ -69,7 +69,7 @@ export function CalendarHourGrid(
     className,
     compact,
     isDivided,
-    isPageScrolling = false,
+    isPageScrolling,
     onDayScroll,
     onOpenDay,
     period,
@@ -90,8 +90,9 @@ export function CalendarHourGrid(
   const { days, weeks } = useHourDays({ ...properties, isWeek, view });
   const { width } = useGridWidth(root);
   const facets = isDivided ? grouping.facets : [];
+  const pageWidth = width || UNMEASURED_WIDTH;
   const shownWidth = Math.max(
-    width || UNMEASURED_WIDTH,
+    pageWidth,
     compact && isWeek ? PHONE_WEEK_WIDTH : 0,
   );
   const { geometry } = useGridGeometry({
@@ -113,7 +114,7 @@ export function CalendarHourGrid(
     isDivided && isLast ? EDGE_LINES.day : EDGE_LINES.column;
   const style: GridStyle = {
     "--ec-hour-height": "4rem",
-    "--grid-width": `${String(width || UNMEASURED_WIDTH)}px`,
+    "--grid-width": `${String(pageWidth)}px`,
   };
   const part = { days, geometry, getEdge, window };
 
