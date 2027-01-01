@@ -1,6 +1,6 @@
 import { Field, Float, InputType } from "@nestjs/graphql";
 
-// 📥 Inputs
+// 🧬 Entities
 
 /**
  * What the sky holds. How it is drawn is the reader's own choice.
