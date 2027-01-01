@@ -4,14 +4,14 @@
 
 ### Project
 
-![Lines of Code](https://img.shields.io/badge/Lines_of_Code-21404-22c55e?style=flat-square)
-![Repository Size](https://img.shields.io/badge/Repository_Size-989.97_kB-6b7280?style=flat-square)
+![Lines of Code](https://img.shields.io/badge/Lines_of_Code-21407-22c55e?style=flat-square)
+![Repository Size](https://img.shields.io/badge/Repository_Size-989.76_kB-6b7280?style=flat-square)
 ![Folders](https://img.shields.io/badge/Folders-50-4a4a4a?style=flat-square)
 ![Source Files](https://img.shields.io/badge/Source_Files-183-3178c6?style=flat-square)
 
 ### Measured Targets
 
-![Compiled JavaScript Size](https://img.shields.io/badge/Compiled_JavaScript_Size-101.92_kB_gzip-6b7280?style=flat-square)
+![Compiled JavaScript Size](https://img.shields.io/badge/Compiled_JavaScript_Size-101.93_kB_gzip-6b7280?style=flat-square)
 
 ### TypeScript
 
@@ -29,9 +29,9 @@
 ![Test Files](https://img.shields.io/badge/Test_Files-47-10b981?style=flat-square)
 ![External Packages](https://img.shields.io/badge/External_Packages-22-8b5cf6?style=flat-square)
 ![Classes](https://img.shields.io/badge/Classes-77-7c3aed?style=flat-square)
-![Functions](https://img.shields.io/badge/Functions-915-16a34a?style=flat-square)
+![Functions](https://img.shields.io/badge/Functions-916-16a34a?style=flat-square)
 ![Methods](https://img.shields.io/badge/Methods-357-15803d?style=flat-square)
-![Sync Functions](https://img.shields.io/badge/Sync_Functions-987-4ade80?style=flat-square)
+![Sync Functions](https://img.shields.io/badge/Sync_Functions-988-4ade80?style=flat-square)
 ![Async Functions](https://img.shields.io/badge/Async_Functions-285-059669?style=flat-square)
 ![Constants](https://img.shields.io/badge/Constants-783-dc2626?style=flat-square)
 ![Imports](https://img.shields.io/badge/Imports-831-0284c7?style=flat-square)
