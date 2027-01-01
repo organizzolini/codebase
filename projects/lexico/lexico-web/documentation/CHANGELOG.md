@@ -1,3 +1,7 @@
+## 0.0.37 (2027-01-01)
+
+This was a version bump only for lexico-web to align it with other projects, there were no code changes.
+
 ## 0.0.36 (2027-01-01)
 
 This was a version bump only for lexico-web to align it with other projects, there were no code changes.

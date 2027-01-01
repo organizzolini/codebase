@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.40.0](https://github.com/organizzolini/codebase/compare/v8.39.0...v8.40.0) (2027-01-01)
+
+### ✨ Features
+
+* **meanderaw,presentation:** ✨ show a pattern's equation and a sample meander ([#4582](https://github.com/organizzolini/codebase/issues/4582)) ([cfd7c71](https://github.com/organizzolini/codebase/commit/cfd7c71c585ca9107fe662f9c131fc6567d9eef9)), closes [#4576](https://github.com/organizzolini/codebase/issues/4576)
+
+### 🐛 Bug Fixes
+
+* **caelundas:** 🐛 run the calendar behind the floating query bar ([#4579](https://github.com/organizzolini/codebase/issues/4579)) ([c925511](https://github.com/organizzolini/codebase/commit/c9255118ae3fb08afc0046a655f418f1ac493cea)), closes [#4549](https://github.com/organizzolini/codebase/issues/4549), references [#4541](https://github.com/organizzolini/codebase/issues/4541)
+* **meanderaw:** ✏️ describe each pattern plainly in its note ([#4581](https://github.com/organizzolini/codebase/issues/4581)) ([4cfbfa5](https://github.com/organizzolini/codebase/commit/4cfbfa5daeff028546e393c4fadbb8f74022dd60)), closes [#4577](https://github.com/organizzolini/codebase/issues/4577), references [#4544](https://github.com/organizzolini/codebase/issues/4544)
+
 ## [8.39.0](https://github.com/organizzolini/codebase/compare/v8.38.0...v8.39.0) (2027-01-01)
 
 ### ✨ Features

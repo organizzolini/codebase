@@ -1,3 +1,13 @@
+## 0.0.37 (2027-01-01)
+
+### 🚀 Features
+
+- **meanderaw,presentation:** ✨ show a pattern's equation and a sample meander ([#4582](https://github.com/organizzolini/codebase/pull/4582), [#4576](https://github.com/organizzolini/codebase/issues/4576))
+
+### 🩹 Fixes
+
+- **meanderaw:** ✏️ describe each pattern plainly in its note ([#4581](https://github.com/organizzolini/codebase/pull/4581), [#4577](https://github.com/organizzolini/codebase/issues/4577))
+
 ## 0.0.36 (2027-01-01)
 
 ### 🚀 Features
