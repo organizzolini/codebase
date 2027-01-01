@@ -1020,19 +1020,17 @@ Tables and columns are matched by name, as the cluster has them when the tests s
 
 A recorded report lets a pull request show only what it changes. Record one with
 `--write`, commit both files, and compare with them later with `--check`, each
-time with the other options the same:
+time with the other options the same. Every database project has a
+`normalization` target that does both, with its options in its `project.json` and
+its files in `documentation/`:
 
 ```bash
-cd projects/enumerrans/enumerrans-db
-normalization() {
-  SWC_NODE_PROJECT=../../common/persistence/configuration/tsconfig.json node --import @swc-node/register/esm-register \
-    ../../common/persistence/src/persistence.main.ts postgresql-normalization --project enumerrans --environment production \
-    --output-json documentation/normalization.json --output-markdown documentation/normalization.md "$@"
-}
-
-normalization --write
-normalization --check --output-comparison /tmp/comparison.md
+pnpm exec nx run enumerrans-db:normalization:write
+pnpm exec nx run enumerrans-db:normalization:check
 ```
+
+Options after `--` are added, such as
+`-- --output-comparison /tmp/comparison.md` to `check`.
 
 The JSON file is the record, which `--check` reads; the Markdown one is for
 people. Counts are rounded, so a few rows more or less rarely change a file, and
