@@ -98,7 +98,7 @@ The queue re-runs the check workflows on a merge commit built from `main` plus t
 
 Completion: every artifact the pull request's type entitles it to exists, or the run shows why none was expected.
 
-Merge to `main` starts 🦸 Continuous Deployment (`push-releases`, timeout 128 minutes, up to 32 of them waiting for the merge queue to empty) and 🧑‍🎤 Continuous Integration. Compute the **expected release** from the squashed title with the Release Significance table in [CONTRIBUTING.md](../../../.github/CONTRIBUTING.md#release-process): `docs`, `style`, `test`, `chore`, and `no-release` expect none.
+Merge to `main` starts 🦸 Continuous Deployment (`push-releases`, timeout 128 minutes, after the releases of earlier merges) and 🧑‍🎤 Continuous Integration. Compute the **expected release** from the squashed title with the Release Significance table in [CONTRIBUTING.md](../../../.github/CONTRIBUTING.md#release-process): `docs`, `style`, `test`, `chore`, and `no-release` expect none.
 
 A green run does not prove a release; read the `Releases` job's log and the artifacts. When a release is expected, confirm each of these:
 
@@ -109,7 +109,7 @@ A green run does not prove a release; read the `Releases` job's log and the arti
 | npm and GitHub Packages       | `npm view <package> version` matches the tag; the GitHub Packages copy exists                                      |
 | Container images              | `image.tag` in each application's `infrastructure/helm-values.yaml` on `main`, and pods running that tag           |
 
-A superseded or timed-out `Releases` job has a known read and action under "Merge and release" in [known-failures.md](references/known-failures.md). Any other failure is a **raise to the user** with the failing step, root cause, and a fix-forward versus revert recommendation. Never revert, force-push, hand-edit versions or changelogs, or tag by hand.
+A skipped or timed-out `Releases` job has a known read and action under "Merge and release" in [known-failures.md](references/known-failures.md). Any other failure is a **raise to the user** with the failing step, root cause, and a fix-forward versus revert recommendation. Never revert, force-push, hand-edit versions or changelogs, or tag by hand.
 
 ## 5. Validate on main
 

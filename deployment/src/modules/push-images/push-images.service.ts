@@ -8,8 +8,6 @@ import { isScalar, parseDocument, Scalar } from "yaml";
 
 import { ExecutionService } from "@codebase/processes";
 
-import { MainTipService } from "../main-tip/main-tip.service";
-
 import { ImageInputsService } from "./modules/image-inputs/image-inputs.service";
 import {
   ATTEST_IMAGES_OUTPUT_LINE,
@@ -53,7 +51,6 @@ export class PushImagesService {
     private readonly configService: ConfigService<Environment>,
     private readonly execution: ExecutionService,
     private readonly imageInputsService: ImageInputsService,
-    private readonly mainTipService: MainTipService,
   ) {}
 
   // 🔐 Private Fields
@@ -103,7 +100,7 @@ export class PushImagesService {
 
   /**
    * Whether an image's version has its release tag. One without it may hold
-   * older code, from a run that stepped aside.
+   * older code, from a run that failed before tagging.
    */
   private isReleased(reference: string): boolean {
     const tag = path.basename(reference).replace(":", "@");
@@ -382,24 +379,14 @@ export class PushImagesService {
   // 🌎 Public Methods
 
   /**
-   * Pushes, then tags, or steps aside when `main` moved. Returns the push's exit
-   * code, so a failed push tags nothing.
+   * Pushes, then tags. Returns the push's exit code, so a failed push tags
+   * nothing.
    */
   public async run(): Promise<number> {
     const images = this.readImages();
 
     if (images.length === 0) {
       throw new Error(NO_IMAGES_MESSAGE);
-    }
-
-    if (this.configService.get("DRY_RUN") !== "1") {
-      const base = this.mainTipService.head();
-
-      if (this.mainTipService.fetchTip() !== base) {
-        this.mainTipService.stepAsideFrom(base);
-
-        return 0;
-      }
     }
 
     // The images whose tag this release moves: all but those still current.

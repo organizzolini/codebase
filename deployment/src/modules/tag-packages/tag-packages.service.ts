@@ -1,29 +1,23 @@
-import fs from "node:fs";
-
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
 import { ExecutionService } from "@codebase/processes";
 
-import { MainTipService } from "../main-tip/main-tip.service";
 import { ReleaseGroupService } from "../release-group/release-group.service";
 
 import {
   DEFAULT_PUSH_RETRY_DELAY,
-  LEFTOVER_COMMIT_MESSAGE,
-  LEFTOVER_VERSIONS_MESSAGE,
   noBaselineMessage,
   PUSH_ATTEMPTS,
-  pushingMessage,
+  pushingTagsMessage,
   REFS_PER_PUSH,
+  RELEASED_COMMIT_TRAILER,
   retryingMessage,
   UNRELEASED_VERSION,
-  VERSIONED_FILE_PATTERNS,
 } from "./tag-packages.constants";
 
 import type { Environment } from "../../deployment.types";
 import type { ReleaseGroupMember } from "../release-group/release-group.types";
-import type { LeftoverOutcome } from "./tag-packages.types";
 
 /**
  * Tags each newly versioned ic-suite package and pushes the tags.
@@ -38,7 +32,6 @@ export class TagPackagesService {
 
   constructor(
     private readonly configService: ConfigService<Environment>,
-    private readonly mainTipService: MainTipService,
     private readonly execution: ExecutionService,
     private readonly releaseGroupService: ReleaseGroupService,
   ) {}
@@ -49,77 +42,15 @@ export class TagPackagesService {
 
   // 🔏 Private Methods
 
-  /**
-   * Commits and pushes any versions semantic-release left uncommitted. A push
-   * rejected because `main` moved steps aside, before anything is tagged.
-   */
-  private commitLeftoverVersions(): LeftoverOutcome {
-    this.mustStream("git", ["add", "--", ...this.versionedFiles()]);
-
-    if (
-      this.execution.execute(["git", "diff", "--cached", "--quiet"]).status ===
-      0
-    ) {
-      return "continue";
-    }
-
-    console.info(LEFTOVER_VERSIONS_MESSAGE);
-    const base = this.mainTipService.head();
-    this.mustStream("env", [
-      "HUSKY=0",
-      "git",
-      "commit",
-      "--message",
-      LEFTOVER_COMMIT_MESSAGE,
-    ]);
-
-    if (
-      this.execution.execute(
-        ["env", "HUSKY=0", "git", "push", "origin", "HEAD:refs/heads/main"],
-        { output: "inherit" },
-      ).status === 0
-    ) {
-      return "continue";
-    }
-
-    if (this.mainTipService.fetchTip() === base) {
-      throw new Error("❌ git push origin HEAD:refs/heads/main was rejected");
-    }
-
-    this.mainTipService.stepAsideFrom(base);
-
-    return "superseded";
-  }
-
-  /** Makes an annotated tag, on the given commit or on `HEAD`. */
-  private createTag(tag: string, commit?: string): void {
-    const args = [
-      "tag",
-      "--annotate",
-      tag,
-      ...(commit === undefined ? [] : [commit]),
-      "--message",
-      tag,
-    ];
+  /** Makes an annotated tag on the given commit. */
+  private createTag(tag: string, commit: string): void {
+    const args = ["tag", "--annotate", tag, commit, "--message", tag];
     const { status } = this.execution.execute(["git", ...args], {
       output: "inherit",
     });
 
     if (status !== 0) {
       throw new Error(`❌ git ${args.join(" ")} exited ${String(status)}`);
-    }
-  }
-
-  /** Streams a command, failing the step when it fails. */
-  private mustStream(executable: string, args: readonly string[]): void {
-    const { status } = this.execution.execute([executable, ...args], {
-      output: "inherit",
-    });
-
-    if (status !== 0) {
-      throw new Error(
-        `❌ ${[executable, ...args].join(" ")} exited ${String(status)}`,
-      );
     }
   }
 
@@ -183,6 +114,36 @@ export class TagPackagesService {
     }).status;
   }
 
+  /**
+   * The merged commit a version was made for, which its release commit names,
+   * since that commit itself still moves.
+   */
+  private releasedCommit(root: string, version: string): string {
+    const released = this.execution
+      .requireSuccess(
+        this.execution.execute([
+          "git",
+          "log",
+          "-1",
+          `--format=%(trailers:key=${RELEASED_COMMIT_TRAILER})`,
+          `--grep=^${RELEASED_COMMIT_TRAILER}: `,
+          `-S"version": "${version}"`,
+          "--",
+          `${root}/package.json`,
+        ]),
+        "git log",
+      )
+      .replace(`${RELEASED_COMMIT_TRAILER}: `, "")
+      .trim();
+
+    return released === ""
+      ? this.execution.requireVariable(
+          "GITHUB_SHA",
+          this.configService.get("GITHUB_SHA", { infer: true }),
+        )
+      : released;
+  }
+
   /** Seconds between push attempts, which tests can shorten. */
   private retryDelay(): number {
     const configured = this.configService.get("PUSH_RETRY_DELAY", {
@@ -221,7 +182,7 @@ export class TagPackagesService {
   }
 
   /**
-   * Tags `HEAD` for every release-group package whose version has no tag yet.
+   * Tags every release-group package whose version has no tag yet.
    * A new package's hand-written `0.0.0` is never tagged as a release.
    */
   private tagNewVersions(group: readonly ReleaseGroupMember[]): string[] {
@@ -244,34 +205,23 @@ export class TagPackagesService {
         continue;
       }
 
-      this.createTag(tag);
+      this.createTag(tag, this.releasedCommit(member.root, version));
       tags.push(tag);
     }
 
     return tags;
   }
 
-  /** Lists every file `version-packages` may have written that exists. */
-  private versionedFiles(): string[] {
-    return VERSIONED_FILE_PATTERNS.flatMap((pattern) =>
-      fs.globSync(pattern, { cwd: process.cwd() }).toSorted(),
-    );
-  }
-
   // 🌎 Public Methods
 
   /**
-   * Commits leftover versions, then tags and pushes each newly versioned
-   * package. Returns the last rejected push's code, or 0.
+   * Tags and pushes each newly versioned package. Returns the last rejected
+   * push's code, or 0.
    */
   public async run(): Promise<number> {
-    if (this.commitLeftoverVersions() === "superseded") {
-      return 0;
-    }
-
     const group = this.releaseGroupService.readGroup();
     const tags = [...this.tagBaselines(group), ...this.tagNewVersions(group)];
-    console.info(pushingMessage(tags.length));
+    console.info(pushingTagsMessage(tags.length));
 
     for (let start = 0; start < tags.length; start += REFS_PER_PUSH) {
       const references = tags

@@ -2,6 +2,8 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.44.1](https://github.com/organizzolini/codebase/compare/v8.44.0...v8.44.1) (2027-01-01)
+
 ## [8.44.0](https://github.com/organizzolini/codebase/compare/v8.43.0...v8.44.0) (2027-01-01)
 
 ### ✨ Features

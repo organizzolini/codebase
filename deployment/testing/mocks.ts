@@ -100,6 +100,15 @@ export function scriptCommands(
     },
   );
 
+  const executeOrThrow = execution.executeOrThrow.bind(execution);
+  vi.spyOn(execution, "executeOrThrow").mockImplementation(
+    (command: Command, options?: ExecutionOptions) => {
+      answer(command, options);
+
+      return executeOrThrow(command);
+    },
+  );
+
   const executeAsync = execution.executeAsync.bind(execution);
   vi.spyOn(execution, "executeAsync").mockImplementation(
     async (command: Command, options?: ExecutionOptions) => {

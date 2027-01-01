@@ -7,11 +7,10 @@ import { ExecutionService } from "@codebase/processes";
 import { TagPackagesService } from "./tag-packages.service";
 
 /**
- * CLI command that commits leftover versions, then tags each newly versioned
- * ic-suite package and pushes the tags, as the 🔖 Tag Packages step.
+ * CLI command that tags each newly versioned ic-suite package and pushes the
+ * tags, as the 🔖 Tag Packages step.
  *
- * Writes `RELEASE_SUPERSEDED=true` to `GITHUB_ENV` when `main` moved. Reads
- * `PUSH_RETRY_DELAY`. Exits with the last rejected push's code, 1 on other
+ * Reads `GITHUB_SHA`, the merged commit, and `PUSH_RETRY_DELAY`. Exits with the last rejected push's code, 1 on other
  * failures, else 0.
  */
 @Command({
@@ -40,7 +39,7 @@ export class TagPackagesCommand extends CommandRunner {
 
   // 🌎 Public Methods
 
-  /** Commits leftover versions, tags, and pushes, and exits with the outcome. */
+  /** Tags and pushes, and exits with the outcome. */
   public async run(): Promise<void> {
     try {
       process.exitCode = await this.tagPackagesService.run();

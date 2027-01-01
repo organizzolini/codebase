@@ -18,12 +18,8 @@ import {
 } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import {
-  scriptCommands,
-  streamedLines,
-  TEMPORARY_ROOT,
-} from "../../../testing/mocks";
-import { MainTipService } from "../main-tip/main-tip.service";
+import { scriptCommands, TEMPORARY_ROOT } from "../../../testing/mocks";
+import { LandReleaseService } from "../land-commit/modules/land-release/land-release.service";
 import { ReleaseGroupService } from "../release-group/release-group.service";
 import { TagPackagesService } from "../tag-packages/tag-packages.service";
 
@@ -52,25 +48,22 @@ describe(VersionPackagesCommand, () => {
     providers: [ExecutionService],
   };
   const originalExitCode = process.exitCode;
-  let environmentFile: string;
+  const landRelease = {
+    carryEarlierReleases: vi.fn<() => void>(),
+    tryToLand: vi.fn<() => void>(),
+  };
   let reportLines: string[];
   let workspace: string;
 
-  /** Answers the remote, the step-aside check, and one package's tagging. */
-  const script = (tip: string): Record<string, ScriptedCommand> => ({
-    "git diff --cached --quiet": succeeded(),
-    "git fetch --quiet origin main": succeeded(),
+  /** Answers the remote, and one package's tagging. */
+  const script: Record<string, ScriptedCommand> = {
     "git rev-parse --quiet --verify refs/tags/bumped@1.0.0": failed(),
-    "git rev-parse --short base": succeeded("base\n"),
-    "git rev-parse --short FETCH_HEAD": succeeded(`${tip}\n`),
-    "git rev-parse FETCH_HEAD": succeeded(`${tip}\n`),
-    "git rev-parse HEAD": succeeded("base\n"),
     "git tag --list bumped@*": succeeded("bumped@0.9.0\n"),
     [nxCommandLine("graph *")]: succeeded(),
     [nxCommandLine("show projects --projects projects/ic-suite/*/* --json")]:
       succeeded('["bumped"]'),
     [SET_URL]: succeeded(),
-  });
+  };
 
   /** Runs the command over the processes fake, scripted by answers. */
   const runCommand = async (
@@ -82,7 +75,7 @@ describe(VersionPackagesCommand, () => {
       {
         providers: [
           ImageBuildFilesService,
-          MainTipService,
+          { provide: LandReleaseService, useValue: landRelease },
           ReleaseGroupService,
           TagPackagesService,
           VersionPackagesService,
@@ -126,10 +119,10 @@ describe(VersionPackagesCommand, () => {
       }),
     });
     writeFileTree(workspace, { ".nxignore": NXIGNORE });
-    environmentFile = path.join(workspace, "github-env");
-    fs.writeFileSync(environmentFile, "");
-    vi.stubEnv("GITHUB_ENV", environmentFile);
+    landRelease.carryEarlierReleases.mockReset();
+    landRelease.tryToLand.mockReset();
     vi.stubEnv("GITHUB_REPOSITORY", "owner/codebase");
+    vi.stubEnv("GITHUB_SHA", "merged");
     vi.stubEnv("GITHUB_TOKEN", "secret");
     vi.stubEnv("PUSH_RETRY_DELAY", "0");
     vi.spyOn(console, "info").mockImplementation((line: unknown): void => {
@@ -162,11 +155,24 @@ describe(VersionPackagesCommand, () => {
     await expectLoggerContext(VersionPackagesCommand, moduleOptions);
   });
 
+  it("brings in earlier releases before it pushes a tag or versions", async () => {
+    expect.hasAssertions();
+
+    landRelease.carryEarlierReleases.mockImplementation(() => {
+      throw new Error("❌ The release commits do not apply");
+    });
+    const calls = await runCommand(script);
+
+    expect(landRelease.tryToLand).toHaveBeenCalledExactlyOnceWith();
+    expect(calls.map(({ line }) => line)).toStrictEqual([SET_URL]);
+    expect(process.exitCode).toBe(1);
+  });
+
   it("points the remote at the token, pushes missing tags, then versions", async () => {
     expect.hasAssertions();
 
     const calls = await runCommand({
-      ...script("base"),
+      ...script,
       [NX_RELEASE]: { status: 3 },
     });
 
@@ -188,7 +194,7 @@ describe(VersionPackagesCommand, () => {
 
     let duringRelease = "";
     await runCommand(
-      { ...script("base"), [NX_RELEASE]: { status: 2 } },
+      { ...script, [NX_RELEASE]: { status: 2 } },
       {
         [NX_RELEASE]: (): void => {
           duringRelease = fs.readFileSync(
@@ -208,23 +214,11 @@ describe(VersionPackagesCommand, () => {
     expect(process.exitCode).toBe(2);
   });
 
-  it("steps aside before tagging or versioning when main has moved", async () => {
-    expect.hasAssertions();
-
-    const calls = await runCommand(script("newer"));
-
-    expect(streamedLines(calls)).toHaveLength(0);
-    expect(fs.readFileSync(environmentFile, "utf8")).toBe(
-      "RELEASE_SUPERSEDED=true\n",
-    );
-    expect(process.exitCode).toBe(0);
-  });
-
   it("does not version when the missing tags cannot be pushed", async () => {
     expect.hasAssertions();
 
     const calls = await runCommand({
-      ...script("base"),
+      ...script,
       "git push origin refs/tags/bumped@1.0.0": { status: 1 },
     });
 
