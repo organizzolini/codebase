@@ -183,6 +183,21 @@ describe(TagCodebaseCommand, () => {
     expect(lines.at(-1)).toContain("tag_name=v1.1.0");
   });
 
+  it("makes a GitHub release without notes when the changelog holds none", async () => {
+    expect.hasAssertions();
+
+    writeFileTree(workspace, { "CHANGELOG.md": `${CHANGELOG_TITLE}\n` });
+    readNextRelease.mockResolvedValue(undefined);
+    const lines = await runCommand({
+      [`${FIND}.0.0`]: failed("Not Found"),
+      [STAGED]: succeeded(),
+    });
+
+    expect(lines[1]).toBe(
+      `${CREATE} tag_name=v1.0.0 --raw-field name=v1.0.0 --raw-field body=`,
+    );
+  });
+
   it("lands what is pending when there is nothing to release", async () => {
     expect.hasAssertions();
 

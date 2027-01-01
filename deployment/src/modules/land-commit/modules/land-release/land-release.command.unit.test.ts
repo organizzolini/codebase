@@ -231,6 +231,20 @@ describe(LandReleaseCommand, () => {
     expect(process.exitCode).toBe(0);
   });
 
+  it("points at git's output when a replay fails without a conflict", async () => {
+    expect.hasAssertions();
+
+    await runCommand({
+      ...FREE,
+      "env HUSKY=0 git rebase *": failed("bad object", 128),
+    });
+
+    expect(reportLines.at(-1)).toContain(
+      "❌ The release commits do not apply to main: see git's output above",
+    );
+    expect(process.exitCode).toBe(1);
+  });
+
   it("fails, saying why, after five failures in a row", async () => {
     expect.hasAssertions();
 

@@ -189,11 +189,10 @@ export class LandReleaseService {
         `${merged}..${tip}`,
       ])
       .stdout.split("\n")
-      .map((line) => line.split(" "))
-      .filter(([, ...subject]) =>
-        subject.join(" ").startsWith(RELEASE_COMMIT_PREFIX),
+      .filter((line) =>
+        line.slice(line.indexOf(" ") + 1).startsWith(RELEASE_COMMIT_PREFIX),
       )
-      .flatMap(([commit]) => commit ?? []);
+      .map((line) => line.slice(0, line.indexOf(" ")));
   }
 
   /**
