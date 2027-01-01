@@ -59,6 +59,7 @@ describe(PostgresqlNormalizationQueryService, () => {
 
   it.each([
     ["57014", "a query was canceled, for example by the statement timeout"],
+    ["55P03", "another session kept it locked"],
     ["42883", "a type that Postgres cannot compare"],
     ["42804", "a type that Postgres cannot compare"],
   ])("undoes a query failing with %s and says why", async (code, reason) => {
@@ -113,14 +114,17 @@ describe(PostgresqlNormalizationQueryService, () => {
     expect(query).not.toHaveBeenCalled();
   });
 
-  it("does not blame a type for a timeout", async () => {
+  it.each([
+    ["57014", "statement timeout"],
+    ["55P03", "locked"],
+  ])("does not blame a type for %s", async (code, reason) => {
     expect.hasAssertions();
 
-    const query = failing("57014", (sql) => sql.startsWith("SELECT"));
+    const query = failing(code, (sql) => sql.startsWith("SELECT"));
 
     await expect(
       service.listIncomparable(query, "sample.items", ["id"]),
-    ).rejects.toThrow("statement timeout");
+    ).rejects.toThrow(reason);
   });
 
   it("quotes a column with a quote in its name", () => {

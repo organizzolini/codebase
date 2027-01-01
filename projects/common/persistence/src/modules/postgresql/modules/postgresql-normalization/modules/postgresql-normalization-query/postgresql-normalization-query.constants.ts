@@ -15,21 +15,16 @@ export const POSTGRES_NORMALIZATION_EMPTY_REASON = "it holds no rows";
 export const POSTGRES_NORMALIZATION_EMPTY_SAMPLE_REASON =
   "a sample of it held no rows";
 
-/** Postgres's code for a canceled query, by a timeout or a person. */
-export const POSTGRES_NORMALIZATION_CANCELED_CODE = "57014";
-
 /** Why a test could not run, by Postgres's error code. */
 export const POSTGRES_NORMALIZATION_UNTESTED_REASONS: ReadonlyMap<
   string,
   string
 > = new Map([
   ["42P22", "columns whose collations differ"],
+  ["55P03", "another session kept it locked"],
   ["42804", POSTGRES_NORMALIZATION_INCOMPARABLE_REASON],
   ["42883", POSTGRES_NORMALIZATION_INCOMPARABLE_REASON],
-  [
-    POSTGRES_NORMALIZATION_CANCELED_CODE,
-    "a query was canceled, for example by the statement timeout",
-  ],
+  ["57014", "a query was canceled, for example by the statement timeout"],
 ]);
 
 /** An error of Postgres, whatever wraps it. */

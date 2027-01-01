@@ -3,11 +3,11 @@ import { Injectable } from "@nestjs/common";
 import { PostgresqlTablesService } from "../../../../../postgresql-utilities/modules/postgresql-tables/postgresql-tables.service";
 
 import {
-  POSTGRES_NORMALIZATION_CANCELED_CODE,
   POSTGRES_NORMALIZATION_COUNT_SCHEMA,
   POSTGRES_NORMALIZATION_EMPTY_REASON,
   POSTGRES_NORMALIZATION_EMPTY_SAMPLE_REASON,
   POSTGRES_NORMALIZATION_ERROR_SCHEMA,
+  POSTGRES_NORMALIZATION_INCOMPARABLE_REASON,
   POSTGRES_NORMALIZATION_PLAN_SCHEMA,
   POSTGRES_NORMALIZATION_UNTESTED_REASONS,
   PostgresNormalizationUntestedError,
@@ -46,7 +46,7 @@ export class PostgresqlNormalizationQueryService {
     } catch (error) {
       if (
         error instanceof PostgresNormalizationUntestedError &&
-        error.code !== POSTGRES_NORMALIZATION_CANCELED_CODE
+        error.message === POSTGRES_NORMALIZATION_INCOMPARABLE_REASON
       ) {
         return false;
       }
