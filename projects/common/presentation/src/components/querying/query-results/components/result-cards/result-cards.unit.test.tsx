@@ -86,4 +86,30 @@ describe(ResultCards, () => {
       drawList({ holds: "rows", layout: "list" }).dataset["masonry"],
     ).toBeUndefined();
   });
+
+  it("draws a handle beside each card of a grid that keeps widths", () => {
+    drawList({
+      holds: "rows",
+      layout: "grid",
+      widths: new Map([["b", 2]]),
+    });
+
+    expect(
+      screen
+        .getAllByRole("separator")
+        .map((handle) => handle.getAttribute("aria-label")),
+    ).toStrictEqual(["Width of card 1", "Width of card 2"]);
+    expect(
+      screen.getAllByRole("listitem").map((card) => card.dataset["width"]),
+    ).toStrictEqual([undefined, "2"]);
+  });
+
+  it.each([
+    ["a list", "list", new Map([["b", 2]])],
+    ["a grid that keeps no widths", "grid", undefined],
+  ] as const)("draws no handles in %s", (_name, layout, widths) => {
+    drawList({ holds: "rows", layout, widths });
+
+    expect(screen.queryByRole("separator")).toBeNull();
+  });
 });

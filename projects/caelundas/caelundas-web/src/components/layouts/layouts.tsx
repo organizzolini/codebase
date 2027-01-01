@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import { LayoutLoading } from "../layouts-skeleton/components/layout-loading/layout-loading";
 import { isComparing } from "../query-bar/hooks/use-group-query/event-group-layouts.utilities";
 import { DEFAULT_TIMELINE_SCALE } from "../query-bar/hooks/use-layout-parameters/layout-names.constants";
@@ -36,6 +38,7 @@ import type {
 import type { DayOpener } from "./components/layout-calendar/layout-calendar.types";
 import type { LoadedMetrics } from "./components/layout-database-metrics/hooks/use-metric-values/calendar-metrics.types";
 import type {
+  CardWidths,
   DateRangeValue,
   FilterDateRange,
   QueryFilterRule,
@@ -168,6 +171,7 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
   const compact = Boolean(properties.compact);
 
   // 🪝 Hooks
+  const [cardWidths] = useState<CardWidths>(() => new Map());
   const {
     handleNavigationChange,
     isPageScrolling,
@@ -186,13 +190,11 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
   const shared = {
     anchor,
     className: layoutClassName,
+    lastDay: properties.lastDay,
     onDateChange: properties.onDateChange,
     onNavigationChange: handleNavigationChange,
-    timeZone,
-  };
-  const range = {
-    lastDay: properties.lastDay,
     onRangeChange: properties.onRangeChange,
+    timeZone,
   };
   const listed = { ...shared, colorOf };
   const toolbar = (
@@ -219,7 +221,6 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
         {properties.isLoading ? (
           <LayoutLoading
             {...shared}
-            {...range}
             isPageScrolling={isPageScrolling}
             layout={layout}
             scale={scale}
@@ -227,20 +228,19 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
         ) : layout === "skyfield" ? (
           <LayoutSkyfield
             {...shared}
-            {...range}
             compact={isPageScrolling}
             events={loadedEvents}
           />
         ) : isPagedLayout(layout) || layout === "timeline" ? (
           <LayoutSections
             {...listed}
+            cardWidths={cardWidths}
             className={`flex flex-col ${layoutClassName}`}
             columns={properties.columns}
             compact={compact}
             events={events}
             firstPosition={properties.firstPosition}
             {...groups}
-            {...range}
             layout={layout}
             layoutClassName={layoutClassName}
             onColumnsChange={properties.onColumnsChange}
@@ -253,7 +253,6 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
           <LayoutDatabaseMetrics
             {...shared}
             {...groups}
-            {...range}
             compare={isComparing(properties.compare, grouping.facets)}
             layout={layout}
             loadedMetrics={properties.loadedMetrics}

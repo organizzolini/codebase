@@ -10,7 +10,7 @@ import { DatabaseCardNodes } from "./components/database-card-nodes/database-car
 import { useLayoutDatabaseCards } from "./hooks/use-layout-database-cards/use-layout-database-cards";
 
 import type { TableLayoutProperties } from "../layout-database-table/layout-database-table.types";
-import type { ResultCardsLayout } from "@codebase/presentation";
+import type { CardWidths, ResultCardsLayout } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -21,6 +21,8 @@ import type { ReactNode } from "react";
 export interface LayoutDatabaseCardsProperties extends TableLayoutProperties {
   className?: string;
   layout: ResultCardsLayout;
+  /** The columns each widened card takes, by its row's id. */
+  widths: CardWidths;
 }
 
 // 🧩 Component
@@ -31,7 +33,7 @@ export interface LayoutDatabaseCardsProperties extends TableLayoutProperties {
 export function LayoutDatabaseCards(
   properties: Readonly<LayoutDatabaseCardsProperties>,
 ): ReactNode {
-  const { className, grouping, layout, timeZone, tree } = properties;
+  const { className, grouping, layout, timeZone, tree, widths } = properties;
 
   // 🪝 Hooks
   // The table's own reads: the list only draws its rows as cards.
@@ -87,6 +89,7 @@ export function LayoutDatabaseCards(
             onMore={more}
             onToggle={toggle}
             timeZone={timeZone}
+            widths={widths}
           />
         </div>
       </div>
