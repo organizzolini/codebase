@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import { LayoutGroupsError } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/components/layout-groups-error/layout-groups-error";
 import { useGroupFacets } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/use-group-facets";
 import { useLayoutOpen } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
@@ -10,7 +12,7 @@ import { DatabaseCardNodes } from "./components/database-card-nodes/database-car
 import { useLayoutDatabaseCards } from "./hooks/use-layout-database-cards/use-layout-database-cards";
 
 import type { TableLayoutProperties } from "../layout-database-table/layout-database-table.types";
-import type { ResultCardsLayout } from "@codebase/presentation";
+import type { CardWidths, ResultCardsLayout } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -34,6 +36,7 @@ export function LayoutDatabaseCards(
   const { className, grouping, layout, timeZone, tree } = properties;
 
   // 🪝 Hooks
+  const [widths] = useState<CardWidths>(() => new Map());
   // The table's own reads: the list only draws its rows as cards.
   const { columns } = useTableColumns(properties);
   const open = useLayoutOpen();
@@ -87,6 +90,7 @@ export function LayoutDatabaseCards(
             onMore={more}
             onToggle={toggle}
             timeZone={timeZone}
+            widths={widths}
           />
         </div>
       </div>
