@@ -8,6 +8,7 @@ import { environmentSchema } from "./integration.constants";
 import { CleanupCodebaseModule } from "./modules/cleanup-codebase/cleanup-codebase.module";
 import { CommentComparisonModule } from "./modules/comment-comparison/comment-comparison.module";
 import { CollectCodometerBaselineModule } from "./modules/comment-comparison/modules/collect-codometer-baseline/collect-codometer-baseline.module";
+import { CompareNormalizationModule } from "./modules/comment-comparison/modules/compare-normalization/compare-normalization.module";
 import { PullRequestScreenshotsModule } from "./modules/pull-request-screenshots/pull-request-screenshots.module";
 import { RunAffectedModule } from "./modules/run-affected/run-affected.module";
 import { BoundBaseToPushModule } from "./modules/setup-codebase/modules/bound-base-to-push/bound-base-to-push.module";
@@ -30,6 +31,7 @@ import { VerifyCodeqlModule } from "./modules/verify-codeql/verify-codeql.module
     CleanupCodebaseModule,
     CollectCodometerBaselineModule,
     CommentComparisonModule,
+    CompareNormalizationModule,
     ConfigModule.forRoot({
       envFilePath: "configuration/.env",
       isGlobal: true,

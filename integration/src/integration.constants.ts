@@ -42,6 +42,8 @@ export const environmentSchema = z.object({
     .string()
     .optional()
     .transform((value) => value || DEFAULT_MACHINE_ID_FILES),
+  /** Whether `compare-normalization` reads no rows, as without secrets: "true". */
+  NORMALIZATION_SCHEMA_ONLY: z.string().optional(),
   NX_BASE: z.string().optional(),
   /** Where Nx keeps its task outputs; the override Nx itself reads. */
   /** Whether the job restores, and later saves, the Nx task cache: "true". */

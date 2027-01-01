@@ -179,7 +179,7 @@ describe(CommentComparisonService, () => {
     expect(outcome).toStrictEqual({
       exitCode: 1,
       lines: [
-        "❌ unknown is no tool with a comparison to comment; name one of: codometer, callidescope, codependix, coinagerie",
+        "❌ unknown is no tool with a comparison to comment; name one of: codometer, callidescope, codependix, coinagerie, normalization",
       ],
     });
     expect(commands).toStrictEqual([]);
