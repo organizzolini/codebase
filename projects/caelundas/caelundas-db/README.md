@@ -59,6 +59,17 @@ nx run caelundas-db:erd:check
 
 See [documentation/entity-relationship-diagram.md](documentation/entity-relationship-diagram.md) for the generated diagram.
 
+### Repeated facts
+
+`nx run caelundas-db:normalization:write` records which tables repeat a fact, and
+`nx run caelundas-db:normalization:check` prints what is new or gone since. Both
+need Docker and the `cluster-reader` kubeconfig: the tables come from this branch's
+migrations in a throwaway container, and the rows from production through the
+read-only `caelundas_reader` login. See
+[documentation/normalization.md](documentation/normalization.md) for the report
+and the [persistence README](../../common/persistence/README.md#what-each-finding-means)
+for what each finding means.
+
 ## Key Files
 
 - [project.json](project.json): Nx targets and project tags
@@ -66,8 +77,9 @@ See [documentation/entity-relationship-diagram.md](documentation/entity-relation
 - [src/modules/database/database.module.ts](src/modules/database/database.module.ts): NestJS database module
 - [src/modules/database/database.service.ts](src/modules/database/database.service.ts): Database service
 - [documentation/entity-relationship-diagram.md](documentation/entity-relationship-diagram.md): Generated entity relationship diagram
-- [documentation/analytical-tables.md](documentation/analytical-tables.md): The local-time columns, the attribute trees and the analytical copies
-- [documentation/catalog-tables.md](documentation/catalog-tables.md): The 18 measures the migrations seed
+- [documentation/normalization.md](documentation/normalization.md): Generated report of repeated facts
+- [documentation/tables/analytical-tables.md](documentation/tables/analytical-tables.md): The local-time columns, the attribute trees and the analytical copies
+- [documentation/tables/catalog-tables.md](documentation/tables/catalog-tables.md): The 18 measures the migrations seed
 
 ## 🔭 Caelundas Database
 
@@ -156,7 +168,7 @@ plural and the columns snake case, so no entity names a table or a schema.
   generated columns, `(start at time zone timezone)::date` and `extract(hour from ...)`, which
   Postgres 18 accepts because `timezone(text, timestamptz)` is immutable (only a `::text` cast is
   refused); the entity marks them `insert: false, update: false`, so nothing writes them. The
-  duration minutes, temporality and weekday are computed inline; [documentation/analytical-tables.md](documentation/analytical-tables.md) has the expressions.
+  duration minutes, temporality and weekday are computed inline; [documentation/tables/analytical-tables.md](documentation/tables/analytical-tables.md) has the expressions.
 
 ## The read model
 
@@ -170,7 +182,7 @@ graph walked once, refreshed first by `refreshViews`), and an event's attributes
 The API reads events and their attributes, and the analytical copies
 hold the rest. The metrics facts, their filters, groups and dimensions, and the tag
 sets view were dropped in `1798200000000`. The functions `window_events`, `expand_keys` and `expand_tags` were dropped with them.
-[documentation/analytical-tables.md](documentation/analytical-tables.md) describes what remains.
+[documentation/tables/analytical-tables.md](documentation/tables/analytical-tables.md) describes what remains.
 
 ## The analytical tables
 

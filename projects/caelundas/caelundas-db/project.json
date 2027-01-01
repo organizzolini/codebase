@@ -58,6 +58,11 @@
         "module": "src/modules/database"
       }
     },
+    "normalization": {
+      "options": {
+        "args": ["--environment production", "--project caelundas"]
+      }
+    },
     "oxfmt": {},
     "oxlint": {},
     "prettier": {},
