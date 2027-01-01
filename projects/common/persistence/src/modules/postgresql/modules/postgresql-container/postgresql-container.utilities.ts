@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { PostgreSqlContainer } from "@testcontainers/postgresql";
 import { DataSource } from "typeorm";
 
+import { MigrationFailedError } from "../../postgresql.constants";
 import {
   postgresConnection,
   postgresDataSourceOptions,
@@ -286,7 +287,7 @@ async function limitMemory(id: string, bytes: number): Promise<void> {
 
 /**
  * Migrates as the project's role, the way an application starts, every pending
- * migration in one transaction; then disconnects.
+ * migration in one transaction; then disconnects. An error names its migration.
  */
 async function migrate(
   connection: PostgresConnection,
@@ -296,6 +297,21 @@ async function migrate(
     postgresDataSourceOptions(connection, { entities: [], migrations }),
   );
   await dataSource.initialize();
+
+  // TypeORM gives the name to its logger alone, never to the error.
+  for (const migration of dataSource.migrations) {
+    const up = migration.up.bind(migration);
+    migration.up = async (runner): Promise<void> => {
+      try {
+        await up(runner);
+      } catch (error) {
+        throw new MigrationFailedError(
+          `${migration.name ?? migration.constructor.name} failed: ${error instanceof Error ? error.message : String(error)}`,
+          { cause: error },
+        );
+      }
+    };
+  }
 
   try {
     await runMigrationsLocked(dataSource);

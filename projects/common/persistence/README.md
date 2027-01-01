@@ -918,19 +918,22 @@ Not tested
 - a view: `fixture.city_names`
 ```
 
-It changes nothing. Every query runs in one read-only transaction that is always
-rolled back, so a login with only `SELECT` is enough. All counts describe the
-same moment, except those of a table that is truncated, rewritten, or dropped
-during the run. That can happen because each query gives its table locks back as
-soon as it ends, so that a migration waits for one query at most and not for the
+It changes nothing. The schema is read in one read-only transaction and the rows
+in another, and both are always rolled back, so a login with only `SELECT` is
+enough. All counts describe the same moment, except those of a table that is
+truncated, rewritten, or dropped during the run. That can happen because each
+query gives its table locks back as soon as it ends, so that a migration waits for one query at most and not for the
 whole run. So each table is counted again after its tests. One that lost rows
 this way, was dropped, or lacks a column that a test needs is listed as not
 tested, and gets no clean result. Findings made before the change stay.
 
 | Option                     | Does                                                                                                                                                                          |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--source-uri <uri>`       | Required. The database to read. Passed in argv, so visible to `ps`; its password is masked in every error                                                                     |
-| `--schema <name>`          | Repeatable. A schema to read. Default: every one that is not a system schema                                                                                                  |
+| `--source-uri <uri>`       | The running database to read. Give this or `--project`. Passed in argv, so visible to `ps`; its password is masked in every error                                             |
+| `--project <name>`         | Reads the schema that the `migrations/*.ts` of the working directory build, in a throwaway container. See [below](#checking-the-schema-of-a-branch)                           |
+| `--extension <name>`       | Repeatable, with `--project`. An extension to create before the migrations run, such as `vector`                                                                              |
+| `--seed-command <command>` | With `--project`, a shell command that fills the container with rows to test                                                                                                  |
+| `--schema <name>`          | Repeatable. A schema to read. Default: the project's own with `--project`, else every one that is not a system schema                                                         |
 | `--table <name>`           | Repeatable. Limits the report to this table, as `schema.table`, or by its name alone when one schema is read. The other tables still count as parents and children            |
 | `--schema-only`            | Reads the catalog and no rows, so findings that Postgres does not enforce stay suspected. Lists only suspicions that one column decides others, not several together          |
 | `--minimum-support <n>`    | The average rows per distinct value that a dependency needs, a number of at least 1. Default 2. Raise it when chance looks like a rule                                        |
@@ -954,6 +957,31 @@ rule out what need not be sorted, such as every pair with a column that hardly
 repeats. One million rows of 20 random columns took 13 to 100 seconds in a local container,
 and the full 2 minutes when every pair repeats often enough to need its sort. A
 run wrote up to 6 GB of temporary files in all, and under 1 GB at a time.
+
+### Checking the schema of a branch
+
+`--source-uri` reads a database as it is. To read the schema that a branch
+proposes, give `--project` instead, from the folder of its database project. It
+starts a container, applies the migrations there, reads the result, and removes
+the container. Docker must be running:
+
+```bash
+cd projects/sempientor/sempientor-db
+SWC_NODE_PROJECT=../../common/persistence/configuration/tsconfig.json node --import @swc-node/register/esm-register \
+  ../../common/persistence/src/persistence.main.ts postgresql-normalization --project sempientor --extension vector
+```
+
+The name is the one that the project's schema and `<PROJECT>_POSTGRES_*` variables
+have, so `sempientor` and not `sempientor-db`. An error in a migration names the migration.
+
+A new container has no rows but those that the migrations insert, so nothing is
+tested: the run is one with `--schema-only`, and says so on stderr. To test
+findings, pass a `--seed-command` that loads rows. It runs in a shell in the working
+directory, with the container's `<PROJECT>_POSTGRES_*` variables added to the
+environment, and what it prints goes to stderr. With `--schema-only` it does not run.
+
+Ctrl-C and `SIGTERM` remove the container too, then exit with 130 and 143. During
+the start they wait for it to finish, which takes a few seconds.
 
 ### What each finding means
 

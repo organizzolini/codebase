@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { PROJECT_NAME_PATTERN } from "../../postgresql.constants";
+
 // 🔐 Private Constants
 
 // 🔑 Public Constants
@@ -20,11 +22,6 @@ export const POSTGRES_NORMALIZATION_BEGIN_SQL: readonly string[] = [
   "SET LOCAL max_parallel_workers_per_gather = 0",
 ];
 
-/** An error standing for several, one per address of a host. */
-export const POSTGRES_NORMALIZATION_ERRORS_SCHEMA = z.object({
-  errors: z.array(z.unknown()),
-});
-
 /** The highest chance of luck that still confirms a finding. */
 export const POSTGRES_NORMALIZATION_MAXIMUM_LUCK = 0.001;
 
@@ -38,6 +35,7 @@ export const POSTGRES_NORMALIZATION_ROWS_SCHEMA = z.array(z.unknown());
 export const POSTGRESQL_NORMALIZATION_OPTIONS_SCHEMA = z
   .object({
     examples: z.boolean().default(false),
+    extension: z.array(z.string()).default([]),
     maximumRows: z.coerce
       .number("--maximum-rows must be a whole number of at least 1")
       .int("--maximum-rows must be a whole number of at least 1")
@@ -49,6 +47,13 @@ export const POSTGRESQL_NORMALIZATION_OPTIONS_SCHEMA = z
       .default(2),
     outputJson: z.string().exactOptional(),
     outputMarkdown: z.string().exactOptional(),
+    project: z
+      .string()
+      .regex(
+        PROJECT_NAME_PATTERN,
+        "--project must be the name of a project's database, such as lexico",
+      )
+      .exactOptional(),
     schema: z
       .array(
         z.string().refine((schema) => !schema.includes("."), {
@@ -58,11 +63,26 @@ export const POSTGRESQL_NORMALIZATION_OPTIONS_SCHEMA = z
       )
       .exactOptional(),
     schemaOnly: z.boolean().default(false),
-    sourceUri: z.string(
-      "--source-uri is required: name the database to read, e.g. --source-uri postgresql://user@host:5432/database",
-    ),
+    seedCommand: z.string().exactOptional(),
+    sourceUri: z.string().exactOptional(),
     table: z.array(z.string()).exactOptional(),
   })
+  .refine(
+    ({ project, sourceUri }) =>
+      (project === undefined) !== (sourceUri === undefined),
+    "pass one of --source-uri, for a running database, and --project, for a project's migrations",
+  )
+  .refine(
+    ({ extension, project, seedCommand }) =>
+      project !== undefined ||
+      (extension.length === 0 && seedCommand === undefined),
+    "--extension and --seed-command need --project: they fill its container",
+  )
+  .refine(
+    ({ examples, project, seedCommand }) =>
+      !(examples && project !== undefined && seedCommand === undefined),
+    "--examples shows rows, and --project has none without --seed-command",
+  )
   .refine(
     ({ examples, schemaOnly }) => !(examples && schemaOnly),
     "--examples shows rows, and --schema-only reads none: pass one of them",

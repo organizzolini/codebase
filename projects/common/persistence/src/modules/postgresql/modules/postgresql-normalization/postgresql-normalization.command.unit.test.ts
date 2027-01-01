@@ -12,16 +12,18 @@ import { runCliCommandLine } from "../../../../../testing/command-line-runner";
 import { PostgresqlCredentialsService } from "../../../postgresql-utilities/modules/postgresql-credentials/postgresql-credentials.service";
 
 import { PostgresqlNormalizationReportService } from "./modules/postgresql-normalization-report/postgresql-normalization-report.service";
+import { PostgresqlNormalizationSourcesService } from "./modules/postgresql-normalization-sources/postgresql-normalization-sources.service";
 import { PostgresqlNormalizationCommand } from "./postgresql-normalization.command";
 import { PostgresqlNormalizationService } from "./postgresql-normalization.service";
 
+import type { PostgresNormalizationSources } from "./modules/postgresql-normalization-sources/postgresql-normalization-sources.types";
 import type { DataSource } from "typeorm";
 import type { MockInstance } from "vitest";
 
 const MOCKS = [
-  PostgresqlCredentialsService,
   PostgresqlNormalizationReportService,
   PostgresqlNormalizationService,
+  PostgresqlNormalizationSourcesService,
 ];
 
 const SOURCE_URI = "postgresql://user:secret@localhost:1/fixture";
@@ -45,7 +47,10 @@ describe(PostgresqlNormalizationCommand, () => {
       PostgresqlCredentialsService.prototype,
       "dataSource",
     ).mockImplementation((connection) =>
-      Object.assign(dataSource(connection), { initialize }),
+      Object.assign(dataSource(connection), {
+        destroy: vi.fn<() => Promise<void>>(),
+        initialize,
+      }),
     );
     analyze = vi
       .spyOn(PostgresqlNormalizationService.prototype, "analyze")
@@ -115,7 +120,15 @@ describe(PostgresqlNormalizationCommand, () => {
   });
 
   it.each([
-    [[], "--source-uri is required"],
+    [[], "pass one of --source-uri"],
+    [[...SOURCE, "--project", "fixture"], "pass one of --source-uri"],
+    [["--project", "Fixture-db"], "--project must be the name"],
+    [[...SOURCE, "--seed-command", "true"], "need --project"],
+    [[...SOURCE, "--extension", "vector"], "need --project"],
+    [
+      ["--project", "fixture", "--examples"],
+      "--project has none without --seed-command",
+    ],
     [["--source-uri", "mysql://user@host/fixture"], "--source-uri must start"],
     [[...SOURCE, "--maximum-rows", "0"], "--maximum-rows must be"],
     [[...SOURCE, "--maximum-rows", "1.5"], "--maximum-rows must be"],
@@ -134,6 +147,37 @@ describe(PostgresqlNormalizationCommand, () => {
     expect(stderr).toContain(message);
     expect(stderr).not.toContain("secret");
     expect(initialize).not.toHaveBeenCalled();
+  });
+
+  it("reads a project's own schema unless told otherwise", async () => {
+    const open = vi
+      .spyOn(PostgresqlNormalizationSourcesService.prototype, "open")
+      .mockResolvedValue(createMock<PostgresNormalizationSources>());
+
+    await runNormalization(
+      "--project=fixture",
+      "--extension=vector",
+      "--extension=hstore",
+      "--seed-command=load --all",
+      "--schema-only",
+    );
+
+    expect(open).toHaveBeenLastCalledWith({
+      extensions: ["vector", "hstore"],
+      project: "fixture",
+      schemaOnly: true,
+      seedCommand: "load --all",
+    });
+    expect(analyze.mock.lastCall?.[1]).toMatchObject({ schemas: ["fixture"] });
+
+    await runNormalization("--project=fixture", "--schema=other");
+
+    expect(open).toHaveBeenLastCalledWith({
+      extensions: [],
+      project: "fixture",
+      schemaOnly: false,
+    });
+    expect(analyze.mock.lastCall?.[1]).toMatchObject({ schemas: ["other"] });
   });
 
   it.each(["--output-json", "--output-markdown"])(
@@ -211,56 +255,5 @@ describe(PostgresqlNormalizationCommand, () => {
     const { stdout } = await runNormalization(...SOURCE, "--examples");
 
     expect(stdout).toContain("\nNo near dependency to show rows of.\n");
-  });
-
-  it.each([
-    [new TypeError("refused secret"), "refused ****"],
-    ["lost secret", "lost ****"],
-    [
-      Object.assign(
-        new AggregateError(
-          [new Error("no secret at ::1"), new Error("none at 127.0.0.1")],
-          "refused",
-        ),
-        { message: "" },
-      ),
-      "no **** at ::1; none at 127.0.0.1",
-    ],
-  ])(
-    "masks the password when connecting fails with %s",
-    async (error, message) => {
-      initialize.mockRejectedValue(error);
-
-      const { exitCode, stderr } = await runNormalization(...SOURCE);
-
-      expect(exitCode).toBe(1);
-      expect(stderr).toBe(`${message}\n`);
-    },
-  );
-
-  it("masks the password in a stack, and drops what the driver attached", async () => {
-    const { instance } = await buildTestingModule(
-      PostgresqlNormalizationCommand,
-      {
-        mocks: [
-          PostgresqlNormalizationReportService,
-          PostgresqlNormalizationService,
-        ],
-        providers: [PostgresqlCredentialsService],
-      },
-    );
-    initialize.mockRejectedValue(
-      Object.assign(new TypeError("refused secret"), { parameters: ["zqx"] }),
-    );
-
-    const error: unknown = await instance
-      .run([], { sourceUri: SOURCE_URI })
-      .catch((error_: unknown) => error_);
-
-    expect(error).toBeInstanceOf(Error);
-    expect(error).not.toHaveProperty("parameters");
-    expect(error instanceof Error && error.stack).toMatch(
-      /^TypeError: refused \*{4}\n/u,
-    );
   });
 });

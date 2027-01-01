@@ -21,6 +21,7 @@ import {
 } from "./postgresql-normalization.constants";
 
 import type { PostgresQuery } from "../../../postgresql-utilities/postgresql-utilities.types";
+import type { PostgresNormalizationSources } from "./modules/postgresql-normalization-sources/postgresql-normalization-sources.types";
 import type {
   PostgresNormalizationAnalysis,
   PostgresNormalizationCandidate,
@@ -37,7 +38,7 @@ import type {
 import type { DataSource } from "typeorm";
 
 /**
- * Runs the steps of the normalization report in one transaction that cannot write, and says on standard error how far it is.
+ * Runs the steps of the normalization report, one transaction for the schema and one for the rows, neither of which can write, and says on standard error how far it is.
  */
 @Injectable()
 export class PostgresqlNormalizationService {
@@ -58,6 +59,37 @@ export class PostgresqlNormalizationService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** Starts a transaction that cannot write, which the caller ends. */
+  private async begin(
+    dataSource: DataSource,
+  ): Promise<{ end: () => Promise<void>; query: PostgresQuery }> {
+    const runner = dataSource.createQueryRunner();
+    const end = async (): Promise<void> => {
+      try {
+        await runner.query("ROLLBACK");
+      } catch {
+        // The rollback failing must not hide the error that caused it.
+      }
+      await runner.release();
+    };
+    try {
+      for (const sql of POSTGRES_NORMALIZATION_BEGIN_SQL) {
+        await runner.query(sql);
+      }
+    } catch (error) {
+      await end();
+      throw error;
+    }
+
+    return {
+      end,
+      query: async (sql, parameters = []) =>
+        POSTGRES_NORMALIZATION_ROWS_SCHEMA.parse(
+          await runner.query(sql, [...parameters]),
+        ),
+    };
+  }
 
   /** The table with its rows counted, or why they cannot be. */
   private async countTable(
@@ -322,49 +354,53 @@ export class PostgresqlNormalizationService {
   // 🌎 Public Methods
 
   /**
-   * Reports how far a connected database is normalized, and changes nothing.
-   * @throws PostgresqlNormalizationOptionsError when a schema or table named is not there.
+   * Reports how far a schema is normalized, and changes nothing. Without rows, findings stay suspected.
+   * @throws PostgresqlNormalizationOptionsError for an unknown schema or table.
    */
   async analyze(
-    dataSource: DataSource,
+    { rows, schema }: PostgresNormalizationSources,
     options: PostgresNormalizationOptions,
   ): Promise<PostgresNormalizationAnalysis> {
-    const runner = dataSource.createQueryRunner();
+    const catalog = await this.begin(schema);
+    let scope: PostgresNormalizationScope;
     try {
-      for (const sql of POSTGRES_NORMALIZATION_BEGIN_SQL) {
-        await runner.query(sql);
-      }
-      const query: PostgresQuery = async (sql, parameters = []) =>
-        POSTGRES_NORMALIZATION_ROWS_SCHEMA.parse(
-          await runner.query(sql, [...parameters]),
-        );
-      const { examples, schemaOnly } = options;
-      const scope = await this.readScope(query, options);
-      const tested = schemaOnly
-        ? { counted: scope.catalog, findings: [], skipped: [] }
-        : await this.testTables(query, scope, options);
-      const suspected = this.listUntested(scope.candidates, schemaOnly);
-
-      return {
-        ...this.reports.build(
-          tested.counted,
-          {
-            findings: [...suspected, ...tested.findings],
-            skipped: [...scope.skipped, ...tested.skipped],
-          },
-          { schemaOnly },
-        ),
-        examples: examples
-          ? await this.examples.read(query, tested.findings)
-          : [],
-      };
+      scope = await this.readScope(catalog.query, options);
     } finally {
-      try {
-        await runner.query("ROLLBACK");
-      } catch {
-        // The rollback failing must not hide the error that caused it.
-      }
-      await runner.release();
+      await catalog.end();
     }
+
+    const schemaOnly = rows === undefined || options.schemaOnly;
+    let examples: string[] = [];
+    let tested: PostgresNormalizationTestedCatalog = {
+      counted: scope.catalog,
+      findings: [],
+      skipped: [],
+    };
+    if (!schemaOnly) {
+      const { end, query } = await this.begin(rows);
+      try {
+        tested = await this.testTables(query, scope, options);
+        if (options.examples) {
+          examples = await this.examples.read(query, tested.findings);
+        }
+      } finally {
+        await end();
+      }
+    }
+
+    return {
+      ...this.reports.build(
+        tested.counted,
+        {
+          findings: [
+            ...this.listUntested(scope.candidates, schemaOnly),
+            ...tested.findings,
+          ],
+          skipped: [...scope.skipped, ...tested.skipped],
+        },
+        { schemaOnly },
+      ),
+      examples,
+    };
   }
 }

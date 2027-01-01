@@ -122,6 +122,15 @@ export const POSTGRES_READING_VIEWS_SCHEMA = z.array(
   z.object({ drop: z.string(), name: z.string() }),
 );
 
+/** The signals that end a command, and the exit code of each. */
+export const POSTGRES_STOP_SIGNALS: readonly (readonly [
+  NodeJS.Signals,
+  number,
+])[] = [
+  ["SIGINT", 130],
+  ["SIGTERM", 143],
+];
+
 /** The `migrations` and `typeorm_metadata` tables, which a sync leaves out. */
 export const POSTGRES_SKIPPED_TABLES = ["migrations", "typeorm_metadata"];
 

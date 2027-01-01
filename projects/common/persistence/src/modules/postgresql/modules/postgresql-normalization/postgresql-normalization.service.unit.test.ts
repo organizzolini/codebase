@@ -13,6 +13,7 @@ import { PostgresqlNormalizationQueryService } from "./modules/postgresql-normal
 import { PostgresqlNormalizationReportService } from "./modules/postgresql-normalization-report/postgresql-normalization-report.service";
 import { PostgresqlNormalizationService } from "./postgresql-normalization.service";
 
+import type { PostgresNormalizationSources } from "./modules/postgresql-normalization-sources/postgresql-normalization-sources.types";
 import type {
   PostgresNormalizationCatalog,
   PostgresNormalizationOptions,
@@ -51,12 +52,12 @@ describe(PostgresqlNormalizationService, () => {
   const build = async (
     tables: readonly string[],
   ): Promise<{
-    dataSource: DataSource;
     module: Awaited<
       ReturnType<typeof buildTestingModule<PostgresqlNormalizationService>>
     >["module"];
     runner: QueryRunner;
     service: PostgresqlNormalizationService;
+    sources: PostgresNormalizationSources;
   }> => {
     const { instance, module } = await buildTestingModule(
       PostgresqlNormalizationService,
@@ -87,7 +88,17 @@ describe(PostgresqlNormalizationService, () => {
       createQueryRunner: () => runner,
     });
 
-    return { dataSource, module, runner, service: instance };
+    return {
+      module,
+      runner,
+      service: instance,
+      sources: {
+        close: vi.fn<() => Promise<void>>(),
+        maskError: vi.fn<(error: unknown) => Error>(),
+        rows: dataSource,
+        schema: dataSource,
+      },
+    };
   };
 
   afterEach(() => {
@@ -104,9 +115,9 @@ describe(PostgresqlNormalizationService, () => {
   });
 
   it("sets its limits before reading, then rolls back and lets go", async () => {
-    const { dataSource, runner, service } = await build([]);
+    const { runner, service, sources } = await build([]);
 
-    await service.analyze(dataSource, { ...OPTIONS, schemaOnly: true });
+    await service.analyze(sources, { ...OPTIONS, schemaOnly: true });
 
     expect(
       vi.mocked(runner.query).mock.calls.map(([sql]) => sql),
@@ -120,6 +131,81 @@ describe(PostgresqlNormalizationService, () => {
     expect(runner.release).toHaveBeenCalledTimes(1);
   });
 
+  it("reads the catalog where the schema is, and rows where they are", async () => {
+    captureOutput();
+    const { module, runner, service, sources } = await build(["sample.a"]);
+    const rowRunner = createMock<QueryRunner>();
+    vi.mocked(rowRunner.query).mockResolvedValue([]);
+    vi.mocked(runner.query).mockResolvedValue([]);
+    vi.mocked(
+      module.get(PostgresqlNormalizationCatalogService),
+    ).read.mockImplementation(async (query) => {
+      await query("catalog");
+      return { skipped: [], tables: [table("sample.a")] };
+    });
+    const queries = vi.mocked(module.get(PostgresqlNormalizationQueryService));
+    queries.countTable.mockImplementation(async (query) => {
+      await query("count");
+      return 1;
+    });
+    queries.requireRows.mockImplementation(async (query) => {
+      await query("recount");
+    });
+    for (const [name, tester] of [
+      ["dependencies", module.get(PostgresqlNormalizationDependenciesService)],
+      ["links", module.get(PostgresqlNormalizationLinksService)],
+    ] as const) {
+      vi.mocked(tester).test.mockImplementation(async (query) => {
+        await query(name);
+        return { findings: [], skipped: [] };
+      });
+    }
+    vi.mocked(
+      module.get(PostgresqlNormalizationExamplesService),
+    ).read.mockImplementation(async (query) => {
+      await query("examples");
+      return [];
+    });
+
+    await service.analyze(
+      {
+        ...sources,
+        rows: createMock<DataSource>({ createQueryRunner: () => rowRunner }),
+      },
+      { ...OPTIONS, examples: true },
+    );
+
+    const [schemaSql, rowsSql] = [runner, rowRunner].map(({ query }) =>
+      vi.mocked(query).mock.calls.map(([sql]) => sql),
+    );
+
+    expect(schemaSql?.slice(4)).toStrictEqual(["catalog", "ROLLBACK"]);
+    expect(rowsSql?.slice(0, 4)).toStrictEqual(schemaSql?.slice(0, 4));
+    expect(rowsSql?.slice(4)).toStrictEqual([
+      "count",
+      "links",
+      "dependencies",
+      "recount",
+      "examples",
+      "ROLLBACK",
+    ]);
+  });
+
+  it("treats sources without rows as a run on the schema alone", async () => {
+    const { module, service, sources } = await build(["sample.a"]);
+    const { rows: _rows, ...schemaSources } = sources;
+
+    await service.analyze(schemaSources, OPTIONS);
+
+    expect(
+      vi.mocked(module.get(PostgresqlNormalizationQueryService)).countTable,
+    ).not.toHaveBeenCalled();
+    expect(
+      vi.mocked(module.get(PostgresqlNormalizationReportService)).build.mock
+        .lastCall?.[2],
+    ).toStrictEqual({ schemaOnly: true });
+  });
+
   it.each([
     [["app.public", "public.comments"], "public.post"],
     [["app.public"], "public.post"],
@@ -127,10 +213,10 @@ describe(PostgresqlNormalizationService, () => {
   ])("finds among %j no table %s", async (tables, chosen) => {
     expect.hasAssertions();
 
-    const { dataSource, service } = await build(tables);
+    const { service, sources } = await build(tables);
 
     await expect(
-      service.analyze(dataSource, {
+      service.analyze(sources, {
         ...OPTIONS,
         schemaOnly: true,
         tables: [chosen],
@@ -142,9 +228,9 @@ describe(PostgresqlNormalizationService, () => {
     [["app.public", "public.comments"], "public.comments", "public.comments"],
     [["app.comments", "app.public"], "public", "app.public"],
   ])("finds among %j, for %s, %s", async (tables, chosen, found) => {
-    const { dataSource, module, service } = await build(tables);
+    const { module, service, sources } = await build(tables);
 
-    await service.analyze(dataSource, {
+    await service.analyze(sources, {
       ...OPTIONS,
       schemaOnly: true,
       tables: [chosen],
@@ -160,7 +246,7 @@ describe(PostgresqlNormalizationService, () => {
     expect.hasAssertions();
 
     captureOutput();
-    const { dataSource, module, runner, service } = await build(["sample.a"]);
+    const { module, runner, service, sources } = await build(["sample.a"]);
     vi.mocked(
       module.get(PostgresqlNormalizationQueryService),
     ).countTable.mockRejectedValue(new Error("connection lost"));
@@ -169,18 +255,16 @@ describe(PostgresqlNormalizationService, () => {
       if (sql === "ROLLBACK") throw new Error("not connected");
     });
 
-    await expect(service.analyze(dataSource, OPTIONS)).rejects.toThrow(
+    await expect(service.analyze(sources, OPTIONS)).rejects.toThrow(
       "connection lost",
     );
-    expect(runner.release).toHaveBeenCalledTimes(1);
+    // Once for the schema, and once for the rows.
+    expect(runner.release).toHaveBeenCalledTimes(2);
   });
 
   it("gives each table 2 minutes, and lists once what they left untested", async () => {
     captureOutput();
-    const { dataSource, module, service } = await build([
-      "sample.a",
-      "sample.b",
-    ]);
+    const { module, service, sources } = await build(["sample.a", "sample.b"]);
     vi.useFakeTimers({ toFake: ["Date"] });
     const start = Date.now();
     const queries = vi.mocked(module.get(PostgresqlNormalizationQueryService));
@@ -204,7 +288,7 @@ describe(PostgresqlNormalizationService, () => {
       skipped: [{ columns: ["a1", "a2"], reason, table: "sample.a" }],
     });
 
-    await service.analyze(dataSource, OPTIONS);
+    await service.analyze(sources, OPTIONS);
 
     const ends = [
       ...dependencies.test.mock.calls,
@@ -232,7 +316,7 @@ describe(PostgresqlNormalizationService, () => {
 
   it("keeps a table whose time left every dependency untested as a whole", async () => {
     captureOutput();
-    const { dataSource, module, service } = await build(["sample.a"]);
+    const { module, service, sources } = await build(["sample.a"]);
     vi.mocked(
       module.get(PostgresqlNormalizationQueryService),
     ).countTable.mockResolvedValue(1);
@@ -251,7 +335,7 @@ describe(PostgresqlNormalizationService, () => {
       skipped: [{ reason, table }],
     });
 
-    await service.analyze(dataSource, OPTIONS);
+    await service.analyze(sources, OPTIONS);
 
     expect(
       vi.mocked(module.get(PostgresqlNormalizationReportService)).build.mock
@@ -260,7 +344,7 @@ describe(PostgresqlNormalizationService, () => {
   });
 
   it("says how far it is, but not after every table", async () => {
-    const { dataSource, module, service } = await build([
+    const { module, service, sources } = await build([
       "sample.a",
       "sample.b",
       "sample.c",
@@ -275,7 +359,7 @@ describe(PostgresqlNormalizationService, () => {
     });
 
     const { stderr, stdout } = captureOutput();
-    await service.analyze(dataSource, OPTIONS);
+    await service.analyze(sources, OPTIONS);
 
     expect(stdout()).toBe("");
     expect(stderr()).toBe(

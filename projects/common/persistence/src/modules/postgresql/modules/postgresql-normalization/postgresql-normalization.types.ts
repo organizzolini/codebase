@@ -1,4 +1,4 @@
-import type { PostgresUriConnection } from "../../../postgresql-utilities/postgresql-utilities.types";
+import type { PostgresNormalizationSourcePlan } from "./modules/postgresql-normalization-sources/postgresql-normalization-sources.types";
 import type { POSTGRESQL_NORMALIZATION_OPTIONS_SCHEMA } from "./postgresql-normalization.constants";
 import type { z } from "zod";
 
@@ -268,10 +268,10 @@ export type PostgresqlNormalizationCommandOptions = z.input<
   typeof POSTGRESQL_NORMALIZATION_OPTIONS_SCHEMA
 >;
 
-/** Validated options, with the database to read and the files to write. */
+/** Validated options, with what to read and the files to write. */
 export interface PostgresqlNormalizationCommandPlan {
-  readonly connection: PostgresUriConnection;
   readonly options: PostgresNormalizationOptions;
   readonly outputJson?: string;
   readonly outputMarkdown?: string;
+  readonly source: PostgresNormalizationSourcePlan;
 }

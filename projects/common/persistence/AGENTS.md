@@ -18,7 +18,7 @@ drawing commands read a `@Tree` entity, or a `@DirectedAcyclicGraph` or `@Graph`
 rows, and print them as a Mermaid flowchart on stdout or write them to files.
 The README's [Drawing diagrams](README.md#drawing-diagrams) section documents
 their options, decorators, and output streams. The fourth is reporting how far a
-running database is normalized; see
+database, or the schema a branch's migrations build, is normalized; see
 [its section](README.md#reporting-how-far-a-database-is-normalized).
 
 This package may import one workspace package, `@codebase/observability`, for its
@@ -48,7 +48,7 @@ src/
         modules/analytical-answers/  # AnalyticalAnswersService: keeps an answer from the copies until they change, built as the application starts
       modules/postgresql-container/  # PostgresqlContainerService and startPostgresContainer: a throwaway migrated Postgres, also the testing entry's
       modules/postgresql-connection/  # postgresEnvironmentSchema, postgresDataSourceOptions, createDataSource, variable names
-      modules/postgresql-normalization/  # The postgresql-normalization command: one read-only transaction, a report on stdout, progress on stderr
+      modules/postgresql-normalization/  # The postgresql-normalization command: one read-only transaction for the schema and one for the rows, a report on stdout, progress on stderr
         modules/postgresql-normalization-candidates/    # Lists what a schema may repeat, from the catalog alone; its references module lists what crosses tables
         modules/postgresql-normalization-catalog/       # Reads tables, keys, and columns, and every relation skipped
         modules/postgresql-normalization-dependencies/  # Tests dependencies and independent lists inside one table
@@ -56,6 +56,7 @@ src/
         modules/postgresql-normalization-links/         # Tests shortcuts, copies, and totals across tables
         modules/postgresql-normalization-query/         # Runs each test under a savepoint, counts tables, and picks samples
         modules/postgresql-normalization-report/        # Judges normal forms, counts repeated cells, and renders text, Markdown, and JSON
+        modules/postgresql-normalization-sources/       # Opens the database of --source-uri, or a container with a project's migrations and seeded rows, removed at exit
       modules/shared-columns/       # shared-columns.entities.ts holds Nameable, Sluggable, Emotable, Describable, Sortable, Symbolizable: column mixins beside their check constants
     postgresql-erd/                 # The postgresql-erd command and module
       modules/postgresql-erd-model/   # PostgresqlErdModelService (exported as PostgresqlErdService): reads TypeORM entity metadata into the validated ERD model

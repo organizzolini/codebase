@@ -6,11 +6,9 @@ import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import { PostgresqlCredentialsService } from "../../../postgresql-utilities/modules/postgresql-credentials/postgresql-credentials.service";
-
 import { PostgresqlNormalizationReportService } from "./modules/postgresql-normalization-report/postgresql-normalization-report.service";
+import { PostgresqlNormalizationSourcesService } from "./modules/postgresql-normalization-sources/postgresql-normalization-sources.service";
 import {
-  POSTGRES_NORMALIZATION_ERRORS_SCHEMA,
   POSTGRESQL_NORMALIZATION_OPTIONS_SCHEMA,
   PostgresqlNormalizationOptionsError,
 } from "./postgresql-normalization.constants";
@@ -23,7 +21,7 @@ import type {
 } from "./postgresql-normalization.types";
 
 /**
- * Prints where the tables of a running database repeat facts, and writes the report to files when asked. Findings never fail it; only an error does.
+ * Prints where the tables of a database repeat facts, and writes the report to files when asked. Findings never fail it; only an error does.
  */
 @Command({
   description:
@@ -35,9 +33,9 @@ export class PostgresqlNormalizationCommand extends CommandRunner {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly credentials: PostgresqlCredentialsService,
     private readonly reports: PostgresqlNormalizationReportService,
     private readonly service: PostgresqlNormalizationService,
+    private readonly sources: PostgresqlNormalizationSourcesService,
     private readonly logger: LoggerService,
   ) {
     super();
@@ -74,32 +72,9 @@ export class PostgresqlNormalizationCommand extends CommandRunner {
     }
   }
 
-  /** The error again, without the password or anything a driver attached, such as a query's values. */
-  private maskError(error: unknown, password: string): Error {
-    // A host with two addresses fails with an error for each, and no message.
-    const { data } = POSTGRES_NORMALIZATION_ERRORS_SCHEMA.safeParse(error);
-    const causes = data?.errors ?? [error];
-    const masked = new Error(
-      causes
-        .map((cause) =>
-          cause instanceof Error ? cause.message : String(cause),
-        )
-        .map((text) => this.credentials.maskPostgresCredentials(text, password))
-        .join("; "),
-    );
-    if (error instanceof Error) {
-      masked.name = error.name;
-      masked.stack = this.credentials.maskPostgresCredentials(
-        error.stack ?? "",
-        password,
-      );
-    }
-    return masked;
-  }
-
   /**
    * Validates every option before anything connects.
-   * @throws PostgresqlNormalizationOptionsError, or PostgresUriError for the URI.
+   * @throws PostgresqlNormalizationOptionsError.
    */
   private plan(
     options: PostgresqlNormalizationCommandOptions,
@@ -114,10 +89,14 @@ export class PostgresqlNormalizationCommand extends CommandRunner {
 
     const {
       examples,
+      extension,
       maximumRows,
       minimumSupport,
-      schema,
+      project,
+      // A project's report covers its own schema, not what its container adds.
+      schema = project === undefined ? undefined : [project],
       schemaOnly,
+      seedCommand,
       sourceUri,
       table,
       ...outputs
@@ -127,7 +106,6 @@ export class PostgresqlNormalizationCommand extends CommandRunner {
 
     return {
       ...outputs,
-      connection: this.credentials.parsePostgresUri(sourceUri, "--source-uri"),
       options: {
         examples,
         maximumRows,
@@ -135,6 +113,13 @@ export class PostgresqlNormalizationCommand extends CommandRunner {
         schemaOnly,
         ...(schema === undefined ? {} : { schemas: schema }),
         ...(table === undefined ? {} : { tables: table }),
+      },
+      source: {
+        extensions: extension,
+        schemaOnly,
+        ...(project === undefined ? {} : { project }),
+        ...(seedCommand === undefined ? {} : { seedCommand }),
+        ...(sourceUri === undefined ? {} : { sourceUri }),
       },
     };
   }
@@ -179,6 +164,16 @@ export class PostgresqlNormalizationCommand extends CommandRunner {
     return true;
   }
 
+  /** Collects each repeated `--extension` into one list. */
+  @Option({
+    description:
+      "With --project, an extension to create before its migrations run, e.g. vector; repeat for several",
+    flags: "--extension <name>",
+  })
+  parseExtension(value: string, previous: string[] = []): string[] {
+    return [...previous, value];
+  }
+
   /** Parses `--maximum-rows`, checked with the other options. */
   @Option({
     description:
@@ -219,10 +214,20 @@ export class PostgresqlNormalizationCommand extends CommandRunner {
     return value;
   }
 
+  /** Parses `--project`, whose migrations give the schema. */
+  @Option({
+    description:
+      "Read the schema that the migrations/*.ts of the working directory build in a throwaway container, for this project, e.g. lexico. Needs Docker",
+    flags: "--project <name>",
+  })
+  parseProject(value: string): string {
+    return value;
+  }
+
   /** Collects each repeated `--schema` into one list. */
   @Option({
     description:
-      "Schema to read; repeat for several. Without it, every non-system schema",
+      "Schema to read; repeat for several. Without it, the project's own with --project, and else every non-system schema",
     flags: "--schema <name>",
   })
   parseSchema(value: string, previous: string[] = []): string[] {
@@ -239,10 +244,20 @@ export class PostgresqlNormalizationCommand extends CommandRunner {
     return true;
   }
 
+  /** Parses `--seed-command`, which fills the project's container. */
+  @Option({
+    description:
+      "With --project, a shell command that fills the container with rows to test. It gets the container's <PROJECT>_POSTGRES_* variables",
+    flags: "--seed-command <command>",
+  })
+  parseSeedCommand(value: string): string {
+    return value;
+  }
+
   /** Parses `--source-uri`, the database to read. */
   @Option({
     description:
-      "Connection URI of the database to read, e.g. postgresql://user:password@host:5432/database",
+      "Connection URI of the running database to read, e.g. postgresql://user:password@host:5432/database. Give this or --project",
     flags: "--source-uri <uri>",
   })
   parseSourceUri(value: string): string {
@@ -268,18 +283,16 @@ export class PostgresqlNormalizationCommand extends CommandRunner {
     options: PostgresqlNormalizationCommandOptions,
   ): Promise<void> {
     const plan = this.plan(options);
-    const { connection } = plan;
-    const dataSource = this.credentials.dataSource(connection);
+    const sources = await this.sources.open(plan.source);
     let analysis: PostgresNormalizationAnalysis;
     try {
       try {
-        await dataSource.initialize();
-        analysis = await this.service.analyze(dataSource, plan.options);
+        analysis = await this.service.analyze(sources, plan.options);
       } finally {
-        if (dataSource.isInitialized) await dataSource.destroy();
+        await sources.close();
       }
     } catch (error) {
-      throw this.maskError(error, connection.password);
+      throw sources.maskError(error);
     }
 
     this.write(plan, analysis);

@@ -5,6 +5,8 @@ import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
 
+import { POSTGRES_STOP_SIGNALS } from "../../../postgresql-utilities/postgresql-utilities.constants";
+
 import {
   accessNotOpenedMessage,
   forwardExitedMessage,
@@ -16,7 +18,6 @@ import {
   POSTGRES_FORWARD_ADDRESS,
   POSTGRES_FORWARD_READY_PATTERN,
   POSTGRES_FORWARD_READY_TIMEOUT_MILLISECONDS,
-  POSTGRES_FORWARD_SIGNALS,
   POSTGRES_ROLE_SECRET_SCHEMA,
   PostgresPortForwardError,
   secretUnreadableMessage,
@@ -81,7 +82,7 @@ export class PostgresqlPortForwardService {
       child.kill();
     };
     process.once("exit", killOnExit);
-    const listeners = POSTGRES_FORWARD_SIGNALS.map(([signal, code]) => {
+    const listeners = POSTGRES_STOP_SIGNALS.map(([signal, code]) => {
       const listener = (): void => {
         child.kill();
         process.exit(code);
