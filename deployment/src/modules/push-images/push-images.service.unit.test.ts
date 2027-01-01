@@ -16,7 +16,7 @@ import {
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { scriptCommands, TEMPORARY_ROOT } from "../../../testing/mocks";
-import { MainTipService } from "../main-tip/main-tip.service";
+import { RELEASED_FILE_PATTERNS } from "../tag-codebase/tag-codebase.constants";
 
 import { ImageInputsService } from "./modules/image-inputs/image-inputs.service";
 import { IMAGE_PROJECT_TAG, VALUES_GLOB } from "./push-images.constants";
@@ -151,7 +151,6 @@ describe(PushImagesService, () => {
     /** Whether the workflow's output and scratch variables are set. */
     inWorkflow?: boolean;
     /** Whether a newer commit reached `main` during the run. */
-    mainMoved?: boolean;
     /** Exit codes of the pushes, by command line. */
     pushes?: Record<string, number>;
     /** What pushing the CLI image prints. */
@@ -168,14 +167,12 @@ describe(PushImagesService, () => {
     held = Object.values(REFERENCES),
     inputsChanged = false,
     inWorkflow = false,
-    mainMoved = false,
     pushes = {},
     pushOutput = "",
     released = Object.values(REFERENCES),
   }: BuildOptions = {}): Promise<PushImagesService> => {
     vi.stubEnv("DRY_RUN", dryRun);
     vi.stubEnv("RUNNER_TEMP", inWorkflow ? workspace : undefined);
-    vi.stubEnv("GITHUB_ENV", path.join(workspace, "github-env"));
     vi.stubEnv(
       "GITHUB_OUTPUT",
       inWorkflow ? path.join(workspace, "github-output") : undefined,
@@ -186,7 +183,6 @@ describe(PushImagesService, () => {
       {
         providers: [
           ImageInputsService,
-          MainTipService,
           { provide: ConfigService, useValue: new ConfigService() },
         ],
       },
@@ -194,8 +190,6 @@ describe(PushImagesService, () => {
 
     ({ execution } = fake);
     runs = scriptCommands(fake, {
-      "git rev-parse FETCH_HEAD": succeeded(mainMoved ? "newer\n" : "base\n"),
-      "git rev-parse HEAD": succeeded("base\n"),
       ...Object.fromEntries(
         Object.values(REFERENCES).flatMap((reference) => [
           [
@@ -252,12 +246,7 @@ describe(PushImagesService, () => {
     expect.hasAssertions();
 
     const { instance } = await buildTestingModule(PushImagesService, {
-      mocks: [
-        ConfigService,
-        ExecutionService,
-        ImageInputsService,
-        MainTipService,
-      ],
+      mocks: [ConfigService, ExecutionService, ImageInputsService],
     });
 
     expect(instance).toBeInstanceOf(PushImagesService);
@@ -536,22 +525,6 @@ describe(PushImagesService, () => {
     expect(read(API_VALUES)).toContain("tag: 0.0.4\n");
   });
 
-  it("steps aside before pushing anything when main has moved", async () => {
-    expect.hasAssertions();
-
-    const service = await buildService({
-      held: [],
-      inWorkflow: true,
-      mainMoved: true,
-    });
-
-    await expect(service.run()).resolves.toBe(0);
-    expect(pushedLines()).toHaveLength(0);
-    expect(read("github-env")).toBe("RELEASE_SUPERSEDED=true\n");
-    expect(fs.existsSync(path.join(workspace, "github-output"))).toBe(false);
-    expect(read(API_VALUES)).toBe(VALUES[API_VALUES]);
-  });
-
   it("pushes nothing when the registry holds every image, and says so", async () => {
     expect.hasAssertions();
 
@@ -612,7 +585,6 @@ describe(PushImagesService, () => {
       dryRun: "1",
       held: [REFERENCES.api],
       inWorkflow: true,
-      mainMoved: true,
     });
 
     await service.run();
@@ -786,31 +758,10 @@ describe(PushImagesService, () => {
     );
   });
 
-  it("commits the same glob semantic-release does", () => {
-    expect.hasAssertions();
-
-    const config = fs.readFileSync(
-      path.join(
-        import.meta.dirname,
-        "../../../../configuration/repository/release.config.cjs",
-      ),
-      "utf8",
-    );
-
-    expect(config).toContain(`"${VALUES_GLOB}"`);
-  });
-
   it("commits the version and changelog of every project it reads a tag from", () => {
     expect.hasAssertions();
 
     const root = path.join(import.meta.dirname, "../../../..");
-    const config = fs.readFileSync(
-      path.join(root, "configuration/repository/release.config.cjs"),
-      "utf8",
-    );
-    const assets = [...config.matchAll(/"(?<glob>projects\/[^"]+)"/gv)].map(
-      ({ groups }) => groups?.["glob"] ?? "",
-    );
     const projects = fs
       .globSync(VALUES_GLOB, { cwd: root })
       .map((file) => path.dirname(path.dirname(file)))
@@ -824,7 +775,10 @@ describe(PushImagesService, () => {
         `${project}/package.json`,
         `${project}/documentation/CHANGELOG.md`,
       ])
-      .filter((file) => !assets.some((glob) => path.matchesGlob(file, glob)));
+      .filter(
+        (file) =>
+          !RELEASED_FILE_PATTERNS.some((glob) => path.matchesGlob(file, glob)),
+      );
 
     expect(projects).toContain("projects/common/persistence");
     expect(missing).toStrictEqual([]);

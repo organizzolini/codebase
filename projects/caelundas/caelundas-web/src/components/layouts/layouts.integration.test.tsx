@@ -65,6 +65,9 @@ function withBusyEvents(
   return { events: [...FIXTURE_EVENTS, ...createBusyEvents(start, count)] };
 }
 
+// Tested through the `/` route, as the page uses it; the first took 28 seconds on a loaded CI runner.
+vi.setConfig({ testTimeout: 60_000 });
+
 const DAY = encodeURIComponent(JSON.stringify({ facets: ["end-day"] }));
 
 /**
@@ -143,10 +146,10 @@ describe("calendar views", () => {
 
   it("lists every event of a busy day's open group, with no overflow button", async () => {
     await renderCalendarRoute(`/?${dateParameter("2026-03-01")}`, {
-      api: withBusyEvents("2026-03-12T14:00:00.000Z", 400),
+      api: withBusyEvents("2026-03-12T14:00:00.000Z", 150),
     });
 
-    // Each group of the day opens in place, reading its children and then its events a facet at a time; the busy one lists all its rows.
+    // Each group of the day opens in place, reading its children and then its events a facet at a time; the busy one lists all its rows, more than the 100 of a default page.
     const cell = await findDayCell("2026-03-12");
 
     await waitFor(() => {
@@ -160,7 +163,7 @@ describe("calendar views", () => {
       expect(within(cell).queryByRole("button", { name: /more$/u })).toBeNull();
       expect(
         within(cell).getAllByTestId("calendar-event-pill").length,
-      ).toBeGreaterThan(300);
+      ).toBeGreaterThanOrEqual(150);
     }, BUILDER_WAIT);
   });
 

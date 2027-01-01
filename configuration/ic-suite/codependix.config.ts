@@ -16,7 +16,7 @@ export const projectDefaults = {
    * stops every release.** An anchor a README no longer carries is not an
    * error: `--write` appends a fresh section below the orphaned block
    * instead of replacing it, and the duplicate `###` headings then fail
-   * `markdown-lint` inside the pre-commit hook that `@semantic-release/git`
+   * `markdown-lint` inside the pre-commit hook that semantic-release then
    * fires for the version commit. That happens in `prepare`, before
    * `publish`, so nothing reaches a registry — the release simply never
    * happens, and the failure names a markdown rule rather than an anchor.
