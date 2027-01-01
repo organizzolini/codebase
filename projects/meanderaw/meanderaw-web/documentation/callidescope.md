@@ -6,7 +6,7 @@ Call stacks traced through `projects/meanderaw/meanderaw-web`, deepest first. Ea
 
 | Measure | Value |
 | --- | --- |
-| Callables | 73 |
+| Callables | 74 |
 | Files | 37 |
 | Calls traced | 55 |
 | Call stacks | 15 |
@@ -116,7 +116,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **8. `MeanderResults`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 MeanderResults(properties: Readonly<MeanderResultsProperties>): ReactNode [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:29]
+🚀 MeanderResults(properties: Readonly<MeanderResultsProperties>): ReactNode [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:30]
    ↳ Renders what a query finds, under its headings, or why its link cannot be read.
   └─> useMeandersFailure(): UseMeandersFailureResult [projects/meanderaw/meanderaw-web/src/components/meanders-page/hooks/use-meanders-failure/use-meanders-failure.ts:15]
      ↳ Words a refused meanders query and offers a way back.
@@ -197,7 +197,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `toQueryCatalog` | 3 | `map(…)`, `flatMap(…)`, `toDefaults` | `projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.utilities.ts:36` |
 | `toDefaults` | 3 | `filter(…)`, `slugsOf`, `map(…)` | `projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.utilities.ts:71` |
 | `map(…)` | 2 | `find(…)`, `map(…)` | `projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-entry/meander-entry.tsx:42` |
-| `MeanderResults` | 2 | `useMeandersFailure`, `useMeandersReads` | `projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:29` |
+| `MeanderResults` | 2 | `useMeandersFailure`, `useMeandersReads` | `projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:30` |
 | `flatMap(…)` | 2 | `map(…)`, `filter(…)` | `projects/meanderaw/meanderaw-web/src/components/meanders-page/hooks/use-meanders-views/use-meanders-views.ts:67` |
 | `toResultsShape` | 2 | `expandFacets`, `map(…)` | `projects/meanderaw/meanderaw-web/src/components/meanders-page/hooks/use-results-shape/use-results-shape.ts:33` |
 | `toUnknownError` | 2 | `some(…)`, `ApiError.constructor` | `projects/meanderaw/meanderaw-web/src/components/meanders-page/hooks/use-results-shape/use-results-shape.ts:60` |
