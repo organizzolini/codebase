@@ -1,5 +1,4 @@
 import { strToU8, Zip, ZipDeflate } from "fflate";
-import { useCallback } from "react";
 
 import { calendarEventsOptions } from "../../../../../calendar-frame/events-api.utilities";
 import { toCalendarEventsInput } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/calendar-events-api.utilities";
@@ -14,13 +13,11 @@ import {
   SAVED_FILE_MILLISECONDS,
 } from "./use-events-export.constants";
 
-import type {
-  EventPageRead,
-  EventsReadQuery,
-} from "../../../../../calendar-frame/events-api.types";
+import type { EventsReadQuery } from "../../../../../calendar-frame/events-api.types";
 import type { ExportFormat } from "./hooks/use-event-files/use-event-files.types";
 import type {
   EventParts,
+  ExportPage,
   UseEventsExportResult,
 } from "./use-events-export.types";
 import type { QueryClient } from "@tanstack/react-query";
@@ -36,46 +33,45 @@ export function useEventsExport(): UseEventsExportResult {
   const { toEventFile } = useEventFiles();
 
   // 🏗 Setup
-  const exportEvents = useCallback<UseEventsExportResult["exportEvents"]>(
-    async (client, { fields, format, onProgress, query }) => {
-      const [firstDay, lastDay] = query.days;
-      const first = await readPage(client, query, 1);
-      const { count, total } = first.page;
-      const [{ timezone } = { timezone: "UTC" }] = first.events;
-      const options = {
-        createdAt: new Date(),
-        fields,
-        format,
-        span: {
-          end: getZonedMidnight(addCalendarDays(lastDay, 1), timezone),
-          start: getZonedMidnight(firstDay, timezone),
-        },
-      };
-      const parts: EventParts = {
-        count,
-        name: `caelundas_${firstDay}_${lastDay}`,
-        onProgress,
-        pages: readPages(client, query, first),
-        toFile: (events) => toEventFile(events, options),
-      };
-
-      if (count > 1) {
-        saveFile(`${parts.name}_${format}.zip`, await packFiles(parts, format));
-      } else if (total > 0) {
-        saveFile(
-          `${parts.name}.${format}`,
-          new Blob([parts.toFile(first.events)], {
-            type: EXPORT_TYPES[format],
-          }),
-        );
-      }
-
-      return total;
-    },
-    [getZonedMidnight, toEventFile],
-  );
 
   // 💪 Handlers
+  const exportEvents: UseEventsExportResult["exportEvents"] = async (
+    client,
+    { fields, format, onProgress, query },
+  ) => {
+    const [firstDay, lastDay] = query.days;
+    const first = await readPage(client, query, 1);
+    const { count, total } = first.page;
+    const options = {
+      createdAt: new Date(),
+      fields,
+      format,
+      span: {
+        end: getZonedMidnight(addCalendarDays(lastDay, 1), first.timezone),
+        start: getZonedMidnight(firstDay, first.timezone),
+      },
+    };
+    const parts: EventParts = {
+      count,
+      name: `caelundas_${firstDay}_${lastDay}`,
+      onProgress,
+      pages: readPages(client, query, first),
+      toFile: (events) => toEventFile(events, options),
+    };
+
+    if (count > 1) {
+      saveFile(`${parts.name}_${format}.zip`, await packFiles(parts, format));
+    } else if (total > 0) {
+      saveFile(
+        `${parts.name}.${format}`,
+        new Blob([parts.toFile(first.events)], {
+          type: EXPORT_TYPES[format],
+        }),
+      );
+    }
+
+    return total;
+  };
 
   // ♻️ Lifecycle
 
@@ -121,8 +117,8 @@ async function readPage(
   client: QueryClient,
   query: EventsReadQuery,
   page: number,
-): Promise<EventPageRead> {
-  const { eventPage } = await client.query({
+): Promise<ExportPage> {
+  const { eventPage, timezone } = await client.query({
     ...calendarEventsOptions(
       toCalendarEventsInput({
         ...query,
@@ -136,15 +132,15 @@ async function readPage(
     throw new Error("Missing eventPage in calendarEvents response.");
   }
 
-  return eventPage;
+  return { ...eventPage, timezone };
 }
 
 /** Every page in order, a few read at a time. */
 async function* readPages(
   client: QueryClient,
   query: EventsReadQuery,
-  first: EventPageRead,
-): AsyncGenerator<EventPageRead> {
+  first: ExportPage,
+): AsyncGenerator<ExportPage, void, void> {
   yield first;
 
   for (let start = 2; start <= first.page.count; start += EXPORT_READS) {

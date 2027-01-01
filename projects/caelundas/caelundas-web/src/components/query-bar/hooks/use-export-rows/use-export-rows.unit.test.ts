@@ -94,16 +94,25 @@ describe(useExportRows, () => {
     vi.mocked(useEventsExport).mockReturnValue({ exportEvents });
   });
 
-  it("offers each format on one row", async () => {
-    const row = await renderRow();
+  it("returns its result", async () => {
+    const { wrapper } = await createSearchWrapper();
+    const { result } = renderHook(() => useExportRows(PROPERTIES), { wrapper });
 
-    expect(row()).toMatchObject({
-      disabled: false,
-      input: {
-        options: [{ label: "ICS" }, { label: "CSV" }, { label: "JSON" }],
-      },
-      label: "Export events",
-      note: "Save the dates and filters shown.",
+    expect(result.current).toStrictEqual({
+      items: [
+        expect.objectContaining({
+          disabled: false,
+          input: expect.objectContaining({
+            options: [
+              expect.objectContaining({ label: "ICS" }),
+              expect.objectContaining({ label: "CSV" }),
+              expect.objectContaining({ label: "JSON" }),
+            ],
+          }),
+          label: "Export events",
+          note: "Save the dates and filters shown.",
+        }),
+      ],
     });
   });
 

@@ -14,10 +14,10 @@ export const EXPORT_TYPES: Readonly<Record<ExportFormat, string>> = {
 /** What ends each line of an ICS or CSV file. */
 export const LINE_END = "\r\n";
 
-/** The most bytes of a line in an ICS file, its end left out. */
+/** The most bytes an ICS line holds before its end. */
 export const MAXIMUM_LINE_BYTES = 75;
 
-/** Tells Excel that the text is UTF-8, without which it garbles the symbols. */
+/** Tells Excel the text is UTF-8, so symbols survive. */
 export const BYTE_ORDER_MARK = "\uFEFF";
 
 /** The spreadsheet's columns before the attributes'. */
@@ -35,7 +35,6 @@ export const CALENDAR_HEADER = [
   "VERSION:2.0",
   "PRODID:-//Caelundas//Events//EN",
   "CALSCALE:GREGORIAN",
-  "METHOD:PUBLISH",
   "X-WR-CALNAME:Caelundas",
 ] as const;
 
