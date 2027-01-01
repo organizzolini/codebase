@@ -7,29 +7,32 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { ExecutionService } from "@codebase/processes";
 import { buildProcessesTestingModule } from "@codebase/processes/testing";
-import { createTemporaryDirectory, failed, succeeded } from "@codebase/testing";
+import {
+  createTemporaryDirectory,
+  failed,
+  succeeded,
+  writeFileTree,
+} from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { scriptCommands, TEMPORARY_ROOT } from "../../../testing/mocks";
-import { MainTipService } from "../main-tip/main-tip.service";
+import { LandReleaseService } from "../land-commit/modules/land-release/land-release.service";
+import { ReleaseGroupService } from "../release-group/release-group.service";
 
 import { SemanticReleaseService } from "./modules/semantic-release/semantic-release.service";
 import { TagCodebaseCommand } from "./tag-codebase.command";
+import { CHANGELOG_TITLE } from "./tag-codebase.constants";
 import { TagCodebaseService } from "./tag-codebase.service";
 
 import type { ScriptedCommand } from "../../../testing/mocks";
 
-/** Answers every git call a step-aside check and its report make. */
-const gitScript = (
-  tips: readonly string[],
-): Record<string, ScriptedCommand> => ({
-  "git fetch --quiet origin main": succeeded(),
-  "git ls-remote origin refs/heads/gh-readonly-queue/main/*": succeeded(),
-  "git rev-parse --short base": succeeded("base\n"),
-  "git rev-parse --short FETCH_HEAD": succeeded("newer\n"),
-  "git rev-parse FETCH_HEAD": tips.map((tip) => succeeded(`${tip}\n`)),
-  "git rev-parse HEAD": succeeded("base\n"),
-});
+const ADD = "git add -- CHANGELOG.md package.json";
+const COMMIT =
+  "env HUSKY=0 git commit --quiet --message chore(release): 🔖 tag";
+const CREATE = "gh api --silent repos/owner/codebase/releases --raw-field";
+const FIND = "gh api --silent repos/owner/codebase/releases/tags/v1";
+const PUSH = "env HUSKY=0 git push --atomic origin +HEAD:refs/releases/pending";
+const STAGED = "git diff --cached --quiet";
 
 describe(TagCodebaseCommand, () => {
   const moduleOptions = {
@@ -37,51 +40,53 @@ describe(TagCodebaseCommand, () => {
     providers: [ExecutionService],
   };
   const originalExitCode = process.exitCode;
-  let environmentFile: string;
-  let reportLines: string[];
+  let errorLines: string[];
+  let workspace: string;
 
-  const release = vi.fn<SemanticReleaseService["release"]>();
+  const readNextRelease = vi.fn<SemanticReleaseService["readNextRelease"]>();
+  const tryToLand = vi.fn<LandReleaseService["tryToLand"]>();
 
-  /** Runs the command over the scripted processes fake. */
+  /** Runs the command over the scripted processes fake, and lists what ran. */
   const runCommand = async (
     script: Record<string, ScriptedCommand>,
     options?: { dryRun?: boolean },
-  ): Promise<void> => {
+  ): Promise<string[]> => {
     const { fake, module } = await buildProcessesTestingModule(
       TagCodebaseCommand,
       {
         providers: [
-          MainTipService,
+          ReleaseGroupService,
           TagCodebaseService,
           { provide: ConfigService, useValue: new ConfigService() },
-          { provide: SemanticReleaseService, useValue: { release } },
+          { provide: LandReleaseService, useValue: { tryToLand } },
+          { provide: SemanticReleaseService, useValue: { readNextRelease } },
         ],
       },
     );
-
-    scriptCommands(fake, script);
-
+    const calls = scriptCommands(fake, script);
     const subject = await module.resolve(TagCodebaseCommand);
 
     await subject.run([], options);
+
+    return calls.map(({ line }) => line);
   };
 
   beforeEach(() => {
     process.exitCode = undefined;
-    release.mockReset();
-    release.mockResolvedValue(true);
-    reportLines = [];
-    environmentFile = path.join(
-      createTemporaryDirectory("workspace", TEMPORARY_ROOT),
-      "github-env",
-    );
-    fs.writeFileSync(environmentFile, "");
-    vi.stubEnv("GITHUB_ENV", environmentFile);
-    vi.spyOn(console, "info").mockImplementation((line: unknown): void => {
-      reportLines.push(String(line));
+    errorLines = [];
+    readNextRelease.mockReset();
+    tryToLand.mockReset();
+    workspace = createTemporaryDirectory("workspace", TEMPORARY_ROOT);
+    writeFileTree(workspace, {
+      "CHANGELOG.md": `${CHANGELOG_TITLE}\n\n## 1.0.0\n\n* the start\n`,
+      "package.json": '{\n  "name": "codebase",\n  "version": "1.0.0"\n}\n',
     });
+    vi.spyOn(process, "cwd").mockReturnValue(workspace);
+    vi.stubEnv("GITHUB_REPOSITORY", "owner/codebase");
+    vi.stubEnv("GITHUB_SHA", "merged");
+    vi.spyOn(console, "info").mockReturnValue(undefined);
     vi.spyOn(console, "error").mockImplementation((line: unknown): void => {
-      reportLines.push(String(line));
+      errorLines.push(String(line));
     });
   });
 
@@ -107,102 +112,101 @@ describe(TagCodebaseCommand, () => {
     await expectLoggerContext(TagCodebaseCommand, moduleOptions);
   });
 
-  it("runs semantic-release while main has not moved", async () => {
+  it("commits the release, tags the merged commit, and releases it", async () => {
     expect.hasAssertions();
 
-    await runCommand(gitScript(["base"]));
-
-    expect(release).toHaveBeenCalledExactlyOnceWith();
-    expect(fs.readFileSync(environmentFile, "utf8")).toBe("");
-    expect(process.exitCode).toBe(0);
-  });
-
-  it("steps aside before semantic-release when main has moved", async () => {
-    expect.hasAssertions();
-
-    await runCommand(gitScript(["newer"]));
-
-    expect(release).not.toHaveBeenCalled();
-    expect(fs.readFileSync(environmentFile, "utf8")).toBe(
-      "RELEASE_SUPERSEDED=true\n",
-    );
-    expect(reportLines).toStrictEqual([
-      "⏭️ main moved from base to newer during this run, whose release the newer run makes instead",
-    ]);
-    expect(process.exitCode).toBe(0);
-  });
-
-  it("steps aside when a queued group merges before the release", async () => {
-    expect.hasAssertions();
-
-    await runCommand({
-      ...gitScript(["newer"]),
-      "git ls-remote origin refs/heads/gh-readonly-queue/main/*": succeeded(
-        "fa03e72\trefs/heads/gh-readonly-queue/main/pr-1-base\n",
-      ),
+    readNextRelease.mockResolvedValue({
+      notes: "## 1.1.0\n\n* more\n",
+      version: "1.1.0",
+    });
+    const lines = await runCommand({
+      [`${FIND}.1.0`]: failed("Not Found"),
+      [STAGED]: failed(),
     });
 
-    expect(release).not.toHaveBeenCalled();
-    expect(fs.readFileSync(environmentFile, "utf8")).toBe(
-      "RELEASE_SUPERSEDED=true\n",
+    expect(lines).toStrictEqual([
+      ADD,
+      STAGED,
+      `${COMMIT} codebase 1.1.0\n\nReleased-Commit: merged`,
+      "git tag v1.1.0 merged",
+      `${PUSH} refs/tags/v1.1.0`,
+      `${FIND}.1.0`,
+      `${CREATE} tag_name=v1.1.0 --raw-field name=v1.1.0 --raw-field body=## 1.1.0\n\n* more`,
+    ]);
+    expect(tryToLand).toHaveBeenCalledExactlyOnceWith();
+    expect(fs.readFileSync(path.join(workspace, "CHANGELOG.md"), "utf8")).toBe(
+      `${CHANGELOG_TITLE}\n\n## 1.1.0\n\n* more\n\n## 1.0.0\n\n* the start\n`,
     );
-  });
-
-  it("steps aside after a failed release when main moved meanwhile", async () => {
-    expect.hasAssertions();
-
-    release.mockResolvedValue(false);
-
-    await runCommand(gitScript(["base", "newer"]));
-
-    expect(release).toHaveBeenCalledExactlyOnceWith();
-    expect(fs.readFileSync(environmentFile, "utf8")).toBe(
-      "RELEASE_SUPERSEDED=true\n",
+    expect(fs.readFileSync(path.join(workspace, "package.json"), "utf8")).toBe(
+      '{\n  "name": "codebase",\n  "version": "1.1.0"\n}\n',
     );
     expect(process.exitCode).toBe(0);
   });
 
-  it("fails when semantic-release fails and main has not moved", async () => {
+  it("commits package versions when the codebase has no release", async () => {
     expect.hasAssertions();
 
-    release.mockResolvedValue(false);
+    readNextRelease.mockResolvedValue(undefined);
+    const lines = await runCommand({
+      [`${FIND}.0.0`]: succeeded(),
+      [STAGED]: failed(),
+    });
 
-    await runCommand(gitScript(["base"]));
+    expect(lines).toStrictEqual([
+      ADD,
+      STAGED,
+      `${COMMIT} packages\n\nReleased-Commit: merged`,
+      PUSH,
+      `${FIND}.0.0`,
+    ]);
+  });
 
-    expect(fs.readFileSync(environmentFile, "utf8")).toBe("");
+  it("completes a release that stopped before its GitHub release", async () => {
+    expect.hasAssertions();
+
+    readNextRelease.mockResolvedValue(undefined);
+    const lines = await runCommand({
+      [`${FIND}.0.0`]: failed("Not Found"),
+      [STAGED]: succeeded(),
+    });
+
+    expect(lines).toStrictEqual([
+      ADD,
+      STAGED,
+      `${FIND}.0.0`,
+      `${CREATE} tag_name=v1.0.0 --raw-field name=v1.0.0 --raw-field body=## 1.0.0\n\n* the start`,
+    ]);
+    expect(tryToLand).toHaveBeenCalledExactlyOnceWith();
+  });
+
+  it("only previews on --dry-run", async () => {
+    expect.hasAssertions();
+
+    readNextRelease.mockResolvedValue({ notes: "## 1.1.0", version: "1.1.0" });
+
+    await expect(runCommand({}, { dryRun: true })).resolves.toStrictEqual([]);
+    expect(tryToLand).not.toHaveBeenCalled();
+    expect(process.exitCode).toBe(0);
+  });
+
+  it("fails and says why, committing nothing, when the next release cannot be read", async () => {
+    expect.hasAssertions();
+
+    readNextRelease.mockRejectedValue(new Error("no tags"));
+
+    await expect(runCommand({})).resolves.toStrictEqual([]);
+    expect(errorLines).toStrictEqual(["no tags"]);
     expect(process.exitCode).toBe(1);
   });
 
-  it("previews the release on --dry-run without looking at main", async () => {
+  it("fails when the release cannot be pushed", async () => {
     expect.hasAssertions();
 
-    await runCommand({}, { dryRun: true });
+    readNextRelease.mockResolvedValue(undefined);
+    await runCommand({ [PUSH]: failed("rejected"), [STAGED]: failed() });
 
-    expect(release).toHaveBeenCalledExactlyOnceWith({ dryRun: true });
-    expect(fs.readFileSync(environmentFile, "utf8")).toBe("");
-    expect(process.exitCode).toBe(0);
-  });
-
-  it("fails a --dry-run preview that does not finish", async () => {
-    expect.hasAssertions();
-
-    release.mockResolvedValue(false);
-
-    await runCommand({}, { dryRun: true });
-
-    expect(process.exitCode).toBe(1);
-  });
-
-  it("fails and says why when the checkout has no HEAD", async () => {
-    expect.hasAssertions();
-
-    await runCommand({
-      "git rev-parse HEAD": failed("bad revision", 128),
-    });
-
-    expect(reportLines).toStrictEqual([
-      "❌ git rev-parse HEAD exited 128: bad revision",
-    ]);
+    expect(errorLines).toStrictEqual([`❌ ${PUSH} exited 1: rejected`]);
+    expect(tryToLand).not.toHaveBeenCalled();
     expect(process.exitCode).toBe(1);
   });
 });

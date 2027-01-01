@@ -23,7 +23,6 @@ import {
   streamedLines,
   TEMPORARY_ROOT,
 } from "../../../testing/mocks";
-import { MainTipService } from "../main-tip/main-tip.service";
 import { ReleaseGroupService } from "../release-group/release-group.service";
 
 import { TagPackagesCommand } from "./tag-packages.command";
@@ -40,15 +39,12 @@ interface Fixture {
 
 const SHOW_PREFIX = nxCommandLine("show projects --projects");
 
-const PUSH_LEFTOVERS = "env HUSKY=0 git push origin HEAD:refs/heads/main";
-
 describe(TagPackagesCommand, () => {
   const moduleOptions = {
     mocks: [TagPackagesService],
     providers: [ExecutionService],
   };
   const originalExitCode = process.exitCode;
-  let environmentFile: string;
   let reportLines: string[];
   let workspace: string;
 
@@ -60,12 +56,6 @@ describe(TagPackagesCommand, () => {
       [`${SHOW_PREFIX} *`]: succeeded(
         JSON.stringify(fixtures.map(({ project }) => project)),
       ),
-      "git diff --cached --quiet": succeeded(),
-      "git fetch --quiet origin main": succeeded(),
-      "git rev-parse --short base": succeeded("base\n"),
-      "git rev-parse --short FETCH_HEAD": succeeded("newer\n"),
-      "git rev-parse FETCH_HEAD": succeeded("base\n"),
-      "git rev-parse HEAD": succeeded("base\n"),
       [nxCommandLine("graph *")]: succeeded(),
     };
     const nodes: Record<string, unknown> = {};
@@ -106,7 +96,6 @@ describe(TagPackagesCommand, () => {
       TagPackagesCommand,
       {
         providers: [
-          MainTipService,
           ReleaseGroupService,
           TagPackagesService,
           { provide: ConfigService, useValue: new ConfigService() },
@@ -129,10 +118,6 @@ describe(TagPackagesCommand, () => {
     return calls;
   };
 
-  /** The streamed command lines, without the leftover-commit `git add`. */
-  const streamedWithoutAdds = (calls: readonly CommandCall[]): string[] =>
-    streamedLines(calls).filter((line) => !line.startsWith("git add"));
-
   beforeEach(() => {
     process.exitCode = undefined;
     reportLines = [];
@@ -143,10 +128,7 @@ describe(TagPackagesCommand, () => {
         release: { projects: ["projects/ic-suite/*/*"] },
       }),
     });
-    writeFileTree(workspace, { "pnpm-lock.yaml": "lockfileVersion: '9.0'\n" });
-    environmentFile = path.join(workspace, "github-env");
-    fs.writeFileSync(environmentFile, "");
-    vi.stubEnv("GITHUB_ENV", environmentFile);
+    vi.stubEnv("GITHUB_SHA", "merged");
     vi.stubEnv("PUSH_RETRY_DELAY", "0");
     vi.spyOn(console, "info").mockImplementation((line: unknown): void => {
       reportLines.push(String(line));
@@ -190,9 +172,9 @@ describe(TagPackagesCommand, () => {
       ]),
     );
 
-    expect(streamedWithoutAdds(calls)).toStrictEqual([
+    expect(streamedLines(calls)).toStrictEqual([
       "git tag --annotate fresh@0.0.0 parent-fresh --message fresh@0.0.0",
-      "git tag --annotate bumped@1.1.0 --message bumped@1.1.0",
+      "git tag --annotate bumped@1.1.0 merged --message bumped@1.1.0",
       "git push origin refs/tags/fresh@0.0.0 refs/tags/bumped@1.1.0",
     ]);
     expect(reportLines).toStrictEqual([
@@ -201,87 +183,18 @@ describe(TagPackagesCommand, () => {
     expect(process.exitCode).toBe(0);
   });
 
-  it("adds only the versioned files that exist", async () => {
-    expect.hasAssertions();
-
-    writeFileTree(workspace, {
-      "projects/ic-suite/tool/bumped/documentation/CHANGELOG.md": "# 1\n",
-    });
-    const calls = await runCommand(
-      workspaceOf([{ project: "bumped", version: "1.0.0" }]),
-    );
-
-    expect(calls.find(({ line }) => line.startsWith("git add"))).toStrictEqual({
-      line: "git add -- projects/ic-suite/tool/bumped/documentation/CHANGELOG.md projects/ic-suite/tool/bumped/package.json pnpm-lock.yaml",
-      options: { output: "inherit" },
-    });
-  });
-
-  it("commits and pushes versions no codebase release carried", async () => {
+  it("tags the merged commit that a version's release commit names", async () => {
     expect.hasAssertions();
 
     const calls = await runCommand({
-      ...workspaceOf([{ project: "bumped", version: "1.0.0" }]),
-      "git diff --cached --quiet": failed(),
+      ...workspaceOf([{ project: "bumped", version: "1.1.0" }]),
+      'git log -1 --format=%(trailers:key=Released-Commit) --grep=^Released-Commit:  -S"version": "1.1.0" -- projects/ic-suite/tool/bumped/package.json':
+        succeeded("Released-Commit: earlier\n\n"),
     });
 
-    expect(streamedWithoutAdds(calls).slice(0, 2)).toStrictEqual([
-      "env HUSKY=0 git commit --message chore(release): 🔖 tag packages",
-      PUSH_LEFTOVERS,
-    ]);
-    expect(reportLines[0]).toBe(
-      "🏷️ No codebase release committed the package versions; committing them",
+    expect(streamedLines(calls)[0]).toBe(
+      "git tag --annotate bumped@1.1.0 earlier --message bumped@1.1.0",
     );
-    expect(process.exitCode).toBe(0);
-  });
-
-  it("steps aside, tagging nothing, when main moved before the leftover push", async () => {
-    expect.hasAssertions();
-
-    const calls = await runCommand({
-      ...workspaceOf([{ project: "bumped", version: "1.0.0" }]),
-      "git diff --cached --quiet": failed(),
-      "git rev-parse FETCH_HEAD": succeeded("newer\n"),
-      [PUSH_LEFTOVERS]: { status: 1 },
-    });
-
-    expect(streamedWithoutAdds(calls)).toHaveLength(2);
-    expect(fs.readFileSync(environmentFile, "utf8")).toBe(
-      "RELEASE_SUPERSEDED=true\n",
-    );
-    expect(process.exitCode).toBe(0);
-  });
-
-  it("fails when the leftover push is rejected and main has not moved", async () => {
-    expect.hasAssertions();
-
-    await runCommand({
-      ...workspaceOf([{ project: "bumped", version: "1.0.0" }]),
-      "git diff --cached --quiet": failed(),
-      [PUSH_LEFTOVERS]: { status: 1 },
-    });
-
-    expect(reportLines.at(-1)).toBe(
-      "❌ git push origin HEAD:refs/heads/main was rejected",
-    );
-    expect(process.exitCode).toBe(1);
-  });
-
-  it("fails when the leftover commit fails", async () => {
-    expect.hasAssertions();
-
-    await runCommand({
-      ...workspaceOf([{ project: "bumped", version: "1.0.0" }]),
-      "env HUSKY=0 git commit --message chore(release): 🔖 tag packages": {
-        status: 1,
-      },
-      "git diff --cached --quiet": failed(),
-    });
-
-    expect(reportLines.at(-1)).toBe(
-      "❌ env HUSKY=0 git commit --message chore(release): 🔖 tag packages exited 1",
-    );
-    expect(process.exitCode).toBe(1);
   });
 
   it("pushes six tags at a time, retrying a rejected batch", async () => {
@@ -301,7 +214,7 @@ describe(TagPackagesCommand, () => {
     });
 
     expect(
-      streamedWithoutAdds(calls).filter((line) => line.startsWith("git push")),
+      streamedLines(calls).filter((line) => line.startsWith("git push")),
     ).toStrictEqual([
       `git push origin ${firstBatch}`,
       `git push origin ${firstBatch}`,
@@ -323,7 +236,7 @@ describe(TagPackagesCommand, () => {
     });
 
     expect(
-      streamedWithoutAdds(calls).filter((line) => line.startsWith("git push")),
+      streamedLines(calls).filter((line) => line.startsWith("git push")),
     ).toHaveLength(4);
     expect(process.exitCode).toBe(128);
   });
@@ -350,13 +263,13 @@ describe(TagPackagesCommand, () => {
 
     const calls = await runCommand({
       ...workspaceOf([{ project: "bumped", version: "1.0.0" }]),
-      "git tag --annotate bumped@1.0.0 --message bumped@1.0.0": {
+      "git tag --annotate bumped@1.0.0 merged --message bumped@1.0.0": {
         status: 128,
       },
     });
 
     expect(reportLines).toStrictEqual([
-      "❌ git tag --annotate bumped@1.0.0 --message bumped@1.0.0 exited 128",
+      "❌ git tag --annotate bumped@1.0.0 merged --message bumped@1.0.0 exited 128",
     ]);
     expect(calls.some(({ line }) => line.startsWith("git push"))).toBe(false);
     expect(process.exitCode).toBe(1);
