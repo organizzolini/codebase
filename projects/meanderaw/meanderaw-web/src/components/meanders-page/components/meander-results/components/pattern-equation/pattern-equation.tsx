@@ -62,7 +62,12 @@ export function PatternEquation(
       className={`flex flex-col gap-2 text-xs ${className}`}
       data-testid="pattern-equation"
     >
-      <p className="text-muted-foreground">{summary}</p>
+      <p
+        className="text-muted-foreground"
+        role={isError ? "alert" : undefined}
+      >
+        {summary}
+      </p>
       {data || isError ? null : <Skeleton className="h-6 w-full" />}
       {conditions ? (
         <ul className="flex flex-wrap gap-1.5">

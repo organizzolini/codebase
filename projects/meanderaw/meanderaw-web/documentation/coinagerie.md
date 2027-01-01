@@ -7,7 +7,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **arcade**: A named meander pattern whose pillars stand on one straight beam.
 - **border**:
 - **comb**: A named meander pattern whose lines run out like the teeth of a comb.
-- **equation**: The conditions that define a pattern, shown atop its opened card.
+- **equation**: The conditions that define a combined attribute, such as a pattern, shown atop its opened card.
 - **filterable**: Said of an attribute the Filter strip offers.
 - **fire**:
 - **gallery**:

@@ -53,8 +53,9 @@ describe(PatternEquation, () => {
     serveMeandersPageApi().failure = "Unknown field equation.";
     renderEquation();
 
-    await expect(
-      screen.findByText("The equation could not be read."),
-    ).resolves.toBeDefined();
+    await expect(screen.findByRole("alert")).resolves.toHaveProperty(
+      "textContent",
+      "The equation could not be read.",
+    );
   });
 });
