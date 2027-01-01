@@ -73,7 +73,9 @@ The chart is the smallest correct Job: the image (`image.tag` is required, so an
 
 Nothing installs this chart as a release: `ingest-data` and `copy-data` (`deployment/src/modules/helm-releases/modules/cluster-jobs`) render it and create the Job with `kubectl`, since a Job has nothing to upgrade and its release record would outlive it. Every Job of a project renders to one name, `<project>-cli-kubernetes-job`, so the API server itself refuses a second while one runs. Keep that name fixed: the lock rests on it.
 
-**A Job requests 32Mi of memory, whatever it uses**, set once in the chart's `values/base.yaml`. Postgres, the sites and the operators reserve all but about 250Mi of the one node, and a pod asking for more than is left stays Pending and blocks its project's next Job and a resize of the Postgres volume. A release also needs 192Mi of that for a new API pod, which would evict a Job holding it. So never size the request from a measured peak: size the limit, which each project's values set. A Job borrows what it uses beyond the request, so it is the first pod killed when the node runs short, before Postgres or a site. This shows what is reserved:
+**One Job runs at a time, whatever its project**, because two could use up the node's memory. The commands refuse to start while any Job with the chart's `app.kubernetes.io/name` label is unfinished. Two starts can both pass that check, so the pod also carries a required anti-affinity to that label in every namespace: the scheduler places one pod at a time, and the later one stays Pending until the first ends. `activeDeadlineSeconds` counts that wait. Keep the label fixed too: both rest on it.
+
+**A Job requests 32Mi of memory, whatever it uses**, set once in the chart's `values/base.yaml`. Postgres, the sites and the operators reserve all but about 250Mi of the one node, and a pod asking for more than is left stays Pending and blocks every project's next Job and a resize of the Postgres volume. A release also needs 192Mi of that for a new API pod, which would evict a Job holding it. So never size the request from a measured peak: size the limit, which each project's values set. A Job borrows what it uses beyond the request, so it is the first pod killed when the node runs short, before Postgres or a site. This shows what is reserved:
 
 ```bash
 kubectl describe nodes | grep -A 6 "Allocated resources"
@@ -265,7 +267,7 @@ A failure prints the tool's own message with the file and line; the rendered fil
 
 ## Troubleshooting
 
-- **Job stuck in `Pending`** — inspect with `kubectl describe job <name>`, then the pod. Usual causes are an image pull failure against GHCR or `Insufficient memory` in the pod's events: compare its request with what the node has unreserved.
+- **Job stuck in `Pending`** — inspect with `kubectl describe job <name>`, then the pod. Usual causes are an image pull failure against GHCR or `Insufficient memory` in the pod's events: compare its request with what the node has unreserved. `didn't match pod anti-affinity rules` means another project's Job is running, and this one starts when that ends.
 - **`exec format error`** — the image was built for arm64. Rebuild with `--platform linux/amd64`.
 
 ## Key Files
