@@ -1,5 +1,3 @@
-// 🧬 Entities
-
 import {
   ArgsType as ArgumentsType,
   Field,
@@ -25,6 +23,8 @@ import type {
 } from "./lexeme-queries.types";
 import type { Connection, GraphQLObjectOf } from "@codebase/interface";
 import type { Lexeme, PartOfSpeech } from "@codebase/lexico-db";
+
+// 🧬 Entities
 
 /**
  * GraphQL arguments for a single lexeme lookup by ID.

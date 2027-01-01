@@ -7,6 +7,8 @@ import {
 
 import type { PartOfSpeech } from "@codebase/lexico-db";
 
+// 🧬 Entities
+
 /** Arguments for listing the word candidates of a token. */
 @ArgumentsType()
 export class WordCandidatesArguments {

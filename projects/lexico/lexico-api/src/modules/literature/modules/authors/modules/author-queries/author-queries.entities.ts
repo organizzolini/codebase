@@ -21,6 +21,8 @@ import type {
 import type { GraphQLObjectOf } from "@codebase/interface";
 import type { Author, AuthorEra } from "@codebase/lexico-db";
 
+// 🧬 Entities
+
 /** The GraphQL members of an author's era, each naming the stored value. */
 export const AUTHOR_ERA_MEMBERS = {
   ARCHAIC: authorEra.archaic,

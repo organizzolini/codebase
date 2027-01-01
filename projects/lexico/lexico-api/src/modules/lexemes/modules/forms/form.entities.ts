@@ -25,6 +25,8 @@ import type {
   SupineForm,
 } from "@codebase/lexico-db";
 
+// 🧬 Entities
+
 /**
  * One inflected form of a lexeme. Each kind of form is its own object type
  * implementing this interface, resolved by which class a form is mapped to.

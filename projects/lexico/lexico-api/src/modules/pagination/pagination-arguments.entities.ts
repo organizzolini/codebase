@@ -1,5 +1,7 @@
 import { ArgsType as ArgumentsType, Field, Int } from "@nestjs/graphql";
 
+// 🧬 Entities
+
 /**
  * GraphQL arguments for Relay forward and backward keyset pagination.
  */

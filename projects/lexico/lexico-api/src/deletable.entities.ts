@@ -3,6 +3,8 @@ import { Field, ID, ObjectType } from "@nestjs/graphql";
 import type { GraphQLObjectOf } from "@codebase/interface";
 import type { PostgresqlDeletableEntity } from "@codebase/persistence";
 
+// 🧬 Entities
+
 /**
  * The shared base columns every soft-deletable entity carries, as GraphQL
  * fields. The entities declare the columns through `@codebase/persistence`'s

@@ -20,6 +20,8 @@ import {
 
 import type { Connection } from "@codebase/interface";
 
+// 🧬 Entities
+
 /** Aggregated result set for a literature search across authors, texts, and lines. */
 @ObjectType()
 export class LiteratureSearchResult {

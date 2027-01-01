@@ -21,6 +21,8 @@ import type {
 import type { GraphQLObjectOf, Related } from "@codebase/interface";
 import type { Line } from "@codebase/lexico-db";
 
+// 🧬 Entities
+
 /** One line of a classical Latin text. */
 @ObjectType("Line")
 export class LineType

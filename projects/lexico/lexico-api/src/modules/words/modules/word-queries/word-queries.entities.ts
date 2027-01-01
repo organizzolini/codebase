@@ -1,5 +1,3 @@
-// 🧬 Entities
-
 import {
   ArgsType as ArgumentsType,
   Field,
@@ -17,6 +15,8 @@ import { WordLexemeType } from "../word-lexemes/word-lexeme.entities";
 import type { WordRelationField } from "../../words.types";
 import type { Connection, GraphQLObjectOf } from "@codebase/interface";
 import type { Word } from "@codebase/lexico-db";
+
+// 🧬 Entities
 
 /**
  * One form of a lexeme and a written word that surfaces as it, such as the
