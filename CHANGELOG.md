@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.38.0](https://github.com/organizzolini/codebase/compare/v8.37.0...v8.38.0) (2027-01-01)
+
+### ✨ Features
+
+* **caelundas:** ✨ scroll polar sky maps about any point ([#4540](https://github.com/organizzolini/codebase/issues/4540)) ([77e747b](https://github.com/organizzolini/codebase/commit/77e747bfc2f033016af627393f0f51cf3366433e)), closes [#4534](https://github.com/organizzolini/codebase/issues/4534), references [#4454](https://github.com/organizzolini/codebase/issues/4454)
+* **presentation,caelundas:** ✨ float compact query controls at every width ([#4541](https://github.com/organizzolini/codebase/issues/4541)) ([d476196](https://github.com/organizzolini/codebase/commit/d4761961ba9f24f416b00829861ec8c1f0f46817)), closes [#4537](https://github.com/organizzolini/codebase/issues/4537)
+
+### 🐛 Bug Fixes
+
+* **persistence:** 🐛 keep the cluster tunnel open through a whole sync ([#4539](https://github.com/organizzolini/codebase/issues/4539)) ([ef9241f](https://github.com/organizzolini/codebase/commit/ef9241f6b928dc7a57eff95683b9c693ede0e68a)), closes [#4536](https://github.com/organizzolini/codebase/issues/4536), references [#4287](https://github.com/organizzolini/codebase/issues/4287) [#4287](https://github.com/organizzolini/codebase/issues/4287)
+
 ## [8.37.0](https://github.com/organizzolini/codebase/compare/v8.36.1...v8.37.0) (2027-01-01)
 
 ### ✨ Features
