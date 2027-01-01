@@ -40,22 +40,20 @@ export class ClusterJobsService {
   // 🔏 Private Methods
 
   /**
-   * Removes the project's finished Job, freeing its name, by uid, so never a
-   * Job started meanwhile.
-   * @throws When a Job is still running.
+   * Removes a finished Job, freeing its name, by uid, so never a Job started
+   * meanwhile.
    */
-  private clearFinished(job: string, namespace: string): void {
-    const finished = this.requireNoneRunning().find(
-      (found) => found.name === job && found.namespace === namespace,
-    );
-    if (finished === undefined) return;
-
+  private clearFinished({
+    name,
+    namespace,
+    uid,
+  }: z.infer<typeof jobListSchema>[number]): void {
     this.execution.executeOrThrow(
       [
         "kubectl",
         "delete",
         "--raw",
-        `/apis/batch/v1/namespaces/${namespace}/jobs/${job}`,
+        `/apis/batch/v1/namespaces/${namespace}/jobs/${name}`,
         "--filename",
         "-",
       ],
@@ -63,7 +61,7 @@ export class ClusterJobsService {
         input: JSON.stringify({
           apiVersion: "v1",
           kind: "DeleteOptions",
-          preconditions: { uid: finished.uid },
+          preconditions: { uid },
           propagationPolicy: "Background",
         }),
       },
@@ -89,7 +87,10 @@ export class ClusterJobsService {
       this.execution.requireSuccess(first, this.execution.commandLine(command));
     }
 
-    this.clearFinished(job, namespace);
+    const finished = this.requireNoneRunning().find(
+      (found) => found.name === job && found.namespace === namespace,
+    );
+    if (finished !== undefined) this.clearFinished(finished);
     this.execution.executeOrThrow(command, { input: manifest });
   }
 
