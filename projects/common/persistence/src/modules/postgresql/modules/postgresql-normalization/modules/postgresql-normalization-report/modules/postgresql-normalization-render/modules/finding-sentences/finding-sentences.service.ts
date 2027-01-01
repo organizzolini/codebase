@@ -187,11 +187,14 @@ export class FindingSentencesService {
 
     const { path, shortcut } = candidate;
     const start = path.slice(0, 1).flatMap(({ columns }) => columns);
-    const passed = path
-      .slice(0, -1)
-      .map(({ referencedTable }) => referencedTable);
+    // Two routes may pass the same tables, so each step needs its columns.
+    const steps = path.slice(1).map(({ columns }, index) => {
+      const from = path.slice(index, index + 1);
 
-    return `to the same row of ${this.quote(shortcut.referencedTable)} as ${this.join(start)} through ${this.join(passed)}`;
+      return `${this.join(columns)} of ${this.join(from.map(({ referencedTable }) => referencedTable))}`;
+    });
+
+    return `to the same row of ${this.quote(shortcut.referencedTable)} as ${this.join(start)} through ${this.enumerate(steps)}`;
   }
 
   /** Says which repeats the opposite dependency holds. */

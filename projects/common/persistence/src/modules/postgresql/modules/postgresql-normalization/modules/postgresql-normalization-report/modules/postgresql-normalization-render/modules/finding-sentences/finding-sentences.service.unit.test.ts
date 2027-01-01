@@ -6,7 +6,10 @@ import { PostgresqlNormalizationReferencesService } from "../../../../../postgre
 
 import { FindingSentencesService } from "./finding-sentences.service";
 
-import type { PostgresNormalizationFinding } from "../../../../../../postgresql-normalization.types";
+import type {
+  PostgresNormalizationFinding,
+  PostgresNormalizationForeignKey,
+} from "../../../../../../postgresql-normalization.types";
 
 const TABLE = "sample.notes";
 
@@ -29,22 +32,26 @@ const dependency = (
   ...overrides,
 });
 
-const shortcut = (columns: string[]): PostgresNormalizationFinding => ({
+const step = (
+  column: string,
+  referencedTable: string,
+): PostgresNormalizationForeignKey => ({
+  columns: [column],
+  referencedColumns: ["id"],
+  referencedTable,
+});
+
+const shortcut = (
+  columns: string[],
+  path = [
+    step("city_id", "sample.cities"),
+    step("country_id", "sample.countries"),
+  ],
+): PostgresNormalizationFinding => ({
   candidate: {
     columns,
     kind: "shortcut-foreign-key",
-    path: [
-      {
-        columns: ["city_id"],
-        referencedColumns: ["id"],
-        referencedTable: "sample.cities",
-      },
-      {
-        columns: ["country_id"],
-        referencedColumns: ["id"],
-        referencedTable: "sample.countries",
-      },
-    ],
+    path,
     shortcut: {
       columns,
       referencedColumns: columns,
@@ -186,19 +193,19 @@ describe(FindingSentencesService, () => {
     it.each([
       [
         shortcut(["country_id"]),
-        "`country_id` leads to the same row of `sample.countries` as `city_id` through `sample.cities`, so it repeats 200 times.",
+        "`country_id` leads to the same row of `sample.countries` as `city_id` through `country_id` of `sample.cities`, so it repeats 200 times.",
       ],
       [
         shortcut(["country_id", "region_id"]),
-        "`country_id` and `region_id` lead to the same row of `sample.countries` as `city_id` through `sample.cities`, so `country_id` repeats 100 times and `region_id` repeats 100 times.",
+        "`country_id` and `region_id` lead to the same row of `sample.countries` as `city_id` through `country_id` of `sample.cities`, so `country_id` repeats 100 times and `region_id` repeats 100 times.",
       ],
       [
         shortcut(["city_id", "country_id"]),
-        "`city_id` and `country_id` lead to the same row of `sample.countries` as `city_id` through `sample.cities`, so `country_id` repeats 200 times.",
+        "`city_id` and `country_id` lead to the same row of `sample.countries` as `city_id` through `country_id` of `sample.cities`, so `country_id` repeats 200 times.",
       ],
       [
         { ...shortcut(["city_id"]), redundantCells: 0 },
-        "`city_id` leads to the same row of `sample.countries` as `city_id` through `sample.cities`.",
+        "`city_id` leads to the same row of `sample.countries` as `city_id` through `country_id` of `sample.cities`.",
       ],
       [
         { ...copy, grade: "sampled" as const, redundantCells: 1_200_000 },
@@ -214,6 +221,21 @@ describe(FindingSentencesService, () => {
       ],
     ])("describes a confirmed one: %#", (finding, sentence) => {
       expect(service.list([finding])).toStrictEqual([sentence]);
+    });
+
+    it("names the column each step of a longer route takes", () => {
+      const { candidate } = shortcut(
+        ["country_id"],
+        [
+          step("street_id", "sample.streets"),
+          step("city_id", "sample.cities"),
+          step("birth_country_id", "sample.countries"),
+        ],
+      );
+
+      expect(service.list([{ candidate, grade: "suspected" }])).toStrictEqual([
+        "`country_id` may lead to the same row of `sample.countries` as `street_id` through `city_id` of `sample.streets` and `birth_country_id` of `sample.cities`.",
+      ]);
     });
 
     it("gives the share of a near one, never 100%, and no count", () => {
@@ -242,7 +264,7 @@ describe(FindingSentencesService, () => {
         ),
       ).toStrictEqual([
         "`price` may match `price` of the row of `sample.products` that `product_id` leads to.",
-        "`country_id` may lead to the same row of `sample.countries` as `city_id` through `sample.cities`.",
+        "`country_id` may lead to the same row of `sample.countries` as `city_id` through `country_id` of `sample.cities`.",
       ]);
     });
   });
