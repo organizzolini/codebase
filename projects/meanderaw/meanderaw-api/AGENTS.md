@@ -19,6 +19,7 @@ src/meanderaw-api.ts
        ├─ GraphQLModule.forRoot(ApolloDriver)
        ├─ MeanderawDatabaseModule
        ├─ AttributesModule → AttributesResolver → AttributesService
+       ├─ EquationsModule → EquationsResolver → EquationsService
        ├─ MeandersQueryModule → MeandersQueryResolver → MeandersQueryService
        └─ MeandersModule → MeandersResolver → MeandersService
 ```
@@ -30,6 +31,7 @@ src/
   meanderaw-api.constants.ts  # environmentSchema
   modules/
     attributes/               # `attributes`: every attribute with its count, and the limits
+    equations/                # `equation`: what defines a combined attribute, as text
     meanders-query/           # `meanders`, `meandersByPath`: pages of meanders by their attributes
       modules/
         meanders-check/       #   refuses a filter no statement answers
@@ -49,7 +51,7 @@ Scaffold with the `nestjs-service-module` template, then add the resolver and en
 
 ## Attributes
 
-`attributes` and `meanders` read the DuckLake copies (`meanderaw_analytical`) through `AnalyticalIngestService.query`, at `ANALYTICAL_QUERY_THREADS` (2), so a write to the database shows after the next ingest, within about a minute. Every statement carries the sort it ends in, down to a unique column.
+`attributes`, `equation` and `meanders` read the DuckLake copies (`meanderaw_analytical`) through `AnalyticalIngestService.query`, at `ANALYTICAL_QUERY_THREADS` (2), so a write to the database shows after the next ingest, within about a minute. Every statement carries the sort it ends in, down to a unique column.
 
 A root heads fields, and a field has values, whose `parent` it is: three levels and no more. A value is linked to meanders in `meander_attributes`; a field and a root are not. The answer lists each root before its fields and each field before its values, in rank order, and `parents` names what each row is under.
 
@@ -59,6 +61,10 @@ A root heads fields, and a field has values, whose `parent` it is: three levels 
 
 - **Counts**: a number (`value_type`) is the sum of its values' links, since a meander holds one value of it (`meanderaw-cli` tests this). A category counts distinct meanders.
 - **Kept answer**: in memory until the copies' latest DuckLake snapshot changes, built as the API starts (`AnalyticalAnswersService`).
+
+## Equations
+
+`equation(attribute: String!)` writes the tree in `attribute_expressions` that defines a combined attribute, such as a pattern, as a list of conditions that all hold; a nested `and` adds its own to the list, each once. It is null for an attribute the CLI measures, and for a slug that does not exist. A part naming an attribute carries its slug, so a site can look up its note. Flags that add up to at least 1, how the CLI stores "any of", are written "A or B". The equations are kept in memory as `attributes` is, so one read scans nothing and an operation may ask for several.
 
 ## Meanders
 
