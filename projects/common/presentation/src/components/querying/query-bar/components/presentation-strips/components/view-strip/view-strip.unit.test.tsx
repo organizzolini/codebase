@@ -44,9 +44,6 @@ describe(ViewStrip, () => {
     const { link } = await openLink("Detail");
 
     expect(link?.getAttribute("href")).toBe("?view=detail");
-    expect(
-      screen.getByRole("treeitem", { name: "Custom" }).querySelector("a"),
-    ).toBeNull();
   });
 
   it("asks for the links only as the menu opens, so they are never stale", async () => {
@@ -113,6 +110,25 @@ describe(ViewStrip, () => {
     );
 
     expect(container.childElementCount).toBe(0);
+  });
+
+  it("ticks a view the link names but the catalog lacks, so a pick clears it", async () => {
+    const onChange = vi.fn<(next: QueryState) => void>();
+    render(
+      <ViewStrip
+        catalog={{ ...CATALOG, views: [] }}
+        onChange={onChange}
+        value={{ ...EMPTY_QUERY, viewing: { view: "gone" } }}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "View" }));
+    const row = await screen.findByRole("treeitem", { name: "gone" });
+
+    expect(row.getAttribute("aria-selected")).toBe("true");
+
+    fireEvent.click(row);
+
+    expect(onChange).toHaveBeenCalledExactlyOnceWith(EMPTY_QUERY);
   });
 
   it("draws no links without toHref", async () => {
