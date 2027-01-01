@@ -249,23 +249,6 @@
           "redundantCells": 7,
           "rows": 7,
           "score": 1
-        },
-        {
-          "candidate": {
-            "column": "rank",
-            "foreignKey": {
-              "columns": ["metal_id"],
-              "referencedColumns": ["id"],
-              "referencedTable": "affirmancy.metals"
-            },
-            "kind": "copied-parent-column",
-            "table": "affirmancy.astrology_planets"
-          },
-          "grade": "near",
-          "possibleSnapshot": true,
-          "redundantCells": 7,
-          "rows": 7,
-          "score": 0.57
         }
       ],
       "name": "affirmancy.astrology_planets",
@@ -363,27 +346,10 @@
         "updated_at",
         "updated_by"
       ],
-      "findings": [
-        {
-          "candidate": {
-            "column": "rank",
-            "foreignKey": {
-              "columns": ["sign_id"],
-              "referencedColumns": ["id"],
-              "referencedTable": "affirmancy.astrology_signs"
-            },
-            "kind": "copied-parent-column",
-            "table": "affirmancy.body_regions"
-          },
-          "grade": "observed",
-          "redundantCells": 12,
-          "rows": 12,
-          "score": 1
-        }
-      ],
+      "findings": [],
       "name": "affirmancy.body_regions",
       "normalForm": "4NF",
-      "redundantCells": 12
+      "redundantCells": 0
     },
     {
       "cells": 22,
@@ -485,22 +451,6 @@
       "findings": [
         {
           "candidate": {
-            "column": "rank",
-            "foreignKey": {
-              "columns": ["solfeggio_id"],
-              "referencedColumns": ["id"],
-              "referencedTable": "affirmancy.solfeggios"
-            },
-            "kind": "copied-parent-column",
-            "table": "affirmancy.chakras"
-          },
-          "grade": "observed",
-          "redundantCells": 7,
-          "rows": 7,
-          "score": 1
-        },
-        {
-          "candidate": {
             "column": "symbol",
             "foreignKey": {
               "columns": ["color_id"],
@@ -528,7 +478,7 @@
       ],
       "name": "affirmancy.chakras",
       "normalForm": "4NF",
-      "redundantCells": 7
+      "redundantCells": 0
     },
     {
       "cells": 150,
@@ -2059,22 +2009,6 @@
       "findings": [
         {
           "candidate": {
-            "column": "rank",
-            "foreignKey": {
-              "columns": ["virtue_id"],
-              "referencedColumns": ["id"],
-              "referencedTable": "affirmancy.virtues"
-            },
-            "kind": "copied-parent-column",
-            "table": "affirmancy.sins"
-          },
-          "grade": "observed",
-          "redundantCells": 7,
-          "rows": 7,
-          "score": 1
-        },
-        {
-          "candidate": {
             "column": "symbol",
             "foreignKey": {
               "columns": ["virtue_id"],
@@ -2089,7 +2023,7 @@
       ],
       "name": "affirmancy.sins",
       "normalForm": "4NF",
-      "redundantCells": 7
+      "redundantCells": 0
     },
     {
       "cells": 130,

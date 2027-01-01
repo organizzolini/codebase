@@ -17,14 +17,14 @@ It lists where tables repeat facts. A normal form is a ceiling, not a certificat
 | `affirmancy.astrology_decans`                  | no violation found up to 4NF | none           | none                       |
 | `affirmancy.astrology_houses`                  | no violation found up to 4NF | none           | none                       |
 | `affirmancy.astrology_nodes`                   | no violation found up to 4NF | none           | none                       |
-| `affirmancy.astrology_planets`                 | no violation found up to 4NF | 7 (6%)         | 1 confirmed, 1 almost true |
+| `affirmancy.astrology_planets`                 | no violation found up to 4NF | 7 (6%)         | 1 confirmed                |
 | `affirmancy.astrology_sign_decans`             | no violation found up to 4NF | none           | 1 suspected                |
 | `affirmancy.astrology_signs`                   | no violation found up to 4NF | none           | 1 suspected                |
-| `affirmancy.body_regions`                      | no violation found up to 4NF | 12 (9%)        | 1 confirmed                |
+| `affirmancy.body_regions`                      | no violation found up to 4NF | none           | none                       |
 | `affirmancy.card_decks`                        | no violation found up to 4NF | none           | none                       |
 | `affirmancy.card_ranks`                        | no violation found up to 4NF | none           | 1 suspected                |
 | `affirmancy.card_suits`                        | no violation found up to 4NF | none           | none                       |
-| `affirmancy.chakras`                           | no violation found up to 4NF | 7 (6%)         | 1 confirmed, 2 suspected   |
+| `affirmancy.chakras`                           | no violation found up to 4NF | none           | 2 suspected                |
 | `affirmancy.colors`                            | no violation found up to 4NF | none           | none                       |
 | `affirmancy.directions`                        | no violation found up to 4NF | none           | none                       |
 | `affirmancy.element_compositions`              | no violation found up to 4NF | none           | 1 suspected                |
@@ -72,7 +72,7 @@ It lists where tables repeat facts. A normal form is a ceiling, not a certificat
 | `affirmancy.runes`                             | no violation found up to 4NF | none           | none                       |
 | `affirmancy.seasons`                           | no violation found up to 4NF | none           | none                       |
 | `affirmancy.sefirahs`                          | no violation found up to 4NF | none           | 3 suspected                |
-| `affirmancy.sins`                              | no violation found up to 4NF | 7 (8%)         | 1 confirmed, 1 suspected   |
+| `affirmancy.sins`                              | no violation found up to 4NF | none           | 1 suspected                |
 | `affirmancy.solfeggios`                        | no violation found up to 4NF | none           | none                       |
 | `affirmancy.tarot_cards`                       | no violation found up to 2NF | 150 (8%)       | 11 confirmed, 17 suspected |
 | `affirmancy.time_of_days`                      | no violation found up to 4NF | none           | none                       |
@@ -91,10 +91,6 @@ Confirmed:
 
 - `symbol` matches `symbol` of the row of `affirmancy.metals` that `metal_id` leads to, so it repeats 7 times.
 
-Almost true:
-
-- `rank` matches `rank` of the row of `affirmancy.metals` that `metal_id` leads to, in 57% of the rows. It may keep an earlier value on purpose.
-
 ## `affirmancy.astrology_sign_decans`
 
 Suspected:
@@ -107,12 +103,6 @@ Suspected:
 
 - `element_id → polarity_id`: `polarity_id` may follow from `element_id`.
 
-## `affirmancy.body_regions`
-
-Confirmed:
-
-- `rank` matches `rank` of the row of `affirmancy.astrology_signs` that `sign_id` leads to, so it repeats 12 times.
-
 ## `affirmancy.card_ranks`
 
 Suspected:
@@ -120,10 +110,6 @@ Suspected:
 - `symbol` may match `symbol` of the row of `affirmancy.sefirahs` that `sefirah_id` leads to.
 
 ## `affirmancy.chakras`
-
-Confirmed:
-
-- `rank` matches `rank` of the row of `affirmancy.solfeggios` that `solfeggio_id` leads to, so it repeats 7 times.
 
 Suspected:
 
@@ -224,10 +210,6 @@ Suspected:
 - `symbol` may match `symbol` of the row of `affirmancy.kabbalah_worlds` that `world_id` leads to.
 
 ## `affirmancy.sins`
-
-Confirmed:
-
-- `rank` matches `rank` of the row of `affirmancy.virtues` that `virtue_id` leads to, so it repeats 7 times.
 
 Suspected:
 
