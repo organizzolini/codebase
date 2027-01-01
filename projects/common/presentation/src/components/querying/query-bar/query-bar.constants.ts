@@ -74,12 +74,12 @@ export const DEFAULT_PAGE_SIZE = 50;
 
 /** Every strip without its icon. */
 export const NO_ICONS: QueryBarIcons = {
-  display: null,
   filter: null,
   group: null,
   layout: null,
   page: null,
   select: null,
+  settings: null,
   sort: null,
   view: null,
 };
@@ -120,27 +120,27 @@ export const SEARCH_EITHER = "search";
 
 /** The icon each strip's opener draws, on a phone too. */
 export const STRIP_ICONS = {
-  display: SlidersHorizontal,
   filter: Filter,
   group: ListTree,
   layout: LayoutDashboard,
   page: Layers,
   select: MousePointer2,
+  settings: SlidersHorizontal,
   sort: ArrowUpDown,
   view: Eye,
 } satisfies QueryBarIcons;
 
 /** How the picking strips' menus search, unless a caller says otherwise. */
 export const STRIP_MENUS = {
-  display: {
-    noteBranches: true,
-    pickOnEnter: true,
-    placeholder: "Search displays…",
-  },
   layout: {
     noteBranches: true,
     pickOnEnter: true,
     placeholder: "Search layouts…",
+  },
+  settings: {
+    noteBranches: true,
+    pickOnEnter: true,
+    placeholder: "Search settings…",
   },
   view: {
     noteBranches: true,
@@ -152,7 +152,7 @@ export const STRIP_MENUS = {
 /** Every strip in the bar's order, which the sheet reverses. */
 export const STRIP_ORDER: readonly (keyof typeof STRIP_ICONS)[] = [
   "layout",
-  "display",
+  "settings",
   "view",
   "select",
   "group",

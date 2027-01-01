@@ -113,22 +113,22 @@ describe(ArrangementSheet, () => {
     await expect(openRest()).resolves.toStrictEqual([
       "Sky",
       "Filter",
-      "Display",
+      "Settings",
       "Layout",
     ]);
   });
 
-  it("adds a page's own rows to Display alone", async () => {
+  it("adds a page's own rows to Settings alone", async () => {
     const onPick = vi.fn<(slugs: readonly string[]) => void>();
     draw({
-      displayRows: {
+      settingsRows: {
         items: [{ label: "Stars", value: "stars" }],
         onPick,
         picked: [],
       },
     });
     await openRest();
-    fireEvent.click(screen.getByRole("button", { name: /^Display/u }));
+    fireEvent.click(screen.getByRole("button", { name: /^Settings/u }));
     const row = await screen.findByRole("treeitem", { name: /Stars/u });
     fireEvent.click(row);
 

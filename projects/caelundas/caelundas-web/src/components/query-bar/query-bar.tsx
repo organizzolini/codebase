@@ -137,7 +137,6 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
         className="contents"
         data-testid="shared-query-bar"
         date={date}
-        displayRows={{ ...sky, facets: { after: [query.symbolsFacet] } }}
         entries={
           isSkyfield
             ? [
@@ -156,6 +155,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
         hidden={hidden}
         onChange={handleChange}
         ownStrips={isSkyfield ? <SkyfieldStrips className="contents" /> : null}
+        settingsRows={{ ...sky, facets: { after: [query.symbolsFacet] } }}
         toHref={toHref}
         // No count is known before the events are.
         total={isLoading ? undefined : total}

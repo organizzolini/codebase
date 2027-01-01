@@ -1,5 +1,5 @@
-import { DisplayStrip } from "./components/display-strip/display-strip";
 import { LayoutStrip } from "./components/layout-strip/layout-strip";
+import { SettingsStrip } from "./components/settings-strip/settings-strip";
 import { ViewStrip } from "./components/view-strip/view-strip";
 
 import type {
@@ -17,34 +17,34 @@ export interface PresentationStripsProperties extends Omit<
   QueryBarStripProperties,
   "className" | "facets" | "icon"
 > {
-  /** A page's own rows and facets of Display. */
-  displayRows?:
+  /** The strips left out. */
+  hidden?: readonly string[] | undefined;
+  icons?: QueryBarIcons | undefined;
+  /** Draws this strip alone. */
+  only?: "layout" | "settings" | "view" | undefined;
+  /** A page's own rows and facets of Settings. */
+  settingsRows?:
     | Pick<
         QueryBarPickStripProperties,
         "facets" | "items" | "onPick" | "picked"
       >
     | undefined;
-  /** The strips left out. */
-  hidden?: readonly string[] | undefined;
-  icons?: QueryBarIcons | undefined;
-  /** Draws this strip alone. */
-  only?: "display" | "layout" | "view" | undefined;
   toHref?: ViewStripProperties["toHref"];
 }
 
 // 🧩 Component
 
 /**
- * Renders the strips of how results are shown: layout, display and view.
+ * Renders the strips of how results are shown: layout, settings and view.
  */
 export function PresentationStrips(
   properties: Readonly<PresentationStripsProperties>,
 ): ReactNode {
   const {
-    displayRows,
     hidden = [],
     icons,
     only,
+    settingsRows,
     toHref,
     ...strip
   } = properties;
@@ -71,11 +71,11 @@ export function PresentationStrips(
           icon={icons?.layout}
         />
       )}
-      {isDrawn("display") && (
-        <DisplayStrip
+      {isDrawn("settings") && (
+        <SettingsStrip
           {...strip}
-          {...displayRows}
-          icon={icons?.display}
+          {...settingsRows}
+          icon={icons?.settings}
         />
       )}
       {isDrawn("view") && (

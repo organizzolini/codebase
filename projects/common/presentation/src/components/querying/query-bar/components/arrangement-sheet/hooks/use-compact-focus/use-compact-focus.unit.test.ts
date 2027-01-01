@@ -8,13 +8,13 @@ import type { QueryState } from "../../../../query-bar.types";
 const PLAIN: QueryState = { display: [], layout: "table" };
 const COMPACT: QueryState = { ...PLAIN, display: ["compact"] };
 
-/** The hook over a bar holding the Display opener and the sheet's button. */
+/** The hook over a bar holding the Settings opener and the sheet's button. */
 function mount(): {
   follow: (next: QueryState) => void;
   show: (value: QueryState) => void;
 } {
   document.body.innerHTML = `<div>
-    <div aria-label="Display"><button>Display</button></div>
+    <div aria-label="Settings"><button>Settings</button></div>
     <div data-testid="query-sheet-bar"><button>Group</button></div>
   </div>`;
   const { rerender, result } = renderHook(
@@ -53,7 +53,7 @@ describe(useCompactFocus, () => {
     follow(PLAIN);
     show(PLAIN);
 
-    expect(document.activeElement?.textContent).toBe("Display");
+    expect(document.activeElement?.textContent).toBe("Settings");
   });
 
   it("leaves the focus where it is as the page changes the query", () => {
