@@ -14,7 +14,7 @@ export const BODY_SETTLE_PIXELS = 0.25;
 /** How far the backdrop drifts between two paints, too little to see. */
 export const DRIFT_STEP_PIXELS = 0.2;
 
-/** How long a glide into or out of the Skyfield layout takes. */
+/** How long a glide to another layout or projection takes. */
 export const TRANSITION_MILLISECONDS = 1400;
 
 /** Maximum zoom level. */

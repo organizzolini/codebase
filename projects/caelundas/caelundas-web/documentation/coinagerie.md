@@ -49,7 +49,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **binovile**: Harmonic aspect at two novile steps that appears in the glossary list but has no code or icon in this project.
 - **biquintile**: Aspect of 144 degrees, two quintile steps, drawn with a dedicated 144-degree icon in calendar glyphs.
 - **biseptile**: Aspect of about 103 degrees, two septile steps, that the project lists only in its glossary.
-- **blend**:
+- **blend**: To draw the sky part way through a glide, each point between where the maps of the glide put it. By `useSkyfieldBlend`.
 - **boomerang**: Emoji-keyed glyph image that the calendar draws for one event category, mapped from the boomerang emoji.
 - **border**: Outline drawn around table date and group surfaces, through class names that set their edges in the calendar.
 - **brief**:
@@ -137,6 +137,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **explorer**: Interactive drag, wheel, zoom, and hover controller (`useSkyfieldExplorer`) mounted by `LayoutSkyfield`.
 - **fall**: Weak dignity of a planet opposite its exaltation, drawn as an orange skyfield glow (`SKYFIELD_DIGNITY_STYLES`).
 - **family**: The shape of map a projection draws: polar, cylindrical or an ellipse (`SkyfieldProjectionFamily`).
+- **farthest**: How far from its middle a map draws the sky at this moment, its usual limit widened by the spill of a glide. In `use-flat-projection.ts` and `use-skyfield-projection.ts`.
 - **fault**: Why a link's filter rule is refused, which the error screen then states.
 - **few**:
 - **filterable**:
@@ -152,7 +153,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **gemini**: The zodiac sign of the twins, mapped from ♊ to its icon and drawn as a night-sky constellation figure.
 - **geocentric**: An Earth-centered eclipse marker, drawn as a globe emoji with its own SVG icon in the event glyph table.
 - **gibbous**: The Moon's phase between quarter and full, as the phase filter and its waxing and waning icons name it.
-- **glide**: Eased move of the sky view between the backdrop and the Skyfield layout, and of the backdrop to where a new date or first body opens it.
+- **glide**: Eased move of the sky view between the backdrop and the Skyfield layout, from one map projection to another, and of the backdrop to where a new date or first body opens it.
 - **gnomonic**: The sky map seen from the middle of the sphere, which stretches fast away from the pole and stops at `GNOMONIC_OUTER_DEGREES`, short of the equator.
 - **gonggong**: The event glyph for the trans-Neptunian dwarf planet Gonggong, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
 - **grand**: Part of a three-or-more-body aspect pattern name, like grand trine or grand cross, in the collections and icon table.
@@ -333,6 +334,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **solve**: Finding by Newton's method the angle that spaces a Mollweide map's parallels.
 - **south**: The descending lunar node glyph, mapped to its own SVG icon beside the north node.
 - **southern**:
+- **spill**: Sky a map has no room for, such as the far half of a globe, drawn along its edge during a glide to or from a map that shows it. `spillShare`, 0 to 1, says how much. In `SkyfieldFrame`.
 - **spring**: The March equinox division on the Wheel of the Year, marked by its blossom glyph on the skyfield.
 - **sprite**: The one glow image drawn once and copied behind every bright star.
 - **square**: The 90-degree aspect, a harmonic-four pattern, shown in event names beside its glyph.

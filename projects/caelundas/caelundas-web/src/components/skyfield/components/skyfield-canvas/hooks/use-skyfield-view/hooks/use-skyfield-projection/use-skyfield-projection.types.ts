@@ -104,20 +104,12 @@ export interface UseSkyfieldProjectionResult {
     >,
   ) => SkyfieldFrame;
   /**
-   * Whether a line would cross the map from edge to edge.
-   */
-  crossesSeam: (
-    frame: SkyfieldFrame,
-    from: ScreenPoint,
-    to: ScreenPoint,
-  ) => boolean;
-  /**
    * Where a line that would cross the whole map is cut instead.
    */
   cutAtSeam: (
     frame: SkyfieldFrame,
-    from: ScreenPoint,
-    to: ScreenPoint,
+    from: SkyPoint,
+    to: SkyPoint,
   ) => SkyfieldSeamCut | undefined;
   /**
    * Whether a place's reach meets the canvas.
@@ -138,6 +130,13 @@ export interface UseSkyfieldProjectionResult {
     frame: SkyfieldFrame,
     coordinates: Float64Array,
   ) => Float64Array;
+  /**
+   * Screen lines through hour and degree pairs, split where the map is.
+   */
+  projectCurve: (
+    frame: SkyfieldFrame,
+    coordinates: Float64Array,
+  ) => ScreenPoint[][];
   /**
    * Where a sky point is drawn.
    */
