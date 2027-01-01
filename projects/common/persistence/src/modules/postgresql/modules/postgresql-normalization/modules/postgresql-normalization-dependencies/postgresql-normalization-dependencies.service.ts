@@ -257,7 +257,10 @@ export class PostgresqlNormalizationDependenciesService {
     return Math.max(0, 1 - (error * (rows - 1)) / (rows - groups));
   }
 
-  /** Tests one determinant after another, noting those that the table's time leaves. */
+  /**
+   * Tests one determinant after another, noting those that the table's time leaves.
+   * @throws PostgresNormalizationUntestedError when it leaves them all, since the table then counts as not tested.
+   */
   private async testDeterminants(
     run: PostgresNormalizationTableRun,
     determinants: readonly PostgresNormalizationDeterminant[],
@@ -269,7 +272,9 @@ export class PostgresqlNormalizationDependenciesService {
         await this.testMeasures(run, measures, known);
       } catch (error) {
         if (!(
-          error instanceof PostgresNormalizationUntestedError && error.isLate
+          error instanceof PostgresNormalizationUntestedError &&
+          error.isLate &&
+          tests !== determinants[0]
         )) {
           throw error;
         }
@@ -408,13 +413,7 @@ export class PostgresqlNormalizationDependenciesService {
         if (!(error instanceof PostgresNormalizationUntestedError)) {
           throw error;
         }
-        if (error.isLate) {
-          for (const column of own.flatMap(({ determinant }) => determinant)) {
-            run.late.add(column);
-          }
-        } else {
-          tested.skipped.push({ reason: error.message, table });
-        }
+        tested.skipped.push({ reason: error.message, table });
       }
       // A table that stopped early still says what came before.
       this.listColumns(run, run.late, POSTGRES_NORMALIZATION_LATE_REASON);

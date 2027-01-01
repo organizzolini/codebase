@@ -230,6 +230,35 @@ describe(PostgresqlNormalizationService, () => {
     ]);
   });
 
+  it("keeps a table whose time left every dependency untested as a whole", async () => {
+    captureOutput();
+    const { dataSource, module, service } = await build(["sample.a"]);
+    vi.mocked(
+      module.get(PostgresqlNormalizationQueryService),
+    ).countTable.mockResolvedValue(1);
+    const reason = "some of its tests, since a table gets 2 minutes";
+    const table = "sample.a";
+    vi.mocked(
+      module.get(PostgresqlNormalizationLinksService),
+    ).test.mockResolvedValueOnce({
+      findings: [],
+      skipped: [{ columns: ["a1"], reason, table }],
+    });
+    vi.mocked(
+      module.get(PostgresqlNormalizationDependenciesService),
+    ).test.mockResolvedValueOnce({
+      findings: [],
+      skipped: [{ reason, table }],
+    });
+
+    await service.analyze(dataSource, OPTIONS);
+
+    expect(
+      vi.mocked(module.get(PostgresqlNormalizationReportService)).build.mock
+        .lastCall?.[1].skipped,
+    ).toStrictEqual([{ reason, table }]);
+  });
+
   it("says how far it is, but not after every table", async () => {
     const { dataSource, module, service } = await build([
       "sample.a",

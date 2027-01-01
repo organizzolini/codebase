@@ -852,7 +852,7 @@ describe(PostgresqlNormalizationDependenciesService, () => {
       ]);
     });
 
-    it("lists every determinant when the time is up before the first", async () => {
+    it("leaves the whole table untested when the time is up before the first determinant", async () => {
       expect.hasAssertions();
 
       const tested = await runTest(
@@ -865,7 +865,6 @@ describe(PostgresqlNormalizationDependenciesService, () => {
         findings: [],
         skipped: [
           {
-            columns: ["a"],
             reason: "some of its tests, since a table gets 2 minutes",
             table: "fixture.combined",
           },

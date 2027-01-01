@@ -1009,7 +1009,8 @@ such as `json` and `point`. Beyond that:
 - **Time limits:** each query may take 60 seconds and wait 5 seconds for a lock,
   and all tests of one table share 2 minutes. Foreign keys are tested first, then single
   columns, then pairs. What is left when the time is up is one entry under "Not
-  tested", so a slower server may leave more out.
+  tested", so a slower server may leave more out. A table that runs out before its
+  first column is not judged at all.
 - **Disk space:** a test that needs more temporary files than the server's
   `temp_file_limit` allows is listed, and ends the tests of its table.
 - **Determining columns:** timestamps, floating-point numbers, and JSON are never

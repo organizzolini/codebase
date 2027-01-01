@@ -82,25 +82,25 @@ export class PostgresqlNormalizationService {
     skipped: readonly PostgresNormalizationSkip[],
   ): PostgresNormalizationSkip[] {
     const reason = POSTGRES_NORMALIZATION_LATE_REASON;
-    const columns = new Set(
-      skipped
-        .filter((entry) => entry.reason === reason)
-        .flatMap((entry) => entry.columns ?? []),
-    );
+    const late = skipped.filter((entry) => entry.reason === reason);
+    if (late.length === 0) {
+      return [...skipped];
+    }
+
+    const columns = new Set(late.flatMap((entry) => entry.columns ?? []));
 
     return [
       ...skipped.filter((entry) => entry.reason !== reason),
-      ...(columns.size === 0
-        ? []
-        : [
-            {
-              columns: [...columns].toSorted((left, right) =>
-                left.localeCompare(right, "en", { numeric: true }),
-              ),
-              reason,
-              table,
-            },
-          ]),
+      // An entry without columns stands for the whole table, so it covers the rest.
+      late.some((entry) => entry.columns === undefined)
+        ? { reason, table }
+        : {
+            columns: [...columns].toSorted((left, right) =>
+              left.localeCompare(right, "en", { numeric: true }),
+            ),
+            reason,
+            table,
+          },
     ];
   }
 
