@@ -157,15 +157,57 @@ describe(useSkyfieldBlend, () => {
     }
   });
 
-  it("splits a curve at the side edges of either map", () => {
+  it("carries each map once, without a jump, however often it is interrupted", () => {
+    const point: SkyPoint = [9, 30];
+    let view = glide(DOME, GRID, 0.3);
+
+    for (let step = 1; step <= 40; step += 1) {
+      const next = createSkyfieldFrame({ ...GRID, rotationDegrees: step * 30 });
+
+      expect(projectSkyPoint(glide(view, next, 0), point)).toStrictEqual(
+        projectSkyPoint(view, point),
+      );
+
+      view = glide(view, next, 0.14);
+
+      expect(view.maps).toHaveLength(2);
+    }
+
+    const last = projectSkyPoint(glide(view, GRID, 1), point);
+    const goal = projectSkyPoint(GRID, point);
+
+    expect(last?.x).toBeCloseTo(goal?.x ?? 0, 6);
+    expect(last?.y).toBeCloseTo(goal?.y ?? 0, 6);
+  });
+
+  describe(projectCurve, () => {
     // Right ascension 12h in the middle, so 0h is at the edges.
     const line = Float64Array.of(22, 10, 23, 10, 1, 10, 2, 10);
-    const lengths = (frame: SkyfieldFrame): number[] =>
-      projectCurve(frame, line).map((run) => run.length);
+    const gapAt = (frame: SkyfieldFrame): number => {
+      const [first = [], second = []] = projectCurve(frame, line);
+      const [leave, enter] = [first.at(-1), second[0]];
 
-    expect(lengths(DOME)).toStrictEqual([4]);
-    expect(lengths(glide(DOME, GRID, 0.5))).toStrictEqual([2, 2]);
-    expect(lengths(glide(GRID, DOME, 0.5))).toStrictEqual([2, 2]);
+      return Math.hypot(
+        (enter?.x ?? 0) - (leave?.x ?? 0),
+        (enter?.y ?? 0) - (leave?.y ?? 0),
+      );
+    };
+
+    it("cuts a curve at the side edges of any map", () => {
+      const lengths = (frame: SkyfieldFrame): number[] =>
+        projectCurve(frame, line).map((run) => run.length);
+
+      expect(lengths(DOME)).toStrictEqual([4]);
+      expect(lengths(GRID)).toStrictEqual([3, 3]);
+      expect(lengths(glide(DOME, GRID, 0.5))).toStrictEqual([3, 3]);
+      expect(lengths(glide(GRID, DOME, 0.5))).toStrictEqual([3, 3]);
+    });
+
+    it("opens the gap from nothing and closes it to nothing", () => {
+      expect(gapAt(glide(DOME, GRID, 0.01))).toBeLessThan(1);
+      expect(gapAt(glide(DOME, GRID, 0.5))).toBeCloseTo(50 * Math.PI, 6);
+      expect(gapAt(glide(GRID, DOME, 0.99))).toBeLessThan(1);
+    });
   });
 
   describe(cutAtSeam, () => {

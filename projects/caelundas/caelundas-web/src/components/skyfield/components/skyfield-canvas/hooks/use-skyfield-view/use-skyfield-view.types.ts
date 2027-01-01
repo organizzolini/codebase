@@ -56,12 +56,12 @@ export interface SkyfieldFrame {
   center: ScreenPoint;
   /** Declination of a cylindrical map's center line, 0 on others. */
   centerDeclinationDegrees: number;
+  /** The maps a glide is between, the other fields its goal's. */
+  maps?: readonly SkyfieldFrameMap[];
   /** Where the pole, the point aimed at, or the map's middle falls. */
   origin: ScreenPoint;
   /** Farthest distance from the pole drawn. */
   outerPolarDegrees: number;
-  /** The maps a glide is between, the other fields its goal's. */
-  parts?: readonly SkyfieldFramePart[];
   pole: SkyfieldPole;
   projection: SkyfieldProjectionName;
   /** Turn of 0h, or a tilted map's longitude 0°, up at zero. */
@@ -82,7 +82,7 @@ export interface SkyfieldFrame {
 }
 
 /** One map a glide is between, and how much it counts. */
-export interface SkyfieldFramePart {
+export interface SkyfieldFrameMap {
   frame: SkyfieldFrame;
   /** From 0 to 1; a glide's weights add up to 1. */
   weight: number;

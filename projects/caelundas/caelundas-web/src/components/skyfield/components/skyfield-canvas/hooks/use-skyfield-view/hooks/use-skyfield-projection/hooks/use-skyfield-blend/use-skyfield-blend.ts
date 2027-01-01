@@ -5,7 +5,7 @@ import type { SkyfieldTransition } from "../../../../../../../../hooks/use-skyfi
 import type {
   ScreenPoint,
   SkyfieldFrame,
-  SkyPoint,
+  SkyfieldFrameMap,
 } from "../../../../use-skyfield-view.types";
 import type { SkyfieldSeamCut } from "../../use-skyfield-projection.types";
 import type {
@@ -35,7 +35,7 @@ export function useSkyfieldBlend(): UseSkyfieldBlendResult {
 
 // 🔏 Private Functions
 
-/** The view part of the way through a glide, slow at both ends, turning the shorter way at the start and keeping to it. */
+/** The view part of the way through a glide, slow at both ends. */
 function blendFrames(
   transition: SkyfieldTransition | undefined,
   to: SkyfieldFrame,
@@ -44,43 +44,12 @@ function blendFrames(
     return to;
   }
 
-  const { from: start, progress } = transition;
+  const { from, progress } = transition;
   const eased = progress ** 2 * (3 - 2 * progress);
 
-  if (start.parts !== undefined || start.projection !== to.projection) {
-    return mixFrames(start, to, eased);
-  }
-
-  const from =
-    start.pole === to.pole ||
-    SKYFIELD_PROJECTION_FAMILIES[to.projection] !== "polar"
-      ? start
-      : lookFromOtherPole(start, to);
-  const rest = 1 - eased;
-  const turn = to.rotationDegrees - from.rotationDegrees;
-
-  // The goal moves too: the turn nearest the last never flips to the other way.
-  transition.turnDegrees =
-    turn - 360 * Math.round((turn - transition.turnDegrees) / 360);
-
-  return {
-    ...to,
-    aimDegrees: from.aimDegrees * rest + to.aimDegrees * eased,
-    centerDeclinationDegrees:
-      from.centerDeclinationDegrees * rest +
-      to.centerDeclinationDegrees * eased,
-    origin: {
-      x: from.origin.x * rest + to.origin.x * eased,
-      y: from.origin.y * rest + to.origin.y * eased,
-    },
-    outerPolarDegrees: Math.max(from.outerPolarDegrees, to.outerPolarDegrees),
-    rotationDegrees: from.rotationDegrees + transition.turnDegrees * eased,
-    scale: from.scale ** rest * to.scale ** eased,
-    standardParallelDegrees:
-      from.standardParallelDegrees * rest + to.standardParallelDegrees * eased,
-    tiltDegrees: from.tiltDegrees * rest + to.tiltDegrees * eased,
-    zoom: from.zoom ** rest * to.zoom ** eased,
-  };
+  return from.maps === undefined && from.projection === to.projection
+    ? moveView(transition, { eased, from, to })
+    : joinMaps(transition, to, eased);
 }
 
 /** Draws on a frame's own map, or between all those it is part of the way through. */
@@ -89,13 +58,18 @@ function blendMap(map: SingleMap): BlendedMap {
     computeMapEdge: (frame) => {
       const edge = map.computeMapEdge(frame);
 
-      return frame.parts === undefined
+      return frame.maps === undefined
         ? edge
-        : { ...edge, outline: mixOutlines(map, frame.parts) };
+        : { ...edge, outline: mixOutlines(map, frame.maps) };
     },
-    cutAtSeam: (frame, from, to) => mixCuts(map, frame, [from, to]),
+    cutAtSeam: (frame, from, to) =>
+      cutBetween(
+        map,
+        projectLayers(map, frame, Float64Array.of(...from, ...to)),
+        0,
+      ),
     projectCoordinates: (frame, coordinates) =>
-      frame.parts === undefined
+      frame.maps === undefined
         ? map.projectCoordinates(frame, coordinates)
         : mixPlaces(projectLayers(map, frame, coordinates)),
     projectCurve: (frame, coordinates) =>
@@ -103,40 +77,13 @@ function blendMap(map: SingleMap): BlendedMap {
   };
 }
 
-/** The same view as drawn about the other pole, so that a glide between poles starts where it was. */
-function lookFromOtherPole(
-  from: SkyfieldFrame,
-  to: SkyfieldFrame,
-): SkyfieldFrame {
-  return {
-    ...from,
-    aimDegrees:
-      from.aimDegrees + (to.aimDegrees < from.aimDegrees ? -180 : 180),
-    pole: to.pole,
-    rotationDegrees: from.rotationDegrees + 180,
-  };
-}
-
 /** Where a line is cut if any map cuts it; the others cut it at the same part, leaving no gap. */
-function mixCuts(
+function cutBetween(
   map: SingleMap,
-  frame: SkyfieldFrame,
-  [from, to]: readonly [SkyPoint, SkyPoint],
+  layers: readonly MapLayer[],
+  index: number,
 ): SkyfieldSeamCut | undefined {
-  const lines = projectLayers(map, frame, Float64Array.of(...from, ...to)).map(
-    (layer) => {
-      const start = readPlace(layer.places, 0);
-      const end = readPlace(layer.places, 2);
-
-      return {
-        cut: map.cutAtSeam(layer.frame, start, end),
-        end,
-        start,
-        weight: layer.weight,
-      };
-    },
-  );
-  const shared = lines.find(({ cut }) => cut !== undefined)?.cut;
+  const shared = findCut(map, layers, index);
 
   if (shared === undefined) {
     return undefined;
@@ -144,58 +91,116 @@ function mixCuts(
 
   const mixed = { enter: { x: 0, y: 0 }, leave: { x: 0, y: 0 }, part: 0 };
 
-  for (const { cut, end, start, weight } of lines) {
-    const part = cut?.part ?? shared.part;
-    const whole = {
-      x: start.x + (end.x - start.x) * part,
-      y: start.y + (end.y - start.y) * part,
-    };
-    const { enter, leave } = cut ?? { enter: whole, leave: whole };
+  for (const layer of layers) {
+    const { enter, leave, part } =
+      findCut(map, [layer], index) ?? cutWhole(layer, index, shared.part);
 
-    mixed.enter.x += enter.x * weight;
-    mixed.enter.y += enter.y * weight;
-    mixed.leave.x += leave.x * weight;
-    mixed.leave.y += leave.y * weight;
-    mixed.part += part * weight;
+    mixed.enter.x += enter.x * layer.weight;
+    mixed.enter.y += enter.y * layer.weight;
+    mixed.leave.x += leave.x * layer.weight;
+    mixed.leave.y += leave.y * layer.weight;
+    mixed.part += part * layer.weight;
   }
 
   return mixed;
 }
 
-/** A view between maps, each drawing more of the sky past its edge at that edge the less it counts. */
-function mixFrames(
-  from: SkyfieldFrame,
+/** A cut with no gap, part of the way along a line. */
+function cutWhole(
+  { places }: MapLayer,
+  index: number,
+  part: number,
+): SkyfieldSeamCut {
+  const start = readPlace(places, index);
+  const end = readPlace(places, index + 2);
+  const place = {
+    x: start.x + (end.x - start.x) * part,
+    y: start.y + (end.y - start.y) * part,
+  };
+
+  return { enter: place, leave: place, part };
+}
+
+/** Adds a place to a run, which counts as one from its second. */
+function extendRun(
+  runs: ScreenPoint[][],
+  run: ScreenPoint[],
+  point: ScreenPoint,
+): void {
+  run.push(point);
+
+  if (run.length === 2) {
+    runs.push(run);
+  }
+}
+
+/** The first cut a map makes in the line between a place and the next. */
+function findCut(
+  { cutAtSeam }: SingleMap,
+  layers: readonly MapLayer[],
+  index: number,
+): SkyfieldSeamCut | undefined {
+  // No arrays: this runs for every step of every curve of every frame.
+  for (const { frame, places } of layers) {
+    const cut = cutAtSeam(
+      frame,
+      readPlace(places, index),
+      readPlace(places, index + 2),
+    );
+
+    if (cut !== undefined) {
+      return cut;
+    }
+  }
+
+  return undefined;
+}
+
+/** A view between maps; a goal on a map already among them moves that one, so that none is there twice. */
+function joinMaps(
+  transition: SkyfieldTransition,
   to: SkyfieldFrame,
   eased: number,
 ): SkyfieldFrame {
+  const { from } = transition;
   const rest = 1 - eased;
-  const parts = [{ frame: { ...to, spillShare: rest }, weight: eased }];
+  const maps = (from.maps ?? [{ frame: from, weight: 1 }]).map((map) =>
+    weighMap(transition, map, { eased, to }),
+  );
 
-  for (const { frame, weight } of from.parts ?? [{ frame: from, weight: 1 }]) {
-    parts.push({
-      frame: {
-        ...frame,
-        spillShare: Math.max(frame.spillShare ?? 0, eased),
-      },
-      weight: weight * rest,
-    });
+  if (!maps.some(({ frame }) => frame.projection === to.projection)) {
+    maps.push({ frame: { ...to, spillShare: rest }, weight: eased });
   }
 
   return {
     ...to,
     // A map that does not count yet, or any more, may have places it cannot draw.
-    parts: parts.filter(({ weight }) => weight > 0),
+    maps: maps.filter(({ weight }) => weight > 0),
     zoom: from.zoom ** rest * to.zoom ** eased,
   };
+}
+
+/** The same view as drawn about the pole another looks from, so that a glide between poles starts where it was. */
+function lookFromPole(from: SkyfieldFrame, to: SkyfieldFrame): SkyfieldFrame {
+  return from.pole === to.pole ||
+    SKYFIELD_PROJECTION_FAMILIES[to.projection] !== "polar"
+    ? from
+    : {
+        ...from,
+        aimDegrees:
+          from.aimDegrees + (to.aimDegrees < from.aimDegrees ? -180 : 180),
+        pole: to.pole,
+        rotationDegrees: from.rotationDegrees + 180,
+      };
 }
 
 /** The line around the sky between maps, from an ellipse's to a rectangle's. */
 function mixOutlines(
   { computeMapEdge }: SingleMap,
-  parts: NonNullable<SkyfieldFrame["parts"]>,
+  maps: readonly SkyfieldFrameMap[],
 ): ScreenPoint[] {
   const outline: ScreenPoint[] = [];
-  const edges = parts.map(({ frame, weight }) => ({
+  const edges = maps.map(({ frame, weight }) => ({
     edge: computeMapEdge(frame),
     origin: frame.origin,
     weight,
@@ -224,7 +229,13 @@ function mixOutlines(
 
 /** Each place as far between the maps as they count; NaN where any does not draw it. */
 function mixPlaces(layers: readonly MapLayer[]): Float64Array {
-  const mixed = new Float64Array(layers[0]?.places.length ?? 0);
+  const [first] = layers;
+
+  if (first !== undefined && layers.length === 1) {
+    return first.places;
+  }
+
+  const mixed = new Float64Array(first?.places.length ?? 0);
 
   // Plain arithmetic: this runs for every star of every frame.
   for (const { places, weight } of layers) {
@@ -236,6 +247,43 @@ function mixPlaces(layers: readonly MapLayer[]): Float64Array {
   return mixed;
 }
 
+/** A view some of the way between two of one map, turning the shorter way at the start and keeping to it. */
+function moveView(
+  transition: SkyfieldTransition,
+  {
+    eased,
+    from,
+    to,
+  }: Readonly<{ eased: number; from: SkyfieldFrame; to: SkyfieldFrame }>,
+): SkyfieldFrame {
+  const start = lookFromPole(from, to);
+  const rest = 1 - eased;
+  const turn = to.rotationDegrees - start.rotationDegrees;
+
+  // The goal moves too: the turn nearest the last never flips to the other way.
+  transition.turnDegrees =
+    turn - 360 * Math.round((turn - transition.turnDegrees) / 360);
+
+  return {
+    ...to,
+    aimDegrees: start.aimDegrees * rest + to.aimDegrees * eased,
+    centerDeclinationDegrees:
+      start.centerDeclinationDegrees * rest +
+      to.centerDeclinationDegrees * eased,
+    origin: {
+      x: start.origin.x * rest + to.origin.x * eased,
+      y: start.origin.y * rest + to.origin.y * eased,
+    },
+    outerPolarDegrees: Math.max(start.outerPolarDegrees, to.outerPolarDegrees),
+    rotationDegrees: start.rotationDegrees + transition.turnDegrees * eased,
+    scale: start.scale ** rest * to.scale ** eased,
+    standardParallelDegrees:
+      start.standardParallelDegrees * rest + to.standardParallelDegrees * eased,
+    tiltDegrees: start.tiltDegrees * rest + to.tiltDegrees * eased,
+    zoom: start.zoom ** rest * to.zoom ** eased,
+  };
+}
+
 /** Where each map of a frame draws hour and degree pairs. */
 function projectLayers(
   { projectCoordinates }: SingleMap,
@@ -244,10 +292,10 @@ function projectLayers(
 ): MapLayer[] {
   const layers: MapLayer[] = [];
 
-  for (const part of frame.parts ?? [{ frame, weight: 1 }]) {
+  for (const layer of frame.maps ?? [{ frame, weight: 1 }]) {
     layers.push({
-      ...part,
-      places: projectCoordinates(part.frame, coordinates),
+      ...layer,
+      places: projectCoordinates(layer.frame, coordinates),
     });
   }
 
@@ -259,12 +307,15 @@ function readPlace(places: Float64Array, index: number): ScreenPoint {
   return { x: Number(places[index]), y: Number(places[index + 1]) };
 }
 
-/** Screen places split where the sky is not drawn and at any map's side edges; a lone point is no run. */
+/** Screen places split where the sky is not drawn, and cut at any map's side edges; a lone point is no run. */
 function splitRuns(
-  { crossesSeam }: SingleMap,
+  map: SingleMap,
   layers: readonly MapLayer[],
 ): ScreenPoint[][] {
   const places = mixPlaces(layers);
+  const hasSeam = layers.some(
+    ({ frame }) => SKYFIELD_PROJECTION_FAMILIES[frame.projection] !== "polar",
+  );
   const runs: ScreenPoint[][] = [];
   let run: ScreenPoint[] = [];
 
@@ -276,20 +327,41 @@ function splitRuns(
       continue;
     }
 
-    const isCut = layers.some(({ frame, places: own }) =>
-      crossesSeam(frame, readPlace(own, index - 2), readPlace(own, index)),
-    );
+    const cut =
+      hasSeam && run.length > 0
+        ? cutBetween(map, layers, index - 2)
+        : undefined;
 
-    if (isCut) {
-      run = [];
+    if (cut !== undefined) {
+      extendRun(runs, run, cut.leave);
+      run = [cut.enter];
     }
 
-    run.push(point);
-
-    if (run.length === 2) {
-      runs.push(run);
-    }
+    extendRun(runs, run, point);
   }
 
   return runs;
+}
+
+/** A map part of the way through a glide, drawing more of the sky past its edge at that edge the less it counts. */
+function weighMap(
+  transition: SkyfieldTransition,
+  { frame, weight }: SkyfieldFrameMap,
+  { eased, to }: Readonly<{ eased: number; to: SkyfieldFrame }>,
+): SkyfieldFrameMap {
+  const { spillShare = 0 } = frame;
+  const rest = 1 - eased;
+
+  return frame.projection === to.projection
+    ? {
+        frame: {
+          ...moveView(transition, { eased, from: frame, to }),
+          spillShare: spillShare * rest,
+        },
+        weight: weight * rest + eased,
+      }
+    : {
+        frame: { ...frame, spillShare: Math.max(spillShare, eased) },
+        weight: weight * rest,
+      };
 }

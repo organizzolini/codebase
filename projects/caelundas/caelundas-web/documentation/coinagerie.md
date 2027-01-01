@@ -49,7 +49,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **binovile**: Harmonic aspect at two novile steps that appears in the glossary list but has no code or icon in this project.
 - **biquintile**: Aspect of 144 degrees, two quintile steps, drawn with a dedicated 144-degree icon in calendar glyphs.
 - **biseptile**: Aspect of about 103 degrees, two septile steps, that the project lists only in its glossary.
-- **blend**: To draw the sky part way through a glide, each point between where two maps put it. By `useSkyfieldBlend`.
+- **blend**: To draw the sky part way through a glide, each point between where the maps of the glide put it. By `useSkyfieldBlend`.
 - **boomerang**: Emoji-keyed glyph image that the calendar draws for one event category, mapped from the boomerang emoji.
 - **border**: Outline drawn around table date and group surfaces, through class names that set their edges in the calendar.
 - **brief**:

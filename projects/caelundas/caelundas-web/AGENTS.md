@@ -158,7 +158,7 @@ drifts the backdrop behind the others, gliding as the layout or the map changes,
 layout's own arrives, and publishing a `{ background, frame, options, scene }` drawing each frame;
 `SkyfieldCanvas` projects and paints it, and hover and click read the published view.
 The `use-skyfield-projection` hook alone holds the projection. Its `use-skyfield-blend` draws a glide:
-between two maps the frame carries both (`parts`), and every coordinate lands part way between where each puts it,
+the frame carries every map it is between (`maps`, more than two once interrupted), and every coordinate lands part way between where each puts it,
 so draw through `projectCoordinates`, `projectCurve` and `cutAtSeam` and nothing is left behind. Sky one of the maps
 lacks comes and goes by that map's edge (`spillShare`). The stars are the HYG star database v4.1 (CC BY-SA 4.0, David Nash
 and the HYG contributors, <https://github.com/astronexus/HYG-Database>), stored

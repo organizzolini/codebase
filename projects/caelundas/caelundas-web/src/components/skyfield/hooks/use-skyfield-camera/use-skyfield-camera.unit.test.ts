@@ -419,11 +419,11 @@ describe(useSkyfieldCamera, () => {
 
       run(40);
 
-      expect(getSkyfieldDrawing()?.frame.parts).toHaveLength(2);
+      expect(getSkyfieldDrawing()?.frame.maps).toHaveLength(2);
 
       run(60);
 
-      expect(getSkyfieldDrawing()?.frame.parts).toBeUndefined();
+      expect(getSkyfieldDrawing()?.frame.maps).toBeUndefined();
     },
   );
 
@@ -435,7 +435,7 @@ describe(useSkyfieldCamera, () => {
     pick("hammer");
 
     expect(run()).toBe(0);
-    expect(getSkyfieldDrawing()?.frame.parts).toBeUndefined();
+    expect(getSkyfieldDrawing()?.frame.maps).toBeUndefined();
   });
 
   it("carries on from what is on screen when another map is picked in the middle of a glide", () => {
@@ -452,7 +452,7 @@ describe(useSkyfieldCamera, () => {
     expect(toScreen(POINT).x).toBeCloseTo(before.x, 9);
     expect(toScreen(POINT).y).toBeCloseTo(before.y, 9);
     expect(run()).toBe(0);
-    expect(getSkyfieldDrawing()?.frame.parts).toBeUndefined();
+    expect(getSkyfieldDrawing()?.frame.maps).toBeUndefined();
   });
 
   it.each([
@@ -484,7 +484,7 @@ describe(useSkyfieldCamera, () => {
         aimDegrees: isInteractive ? 90 : 0,
         projection: "orthographic",
       });
-      expect(getSkyfieldDrawing()?.frame.parts).toBeUndefined();
+      expect(getSkyfieldDrawing()?.frame.maps).toBeUndefined();
     },
   );
 
@@ -500,7 +500,7 @@ describe(useSkyfieldCamera, () => {
       expect(getSkyfieldDrawing()?.frame).toMatchObject({
         projection: "mercator",
       });
-      expect(getSkyfieldDrawing()?.frame.parts).toBeUndefined();
+      expect(getSkyfieldDrawing()?.frame.maps).toBeUndefined();
     },
   );
 

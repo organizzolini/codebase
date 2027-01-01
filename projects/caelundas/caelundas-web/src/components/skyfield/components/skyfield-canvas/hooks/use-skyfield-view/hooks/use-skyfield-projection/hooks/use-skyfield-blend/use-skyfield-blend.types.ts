@@ -35,11 +35,6 @@ export type SingleMap = Pick<
   "computeMapEdge" | "projectCoordinates"
 > &
   Readonly<{
-    crossesSeam: (
-      frame: SkyfieldFrame,
-      from: ScreenPoint,
-      to: ScreenPoint,
-    ) => boolean;
     cutAtSeam: (
       frame: SkyfieldFrame,
       from: ScreenPoint,

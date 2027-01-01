@@ -54,7 +54,6 @@ export function useSkyfieldProjection(): UseSkyfieldProjectionResult {
     computeEllipseEdge,
     computeFlatView,
     computeRectangleEdge,
-    crossesSeam,
     cutAtSeam,
     projectOntoCylinder,
     projectOntoEllipse,
@@ -95,8 +94,6 @@ export function useSkyfieldProjection(): UseSkyfieldProjectionResult {
         isPolar(frame.projection)
           ? computeCircleEdge(frame, POLAR_PROJECTIONS[frame.projection])
           : mapOf(frame.projection).computeMapEdge(frame),
-      crossesSeam: (frame, from, to) =>
-        !isPolar(frame.projection) && crossesSeam(frame, from, to),
       cutAtSeam: (frame, from, to) =>
         isPolar(frame.projection) ? undefined : cutAtSeam(frame, from, to),
       projectCoordinates: projectOntoMap,
@@ -137,7 +134,6 @@ export function useSkyfieldProjection(): UseSkyfieldProjectionResult {
     computeEllipseEdge,
     computeFlatView,
     computeRectangleEdge,
-    crossesSeam,
     cutAtSeam,
     projectOntoCylinder,
     projectOntoEllipse,
