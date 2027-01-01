@@ -17,6 +17,7 @@ import { useSkyfieldPlayback } from "../../../../../../../skyfield/components/la
 import { useSkyfieldGeometry } from "../../../../../../../skyfield/hooks/use-skyfield-overrides/hooks/use-skyfield-geometry/use-skyfield-geometry";
 import {
   SKYFIELD_ALTITUDES,
+  SKYFIELD_HALF_MAPS,
   SKYFIELD_PROJECTION_FAMILIES,
   WIDEST_FIELDS_OF_VIEW,
 } from "../../../../../../../skyfield/hooks/use-skyfield/projection-tables.constants";
@@ -307,7 +308,7 @@ function buildZoomStrip(context: Readonly<StripContext>): QueryStripModel {
   const widest = WIDEST_FIELDS_OF_VIEW[settings.projection];
   // A map of half the sky about a pole stops short of the ecliptic's far side.
   const hasEcliptic =
-    family === "polar" && SKYFIELD_ALTITUDES[settings.projection].minimum < 0;
+    family === "polar" && !SKYFIELD_HALF_MAPS.includes(settings.projection);
   const stepZoom = (factor: number): void => {
     const next = clampNumber(
       roundAngle(settings.verticalFieldOfViewDegrees * factor),
@@ -461,28 +462,32 @@ function toSliderNodes(
 ): QueryMenuNode[] {
   const nodes: QueryMenuNode[] = [];
   const { projection } = context.settings;
-  const { maximum, minimum } = SKYFIELD_ALTITUDES[projection];
 
   for (const slider of ANGLE_SLIDERS) {
     if (slider.key === key) {
+      const isAltitude = key === "skyfield.altBottom";
       // An unrolled map's altitude is the declination in its middle.
       const isDeclination =
-        SKYFIELD_PROJECTION_FAMILIES[projection] === "cylindrical" &&
-        key === "skyfield.altBottom";
+        isAltitude &&
+        SKYFIELD_PROJECTION_FAMILIES[projection] === "cylindrical";
+      // Shown as the altitude in the middle, which the link counts from its default.
+      const { maximum, minimum, offset } = isAltitude
+        ? SKYFIELD_ALTITUDES[projection]
+        : { ...slider, offset: 0 };
 
       nodes.push({
         input: {
           kind: "slider",
-          maximum: isDeclination ? maximum : slider.maximum,
-          minimum: isDeclination ? minimum : slider.minimum,
+          maximum,
+          minimum,
           onValueChange: (next) => {
             context.change(
-              context.controls.toSkyParameterChange(slider.key, next),
+              context.controls.toSkyParameterChange(slider.key, next - offset),
             );
           },
           step: slider.step,
           unit: slider.unit,
-          value: context.settings[slider.field],
+          value: context.settings[slider.field] + offset,
         },
         label: isDeclination ? "Center declination" : slider.label,
         note: isDeclination

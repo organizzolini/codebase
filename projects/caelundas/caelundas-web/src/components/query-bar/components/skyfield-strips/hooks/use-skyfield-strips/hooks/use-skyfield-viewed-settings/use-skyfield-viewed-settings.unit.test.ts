@@ -80,13 +80,13 @@ describe(useSkyfieldViewedSettings, () => {
         {
           ...SETTINGS,
           bottomAltitudeDegrees: -90,
-          projection: "orthographic",
+          projection: "mollweide",
         },
         false,
       ),
     );
 
-    expect(result.current.viewed.bottomAltitudeDegrees).toBe(-45);
+    expect(result.current.viewed.bottomAltitudeDegrees).toBe(0);
   });
 
   it.each([

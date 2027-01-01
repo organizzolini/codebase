@@ -194,8 +194,8 @@ drag or pick goes, a slider on each step its thumb reaches.
 `SKYFIELD_PROJECTION_NAMES`, and `SKYFIELD_PROJECTIONS` (`layout-names.constants.ts`) the label
 (what it keeps true or where it is seen from, then its class, as Conformal azimuthal), formal name, note and `shape`, the header
 every menu lists it under, which its family settles. `projection-tables.constants.ts` says how far each map
-can zoom and tilt, and its family (`SKYFIELD_PROJECTION_FAMILIES`): polar, about the pole
-`skyfield.pole` picks; cylindrical, whose altitude is a declination and
+can zoom and tilt, and its family (`SKYFIELD_PROJECTION_FAMILIES`): polar, drawn in the Skyfield layout
+about whatever is in the middle of the window (`aimDegrees`), with the pole `skyfield.pole` picks up; cylindrical, whose altitude is a declination and
 whose `equirectangular` alone reads `skyfield.standardParallel`; and ellipse, which has no
 altitude. `toProjectionSearch` writes a pick for both menus, dropping `skyfield.altBottom`
 between families. The Display menu hides a pole that only wheels use there (`SKYFIELD_WHEELS`), and in
@@ -213,7 +213,7 @@ the stars drift: the date stays. Every map keeps to the ecliptic (`computeBackdr
 The stereographic map is a close-up about 30 degrees tall. The others are the same maps with the sky turned first
 (`use-skyfield-orientation`): `tiltDegrees`, the obliquity, makes the ecliptic the map's equator, so that
 drifting is only a turn, and `aimDegrees`, 90 for the orthographic and gnomonic, moves a polar map's middle from its pole to
-the ecliptic. Both are 0 in the Skyfield layout, which then draws as if neither existed, and a glide blends
+the ecliptic. In the Skyfield layout the tilt is 0 and the aim follows the camera's altitude, and a glide blends
 them. Sizes are in `skyfield-backdrop.constants.ts`; `measurePixelsPerRadian` turns the drift speed, in
 pixels, into degrees for each map. A tilted sky, its vectors and an ellipse's latitudes are kept in weak maps
 by coordinate array, so never change such an array in place. `skyfield.debug` zooms out the stereographic alone.

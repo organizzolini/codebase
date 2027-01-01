@@ -18,6 +18,7 @@ import {
   skyfieldProjectionSchema,
 } from "../../../../../skyfield/hooks/use-skyfield/projection-names.constants";
 import {
+  ALTITUDE_RANGE,
   COLOR_DIGITS_PATTERN,
   MAXIMUM_STANDARD_PARALLEL_DEGREES,
   WHOLE_MAP_FIELD_OF_VIEW_DEGREES,
@@ -142,7 +143,7 @@ const focusSchema = z
 /** Each backdrop key's value, of the type and range the sky reads. */
 const SKYFIELD_SHAPE = {
   skyfield: z.literal("off"),
-  "skyfield.altBottom": between(-90, 90),
+  "skyfield.altBottom": between(ALTITUDE_RANGE.minimum, ALTITUDE_RANGE.maximum),
   "skyfield.bottom": colorSchema,
   "skyfield.boundaries": z.boolean(),
   "skyfield.boundaryColor": colorSchema,

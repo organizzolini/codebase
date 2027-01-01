@@ -133,8 +133,8 @@ describe(useSkyfieldNavigation, () => {
   });
 
   it.each([
-    ["orthographic", -45],
-    ["gnomonic", -40],
+    ["orthographic", -135],
+    ["gnomonic", -135],
     ["equirectangular", -90],
   ] as const)("steps a %s map no lower than %d", (projection, lowest) => {
     const change = vi.fn<(next: Record<string, unknown>) => void>();
@@ -338,9 +338,18 @@ describe(useSkyfieldNavigation, () => {
       (item) => item.value === "skyfield.altBottom",
     )?.input;
 
+    expect(altitudeSlider).toMatchObject({
+      maximum: 270,
+      minimum: -90,
+      value: wideSettings.bottomAltitudeDegrees + 45,
+    });
+
     if (altitudeSlider?.kind === "slider") {
       altitudeSlider.onValueChange(25);
     }
+
+    // 25° in the middle is 20 below the link's default.
+    expect(change).toHaveBeenCalledWith({ "skyfield.altBottom": -20 });
 
     altitude?.menu?.onValueChange(["preset:center"]);
     altitude?.menu?.onValueChange([]);
@@ -372,7 +381,7 @@ describe(useSkyfieldNavigation, () => {
         playback: BASE_PLAYBACK,
         settings: {
           ...wideSettings,
-          bottomAltitudeDegrees: -90,
+          bottomAltitudeDegrees: -135,
           verticalFieldOfViewDegrees: 450,
         },
       }),
@@ -385,7 +394,7 @@ describe(useSkyfieldNavigation, () => {
         playback: BASE_PLAYBACK,
         settings: {
           ...wideSettings,
-          bottomAltitudeDegrees: 90,
+          bottomAltitudeDegrees: 225,
           verticalFieldOfViewDegrees: 7.5,
         },
       }),

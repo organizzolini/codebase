@@ -140,7 +140,7 @@ describe(useSkyfieldMotionLoop, () => {
 
   it.each([
     ["the Sun on the south pole's own map", "stereographic", -10],
-    ["nothing off a half-sky map, holding the view", "orthographic", 90],
+    ["the Sun on a half-sky map of the other pole", "orthographic", -10],
     ["the Sun on a cylindrical map, whatever the pole", "mercator", 10],
   ] as const)("follows %s", (_case, projection, altitude) => {
     const motion = createMotionState({
@@ -161,7 +161,36 @@ describe(useSkyfieldMotionLoop, () => {
   });
 
   it.each([
-    ["orthographic", -60, 0],
+    ["stereographic", 200, 190],
+    ["stereographic", 80, -10],
+    ["mercator", 200, 10],
+  ] as const)(
+    "frames the Sun on the %s map from the side of the pole a view at %d° is on",
+    (projection, held, altitude) => {
+      const motion = createMotionState({
+        interactive: true,
+        pole: "south",
+        projection,
+      });
+      const frames: FrameRequestCallback[] = [];
+
+      motion.camera = { ...motion.camera, altitudeDegrees: held };
+      motion.focus = { kind: "body", slug: "sun" };
+      vi.spyOn(globalThis, "requestAnimationFrame").mockImplementation(
+        (frame) => frames.push(frame),
+      );
+      startMotionLoop(motion);
+      frames[0]?.(performance.now() + 16);
+
+      expect(motion.targetCamera.altitudeDegrees).toBeCloseTo(altitude, 6);
+      expect(Math.abs(motion.targetCamera.longitudeDegrees)).toBeLessThan(
+        180.001,
+      );
+    },
+  );
+
+  it.each([
+    ["orthographic", -120, -90],
     ["mollweide", 60, 0],
     ["equirectangular", 120, 90],
     ["stereographic", 100, 100],

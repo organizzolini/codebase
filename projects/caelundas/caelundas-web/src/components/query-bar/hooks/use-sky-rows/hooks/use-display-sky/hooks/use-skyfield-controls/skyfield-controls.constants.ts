@@ -1,4 +1,5 @@
 import {
+  ALTITUDE_RANGE,
   DEFAULT_OBSERVER,
   DEFAULT_OPTIONS,
   LINE_OPACITY_RANGE,
@@ -54,9 +55,9 @@ export const ANGLE_SLIDERS: readonly SkySliderControl[] = [
   {
     field: "bottomAltitudeDegrees",
     key: "skyfield.altBottom",
-    label: "Lowest altitude",
-    maximum: 60,
-    minimum: -45,
+    label: "Center altitude",
+    maximum: ALTITUDE_RANGE.maximum,
+    minimum: ALTITUDE_RANGE.minimum,
     step: 1,
     unit: "°",
   },

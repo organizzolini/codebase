@@ -8,6 +8,7 @@ import { useSkyfieldFraming } from "../../../../../use-skyfield-target/hooks/use
 import {
   MINIMUM_ZOOMS,
   SKYFIELD_ALTITUDES,
+  SKYFIELD_PROJECTION_FAMILIES,
 } from "../../../../../use-skyfield/projection-tables.constants";
 import {
   DEFAULT_OPTIONS,
@@ -166,7 +167,7 @@ function applyFramedPose(
   }
 
   const goal = {
-    ...framed,
+    ...keepPoleSide(motion.camera, framed, projection),
     active: true,
     zoom:
       motion.focusZoom ??
@@ -362,6 +363,25 @@ function holdCamera(
       MAXIMUM_ZOOM,
     ),
   };
+}
+
+/** A framed pose from the side of the pole a polar view has gone over to, sparing it the turn back. */
+function keepPoleSide(
+  camera: Readonly<SkyfieldCameraState>,
+  framed: SkyfieldCameraPose,
+  projection: SkyfieldProjectionName,
+): SkyfieldCameraPose {
+  const { altitudeDegrees, longitudeDegrees } = framed;
+
+  return camera.altitudeDegrees > 90 &&
+    SKYFIELD_PROJECTION_FAMILIES[projection] === "polar"
+    ? {
+        ...framed,
+        altitudeDegrees: 180 - altitudeDegrees,
+        longitudeDegrees:
+          longitudeDegrees + (longitudeDegrees > 0 ? -180 : 180),
+      }
+    : framed;
 }
 
 /** The plotted bodies where they now stand. */
