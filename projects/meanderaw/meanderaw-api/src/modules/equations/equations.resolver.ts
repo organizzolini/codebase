@@ -1,5 +1,5 @@
 import { Inject } from "@nestjs/common";
-import { Args, Query, Resolver } from "@nestjs/graphql";
+import { Args as Arguments, Query, Resolver } from "@nestjs/graphql";
 
 import { EQUATION_QUERY_DESCRIPTION } from "./equations.constants";
 import { EquationsService } from "./equations.service";
@@ -26,13 +26,13 @@ export class EquationsResolver {
     nullable: true,
   })
   async equation(
-    @Args("attribute", {
+    @Arguments("attribute", {
       description: "The attribute's slug.",
       type: () => String,
     })
     attribute: string,
   ): Promise<GraphQLData<EquationConditionEntity>[] | null> {
-    return this.equationsService.find(attribute);
+    return this.equationsService.findBySlug(attribute);
   }
 
   // 🖋️ Mutations

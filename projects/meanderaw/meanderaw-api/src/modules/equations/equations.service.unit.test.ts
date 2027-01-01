@@ -50,8 +50,8 @@ describe(EquationsService, () => {
       new Map([["snake", equation]]),
     );
 
-    await expect(instance.find("snake")).resolves.toBe(equation);
-    await expect(instance.find("dot-count")).resolves.toBeNull();
+    await expect(instance.findBySlug("snake")).resolves.toBe(equation);
+    await expect(instance.findBySlug("dot-count")).resolves.toBeNull();
     expect(mock(EquationTextService).write).toHaveBeenCalledWith(rows);
     expect(query).toHaveBeenCalledTimes(1);
   });

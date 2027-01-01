@@ -64,7 +64,7 @@ export class EquationsService {
   // 🌎 Public Methods
 
   /** What defines an attribute, or null for one that is measured or unknown. */
-  public async find(
+  public async findBySlug(
     slug: string,
   ): Promise<GraphQLData<EquationConditionEntity>[] | null> {
     const equations = await this.findAll();

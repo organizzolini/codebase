@@ -23,9 +23,9 @@ describe(EquationsResolver, () => {
       mocks: [EquationsService],
     });
     const equation = [{ parts: [{ attribute: "rows", text: "Rows" }] }];
-    mock(EquationsService).find.mockResolvedValue(equation);
+    mock(EquationsService).findBySlug.mockResolvedValue(equation);
 
     await expect(instance.equation("snake")).resolves.toBe(equation);
-    expect(mock(EquationsService).find).toHaveBeenCalledWith("snake");
+    expect(mock(EquationsService).findBySlug).toHaveBeenCalledWith("snake");
   });
 });

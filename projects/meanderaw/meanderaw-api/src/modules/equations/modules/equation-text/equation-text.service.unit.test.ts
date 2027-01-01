@@ -7,7 +7,7 @@ import { EquationTextService } from "./equation-text.service";
 import type { EquationRow } from "./equation-text.types";
 
 /** An operator and operands, a `?flag`, a number or a name. */
-type Tree = number | string | readonly [string, ...Tree[]];
+type Tree = number | readonly [string, ...Tree[]] | string;
 
 /** A tree's rows, as the copies hold them. */
 const toRows = (
