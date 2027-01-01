@@ -7,8 +7,8 @@ description: |
 inputs:
   kubeconfig:
     description: |
-      The `cluster-reader` kubeconfig, or empty where the secret is not given,
-      as on a fork or for Dependabot
+      The `cluster-reader` kubeconfig as one base64 line, or empty where the
+      secret is not given, as on a fork or for Dependabot
     default: ""
 
 outputs:
@@ -27,9 +27,11 @@ runs:
       with:
         method: kubeconfig
         kubeconfig: ${{ inputs.kubeconfig }}
+        kubeconfig-encoding: base64
 
     # The log is public, and a failing kubectl names the server, by address when
-    # it cannot connect. Without a server to hide, the context is not ready.
+    # it cannot connect. GitHub hides the secret only as it is stored, in base64,
+    # so the token is hidden too. Without a server to hide, nothing is ready.
     - name: 🙈 Mask Cluster Server
       id: mask-server
       env:
@@ -46,6 +48,11 @@ runs:
           host="${BASH_REMATCH[1]}"
           echo "::add-mask::${server}"
           echo "::add-mask::${host}"
+          token="$(kubectl config view --minify --raw \
+            --output 'jsonpath={.users[0].user.token}' 2> /dev/null || true)"
+          if [ -n "$token" ]; then
+            echo "::add-mask::${token}"
+          fi
           { getent ahosts "$host" || true; } | awk '{ print "::add-mask::" $1 }' | sort -u
           echo "ready=true" >> "$GITHUB_OUTPUT"
         else
