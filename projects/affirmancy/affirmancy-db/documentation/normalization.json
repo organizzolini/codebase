@@ -55,8 +55,8 @@
       ],
       "findings": [],
       "name": "affirmancy.angelic_choir_spheres",
-      "normalForm": "4NF",
-      "redundantCells": 0
+      "redundantCells": 0,
+      "unjudged": "undecided"
     },
     {
       "cells": 120,
@@ -110,8 +110,8 @@
       ],
       "findings": [],
       "name": "affirmancy.aspect_classes",
-      "normalForm": "4NF",
-      "redundantCells": 0
+      "redundantCells": 0,
+      "unjudged": "undecided"
     },
     {
       "cells": 270,
@@ -154,8 +154,8 @@
       ],
       "findings": [],
       "name": "affirmancy.astrology_asteroids",
-      "normalForm": "4NF",
-      "redundantCells": 0
+      "redundantCells": 0,
+      "unjudged": "undecided"
     },
     {
       "cells": 33,
@@ -174,8 +174,8 @@
       ],
       "findings": [],
       "name": "affirmancy.astrology_decans",
-      "normalForm": "4NF",
-      "redundantCells": 0
+      "redundantCells": 0,
+      "unjudged": "undecided"
     },
     {
       "cells": 130,
@@ -194,8 +194,8 @@
       ],
       "findings": [],
       "name": "affirmancy.astrology_houses",
-      "normalForm": "4NF",
-      "redundantCells": 0
+      "redundantCells": 0,
+      "unjudged": "undecided"
     },
     {
       "cells": 22,
@@ -214,8 +214,8 @@
       ],
       "findings": [],
       "name": "affirmancy.astrology_nodes",
-      "normalForm": "4NF",
-      "redundantCells": 0
+      "redundantCells": 0,
+      "unjudged": "undecided"
     },
     {
       "cells": 120,
@@ -252,8 +252,8 @@
         }
       ],
       "name": "affirmancy.astrology_planets",
-      "normalForm": "4NF",
-      "redundantCells": 7
+      "redundantCells": 7,
+      "unjudged": "undecided"
     },
     {
       "cells": 500,
@@ -314,18 +314,7 @@
         "updated_at",
         "updated_by"
       ],
-      "findings": [
-        {
-          "candidate": {
-            "breaks": "3NF/BCNF",
-            "dependents": ["polarity_id"],
-            "determinant": ["element_id"],
-            "kind": "dependency",
-            "table": "affirmancy.astrology_signs"
-          },
-          "grade": "suspected"
-        }
-      ],
+      "findings": [],
       "name": "affirmancy.astrology_signs",
       "normalForm": "4NF",
       "redundantCells": 0
@@ -348,8 +337,8 @@
       ],
       "findings": [],
       "name": "affirmancy.body_regions",
-      "normalForm": "4NF",
-      "redundantCells": 0
+      "redundantCells": 0,
+      "unjudged": "undecided"
     },
     {
       "cells": 22,
@@ -368,8 +357,8 @@
       ],
       "findings": [],
       "name": "affirmancy.card_decks",
-      "normalForm": "4NF",
-      "redundantCells": 0
+      "redundantCells": 0,
+      "unjudged": "undecided"
     },
     {
       "cells": 200,
@@ -425,8 +414,8 @@
       ],
       "findings": [],
       "name": "affirmancy.card_suits",
-      "normalForm": "4NF",
-      "redundantCells": 0
+      "redundantCells": 0,
+      "unjudged": "undecided"
     },
     {
       "cells": 110,
@@ -477,8 +466,8 @@
         }
       ],
       "name": "affirmancy.chakras",
-      "normalForm": "4NF",
-      "redundantCells": 0
+      "redundantCells": 0,
+      "unjudged": "undecided"
     },
     {
       "cells": 150,
@@ -497,8 +486,8 @@
       ],
       "findings": [],
       "name": "affirmancy.colors",
-      "normalForm": "4NF",
-      "redundantCells": 0
+      "redundantCells": 0,
+      "unjudged": "undecided"
     },
     {
       "cells": 40,
@@ -516,8 +505,8 @@
       ],
       "findings": [],
       "name": "affirmancy.directions",
-      "normalForm": "4NF",
-      "redundantCells": 0
+      "redundantCells": 0,
+      "unjudged": "undecided"
     },
     {
       "cells": 140,
@@ -579,8 +568,8 @@
       ],
       "findings": [],
       "name": "affirmancy.element_operators",
-      "normalForm": "4NF",
-      "redundantCells": 0
+      "redundantCells": 0,
+      "unjudged": "undecided"
     },
     {
       "cells": 320,
@@ -604,8 +593,8 @@
       ],
       "findings": [],
       "name": "affirmancy.elements",
-      "normalForm": "4NF",
-      "redundantCells": 0
+      "redundantCells": 0,
+      "unjudged": "undecided"
     },
     {
       "cells": 160,
@@ -683,16 +672,6 @@
         "voice_id"
       ],
       "findings": [
-        {
-          "candidate": {
-            "breaks": "3NF/BCNF",
-            "dependents": ["person_id"],
-            "determinant": ["mood_id", "number_id"],
-            "kind": "dependency",
-            "table": "affirmancy.grammars"
-          },
-          "grade": "suspected"
-        },
         {
           "candidate": {
             "column": "note",
@@ -1102,8 +1081,8 @@
       ],
       "findings": [],
       "name": "affirmancy.hand_fingers",
-      "normalForm": "4NF",
-      "redundantCells": 0
+      "redundantCells": 0,
+      "unjudged": "undecided"
     },
     {
       "cells": 230,
@@ -1206,8 +1185,8 @@
         }
       ],
       "name": "affirmancy.hand_regions",
-      "normalForm": "4NF",
-      "redundantCells": 6
+      "redundantCells": 6,
+      "unjudged": "undecided"
     },
     {
       "cells": 33,
@@ -1226,8 +1205,8 @@
       ],
       "findings": [],
       "name": "affirmancy.hebrew_letter_classes",
-      "normalForm": "4NF",
-      "redundantCells": 0
+      "redundantCells": 0,
+      "unjudged": "undecided"
     },
     {
       "cells": 420,
@@ -1429,8 +1408,8 @@
       ],
       "findings": [],
       "name": "affirmancy.hexachords",
-      "normalForm": "4NF",
-      "redundantCells": 0
+      "redundantCells": 0,
+      "unjudged": "undecided"
     },
     {
       "cells": 44,
@@ -1449,8 +1428,8 @@
       ],
       "findings": [],
       "name": "affirmancy.kabbalah_worlds",
-      "normalForm": "4NF",
-      "redundantCells": 0
+      "redundantCells": 0,
+      "unjudged": "undecided"
     },
     {
       "cells": 870,
@@ -1662,8 +1641,8 @@
       ],
       "findings": [],
       "name": "affirmancy.metals",
-      "normalForm": "4NF",
-      "redundantCells": 0
+      "redundantCells": 0,
+      "unjudged": "undecided"
     },
     {
       "cells": 36,
@@ -1683,8 +1662,8 @@
       ],
       "findings": [],
       "name": "affirmancy.modalities",
-      "normalForm": "4NF",
-      "redundantCells": 0
+      "redundantCells": 0,
+      "unjudged": "undecided"
     },
     {
       "cells": 350,
@@ -1703,8 +1682,8 @@
       ],
       "findings": [],
       "name": "affirmancy.numbers",
-      "normalForm": "4NF",
-      "redundantCells": 0
+      "redundantCells": 0,
+      "unjudged": "undecided"
     },
     {
       "cells": 190,
@@ -1841,8 +1820,8 @@
         }
       ],
       "name": "affirmancy.playing_card_suits",
-      "normalForm": "4NF",
-      "redundantCells": 0
+      "redundantCells": 0,
+      "unjudged": "undecided"
     },
     {
       "cells": 22,
@@ -1861,8 +1840,8 @@
       ],
       "findings": [],
       "name": "affirmancy.polarities",
-      "normalForm": "4NF",
-      "redundantCells": 0
+      "redundantCells": 0,
+      "unjudged": "undecided"
     },
     {
       "cells": 30,
@@ -1880,8 +1859,8 @@
       ],
       "findings": [],
       "name": "affirmancy.rune_aetts",
-      "normalForm": "4NF",
-      "redundantCells": 0
+      "redundantCells": 0,
+      "unjudged": "undecided"
     },
     {
       "cells": 310,
@@ -1921,8 +1900,8 @@
       ],
       "findings": [],
       "name": "affirmancy.seasons",
-      "normalForm": "4NF",
-      "redundantCells": 0
+      "redundantCells": 0,
+      "unjudged": "undecided"
     },
     {
       "cells": 160,
@@ -2022,8 +2001,8 @@
         }
       ],
       "name": "affirmancy.sins",
-      "normalForm": "4NF",
-      "redundantCells": 0
+      "redundantCells": 0,
+      "unjudged": "undecided"
     },
     {
       "cells": 130,
@@ -2342,26 +2321,6 @@
           "redundantCells": 20,
           "rows": 20,
           "score": 1
-        },
-        {
-          "candidate": {
-            "breaks": "3NF/BCNF",
-            "dependents": ["hebrew_letter_id"],
-            "determinant": ["latin_name"],
-            "kind": "dependency",
-            "table": "affirmancy.tarot_cards"
-          },
-          "grade": "suspected"
-        },
-        {
-          "candidate": {
-            "breaks": "3NF/BCNF",
-            "dependents": ["symbol"],
-            "determinant": ["latin_name"],
-            "kind": "dependency",
-            "table": "affirmancy.tarot_cards"
-          },
-          "grade": "suspected"
         },
         {
           "candidate": {
@@ -2775,8 +2734,8 @@
       ],
       "findings": [],
       "name": "affirmancy.time_of_days",
-      "normalForm": "4NF",
-      "redundantCells": 0
+      "redundantCells": 0,
+      "unjudged": "undecided"
     },
     {
       "cells": 84,
@@ -2796,8 +2755,8 @@
       ],
       "findings": [],
       "name": "affirmancy.virtues",
-      "normalForm": "4NF",
-      "redundantCells": 0
+      "redundantCells": 0,
+      "unjudged": "undecided"
     },
     {
       "cells": 84,
@@ -2834,8 +2793,8 @@
         }
       ],
       "name": "affirmancy.weekdays",
-      "normalForm": "4NF",
-      "redundantCells": 7
+      "redundantCells": 7,
+      "unjudged": "undecided"
     }
   ]
 }

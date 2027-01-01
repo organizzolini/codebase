@@ -6,78 +6,78 @@ It lists where tables repeat facts. A normal form is a ceiling, not a certificat
 
 ## Summary
 
-| Table                                          | Normal form                  | Repeated cells | Findings                   |
-| ---------------------------------------------- | ---------------------------- | -------------- | -------------------------- |
-| `affirmancy.affirmations`                      | not judged, it holds no rows | not tested     | none                       |
-| `affirmancy.angelic_choir_spheres`             | no violation found up to 4NF | none           | none                       |
-| `affirmancy.angelic_choirs`                    | no violation found up to 4NF | none           | 1 suspected                |
-| `affirmancy.aspect_classes`                    | no violation found up to 4NF | none           | none                       |
-| `affirmancy.astrology_aspects`                 | no violation found up to 4NF | none           | none                       |
-| `affirmancy.astrology_asteroids`               | no violation found up to 4NF | none           | none                       |
-| `affirmancy.astrology_decans`                  | no violation found up to 4NF | none           | none                       |
-| `affirmancy.astrology_houses`                  | no violation found up to 4NF | none           | none                       |
-| `affirmancy.astrology_nodes`                   | no violation found up to 4NF | none           | none                       |
-| `affirmancy.astrology_planets`                 | no violation found up to 4NF | 7 (6%)         | 1 confirmed                |
-| `affirmancy.astrology_sign_decans`             | no violation found up to 4NF | none           | 1 suspected                |
-| `affirmancy.astrology_signs`                   | no violation found up to 4NF | none           | 1 suspected                |
-| `affirmancy.body_regions`                      | no violation found up to 4NF | none           | none                       |
-| `affirmancy.card_decks`                        | no violation found up to 4NF | none           | none                       |
-| `affirmancy.card_ranks`                        | no violation found up to 4NF | none           | 1 suspected                |
-| `affirmancy.card_suits`                        | no violation found up to 4NF | none           | none                       |
-| `affirmancy.chakras`                           | no violation found up to 4NF | none           | 2 suspected                |
-| `affirmancy.colors`                            | no violation found up to 4NF | none           | none                       |
-| `affirmancy.directions`                        | no violation found up to 4NF | none           | none                       |
-| `affirmancy.element_compositions`              | no violation found up to 4NF | none           | 1 suspected                |
-| `affirmancy.element_operators`                 | no violation found up to 4NF | none           | none                       |
-| `affirmancy.elements`                          | no violation found up to 4NF | none           | none                       |
-| `affirmancy.gemstones`                         | no violation found up to 4NF | none           | 1 suspected                |
-| `affirmancy.grammar_examples`                  | no violation found up to 4NF | none           | none                       |
-| `affirmancy.grammars`                          | no violation found up to 4NF | none           | 2 suspected                |
-| `affirmancy.grammatical_aspect_examples`       | no violation found up to 4NF | none           | none                       |
-| `affirmancy.grammatical_aspects`               | no violation found up to 4NF | none           | none                       |
-| `affirmancy.grammatical_deixis`                | no violation found up to 4NF | none           | none                       |
-| `affirmancy.grammatical_deixis_examples`       | no violation found up to 4NF | none           | none                       |
-| `affirmancy.grammatical_form_examples`         | no violation found up to 4NF | none           | none                       |
-| `affirmancy.grammatical_forms`                 | no violation found up to 4NF | none           | none                       |
-| `affirmancy.grammatical_mood_examples`         | no violation found up to 4NF | none           | none                       |
-| `affirmancy.grammatical_moods`                 | no violation found up to 4NF | none           | none                       |
-| `affirmancy.grammatical_number_examples`       | no violation found up to 4NF | none           | none                       |
-| `affirmancy.grammatical_numbers`               | no violation found up to 4NF | none           | none                       |
-| `affirmancy.grammatical_person_examples`       | no violation found up to 4NF | none           | none                       |
-| `affirmancy.grammatical_persons`               | no violation found up to 4NF | none           | none                       |
-| `affirmancy.grammatical_polarities`            | no violation found up to 4NF | none           | none                       |
-| `affirmancy.grammatical_polarity_examples`     | no violation found up to 4NF | none           | none                       |
-| `affirmancy.grammatical_tense_examples`        | no violation found up to 4NF | none           | none                       |
-| `affirmancy.grammatical_tenses`                | no violation found up to 4NF | none           | none                       |
-| `affirmancy.grammatical_voice_examples`        | no violation found up to 4NF | none           | none                       |
-| `affirmancy.grammatical_voices`                | no violation found up to 4NF | none           | none                       |
-| `affirmancy.guidonian_hand_position_syllables` | no violation found up to 4NF | none           | none                       |
-| `affirmancy.guidonian_hand_positions`          | no violation found up to 4NF | none           | 2 suspected                |
-| `affirmancy.hand_fingers`                      | no violation found up to 4NF | none           | none                       |
-| `affirmancy.hand_phalanxes`                    | no violation found up to 1NF | 10 (4%)        | 2 confirmed, 1 suspected   |
-| `affirmancy.hand_regions`                      | no violation found up to 4NF | 6 (6%)         | 1 confirmed                |
-| `affirmancy.hebrew_letter_classes`             | no violation found up to 4NF | none           | none                       |
-| `affirmancy.hebrew_letters`                    | no violation found up to 2NF | 19 (5%)        | 2 confirmed, 5 suspected   |
-| `affirmancy.hexachords`                        | no violation found up to 4NF | none           | none                       |
-| `affirmancy.kabbalah_worlds`                   | no violation found up to 4NF | none           | none                       |
-| `affirmancy.lenormand_cards`                   | no violation found up to 2NF | 170 (20%)      | 8 confirmed                |
-| `affirmancy.metals`                            | no violation found up to 4NF | none           | none                       |
-| `affirmancy.modalities`                        | no violation found up to 4NF | none           | none                       |
-| `affirmancy.numbers`                           | no violation found up to 4NF | none           | none                       |
-| `affirmancy.palm_lines`                        | no violation found up to 4NF | none           | none                       |
-| `affirmancy.pitches`                           | no violation found up to 2NF | 210 (9%)       | 3 confirmed                |
-| `affirmancy.playing_card_suits`                | no violation found up to 4NF | none           | 2 suspected                |
-| `affirmancy.polarities`                        | no violation found up to 4NF | none           | none                       |
-| `affirmancy.rune_aetts`                        | no violation found up to 4NF | none           | none                       |
-| `affirmancy.runes`                             | no violation found up to 4NF | none           | none                       |
-| `affirmancy.seasons`                           | no violation found up to 4NF | none           | none                       |
-| `affirmancy.sefirahs`                          | no violation found up to 4NF | none           | 3 suspected                |
-| `affirmancy.sins`                              | no violation found up to 4NF | none           | 1 suspected                |
-| `affirmancy.solfeggios`                        | no violation found up to 4NF | none           | none                       |
-| `affirmancy.tarot_cards`                       | no violation found up to 2NF | 150 (8%)       | 11 confirmed, 17 suspected |
-| `affirmancy.time_of_days`                      | no violation found up to 4NF | none           | none                       |
-| `affirmancy.virtues`                           | no violation found up to 4NF | none           | none                       |
-| `affirmancy.weekdays`                          | no violation found up to 4NF | 7 (8%)         | 1 confirmed                |
+| Table                                          | Normal form                          | Repeated cells | Findings                   |
+| ---------------------------------------------- | ------------------------------------ | -------------- | -------------------------- |
+| `affirmancy.affirmations`                      | not judged, it holds no rows         | not tested     | none                       |
+| `affirmancy.angelic_choir_spheres`             | not judged, its rows show too little | none confirmed | none                       |
+| `affirmancy.angelic_choirs`                    | no violation found up to 4NF         | none           | 1 suspected                |
+| `affirmancy.aspect_classes`                    | not judged, its rows show too little | none confirmed | none                       |
+| `affirmancy.astrology_aspects`                 | no violation found up to 4NF         | none           | none                       |
+| `affirmancy.astrology_asteroids`               | not judged, its rows show too little | none confirmed | none                       |
+| `affirmancy.astrology_decans`                  | not judged, its rows show too little | none confirmed | none                       |
+| `affirmancy.astrology_houses`                  | not judged, its rows show too little | none confirmed | none                       |
+| `affirmancy.astrology_nodes`                   | not judged, its rows show too little | none confirmed | none                       |
+| `affirmancy.astrology_planets`                 | not judged, its rows show too little | 7 (6%)         | 1 confirmed                |
+| `affirmancy.astrology_sign_decans`             | no violation found up to 4NF         | none           | 1 suspected                |
+| `affirmancy.astrology_signs`                   | no violation found up to 4NF         | none           | none                       |
+| `affirmancy.body_regions`                      | not judged, its rows show too little | none confirmed | none                       |
+| `affirmancy.card_decks`                        | not judged, its rows show too little | none confirmed | none                       |
+| `affirmancy.card_ranks`                        | no violation found up to 4NF         | none           | 1 suspected                |
+| `affirmancy.card_suits`                        | not judged, its rows show too little | none confirmed | none                       |
+| `affirmancy.chakras`                           | not judged, its rows show too little | none confirmed | 2 suspected                |
+| `affirmancy.colors`                            | not judged, its rows show too little | none confirmed | none                       |
+| `affirmancy.directions`                        | not judged, its rows show too little | none confirmed | none                       |
+| `affirmancy.element_compositions`              | no violation found up to 4NF         | none           | 1 suspected                |
+| `affirmancy.element_operators`                 | not judged, its rows show too little | none confirmed | none                       |
+| `affirmancy.elements`                          | not judged, its rows show too little | none confirmed | none                       |
+| `affirmancy.gemstones`                         | no violation found up to 4NF         | none           | 1 suspected                |
+| `affirmancy.grammar_examples`                  | no violation found up to 4NF         | none           | none                       |
+| `affirmancy.grammars`                          | no violation found up to 4NF         | none           | 1 suspected                |
+| `affirmancy.grammatical_aspect_examples`       | no violation found up to 4NF         | none           | none                       |
+| `affirmancy.grammatical_aspects`               | no violation found up to 4NF         | none           | none                       |
+| `affirmancy.grammatical_deixis`                | no violation found up to 4NF         | none           | none                       |
+| `affirmancy.grammatical_deixis_examples`       | no violation found up to 4NF         | none           | none                       |
+| `affirmancy.grammatical_form_examples`         | no violation found up to 4NF         | none           | none                       |
+| `affirmancy.grammatical_forms`                 | no violation found up to 4NF         | none           | none                       |
+| `affirmancy.grammatical_mood_examples`         | no violation found up to 4NF         | none           | none                       |
+| `affirmancy.grammatical_moods`                 | no violation found up to 4NF         | none           | none                       |
+| `affirmancy.grammatical_number_examples`       | no violation found up to 4NF         | none           | none                       |
+| `affirmancy.grammatical_numbers`               | no violation found up to 4NF         | none           | none                       |
+| `affirmancy.grammatical_person_examples`       | no violation found up to 4NF         | none           | none                       |
+| `affirmancy.grammatical_persons`               | no violation found up to 4NF         | none           | none                       |
+| `affirmancy.grammatical_polarities`            | no violation found up to 4NF         | none           | none                       |
+| `affirmancy.grammatical_polarity_examples`     | no violation found up to 4NF         | none           | none                       |
+| `affirmancy.grammatical_tense_examples`        | no violation found up to 4NF         | none           | none                       |
+| `affirmancy.grammatical_tenses`                | no violation found up to 4NF         | none           | none                       |
+| `affirmancy.grammatical_voice_examples`        | no violation found up to 4NF         | none           | none                       |
+| `affirmancy.grammatical_voices`                | no violation found up to 4NF         | none           | none                       |
+| `affirmancy.guidonian_hand_position_syllables` | no violation found up to 4NF         | none           | none                       |
+| `affirmancy.guidonian_hand_positions`          | no violation found up to 4NF         | none           | 2 suspected                |
+| `affirmancy.hand_fingers`                      | not judged, its rows show too little | none confirmed | none                       |
+| `affirmancy.hand_phalanxes`                    | no violation found up to 1NF         | 10 (4%)        | 2 confirmed, 1 suspected   |
+| `affirmancy.hand_regions`                      | not judged, its rows show too little | 6 (6%)         | 1 confirmed                |
+| `affirmancy.hebrew_letter_classes`             | not judged, its rows show too little | none confirmed | none                       |
+| `affirmancy.hebrew_letters`                    | no violation found up to 2NF         | 19 (5%)        | 2 confirmed, 5 suspected   |
+| `affirmancy.hexachords`                        | not judged, its rows show too little | none confirmed | none                       |
+| `affirmancy.kabbalah_worlds`                   | not judged, its rows show too little | none confirmed | none                       |
+| `affirmancy.lenormand_cards`                   | no violation found up to 2NF         | 170 (20%)      | 8 confirmed                |
+| `affirmancy.metals`                            | not judged, its rows show too little | none confirmed | none                       |
+| `affirmancy.modalities`                        | not judged, its rows show too little | none confirmed | none                       |
+| `affirmancy.numbers`                           | not judged, its rows show too little | none confirmed | none                       |
+| `affirmancy.palm_lines`                        | no violation found up to 4NF         | none           | none                       |
+| `affirmancy.pitches`                           | no violation found up to 2NF         | 210 (9%)       | 3 confirmed                |
+| `affirmancy.playing_card_suits`                | not judged, its rows show too little | none confirmed | 2 suspected                |
+| `affirmancy.polarities`                        | not judged, its rows show too little | none confirmed | none                       |
+| `affirmancy.rune_aetts`                        | not judged, its rows show too little | none confirmed | none                       |
+| `affirmancy.runes`                             | no violation found up to 4NF         | none           | none                       |
+| `affirmancy.seasons`                           | not judged, its rows show too little | none confirmed | none                       |
+| `affirmancy.sefirahs`                          | no violation found up to 4NF         | none           | 3 suspected                |
+| `affirmancy.sins`                              | not judged, its rows show too little | none confirmed | 1 suspected                |
+| `affirmancy.solfeggios`                        | no violation found up to 4NF         | none           | none                       |
+| `affirmancy.tarot_cards`                       | no violation found up to 2NF         | 150 (8%)       | 11 confirmed, 15 suspected |
+| `affirmancy.time_of_days`                      | not judged, its rows show too little | none confirmed | none                       |
+| `affirmancy.virtues`                           | not judged, its rows show too little | none confirmed | none                       |
+| `affirmancy.weekdays`                          | not judged, its rows show too little | 7 (8%)         | 1 confirmed                |
 
 ## `affirmancy.angelic_choirs`
 
@@ -96,12 +96,6 @@ Confirmed:
 Suspected:
 
 - `symbol` may match `symbol` of the row of `affirmancy.astrology_decans` that `astrology_decan_id` leads to.
-
-## `affirmancy.astrology_signs`
-
-Suspected:
-
-- `element_id → polarity_id`: `polarity_id` may follow from `element_id`.
 
 ## `affirmancy.card_ranks`
 
@@ -132,7 +126,6 @@ Suspected:
 
 Suspected:
 
-- `mood_id, number_id → person_id`: `person_id` may follow from `mood_id` and `number_id`.
 - `note` may match `note` of the row of `affirmancy.grammatical_deixis` that `deixis_id` leads to.
 
 ## `affirmancy.guidonian_hand_positions`
@@ -233,7 +226,6 @@ Confirmed:
 
 Suspected:
 
-- `latin_name → hebrew_letter_id, symbol`: `hebrew_letter_id` and `symbol` may follow from `latin_name`.
 - `element_id` may lead to the same row of `affirmancy.elements` as `hebrew_letter_id` through `element_id` of `affirmancy.hebrew_letters`.
 - `planet_id` may lead to the same row of `affirmancy.astrology_planets` as `astrology_sign_decan_id` through `planet_id` of `affirmancy.astrology_sign_decans`.
 - `planet_id` may lead to the same row of `affirmancy.astrology_planets` as `astrology_sign_decan_id` through `sign_id` of `affirmancy.astrology_sign_decans` and `detriment_planet_id` of `affirmancy.astrology_signs`.
