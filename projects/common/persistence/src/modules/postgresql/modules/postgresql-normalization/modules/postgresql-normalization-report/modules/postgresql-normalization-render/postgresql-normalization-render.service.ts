@@ -68,13 +68,15 @@ export class PostgresqlNormalizationRenderService {
     cells,
     findings,
     redundantCells,
+    unjudged,
   }: PostgresNormalizationReportTable): string {
     if (cells === undefined || redundantCells === undefined) {
       return "not tested";
     }
     if (redundantCells === 0) {
-      // A near finding says that it repeats, yet is no part of the sum.
-      return findings.some((finding) => finding.grade === "near")
+      // What is near or undecided may repeat, yet is no part of the sum.
+      return unjudged === "undecided" ||
+        findings.some((finding) => finding.grade === "near")
         ? "none confirmed"
         : "none";
     }

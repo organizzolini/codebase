@@ -157,10 +157,32 @@ export class PostgresqlNormalizationService {
       ],
       refuted,
       skipped: [...tested.skipped, ...untested.skipped, ...skipped],
+      undecided: this.listUndecided(tested.candidates, [
+        ...findings,
+        ...refuted,
+      ]),
     };
   }
 
-  /** What the schema alone hints at: of every candidate, or only of those that no rows can test. Only rows show a dependency or lists. */
+  /** Tables that may have dependencies or lists, none of which the rows show or contradict. */
+  private listUndecided(
+    candidates: readonly PostgresNormalizationCandidate[],
+    decided: readonly Pick<PostgresNormalizationFinding, "candidate">[],
+  ): string[] {
+    const settled = new Set(
+      decided
+        .filter(({ candidate }) => "determinant" in candidate)
+        .map(({ candidate }) => candidate.table),
+    );
+    const open = candidates.filter(
+      (candidate) =>
+        "determinant" in candidate && !settled.has(candidate.table),
+    );
+
+    return [...new Set(open.map(({ table }) => table))];
+  }
+
+  /** What the schema alone hints at: of every candidate, or only of those that no rows can test. Only rows show dependencies or lists. */
   private listUntested(
     candidates: readonly PostgresNormalizationCandidate[],
     schemaOnly: boolean,
@@ -382,6 +404,7 @@ export class PostgresqlNormalizationService {
       findings: [],
       refuted: [],
       skipped: [],
+      undecided: [],
     };
     const start = Date.now();
     const progress = { done: 0, reported: start, start, total: tables.length };
@@ -425,6 +448,7 @@ export class PostgresqlNormalizationService {
       findings: this.listUntested(scope.candidates, schemaOnly),
       refuted: [],
       skipped: scope.skipped,
+      undecided: [],
     };
     if (!schemaOnly) {
       const { end, query } = await this.begin(rows);
@@ -443,7 +467,10 @@ export class PostgresqlNormalizationService {
     }
 
     return {
-      ...this.reports.build(tested.counted, tested, { schemaOnly }),
+      ...this.reports.build(tested.counted, tested, {
+        schemaOnly,
+        undecided: tested.undecided,
+      }),
       examples,
       refuted: tested.refuted,
     };

@@ -273,6 +273,9 @@ export interface PostgresNormalizationTested {
 /** What was tested, beside the catalog with its rows counted. */
 export interface PostgresNormalizationTestedCatalog extends PostgresNormalizationTested {
   readonly counted: PostgresNormalizationCatalog;
+
+  /** Tables whose rows decide no dependency or lists. */
+  readonly undecided: string[];
 }
 
 /** Why a table has no normal form. */
@@ -280,7 +283,8 @@ export type PostgresNormalizationUnjudged =
   | "no rows"
   | "not tested"
   | "no unique key"
-  | "schema only";
+  | "schema only"
+  | "undecided";
 
 /** The options the command line hands over, before validation. */
 export type PostgresqlNormalizationCommandOptions = z.input<

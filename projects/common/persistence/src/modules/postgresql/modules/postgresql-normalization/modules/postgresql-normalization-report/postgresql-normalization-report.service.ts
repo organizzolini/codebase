@@ -21,6 +21,7 @@ import type {
   PostgresNormalizationReportTable,
   PostgresNormalizationTable,
   PostgresNormalizationTested,
+  PostgresNormalizationTestedCatalog,
 } from "../../postgresql-normalization.types";
 import type { PostgresNormalizationEvidence } from "./modules/postgresql-normalization-form/postgresql-normalization-form.types";
 
@@ -219,7 +220,11 @@ export class PostgresqlNormalizationReportService {
   build(
     catalog: PostgresNormalizationCatalog,
     tested: PostgresNormalizationTested,
-    { schemaOnly }: Pick<PostgresNormalizationOptions, "schemaOnly">,
+    {
+      schemaOnly,
+      undecided,
+    }: Pick<PostgresNormalizationOptions, "schemaOnly"> &
+      Pick<PostgresNormalizationTestedCatalog, "undecided">,
   ): PostgresNormalizationReport {
     const skipped = new Map(
       [...catalog.skipped, ...tested.skipped].map((entry) => [
@@ -240,6 +245,7 @@ export class PostgresqlNormalizationReportService {
           schemaOnly,
           skipped: tested.skipped.filter((entry) => entry.table === table.name),
           table,
+          undecided: undecided.includes(table.name),
         }),
       ),
     };

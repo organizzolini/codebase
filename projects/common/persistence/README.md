@@ -1096,8 +1096,9 @@ leave open, by luck or because too few values repeat, is undecided and not liste
 
 - **A normal form is a ceiling.** "No violation found up to 3NF" means that
   the tests found nothing below it, not that nothing is there. Near and
-  suspected findings do not lower it, nor does what the rows leave undecided. A
-  table without rows or without a unique key gets none, and neither does any table with `--schema-only`.
+  suspected findings do not lower it, nor does what the rows leave undecided. No
+  form is named for a table without rows or without a unique key, for one whose
+  rows decide no dependency and no lists, or with `--schema-only`.
 - **A confirmed finding is a fact about today's rows**, not a rule of the
   business. A copied price that keeps what a customer paid is right to differ
   later, and the report says so when some rows already do.

@@ -90,6 +90,7 @@ describe(PostgresqlNormalizationFormService, () => {
       findings: [],
       schemaOnly: false,
       skipped: [],
+      undecided: false,
       ...evidence,
     });
 
@@ -268,8 +269,20 @@ describe(PostgresqlNormalizationFormService, () => {
           table: { ...plain, estimatedRows: 0 },
         },
       ],
+      ["undecided", { table: plain, undecided: true }],
+      ["undecided", { skipped: UNTESTED, table: plain, undecided: true }],
     ] as const)("says %s", (unjudged, evidence) => {
       expect(judge(evidence)).toStrictEqual({ unjudged });
+    });
+
+    it("names the form a shortcut broke, though no dependency was decided", () => {
+      expect(
+        judge({
+          findings: [find(shortcut(["a"], ["b"]))],
+          table: plain,
+          undecided: true,
+        }),
+      ).toStrictEqual({ normalForm: "2NF" });
     });
 
     it("names the form a canceled table already broke", () => {

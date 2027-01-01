@@ -114,7 +114,7 @@ describe(PostgresqlNormalizationReportService, () => {
     service.build(
       { skipped: [], tables },
       { findings, refuted: [], skipped },
-      { schemaOnly },
+      { schemaOnly, undecided: [] },
     );
 
   /** Each table of a report, without its columns and findings. */
@@ -352,7 +352,7 @@ describe(PostgresqlNormalizationReportService, () => {
       const report = service.build(
         { skipped, tables },
         { findings: [], refuted: [], skipped },
-        { schemaOnly: false },
+        { schemaOnly: false, undecided: [] },
       );
 
       expect(report.skipped).toStrictEqual([

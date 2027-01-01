@@ -326,6 +326,29 @@ describe("postgresql-normalization", () => {
   );
 
   it(
+    "names no form of a table whose rows decide nothing",
+    async () => {
+      expect.hasAssertions();
+
+      await owner.query(
+        `CREATE TABLE shop.few (id integer PRIMARY KEY, zip integer, city integer);
+         INSERT INTO shop.few VALUES (1, 1, 1), (2, 1, 1), (3, 2, 2), (4, 2, 2);
+         GRANT SELECT ON shop.few TO fixture_reader`,
+      );
+      try {
+        const { stdout } = await runNormalization("--table", "few");
+
+        expect(stdout).toBe(
+          "`shop.few`: not judged, its rows show too little. Repeated cells: none confirmed.\n",
+        );
+      } finally {
+        await owner.query("DROP TABLE shop.few");
+      }
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
     "prints rows of near dependencies with --examples, and writes none to a file",
     async () => {
       expect.hasAssertions();

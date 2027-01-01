@@ -326,7 +326,7 @@ describe(PostgresqlNormalizationService, () => {
     expect(
       vi.mocked(module.get(PostgresqlNormalizationReportService)).build.mock
         .lastCall?.[2],
-    ).toStrictEqual({ schemaOnly: true });
+    ).toMatchObject({ schemaOnly: true, undecided: [] });
   });
 
   it.each([

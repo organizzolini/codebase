@@ -152,7 +152,7 @@ export class PostgresqlNormalizationFormService {
 
   /** The normal form of a table, or why it has none. */
   judge(evidence: PostgresNormalizationEvidence): PostgresNormalizationVerdict {
-    const { skipped, table } = evidence;
+    const { skipped, table, undecided } = evidence;
     const unjudged = this.findUnjudged(evidence);
     if (unjudged) {
       return { unjudged };
@@ -164,6 +164,9 @@ export class PostgresqlNormalizationFormService {
     }
     if (skipped.some(({ columns }) => columns === undefined)) {
       return { unjudged: "not tested" };
+    }
+    if (undecided) {
+      return { unjudged: "undecided" };
     }
 
     return {

@@ -130,7 +130,13 @@ export const POSTGRES_NORMALIZATION_REPORT_SCHEMA = z.object({
       normalForm: z.enum(["1NF", "2NF", "3NF", "4NF", "BCNF"]).exactOptional(),
       redundantCells: z.number().exactOptional(),
       unjudged: z
-        .enum(["no rows", "no unique key", "not tested", "schema only"])
+        .enum([
+          "no rows",
+          "no unique key",
+          "not tested",
+          "schema only",
+          "undecided",
+        ])
         .exactOptional(),
     }),
   ),

@@ -26,6 +26,9 @@ export interface PostgresNormalizationEvidence {
   readonly skipped: readonly PostgresNormalizationSkip[];
 
   readonly table: PostgresNormalizationTable;
+
+  /** Whether its rows decide no dependency or lists. */
+  readonly undecided: boolean;
 }
 
 /** A normal form, or why there is none. */
