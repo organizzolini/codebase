@@ -1,7 +1,9 @@
 import { useResultFormat } from "../../hooks/use-result-format/use-result-format";
 
+import { useCardWidths } from "./hooks/use-card-widths/use-card-widths";
 import { useMasonry } from "./hooks/use-masonry/use-masonry";
 
+import type { CardWidths } from "./hooks/use-card-widths/use-card-widths.types";
 import type { ResultCard, ResultCardsLayout } from "./result-cards.types";
 import type { ReactNode } from "react";
 
@@ -22,6 +24,8 @@ export interface ResultCardsProperties {
   layout: ResultCardsLayout;
   /** The narrowest a card may be, as a CSS length; 12rem unnamed. */
   minimumWidth?: string | undefined;
+  /** Where a grid keeps the widths its cards are given; none for a fixed one. */
+  widths?: CardWidths | undefined;
 }
 
 // 🧩 Component
@@ -40,13 +44,16 @@ export function ResultCards(
     isHidden,
     layout,
     minimumWidth,
+    widths,
   } = properties;
 
   // 🪝 Hooks
   const { toCardsLayout } = useResultFormat();
-  const { attach } = useMasonry(layout === "grid");
+  const { attach, pack } = useMasonry(layout === "grid");
+  const { handle } = useCardWidths({ pack, widths });
 
   // 🏗 Setup
+  const isResizable = layout === "grid" && widths !== undefined;
 
   // 💪 Handlers
 
@@ -67,7 +74,22 @@ export function ResultCards(
           {...toCardsLayout({ holds, layout, minimumWidth })}
         >
           {cards.map(({ key, node }) => (
-            <li key={key}>{node}</li>
+            <li
+              key={key}
+              className="relative"
+              data-card={key}
+              data-width={isResizable ? widths.get(key) : undefined}
+            >
+              {node}
+              {isResizable && (
+                <div
+                  {...handle}
+                  className="group/handle absolute inset-y-0 left-full flex w-2 cursor-ew-resize touch-none items-center justify-center outline-none select-none [[data-last]>&]:right-0 [[data-last]>&]:left-auto [[data-last]:not([data-width])>&]:pointer-events-none [[data-last]:not([data-width])>&]:not-focus-visible:opacity-0"
+                >
+                  <span className="h-6 w-0.5 rounded-full bg-border transition-all group-hover/handle:h-full group-hover/handle:bg-primary group-focus-visible/handle:h-full group-focus-visible/handle:bg-primary group-active/handle:h-full group-active/handle:bg-primary" />
+                </div>
+              )}
+            </li>
           ))}
         </ul>
       )}

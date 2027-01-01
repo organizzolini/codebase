@@ -4,6 +4,7 @@ import type {
   QueryNavigationOptions,
   QueryState,
 } from "../query-bar/query-bar.types";
+import type { CardWidths } from "./components/result-cards/hooks/use-card-widths/use-card-widths.types";
 import type { ResultCardsLayout } from "./components/result-cards/result-cards.types";
 import type { ReactNode } from "react";
 
@@ -69,6 +70,8 @@ export interface QueryResultsMemory {
   kept: Set<string>;
   /** The rows open into a detail, by their path and `rowKey` as a path key. */
   opened: Set<string>;
+  /** The widened cards' columns, by the path key each card has in `opened` or `drawn`. */
+  widths: CardWidths;
 }
 
 /** What every facet of the results is read and drawn with. */

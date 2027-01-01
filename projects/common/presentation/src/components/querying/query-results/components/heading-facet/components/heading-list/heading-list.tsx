@@ -63,7 +63,7 @@ export function HeadingList<TRow>(
   const read = error === undefined ? data?.headings : undefined;
   const headings = toHeadingEntries(read, { onChange, path, value }, withOpen);
   const items = headings.map((entry) => ({
-    key: entry.heading.filter,
+    key: toPathKey(entry.path),
     node: (
       <HeadingItem
         attributes={settings.attributes}
@@ -139,6 +139,7 @@ export function HeadingList<TRow>(
         holds="headings"
         layout={layout}
         minimumWidth={settings.cardMinimumWidth}
+        widths={results.widths}
       />
       {footer}
     </div>
