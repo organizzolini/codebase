@@ -4,6 +4,17 @@ import { POSTGRES_NORMALIZATION_TABLE_MILLISECONDS } from "../../postgresql-norm
 
 // 🔐 Private Constants
 
+/** Why a table that stayed locked is not tested. */
+const POSTGRES_NORMALIZATION_LOCKED_REASON = "another session kept it locked";
+
+/** Why a test that outgrew the server's disk allowance is not done. */
+const POSTGRES_NORMALIZATION_DISK_REASON =
+  "a test needs more temporary disk space than the server allows";
+
+/** Why a test whose query was stopped is not done. */
+const POSTGRES_NORMALIZATION_CANCELED_REASON =
+  "a query was canceled, for example by the statement timeout";
+
 // 🔑 Public Constants
 
 /** Why columns of types such as `json` and `point` are not tested. */
@@ -34,18 +45,29 @@ export const POSTGRES_NORMALIZATION_UNTESTED_REASONS: ReadonlyMap<
 > = new Map([
   ["42P01", POSTGRES_NORMALIZATION_CHANGED_REASON],
   ["42P22", "columns whose collations differ"],
-  ["55P03", "another session kept it locked"],
+  ["55P03", POSTGRES_NORMALIZATION_LOCKED_REASON],
   // The catalog lists readable tables alone, so one made anew lost its grants.
   ["42501", POSTGRES_NORMALIZATION_CHANGED_REASON],
   ["42703", POSTGRES_NORMALIZATION_CHANGED_REASON],
   ["42804", POSTGRES_NORMALIZATION_INCOMPARABLE_REASON],
   ["42883", POSTGRES_NORMALIZATION_INCOMPARABLE_REASON],
-  ["53400", "a test needs more temporary disk space than the server allows"],
+  ["53400", POSTGRES_NORMALIZATION_DISK_REASON],
   [
     POSTGRES_NORMALIZATION_CANCELED_CODE,
-    "a query was canceled, for example by the statement timeout",
+    POSTGRES_NORMALIZATION_CANCELED_REASON,
   ],
 ]);
+
+/** Reasons that another run may not meet, so they prove nothing. */
+export const POSTGRES_NORMALIZATION_PASSING_REASONS: ReadonlySet<string> =
+  new Set([
+    POSTGRES_NORMALIZATION_CANCELED_REASON,
+    POSTGRES_NORMALIZATION_CHANGED_REASON,
+    POSTGRES_NORMALIZATION_DISK_REASON,
+    POSTGRES_NORMALIZATION_EMPTY_SAMPLE_REASON,
+    POSTGRES_NORMALIZATION_LATE_REASON,
+    POSTGRES_NORMALIZATION_LOCKED_REASON,
+  ]);
 
 /** An error of Postgres, whatever wraps it. */
 export const POSTGRES_NORMALIZATION_ERROR_SCHEMA = z.object({

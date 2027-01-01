@@ -1038,7 +1038,9 @@ one that is up to date is not touched. Nor is either when only the columns that
 ran out of time differ, since those depend on how fast the server is.
 
 For the same reason, `--write` keeps what it could not repeat. When a table runs
-out of its 2 minutes, its recorded confirmed and almost true findings stay, with
+out of its 2 minutes, or a test fails because of a canceled query, a lock, a
+full temporary disk, an empty sample, or a change to the table during the run,
+its recorded confirmed and almost true findings stay, with
 their recorded counts, unless this run contradicts them or the schema lost their
 columns. The normal form and the repeated cells of the table are worked out with
 them. So the files can list more than the run prints.
