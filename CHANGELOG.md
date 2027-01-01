@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.37.0](https://github.com/organizzolini/codebase/compare/v8.36.1...v8.37.0) (2027-01-01)
+
+### ✨ Features
+
+* **caelundas:** ✨ animate the sky between projections ([#4535](https://github.com/organizzolini/codebase/issues/4535)) ([af9c3a6](https://github.com/organizzolini/codebase/commit/af9c3a6673ad1f3d5395802c9ed9855ffea2c7cb)), closes [#4533](https://github.com/organizzolini/codebase/issues/4533)
+
 ## [8.36.1](https://github.com/organizzolini/codebase/compare/v8.36.0...v8.36.1) (2027-01-01)
 
 ### ♻️ Code Refactoring

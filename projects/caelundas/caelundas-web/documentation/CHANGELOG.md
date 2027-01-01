@@ -1,3 +1,9 @@
+## 0.0.131 (2027-01-01)
+
+### 🚀 Features
+
+- **caelundas:** ✨ animate the sky between projections ([#4535](https://github.com/organizzolini/codebase/pull/4535), [#4533](https://github.com/organizzolini/codebase/issues/4533))
+
 ## 0.0.130 (2027-01-01)
 
 ### 💅 Refactors
