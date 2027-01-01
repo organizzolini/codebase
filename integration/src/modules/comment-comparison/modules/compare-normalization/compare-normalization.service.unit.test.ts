@@ -24,10 +24,7 @@ const NOTE =
 const SHORTENED = "\n\n_The rest is left out, because the report is too long._";
 
 describe(CompareNormalizationService, () => {
-  /**
-   * Compares over a mocked Nx that writes each project's section. Null is a
-   * failing check, undefined a missing file.
-   */
+  /** Compares over a mocked Nx. Null fails a check, undefined writes nothing. */
   const compare = async (
     sections: Readonly<Record<string, null | string | undefined>>,
     {
