@@ -47,6 +47,6 @@ export const POSTGRES_NORMALIZATION_PAIR_MAXIMUM = 20;
 /** The digits ending a column such as `phone_1`. */
 export const POSTGRES_NORMALIZATION_NUMBER_PATTERN = /\d+$/u;
 
-/** Types that never determine: timestamps, floating-point numbers and vectors of them, and JSON. */
+/** Types that never determine: timestamps, floating-point numbers, vectors, and JSON. */
 export const POSTGRES_NORMALIZATION_EXCLUDED_TYPE_PATTERN =
   /^(?:double precision|jsonb?|real|timestamp|(?:[^(]+\.)?(?:half|sparse)?vec(?:tor)?)\b/u;

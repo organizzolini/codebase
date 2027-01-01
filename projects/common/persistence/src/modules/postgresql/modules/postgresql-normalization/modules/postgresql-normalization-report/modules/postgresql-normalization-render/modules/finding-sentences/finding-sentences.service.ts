@@ -188,11 +188,13 @@ export class FindingSentencesService {
     const { path, shortcut } = candidate;
     const start = path.slice(0, 1).flatMap(({ columns }) => columns);
     // Two routes may pass the same tables, so each step needs its columns.
-    const steps = path.slice(1).map(({ columns }, index) => {
-      const from = path.slice(index, index + 1);
-
-      return `${this.join(columns)} of ${this.join(from.map(({ referencedTable }) => referencedTable))}`;
-    });
+    const steps: string[] = [];
+    for (const [index, { columns }] of path.slice(1).entries()) {
+      const from = path
+        .slice(index, index + 1)
+        .map(({ referencedTable }) => referencedTable);
+      steps.push(`${this.join(columns)} of ${this.join(from)}`);
+    }
 
     return `to the same row of ${this.quote(shortcut.referencedTable)} as ${this.join(start)} through ${this.enumerate(steps)}`;
   }
