@@ -6,9 +6,9 @@ Call stacks traced through `deployment`, deepest first. Each frame shows what it
 
 | Measure | Value |
 | --- | --- |
-| Callables | 210 |
+| Callables | 214 |
 | Files | 84 |
-| Calls traced | 309 |
+| Calls traced | 313 |
 | Call stacks | 14 |
 | Deepest stack | 6 |
 | Stacks through recursion | 1 |
@@ -30,7 +30,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 CopyDataCommand.run(_passedParameters: string[], options?: CopyDataOptions): Promise<void> [deployment/src/modules/helm-releases/modules/cluster-jobs/modules/copy-data/copy-data.command.ts:101]
    ↳ Starts the Job and prints how to follow it, or exits 1 saying why not.
-  └─> ClusterJobsService.start(job: ClusterJob, root?: string): string [deployment/src/modules/helm-releases/modules/cluster-jobs/cluster-jobs.service.ts:162]
+  └─> ClusterJobsService.start(job: ClusterJob, root?: string): string [deployment/src/modules/helm-releases/modules/cluster-jobs/cluster-jobs.service.ts:179]
      ↳ Starts the Job, without waiting.
     └─> HelmReleasesService.discover(root?: string): HelmRelease[] [deployment/src/modules/helm-releases/helm-releases.service.ts:197]
        ↳ Finds each chart's release with base values, plus `<chart>-<project>` for every project that owns a `helm-values.yaml`…
@@ -47,7 +47,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 IngestDataCommand.run(passedParameters: string[], options?: IngestDataOptions): Promise<void> [deployment/src/modules/helm-releases/modules/cluster-jobs/modules/ingest-data/ingest-data.command.ts:74]
    ↳ Starts the Job and prints how to follow it, or exits 1 saying why not.
-  └─> ClusterJobsService.start(job: ClusterJob, root?: string): string [deployment/src/modules/helm-releases/modules/cluster-jobs/cluster-jobs.service.ts:162]
+  └─> ClusterJobsService.start(job: ClusterJob, root?: string): string [deployment/src/modules/helm-releases/modules/cluster-jobs/cluster-jobs.service.ts:179]
      ↳ Starts the Job, without waiting.
     └─> HelmReleasesService.discover(root?: string): HelmRelease[] [deployment/src/modules/helm-releases/helm-releases.service.ts:197]
        ↳ Finds each chart's release with base values, plus `<chart>-<project>` for every project that owns a `helm-values.yaml`…
@@ -239,8 +239,8 @@ What this project is judged against, as declared in its own `callidescope.config
 **14. `transform(…)`** — depth 2 · orphan-root
 
 ```text
-🚀 transform(…)(…): { finished: boolean; uid: string; } [deployment/src/modules/helm-releases/modules/cluster-jobs/cluster-jobs.constants.ts:36]
-  └─> some(…)({ status: state, type }: { status: string; type: string; }): boolean [deployment/src/modules/helm-releases/modules/cluster-jobs/cluster-jobs.constants.ts:38]
+🚀 transform(…)(…): { name: string; namespace: string; uid: string; finished: boolean; } [deployment/src/modules/helm-releases/modules/cluster-jobs/cluster-jobs.constants.ts:46]
+  └─> some(…)({ status: state, type }: { status: string; type: string; }): boolean [deployment/src/modules/helm-releases/modules/cluster-jobs/cluster-jobs.constants.ts:49]
 ```
 
 </details>
@@ -254,21 +254,21 @@ What this project is judged against, as declared in its own `callidescope.config
 | `PublishPackagesService.run` | 8 | `PublishPackagesService.readInputs`, `ReleaseGroupService.readPublished`, `PublishPackagesService.refuseUnsealedRehearsal`, `PublishPackagesService.prepareMirrors`, `PublishPackagesService.readRemaining`, `PublishPackagesService.publishToNpm`, `PublishPackagesService.runInParallel(…)`, `ReleaseGroupService.runInParallel` | `deployment/src/modules/release-group/modules/publish-packages/publish-packages.service.ts:304` |
 
 <details>
-<summary>99 more callables</summary>
+<summary>100 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
+| `ClusterJobsService.create` | 7 | `ExecutionService.execute`, `ExecutionService.requireSuccess`, `ExecutionService.commandLine`, `ClusterJobsService.find(…)`, `ClusterJobsService.requireNoneRunning`, `ClusterJobsService.clearFinished`, `ExecutionService.executeOrThrow` | `deployment/src/modules/helm-releases/modules/cluster-jobs/cluster-jobs.service.ts:75` |
+| `ClusterJobsService.start` | 7 | `ClusterJobsService.selectRelease`, `HelmReleasesService.discover`, `ClusterJobsService.render`, `HelmReleasesService.chartArguments`, `ClusterJobsService.requireNoneRunning`, `ClusterJobsService.create`, `startedJobMessage` | `deployment/src/modules/helm-releases/modules/cluster-jobs/cluster-jobs.service.ts:179` |
 | `PushImagesService.pushImage` | 7 | `PushImagesService.readVersion`, `PushImagesService.needsPush`, `pushingMessage`, `ExecutionService.executeAsync`, `pushArguments`, `ExecutionService.stderrOf`, `PushImagesService.readRegistry` | `deployment/src/modules/push-images/push-images.service.ts:136` |
 | `PushImagesService.run` | 7 | `PushImagesService.readImages`, `MainTipService.head`, `MainTipService.fetchTip`, `MainTipService.stepAsideFrom`, `PushImagesService.isCurrent`, `PushImagesService.pushImages`, `PushImagesService.writeTags` | `deployment/src/modules/push-images/push-images.service.ts:388` |
 | `TagPackagesService.run` | 7 | `TagPackagesService.commitLeftoverVersions`, `ReleaseGroupService.readGroup`, `TagPackagesService.tagBaselines`, `TagPackagesService.tagNewVersions`, `pushingMessage`, `TagPackagesService.map(…)`, `TagPackagesService.pushWithRetries` | `deployment/src/modules/tag-packages/tag-packages.service.ts:267` |
 | `VersionPackagesService.run` | 7 | `VersionPackagesService.pointRemoteAtToken`, `MainTipService.head`, `MainTipService.fetchTip`, `MainTipService.stepAsideFrom`, `TagPackagesService.run`, `VersionPackagesService.releaseWithoutConfiguration`, `ImageBuildFilesService.run` | `deployment/src/modules/version-packages/version-packages.service.ts:96` |
-| `ClusterJobsService.start` | 6 | `ClusterJobsService.selectRelease`, `HelmReleasesService.discover`, `ClusterJobsService.render`, `HelmReleasesService.chartArguments`, `ClusterJobsService.create`, `startedJobMessage` | `deployment/src/modules/helm-releases/modules/cluster-jobs/cluster-jobs.service.ts:162` |
 | `PublishPackagesService.publishToNpm` | 6 | `ReleaseGroupService.npmRegistry`, `authenticationLine`, `ExecutionService.execute`, `PublishPackagesService.flatMap(…)`, `ReleaseGroupService.isRehearsal`, `PublishPackagesService.map(…)` | `deployment/src/modules/release-group/modules/publish-packages/publish-packages.service.ts:142` |
 | `PublishPackagesService.runInParallel(…)` | 6 | `PublishPackagesService.mirrorName`, `PublishPackagesService.packRenamed`, `ExecutionService.stderrOf`, `ExecutionService.executeAsync`, `mirroringMessage`, `ReleaseGroupService.specifier` | `deployment/src/modules/release-group/modules/publish-packages/publish-packages.service.ts:320` |
 | `TagPackagesService.commitLeftoverVersions` | 6 | `TagPackagesService.mustStream`, `TagPackagesService.versionedFiles`, `ExecutionService.execute`, `MainTipService.head`, `MainTipService.fetchTip`, `MainTipService.stepAsideFrom` | `deployment/src/modules/tag-packages/tag-packages.service.ts:56` |
 | `ImageBuildFilesService.run` | 6 | `ReleaseGroupService.readGroup`, `ReleaseGroupService.readManifest`, `ImageBuildFilesService.latestTag`, `ImageBuildFilesService.buildFilesChangedSince`, `bumpedMessage`, `ImageBuildFilesService.writePatchBump` | `deployment/src/modules/version-packages/modules/image-build-files/image-build-files.service.ts:96` |
 | `HelmReleasesService.discover` | 5 | `HelmReleasesService.applicationNamespaces`, `HelmReleasesService.chartDirectories`, `HelmReleasesService.map(…)`, `HelmReleasesService.chartRelease`, `HelmReleasesService.projectRelease` | `deployment/src/modules/helm-releases/helm-releases.service.ts:197` |
-| `ClusterJobsService.create` | 5 | `ExecutionService.execute`, `ExecutionService.requireSuccess`, `ExecutionService.commandLine`, `ClusterJobsService.clearFinished`, `ExecutionService.executeOrThrow` | `deployment/src/modules/helm-releases/modules/cluster-jobs/cluster-jobs.service.ts:86` |
 | `LandCommitService.releaseOf` | 5 | `ExecutionService.requireVariable`, `ExecutionService.execute`, `deploymentRunsPath`, `ExecutionService.stderrOf`, `LandCommitService.skipsWorkflows` | `deployment/src/modules/land-commit/land-commit.service.ts:135` |
 | `ReleaseGroupService.readGroup` | 5 | `NxService.graph`, `ReleaseGroupService.membersFrom`, `NxService.showProjects`, `ReleaseGroupService.releasePatterns`, `ExecutionService.describeError` | `deployment/src/modules/release-group/release-group.service.ts:119` |
 | `TagCodebaseService.run` | 5 | `SemanticReleaseService.release`, `MainTipService.head`, `MainTipService.hasMovedAfterQueueWait`, `MainTipService.stepAsideFrom`, `MainTipService.fetchTip` | `deployment/src/modules/tag-codebase/tag-codebase.service.ts:38` |
@@ -285,7 +285,8 @@ What this project is judged against, as declared in its own `callidescope.config
 | `TagPackagesService.pushWithRetries` | 4 | `TagPackagesService.retryDelay`, `ExecutionService.execute`, `retryingMessage`, `TagPackagesService.anonymous` | `deployment/src/modules/tag-packages/tag-packages.service.ts:161` |
 | `VersionPackagesService.pointRemoteAtToken` | 4 | `ExecutionService.requireVariable`, `ExecutionService.requireSuccess`, `ExecutionService.execute`, `authenticatedRemote` | `deployment/src/modules/version-packages/version-packages.service.ts:49` |
 | `HelmReleasesService.chartDirectories` | 3 | `HelmReleasesService.map(…)`, `HelmReleasesService.map(…)`, `HelmReleasesService.toSorted(…)` | `deployment/src/modules/helm-releases/helm-releases.service.ts:71` |
-| `ClusterJobsService.selectRelease` | 3 | `ClusterJobsService.map(…)`, `ClusterJobsService.filter(…)`, `unknownProjectMessage` | `deployment/src/modules/helm-releases/modules/cluster-jobs/cluster-jobs.service.ts:132` |
+| `ClusterJobsService.requireNoneRunning` | 3 | `ExecutionService.executeOrThrow`, `ClusterJobsService.find(…)`, `runningJobMessage` | `deployment/src/modules/helm-releases/modules/cluster-jobs/cluster-jobs.service.ts:125` |
+| `ClusterJobsService.selectRelease` | 3 | `ClusterJobsService.map(…)`, `ClusterJobsService.filter(…)`, `unknownProjectMessage` | `deployment/src/modules/helm-releases/modules/cluster-jobs/cluster-jobs.service.ts:149` |
 | `CopyDataCommand.run` | 3 | `ClusterJobsService.start`, `CopyDataCommand.map(…)`, `ExecutionService.describeError` | `deployment/src/modules/helm-releases/modules/cluster-jobs/modules/copy-data/copy-data.command.ts:101` |
 | `HelmLintService.lint` | 3 | `HelmReleasesService.discover`, `HelmService.lint`, `HelmReleasesService.chartArguments` | `deployment/src/modules/helm-releases/modules/helm-lint/helm-lint.service.ts:27` |
 | `MainTipService.stepAsideFrom` | 3 | `ExecutionService.requireVariable`, `ExecutionService.execute`, `superseded` | `deployment/src/modules/main-tip/main-tip.service.ts:121` |
@@ -299,8 +300,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `HelmReleasesService.chartRelease` | 2 | `HelmReleasesService.readYaml`, `HelmReleasesService.hasEmptyImageTag` | `deployment/src/modules/helm-releases/helm-releases.service.ts:92` |
 | `HelmReleasesService.projectRelease` | 2 | `HelmReleasesService.readYaml`, `HelmReleasesService.hasEmptyImageTag` | `deployment/src/modules/helm-releases/helm-releases.service.ts:138` |
 | `HelmReleasesService.chartArguments` | 2 | `HelmReleasesService.flatMap(…)`, `HelmReleasesService.flatMap(…)` | `deployment/src/modules/helm-releases/helm-releases.service.ts:178` |
-| `ClusterJobsService.clearFinished` | 2 | `ExecutionService.executeOrThrow`, `runningJobMessage` | `deployment/src/modules/helm-releases/modules/cluster-jobs/cluster-jobs.service.ts:45` |
-| `ClusterJobsService.render` | 2 | `ClusterJobsService.map(…)`, `ExecutionService.executeOrThrow` | `deployment/src/modules/helm-releases/modules/cluster-jobs/cluster-jobs.service.ts:106` |
+| `ClusterJobsService.render` | 2 | `ClusterJobsService.map(…)`, `ExecutionService.executeOrThrow` | `deployment/src/modules/helm-releases/modules/cluster-jobs/cluster-jobs.service.ts:98` |
 | `IngestDataCommand.run` | 2 | `ClusterJobsService.start`, `ExecutionService.describeError` | `deployment/src/modules/helm-releases/modules/cluster-jobs/modules/ingest-data/ingest-data.command.ts:74` |
 | `HelmLintCommand.run` | 2 | `HelmLintService.lint`, `ExecutionService.describeError` | `deployment/src/modules/helm-releases/modules/helm-lint/helm-lint.command.ts:41` |
 | `HelmRenderCommand.run` | 2 | `HelmRenderService.render`, `ExecutionService.describeError` | `deployment/src/modules/helm-releases/modules/helm-render/helm-render.command.ts:53` |
@@ -328,7 +328,8 @@ What this project is judged against, as declared in its own `callidescope.config
 | `VersionPackagesCommand.run` | 2 | `VersionPackagesService.run`, `ExecutionService.describeError` | `deployment/src/modules/version-packages/version-packages.command.ts:45` |
 | `HelmReleasesService.applicationNamespaces` | 1 | `HelmReleasesService.readYaml` | `deployment/src/modules/helm-releases/helm-releases.service.ts:44` |
 | `HelmReleasesService.hasEmptyImageTag` | 1 | `HelmReleasesService.readYaml` | `deployment/src/modules/helm-releases/helm-releases.service.ts:123` |
-| `transform(…)` | 1 | `some(…)` | `deployment/src/modules/helm-releases/modules/cluster-jobs/cluster-jobs.constants.ts:36` |
+| `transform(…)` | 1 | `some(…)` | `deployment/src/modules/helm-releases/modules/cluster-jobs/cluster-jobs.constants.ts:46` |
+| `ClusterJobsService.clearFinished` | 1 | `ExecutionService.executeOrThrow` | `deployment/src/modules/helm-releases/modules/cluster-jobs/cluster-jobs.service.ts:46` |
 | `LandCommitService.hasConflicts` | 1 | `ExecutionService.execute` | `deployment/src/modules/land-commit/land-commit.service.ts:77` |
 | `LandCommitService.skipsWorkflows` | 1 | `ExecutionService.execute` | `deployment/src/modules/land-commit/land-commit.service.ts:164` |
 | `LandCommitService.succeeds` | 1 | `ExecutionService.execute` | `deployment/src/modules/land-commit/land-commit.service.ts:171` |
