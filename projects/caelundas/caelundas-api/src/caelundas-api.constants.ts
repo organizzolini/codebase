@@ -9,4 +9,5 @@ export const environmentSchema = z.object({
   CAELUNDAS_API_CORS_ORIGINS: corsOriginsSchema(),
   CAELUNDAS_API_LIGHTSHIP_PORT: z.coerce.number().default(9000),
   CAELUNDAS_API_PORT: z.coerce.number().default(3000),
+  CAELUNDAS_API_VAPID_PRIVATE_KEY: z.string().optional(),
 });

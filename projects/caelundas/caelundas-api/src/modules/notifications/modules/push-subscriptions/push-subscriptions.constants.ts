@@ -1,0 +1,41 @@
+import { z } from "zod";
+
+import { NotificationMoment } from "../../notifications.entities";
+
+// 🔐 Private Constants
+
+/** The hosts of the push services browsers use, so nothing else is ever sent to. */
+const PUSH_SERVICES =
+  /^https:\/\/(?:fcm\.googleapis\.com|jmt17\.google\.com|[a-z0-9.-]+\.push\.services\.mozilla\.com|[a-z0-9.-]+\.push\.apple\.com|[a-z0-9.-]+\.notify\.windows\.com)\//u;
+
+/** The longest address, key or link stored. */
+const MAXIMUM_LENGTH = 4096;
+
+// 🔑 Public Constants
+
+/** The days a subscription is kept past its last, for it to be extended. */
+export const KEPT_DAYS = 30;
+
+/** Takes each subscription once a minute, whichever replica asks first. */
+export const CLAIM_SQL = `with claimed as (update caelundas_private.push_subscriptions set checked_until = $1 where checked_until < $1 returning new.*, old.checked_until as since) select id, endpoint, public_key as "publicKey", authentication_secret as "authenticationSecret", filtering, moments, link, to_char(first_day, 'YYYY-MM-DD') as "firstDay", to_char(last_day, 'YYYY-MM-DD') as "lastDay", since from claimed order by id`;
+
+/** The moments a query is notified of, each once. */
+export const MOMENTS_SCHEMA = z
+  .array(z.enum(NotificationMoment))
+  .min(1, "Choose at least one of happens, starts and ends.")
+  .transform((moments) => [...new Set(moments)].toSorted());
+
+/** A browser's push subscription, its query's filter checked apart. */
+export const SUBSCRIPTION_SCHEMA = z.object({
+  authenticationSecret: z.base64url().max(MAXIMUM_LENGTH),
+  endpoint: z
+    .string()
+    .max(MAXIMUM_LENGTH)
+    .regex(PUSH_SERVICES, "The endpoint is not of a known push service."),
+  link: z
+    .string()
+    .max(MAXIMUM_LENGTH, "The query is too long to be notified of.")
+    .regex(/^(?:\?|$)/u, "The link is not a query string."),
+  moments: MOMENTS_SCHEMA,
+  publicKey: z.base64url().max(MAXIMUM_LENGTH),
+});

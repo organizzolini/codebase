@@ -1,0 +1,300 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { LoggerService } from "@codebase/observability";
+import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import { NotificationDeliveryService } from "../notification-delivery/notification-delivery.service";
+import { NotificationMessageService } from "../notification-message/notification-message.service";
+import { NotificationQueryService } from "../notification-query/notification-query.service";
+import { PushSubscriptionsService } from "../push-subscriptions/push-subscriptions.service";
+
+import { NotificationScheduleService } from "./notification-schedule.service";
+
+import type { EventMoment } from "../notification-query/notification-query.types";
+import type { ClaimedSubscription } from "../push-subscriptions/push-subscriptions.types";
+
+const NOW = new Date("2027-03-10T15:24:30.000Z");
+const MINUTE = new Date("2027-03-10T15:24:00.000Z");
+const SINCE = new Date("2027-03-10T15:23:00.000Z");
+
+const claimed = (
+  overrides: Partial<ClaimedSubscription> = {},
+): ClaimedSubscription => ({
+  authenticationSecret: "auth",
+  endpoint: "one",
+  filtering: { root: { and: [] } },
+  firstDay: null,
+  id: "1",
+  lastDay: null,
+  link: "?one",
+  moments: ["start"],
+  publicKey: "p256dh",
+  since: SINCE,
+  ...overrides,
+});
+
+const event: EventMoment = {
+  instant: MINUTE,
+  moment: "start",
+  name: "Mars in Virgo",
+};
+
+/** Builds the service over the subscriptions and moments due. */
+async function build({
+  hasMoments = true,
+  moments = [event],
+  publicKey = "key",
+  subscriptions = [claimed()],
+}: {
+  hasMoments?: boolean;
+  moments?: EventMoment[];
+  publicKey?: null | string;
+  subscriptions?: ClaimedSubscription[];
+} = {}): Promise<{
+  claim: ReturnType<typeof vi.fn<PushSubscriptionsService["claim"]>>;
+  error: ReturnType<typeof vi.fn<LoggerService["error"]>>;
+  findMoments: ReturnType<
+    typeof vi.fn<NotificationQueryService["findMoments"]>
+  >;
+  release: ReturnType<typeof vi.fn<PushSubscriptionsService["release"]>>;
+  remove: ReturnType<typeof vi.fn<PushSubscriptionsService["remove"]>>;
+  send: ReturnType<typeof vi.fn<NotificationDeliveryService["send"]>>;
+  service: NotificationScheduleService;
+}> {
+  const claim = vi
+    .fn<PushSubscriptionsService["claim"]>()
+    .mockResolvedValue(subscriptions);
+  const error = vi.fn<LoggerService["error"]>();
+  const findMoments = vi
+    .fn<NotificationQueryService["findMoments"]>()
+    .mockResolvedValue(moments);
+  const release = vi
+    .fn<PushSubscriptionsService["release"]>()
+    .mockResolvedValue();
+  const remove = vi
+    .fn<PushSubscriptionsService["remove"]>()
+    .mockResolvedValue(true);
+  const removeExpired = vi
+    .fn<PushSubscriptionsService["removeExpired"]>()
+    .mockResolvedValue();
+  const send = vi
+    .fn<NotificationDeliveryService["send"]>()
+    .mockResolvedValue("sent");
+  const { instance: service } = await buildTestingModule(
+    NotificationScheduleService,
+    {
+      providers: [
+        NotificationMessageService,
+        {
+          provide: LoggerService,
+          useValue: { error, setContext: vi.fn<() => void>() },
+        },
+        {
+          provide: NotificationDeliveryService,
+          useValue: { publicKey, send },
+        },
+        {
+          provide: NotificationQueryService,
+          useValue: {
+            findMoments,
+            hasMoments: vi
+              .fn<NotificationQueryService["hasMoments"]>()
+              .mockResolvedValue(hasMoments),
+          },
+        },
+        {
+          provide: PushSubscriptionsService,
+          useValue: { claim, release, remove, removeExpired },
+        },
+      ],
+    },
+  );
+
+  return { claim, error, findMoments, release, remove, send, service };
+}
+
+describe(NotificationScheduleService, () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ now: NOW });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("resolves with its dependencies", async () => {
+    const { instance } = await buildTestingModule(NotificationScheduleService, {
+      providers: [
+        { provide: NotificationDeliveryService, useValue: {} },
+        { provide: NotificationMessageService, useValue: {} },
+        { provide: NotificationQueryService, useValue: {} },
+        { provide: PushSubscriptionsService, useValue: {} },
+        LoggerService,
+      ],
+    });
+
+    expect(instance).toBeInstanceOf(NotificationScheduleService);
+  });
+
+  it("sends each subscription what its query had since the last minute", async () => {
+    expect.hasAssertions();
+
+    const other = claimed({ endpoint: "two", id: "2", link: "?two" });
+    const { claim, findMoments, send, service } = await build({
+      subscriptions: [claimed(), other],
+    });
+
+    await service.tick();
+
+    expect(claim).toHaveBeenCalledWith(MINUTE);
+    // One query, so one read.
+    expect(findMoments).toHaveBeenCalledExactlyOnceWith(claimed(), {
+      from: SINCE,
+      to: MINUTE,
+    });
+    expect(
+      send.mock.calls.map(([{ endpoint }, { title }]) => [endpoint, title]),
+    ).toStrictEqual([
+      ["one", "Mars in Virgo starts"],
+      ["two", "Mars in Virgo starts"],
+    ]);
+  });
+
+  it("reads each query, and no moment older than an hour", async () => {
+    expect.hasAssertions();
+
+    const { findMoments, service } = await build({
+      subscriptions: [
+        claimed(),
+        claimed({
+          id: "2",
+          moments: ["end"],
+          since: new Date("2027-03-01T00:00:00.000Z"),
+        }),
+      ],
+    });
+
+    await service.tick();
+
+    expect(findMoments.mock.calls.map(([, { from }]) => from)).toStrictEqual([
+      SINCE,
+      new Date("2027-03-10T14:24:00.000Z"),
+    ]);
+  });
+
+  it("asks no query when no event at all is due", async () => {
+    expect.hasAssertions();
+
+    const { findMoments, send, service } = await build({ hasMoments: false });
+
+    await service.tick();
+
+    expect(findMoments).not.toHaveBeenCalled();
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("forgets a browser that unsubscribed and returns one to try later", async () => {
+    expect.hasAssertions();
+
+    const gone = claimed();
+    const busy = claimed({ endpoint: "two", id: "2" });
+    const { release, remove, send, service } = await build({
+      subscriptions: [gone, busy],
+    });
+
+    send.mockResolvedValueOnce("gone").mockResolvedValueOnce("later");
+    await service.tick();
+
+    expect(remove).toHaveBeenCalledExactlyOnceWith("one");
+    expect(release).toHaveBeenCalledExactlyOnceWith(busy, MINUTE);
+  });
+
+  it("returns the subscriptions of a query that fails, and sends the others", async () => {
+    expect.hasAssertions();
+
+    const broken = claimed();
+    const { error, findMoments, release, send, service } = await build({
+      subscriptions: [
+        broken,
+        claimed({ endpoint: "two", id: "2", moments: ["end"] }),
+      ],
+    });
+
+    findMoments.mockRejectedValueOnce(new Error("no database"));
+    findMoments.mockRejectedValueOnce("no database");
+    await service.tick();
+
+    expect(error).toHaveBeenCalledTimes(2);
+    expect(release).toHaveBeenCalledTimes(2);
+
+    await service.tick();
+
+    expect(send).toHaveBeenCalledTimes(2);
+  });
+
+  // Noon in New York is 17:00 UTC in winter and 16:00 in summer.
+  it.each([
+    {
+      now: "2027-02-28T17:00:00.000Z",
+      title: "Your notifications start tomorrow",
+    },
+    {
+      now: "2027-03-28T16:00:00.000Z",
+      title: "Your notifications end in 3 days",
+    },
+    { now: "2027-03-31T16:00:00.000Z", title: "Your notifications end today" },
+    { now: "2027-03-31T16:01:00.000Z", title: undefined },
+  ])("warns $title at $now", async ({ now, title }) => {
+    expect.hasAssertions();
+
+    const at = new Date(now);
+    const { send, service } = await build({
+      moments: [],
+      subscriptions: [
+        claimed({
+          firstDay: "2027-03-01",
+          lastDay: "2027-03-31",
+          since: new Date(at.getTime() - 60_000),
+        }),
+      ],
+    });
+
+    vi.setSystemTime(at);
+    await service.tick();
+
+    expect(send.mock.calls.map(([, sent]) => sent.title)).toStrictEqual(
+      title === undefined ? [] : [title],
+    );
+  });
+
+  it("does not warn that a short range ends before it starts", async () => {
+    expect.hasAssertions();
+
+    const at = new Date("2027-03-28T16:00:00.000Z");
+    const { send, service } = await build({
+      moments: [],
+      subscriptions: [
+        claimed({
+          firstDay: "2027-03-30",
+          lastDay: "2027-03-31",
+          since: new Date(at.getTime() - 60_000),
+        }),
+      ],
+    });
+
+    vi.setSystemTime(at);
+    await service.tick();
+
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("sends nothing without a key", async () => {
+    expect.hasAssertions();
+
+    const { claim, service } = await build({ publicKey: null });
+
+    await service.tick();
+
+    expect(claim).not.toHaveBeenCalled();
+  });
+});

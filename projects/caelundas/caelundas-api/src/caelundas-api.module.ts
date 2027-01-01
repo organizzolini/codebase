@@ -18,6 +18,7 @@ import { GroupingModule } from "./modules/events/modules/grouping/grouping.modul
 import { FilteringModule } from "./modules/filtering/filtering.module";
 import { HealthModule } from "./modules/health/health.module";
 import { MetricsModule } from "./modules/metrics/metrics.module";
+import { NotificationsModule } from "./modules/notifications/notifications.module";
 import { SkyfieldModule } from "./modules/skyfield/skyfield.module";
 
 import type { ApolloDriverConfig } from "@nestjs/apollo";
@@ -44,6 +45,7 @@ import type { MiddlewareConsumer, NestModule } from "@nestjs/common";
     GroupingModule,
     HealthModule,
     MetricsModule,
+    NotificationsModule,
     SkyfieldModule,
     AttributesModule,
   ],

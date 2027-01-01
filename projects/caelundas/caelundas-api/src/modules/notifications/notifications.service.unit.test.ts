@@ -1,0 +1,220 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import { NotificationDeliveryService } from "./modules/notification-delivery/notification-delivery.service";
+import { NotificationMessageService } from "./modules/notification-message/notification-message.service";
+import { NotificationQueryService } from "./modules/notification-query/notification-query.service";
+import { PushSubscriptionsService } from "./modules/push-subscriptions/push-subscriptions.service";
+import { NotificationsService } from "./notifications.service";
+
+import type { NotificationRange } from "./modules/notification-query/notification-query.types";
+
+const FILTERING = { root: { and: [] } };
+const INPUT = {
+  authenticationSecret: "YXV0aA",
+  endpoint: "https://fcm.googleapis.com/fcm/send/one",
+  filtering: FILTERING,
+  link: "?filtering=one",
+  moments: ["start", "end", "start"] as ("end" | "start")[],
+  publicKey: "cDI1NmRo",
+};
+const OPEN: NotificationRange = { firstDay: null, lastDay: null };
+
+/** Builds the service over the given answers. */
+async function build({
+  delivered = "sent",
+  expected = 1,
+  publicKey = "key",
+  range = OPEN,
+}: {
+  delivered?: Awaited<ReturnType<NotificationDeliveryService["send"]>>;
+  expected?: number;
+  publicKey?: null | string;
+  range?: NotificationRange;
+} = {}): Promise<{
+  count: ReturnType<typeof vi.fn<NotificationQueryService["count"]>>;
+  find: ReturnType<typeof vi.fn<PushSubscriptionsService["find"]>>;
+  remove: ReturnType<typeof vi.fn<PushSubscriptionsService["remove"]>>;
+  save: ReturnType<typeof vi.fn<PushSubscriptionsService["save"]>>;
+  service: NotificationsService;
+}> {
+  const count = vi
+    .fn<NotificationQueryService["count"]>()
+    .mockResolvedValue(expected);
+  const find = vi
+    .fn<PushSubscriptionsService["find"]>()
+    .mockResolvedValue(null);
+  const remove = vi
+    .fn<PushSubscriptionsService["remove"]>()
+    .mockResolvedValue(true);
+  const save = vi
+    .fn<PushSubscriptionsService["save"]>()
+    .mockImplementation(async (subscription) => {
+      await Promise.resolve();
+      return subscription;
+    });
+  const { instance } = await buildTestingModule(NotificationsService, {
+    providers: [
+      NotificationMessageService,
+      {
+        provide: NotificationDeliveryService,
+        useValue: {
+          publicKey,
+          send: vi
+            .fn<NotificationDeliveryService["send"]>()
+            .mockResolvedValue(delivered),
+        },
+      },
+      {
+        provide: NotificationQueryService,
+        useValue: {
+          count,
+          readRange: vi
+            .fn<NotificationQueryService["readRange"]>()
+            .mockResolvedValue(range),
+        },
+      },
+      { provide: PushSubscriptionsService, useValue: { find, remove, save } },
+    ],
+  });
+
+  return { count, find, remove, save, service: instance };
+}
+
+describe(NotificationsService, () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ now: new Date("2027-03-31T23:00:00.000Z") });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("resolves with its dependencies", async () => {
+    const { instance } = await buildTestingModule(NotificationsService, {
+      providers: [
+        { provide: NotificationDeliveryService, useValue: {} },
+        { provide: NotificationMessageService, useValue: {} },
+        { provide: NotificationQueryService, useValue: {} },
+        { provide: PushSubscriptionsService, useValue: {} },
+      ],
+    });
+
+    expect(instance).toBeInstanceOf(NotificationsService);
+  });
+
+  it("estimates the next 30 days", async () => {
+    expect.hasAssertions();
+
+    const { count, service } = await build({ expected: 12 });
+
+    await expect(
+      service.estimate({ filtering: FILTERING, moments: ["start", "end"] }),
+    ).resolves.toBe(12);
+    expect(count).toHaveBeenCalledWith(
+      { filtering: FILTERING, moments: ["end", "start"] },
+      {
+        from: new Date("2027-03-31T23:00:00.000Z"),
+        to: new Date("2027-04-30T23:00:00.000Z"),
+      },
+    );
+  });
+
+  it("finds the key alone for a browser that gave no address", async () => {
+    expect.hasAssertions();
+
+    const { find, service } = await build();
+
+    await expect(service.read(null)).resolves.toStrictEqual({
+      publicKey: "key",
+      subscription: null,
+    });
+    expect(find).not.toHaveBeenCalled();
+
+    await service.read("endpoint");
+
+    expect(find).toHaveBeenCalledWith("endpoint");
+  });
+
+  it("finds nothing while notifications are off", async () => {
+    expect.hasAssertions();
+
+    const { find, service } = await build({ publicKey: null });
+
+    await expect(service.read("endpoint")).resolves.toStrictEqual({
+      publicKey: null,
+      subscription: null,
+    });
+    expect(find).not.toHaveBeenCalled();
+  });
+
+  it("stores a browser once it took a first notification", async () => {
+    expect.hasAssertions();
+
+    const range = { firstDay: "2027-03-01", lastDay: "2027-03-31" };
+    const { save, service } = await build({ range });
+
+    await service.subscribe(INPUT);
+
+    expect(save).toHaveBeenCalledExactlyOnceWith({
+      ...INPUT,
+      ...range,
+      moments: ["end", "start"],
+    });
+  });
+
+  it.each([
+    {
+      answers: { range: { firstDay: null, lastDay: "2027-03-30" } },
+      message: "already over",
+      title: "past dates",
+    },
+    {
+      answers: { expected: 601 },
+      message: "about 601 notifications in 30 days, over the limit of 600",
+      title: "too many events",
+    },
+    {
+      answers: { delivered: "gone" as const },
+      message: "did not take the notification",
+      title: "a browser no push reaches",
+    },
+  ])("stores nothing for $title", async ({ answers, message }) => {
+    expect.hasAssertions();
+
+    const { save, service } = await build(answers);
+
+    await expect(service.subscribe(INPUT)).rejects.toThrow(message);
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { endpoint: "https://example.com/fcm.googleapis.com/" },
+    { endpoint: "https://fcm.googleapis.com.example.com/" },
+    { endpoint: "https://user@fcm.googleapis.com@example.com/" },
+    { endpoint: "http://fcm.googleapis.com/one" },
+    { link: "https://example.com" },
+    { link: `?${"a".repeat(4096)}` },
+    { moments: [] },
+    { publicKey: "not base64!" },
+  ])("refuses %j", async (overrides) => {
+    expect.hasAssertions();
+
+    const { save, service } = await build();
+
+    await expect(service.subscribe({ ...INPUT, ...overrides })).rejects.toThrow(
+      /./u,
+    );
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  it("forgets a browser", async () => {
+    expect.hasAssertions();
+
+    const { remove, service } = await build();
+
+    await expect(service.unsubscribe("endpoint")).resolves.toBe(true);
+    expect(remove).toHaveBeenCalledWith("endpoint");
+  });
+});

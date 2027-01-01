@@ -40,3 +40,10 @@ env:
       secretKeyRef:
         name: caelundas-postgres
         key: password
+  # Without the Secret the API starts with notifications off
+  - name: CAELUNDAS_API_VAPID_PRIVATE_KEY
+    valueFrom:
+      secretKeyRef:
+        name: caelundas-push
+        key: private-key
+        optional: true

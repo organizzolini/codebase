@@ -61,22 +61,6 @@ export class EventsQueryService {
 
   // 🔏 Private Methods
 
-  /** `filtering`: the events kept under each path, each with the columns. */
-  private async compileFiltering(
-    { index, ...query }: EventsNarrowing,
-    binder: EventsBinder,
-    columns: readonly string[] = [],
-  ): Promise<string> {
-    const { condition, join, path } = await this.filteringService.compile(
-      query,
-      index,
-      binder,
-    );
-    const selected = [EVENT_COLUMNS_SQL, `${path} as path`, ...columns];
-
-    return `filtering as materialized (select ${selected.join(", ")} from events e${binder.joins("e.id")}${join} where ${condition})`;
-  }
-
   /**
    * `grouping`: the filtered events, each beside every combination of its
    * facets' keys, with what the measures read of it.
@@ -411,5 +395,21 @@ export class EventsQueryService {
       sort,
       sql: `with ${[...binder.expressions, filtering].join(", ")} ${counts} filtering e ${EVENT_LINKS_SQL} group by 1`,
     };
+  }
+
+  /** `filtering`: the events kept under each path, each with the columns. */
+  public async compileFiltering(
+    { index, ...query }: EventsNarrowing,
+    binder: EventsBinder,
+    columns: readonly string[] = [],
+  ): Promise<string> {
+    const { condition, join, path } = await this.filteringService.compile(
+      query,
+      index,
+      binder,
+    );
+    const selected = [EVENT_COLUMNS_SQL, `${path} as path`, ...columns];
+
+    return `filtering as materialized (select ${selected.join(", ")} from events e${binder.joins("e.id")}${join} where ${condition})`;
   }
 }

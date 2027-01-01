@@ -5,6 +5,7 @@
 The words this project uses, regenerated with this project's `coinagerie-measure:write` Nx target.
 
 - **admin**:
+- **algorithm**: The kind of key Terraform makes to sign push notifications, which Web Push requires to be ECDSA.
 - **alioth**: A bright star of Ursa Major, used as a fixture in the skyfield unit tests.
 - **analytical**: The DuckLake copies of the events and their attributes, in the `caelundas_analytical` schema, which every calendar read queries through `AnalyticalIngestService.query`.
 - **angle**: The rotation in degrees the night sky is drawn at, set by sidereal time and the observer's longitude.
@@ -27,23 +28,29 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **daylight**: As in daylight saving time, which makes some local days 23 or 25 hours long.
 - **db**: Part of the `@codebase/caelundas-db` package name, the entities and database module this API reads through.
 - **decade**: Ten years of events, a span the analytical reads are sized for.
+- **declarative**: A push whose JSON names its own title and page (`web_push: 8030`), which Safari shows without running the site's service worker. Sent by `NotificationDeliveryService`.
 - **declination**: A sky point's north-south coordinate in degrees.
 - **degree**: The angle unit of skyfield inputs and geometry, as in `latitudeDegrees`.
 - **designation**: A constellation's three-letter IAU abbreviation, such as `UMa`.
+- **dh**: Diffie-Hellman, as in `p256dh`, the public key a browser makes for its push subscription, which `NotificationDeliveryService` encrypts to.
 - **divide**:
 - **division**:
 - **draco**:
 - **dubhe**: A bright star of Ursa Major, used as a fixture in the skyfield unit tests.
 - **duckdb**: The query engine pg_duckdb runs inside Postgres, whose per-query memory `duckdb.max_memory` caps; calendar reads execute in it.
+- **ecdsa**: The elliptic-curve signature, on the P-256 curve, by which a push service knows a notification is from this API.
 - **ecliptic**: The Sun's yearly path across the sky, which the night sky draws as a line on request.
 - **edgeless**: A time key without its `end-` edge prefix, so a period's start and end keys order alike in `toEdgelessSql`.
 - **ephemeris**: The Swiss Ephemeris, which computes where each body is at a given time, from `.se1` data files or its built-in fallback. Set up by `initializeEphemeris` in `SkyfieldBodiesService` in `skyfield-bodies.service.ts`.
 - **epoch**: The Unix epoch, whose Julian day converts a timestamp for the sidereal-time calculation.
 - **equatorial**: Right ascension and declination coordinates returned by `EquatorFromVector` in `SkyfieldService`.
+- **estimate**: How many notifications a query would send over the next 30 days, shown before subscribing and capped by `MAXIMUM_ESTIMATE`.
+- **expire**: To pass 30 days beyond a subscription's last day, when `PushSubscriptionsService.removeExpired` forgets it.
 - **filterable**:
 - **gamma**:
 - **gap**: The angle between neighbouring points of a curve, which the `sky` data keeps to at most one degree; measured in `skyfield-sky.service.unit.test.ts`.
 - **groupable**:
+- **happen**: The notification moment of an event with no length, beside `start` and `end` for one that lasts.
 - **harmonic**: A numbered aspect family, such as Harmonic 6, whose trailing number filters can compare.
 - **hexadecan**: A sixteenth of the ecliptic, 22.5 degrees. The `hexadecans` token draws ticks halfway between the eight Wheel of the Year divisions, in `SkyfieldWheelService`.
 - **hipparco**: Hipparcos, the star catalog whose number identifies each drawn star, as `hipparcosNumber` in `skyfield.entities.ts`.
@@ -74,6 +81,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **obliquity**: The tilt of Earth's axis, about 23.4 degrees, used to convert ecliptic longitude into right ascension and declination.
 - **pallas**: An asteroid, plotted as one of the celestial bodies in `SKYFIELD_BODIES` in `skyfield-bodies.constants.ts`.
 - **pause**: Deactivating the analytical ingest's pg_cron job before the tests run that ingest themselves.
+- **pem**: The text format of the private key in `CAELUNDAS_API_VAPID_PRIVATE_KEY`, as Terraform writes it.
 - **percentile**:
 - **perihelion**: The point of Earth's orbit nearest the Sun, reached in early January, marked on the ecliptic by `SkyfieldWheelService`. In `computeLunarApsis` of `skyfield-bodies.service.ts`, the Swiss Ephemeris field `perihelion` holds the lunar perigee.
 - **pie**: Full-sky meridian division mode (`signPie`) extending zodiac boundaries from the ecliptic poles across the map in `SkyfieldEclipticService`.
@@ -95,6 +103,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **sky**: The night sky as coordinate data, in right ascension hours and declination degrees, that the skyfield query's `sky` field serves for a client to project and draw. Built by `SkyfieldSkyService` in `skyfield-sky.service.ts`.
 - **skyfield**: The real stars behind the calendar, served as coordinates by the skyfield query and drawn by the web app.
 - **solar**: Of the Sun, as in the constants for the longitudes of perihelion and aphelion in `skyfield-wheel.constants.ts`.
+- **soon**: As in `ends-soon`, the warning sent three days before a query's last day.
 - **south**: The direction of negative declination or latitude; see `southern`.
 - **star**: A catalog star the night sky draws, sized and colored by its magnitude and color.
 - **subdivision**:
@@ -107,12 +116,15 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **unselectable**: An attribute whose `isSelectable` flag is off, so selection queries reject it.
 - **unsortable**: An attribute whose `isSortable` flag is off, so sorting queries reject it.
 - **uranus**: The planet Uranus, plotted as a celestial body in `SKYFIELD_BODIES` and `SkyfieldService`.
+- **urgency**: The Web Push header that says how promptly to wake a device; notifications are sent as `high`.
 - **ursa**: First word of Ursa Major, written `ursa_major` when naming a constellation to draw.
 - **ut**: Universal Time, as the suffix of the Swiss Ephemeris functions `calc_ut` and `nod_aps_ut`, which take a Julian Day in it. Called by `SkyfieldBodiesService` in `skyfield-bodies.service.ts`.
+- **vapid**: Voluntary Application Server Identification: the key pair that signs each push, whose public half a browser subscribes with. Read by `NotificationDeliveryService`.
 - **vega**: A bright star of Lyra, used as a fixture when no database is present.
 - **vertex**: A body as a point of the graph whose edges are aspects; its degree is the number of pattern links it holds. Not the astrological point called the Vertex. See `minimumVertexDegree` in `skyfield-compound-aspects.utilities.ts`.
 - **vesta**: An asteroid, plotted as one of the celestial bodies in `SKYFIELD_BODIES` in `skyfield-bodies.constants.ts`.
 - **weekday**: The day of the week an event starts on, numbered from Sunday as 0, a field to filter and group by.
+- **welcome**: The notification sent as a browser subscribes, which proves that one can reach it.
 - **window**:
 - **zodiac**: The twelve constellations the ecliptic crosses, the default set of figures the night sky draws.
 
