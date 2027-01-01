@@ -1,6 +1,6 @@
 # 🐘 Persistence
 
-The shared package every database-backed project connects through, to Postgres, a command line that moves tables between Postgres databases, and one that draws their trees and graphs as Mermaid flowcharts.
+The shared package every database-backed project connects through, to Postgres, a command line that moves tables between Postgres databases, one that reports how far a database is normalized, and one that draws their trees and graphs as Mermaid flowcharts.
 
 ## Purpose
 
@@ -894,6 +894,101 @@ index of links, then a `##` heading and a diagram per group, titled by its most
 related table, with the tables that have no relation together in a last
 `Standalone tables` group. One group is one diagram, as before.
 
+## Reporting how far a database is normalized
+
+A table repeats a fact when the same thing is written in many rows, such as a
+city beside every zip code. Repeats take space, and an update that misses a row
+leaves two answers. `postgresql-normalization` finds them: it reads a schema,
+lists the places that may repeat facts, and tests each against the rows. It
+prints every table's normal form, its share of repeated cells, and the columns
+behind them:
+
+```bash
+pnpm exec nx run persistence:start:postgresql-normalization --args="--source-uri postgresql://user:password@localhost:5432/source --schema fixture"
+```
+
+```text
+`fixture.addresses`: no violation found up to 2NF. Repeated cells: 270 (30%).
+  Confirmed
+  - `zip → city`: `city` follows from `zip`, so it repeats 270 times.
+
+Not tested
+- a view: `fixture.city_names`
+```
+
+It changes nothing. Every query runs in one read-only transaction that is always
+rolled back, so a login with only `SELECT` is enough and all counts describe the
+same moment. The transaction keeps its light read locks to the end, so a
+migration of those tables waits for it.
+
+| Option                     | Does                                                                                                                                                                          |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--source-uri <uri>`       | Required. The database to read. Passed in argv, so visible to `ps`; its password is masked in every error                                                                     |
+| `--schema <name>`          | Repeatable. A schema to read. Default: every one that is not a system schema                                                                                                  |
+| `--table <name>`           | Repeatable. Limits the report to this table, as `schema.table`, or by its name alone when one schema is read. The other tables still count as parents and children            |
+| `--schema-only`            | Reads the catalog and no rows, so findings that Postgres does not enforce stay suspected                                                                                      |
+| `--minimum-support <n>`    | The average rows per distinct value that a dependency needs, a number of at least 1. Default 2. Raise it when chance looks like a rule                                        |
+| `--maximum-rows <n>`       | Tables with more rows are tested on a sample only, a whole number of at least 1. Default 1,000,000                                                                            |
+| `--examples`               | Prints, after the report, up to 3 values of each near dependency with the values that disagree. **These are private rows.** They go to stdout alone, never to a file or a log |
+| `--output-json <path>`     | Also writes the report as JSON, replacing the file                                                                                                                            |
+| `--output-markdown <path>` | Also writes the report as Markdown, replacing the file                                                                                                                        |
+
+The report goes to stdout and progress to stderr. Findings never fail the
+command: it exits 1 only on an error, such as a refused connection or a schema or
+table that is not there. Without `--examples`, no output holds a value from a
+row, only names and rounded counts. Relative output paths resolve from the
+persistence project directory.
+
+### What each finding means
+
+| Finding               | In the report                                        | What it means                                                                                   | Breaks      |
+| --------------------- | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ----------- |
+| Repeated group        | "may hold several values in one cell", or "one list" | An array or JSON column, or numbered columns such as `phone_1` and `phone_2`. Listed for review | 1NF         |
+| Partial dependency    | `product → product_name`                             | Part of a key decides another column, which belongs in a table of that part                     | 2NF         |
+| Transitive dependency | `zip → city`                                         | A column that is no key decides another, which belongs in a table of its own                    | 3NF or BCNF |
+| Shortcut foreign key  | "leads to the same row … through"                    | A foreign key points where a route of 2 or 3 other keys already leads                           | 2NF or 3NF  |
+| Copied parent column  | "matches … of the row"                               | A child table keeps a value that its parent row already has                                     | None        |
+| Stored total          | "matches the number of rows"                         | A `<name>_count` column equals the number of child rows                                         | None        |
+| Derived column        | "a maintained copy", or "its comment says"           | A generated column, a closure table, or a column whose comment says "derived"                   | None        |
+| Independent lists     | "every … appears with every …"                       | Two unrelated lists share a table, so every pairing is a row                                    | 4NF         |
+
+Each finding has a grade, and the report lists the surest first:
+
+| In the report | Grade     | What it means                                                                                              |
+| ------------- | --------- | ---------------------------------------------------------------------------------------------------------- |
+| Confirmed     | Declared  | Postgres or TypeORM enforces it                                                                            |
+| Confirmed     | Observed  | It holds in every row, with enough repetition that chance does not explain it                              |
+| Confirmed     | Sampled   | It holds in every row of a sample of a large table, so the rest could still disagree. Counts are estimates |
+| Almost true   | Near      | A few rows disagree, often because of a mistake in the data. Not counted in the repeated cells             |
+| Suspected     | Suspected | Only the schema suggests it, or the rows are too few to tell                                               |
+
+- **A normal form is a ceiling.** "No violation found up to 3NF" means that
+  the tests found nothing below it, not that nothing is there. Near and
+  suspected findings do not lower it. A table without rows or without a unique
+  key gets none, and neither does any table with `--schema-only`.
+- **A confirmed finding is a fact about today's rows**, not a rule of the
+  business. A copied price that keeps what a customer paid is right to differ
+  later, and the report says so when some rows already do.
+
+### What is not tested
+
+Whatever a run leaves out is under "Not tested", with the reason: views,
+materialized views, foreign tables, DuckLake tables, tables that the login cannot
+read in full, empty tables, and columns of types that Postgres cannot compare,
+such as `json` and `point`. Beyond that:
+
+- **Time limits:** each query may take 60 seconds and wait 5 seconds for a lock.
+  One that takes longer is listed, and the run goes on.
+- **Determining columns:** timestamps, floating-point numbers, and JSON are never
+  tried as the column that decides others. Pairs of columns are tried in tables
+  with up to 20 such columns, and three or more only as part of a key of up to 6.
+- **Audit columns** of the shared base entities, such as `created_at`, are ignored.
+- **Large tables:** in tables over 100,000 rows, near findings are best effort. A
+  small sample first rules out what is clearly false, and it can rule out a near
+  dependency too. Over `--maximum-rows`, there are no near dependencies and no
+  independent lists at all.
+- **5NF** is not tested.
+
 ## Moving data between databases
 
 The package is also a command line, `database`, that copies selected tables
@@ -1270,14 +1365,14 @@ pnpm exec nx run persistence:start --args="ingest-analytical-data --project cael
 pnpm exec nx run persistence:start --args="ingest-analytical-data --project caelundas --environment local --schema calendar --table calendar_event_attributes --replace"
 ```
 
-| Option                | Does                                                                                                                                                |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--project <name>`    | Required. The project whose database to ingest; `local` reads its `<PROJECT>_POSTGRES_*` variables                                                  |
-| `--environment <env>` | Required. Where to ingest: `local`, `production`, or `staging`                                                                                      |
-| `--schema <name>`     | Required. The source schema; its analytical tables live in `<schema>_analytical`                                                                    |
-| `--table <name>`      | Repeatable. A table to copy into `<schema>_analytical` from the schema's table or a `<table>_source` view. Default: every table there with either   |
-| `--replace`           | Rebuild each table's DuckLake data from the source, rather than only refreshing it                                                                  |
-| `--dry-run`           | Connect and read: print each table and the rows it would copy, and write nothing                                                                    |
+| Option                | Does                                                                                                                                              |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--project <name>`    | Required. The project whose database to ingest; `local` reads its `<PROJECT>_POSTGRES_*` variables                                                |
+| `--environment <env>` | Required. Where to ingest: `local`, `production`, or `staging`                                                                                    |
+| `--schema <name>`     | Required. The source schema; its analytical tables live in `<schema>_analytical`                                                                  |
+| `--table <name>`      | Repeatable. A table to copy into `<schema>_analytical` from the schema's table or a `<table>_source` view. Default: every table there with either |
+| `--replace`           | Rebuild each table's DuckLake data from the source, rather than only refreshing it                                                                |
+| `--dry-run`           | Connect and read: print each table and the rows it would copy, and write nothing                                                                  |
 
 A bad option, or a `--table` with no analytical twin, fails before anything is
 written. There is no confirmation, so run `--dry-run` first.

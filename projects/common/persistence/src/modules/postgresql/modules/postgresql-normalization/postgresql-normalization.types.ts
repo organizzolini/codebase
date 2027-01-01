@@ -1,4 +1,14 @@
+import type { PostgresUriConnection } from "../../../postgresql-utilities/postgresql-utilities.types";
+import type { POSTGRESQL_NORMALIZATION_OPTIONS_SCHEMA } from "./postgresql-normalization.constants";
+import type { z } from "zod";
+
 // 🏷️ Types
+
+/** A report, and example rows that no file may hold. */
+export interface PostgresNormalizationAnalysis extends PostgresNormalizationReport {
+  /** One line per near dependency, for a terminal only. */
+  readonly examples: string[];
+}
 
 /** A place where a schema may repeat a fact, by kind. */
 export type PostgresNormalizationCandidate =
@@ -140,6 +150,32 @@ export interface PostgresNormalizationLimits {
   readonly minimumSupport: number;
 }
 
+/** What a run reads, and whether it may show rows. */
+export interface PostgresNormalizationOptions extends PostgresNormalizationLimits {
+  /** Whether to read example rows of near dependencies. */
+  readonly examples: boolean;
+
+  /** Whether to leave every table's rows unread. */
+  readonly schemaOnly: boolean;
+
+  /** The schemas to read, every non-system one when absent. */
+  readonly schemas?: string[];
+
+  /** The tables to report, every one when absent. */
+  readonly tables?: string[];
+}
+
+/** How far a run is, its times in milliseconds. */
+export interface PostgresNormalizationProgress {
+  done: number;
+
+  /** When progress was last said. */
+  reported: number;
+
+  readonly start: number;
+  readonly total: number;
+}
+
 /** What the findings say of a database. */
 export interface PostgresNormalizationReport {
   readonly skipped: PostgresNormalizationSkip[];
@@ -163,6 +199,15 @@ export interface PostgresNormalizationReportTable {
 
   /** Why `normalForm` is absent. */
   readonly unjudged?: PostgresNormalizationUnjudged;
+}
+
+/** What a run reports and tests of what it read. */
+export interface PostgresNormalizationScope {
+  readonly candidates: PostgresNormalizationCandidate[];
+  readonly catalog: PostgresNormalizationCatalog;
+
+  /** What the tables are too wide to test. */
+  readonly skipped: PostgresNormalizationSkip[];
 }
 
 /** Something left untested, and why. */
@@ -200,9 +245,27 @@ export interface PostgresNormalizationTested {
   readonly skipped: PostgresNormalizationSkip[];
 }
 
+/** What was tested, beside the catalog with its rows counted. */
+export interface PostgresNormalizationTestedCatalog extends PostgresNormalizationTested {
+  readonly counted: PostgresNormalizationCatalog;
+}
+
 /** Why a table has no normal form. */
 export type PostgresNormalizationUnjudged =
   | "no rows"
   | "not tested"
   | "no unique key"
   | "schema only";
+
+/** The options the command line hands over, before validation. */
+export type PostgresqlNormalizationCommandOptions = z.input<
+  typeof POSTGRESQL_NORMALIZATION_OPTIONS_SCHEMA
+>;
+
+/** Validated options, with the database to read and the files to write. */
+export interface PostgresqlNormalizationCommandPlan {
+  readonly connection: PostgresUriConnection;
+  readonly options: PostgresNormalizationOptions;
+  readonly outputJson?: string;
+  readonly outputMarkdown?: string;
+}

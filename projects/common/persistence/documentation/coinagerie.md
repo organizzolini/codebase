@@ -19,6 +19,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **collation**: The `collate "C"` clause `compileFacet` puts on a text column's heading order, so Postgres sorts by bytes as DuckDB does.
 - **collide**: A new source row, matched on the match key, taking a primary key another target row already holds; `PostgresqlMergeRowsService` refuses it with `primaryKeyCollisionMessage`.
 - **commonest**: How many of the rows compared reach the value seen most often (a parent's value, a target, or a number of children), which agreement must beat, in `PostgresqlNormalizationLinksService`.
+- **course**: The fixture table `courses` in the normalization command test, whose teachers' courses and books are independent lists.
 - **creatable**: The entity base layer that adds create-time columns, sitting second in the identifiable, creatable, updatable, deletable chain.
 - **db**: A stray fragment for database; this package's code and docs use the full word, so the headword carries no local role.
 - **degree**:
@@ -98,6 +99,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **relabelled**:
 - **repair**: Rolling back a failed analytical query and recycling its session, so the pooled connection answers again.
 - **routine**:
+- **sale**: The fixture table `sales` in the normalization command test, whose price nearly copies its product's.
 - **scatter**: The fixture table `scattered` in the normalization dependencies test, whose equal values lie far apart, so a sample rarely holds two.
 - **scheduler**: The `cron_scheduler` role and the extension that creates it, whose members may schedule pg_cron jobs as themselves; every project's role joins it.
 - **serial**: A PostgreSQL integer type that supplies sequential values, mapped

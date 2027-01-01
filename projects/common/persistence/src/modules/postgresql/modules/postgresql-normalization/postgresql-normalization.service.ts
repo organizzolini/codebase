@@ -1,13 +1,51 @@
 import { Injectable } from "@nestjs/common";
 
+import { PostgresqlNormalizationCandidatesService } from "./modules/postgresql-normalization-candidates/postgresql-normalization-candidates.service";
+import { PostgresqlNormalizationCatalogService } from "./modules/postgresql-normalization-catalog/postgresql-normalization-catalog.service";
+import { PostgresqlNormalizationDependenciesService } from "./modules/postgresql-normalization-dependencies/postgresql-normalization-dependencies.service";
+import { PostgresqlNormalizationExamplesService } from "./modules/postgresql-normalization-examples/postgresql-normalization-examples.service";
+import { PostgresqlNormalizationLinksService } from "./modules/postgresql-normalization-links/postgresql-normalization-links.service";
+import { PostgresNormalizationUntestedError } from "./modules/postgresql-normalization-query/postgresql-normalization-query.constants";
+import { PostgresqlNormalizationQueryService } from "./modules/postgresql-normalization-query/postgresql-normalization-query.service";
+import { PostgresqlNormalizationReportService } from "./modules/postgresql-normalization-report/postgresql-normalization-report.service";
+import {
+  POSTGRES_NORMALIZATION_BEGIN_SQL,
+  POSTGRES_NORMALIZATION_PROGRESS_MILLISECONDS,
+  POSTGRES_NORMALIZATION_ROWS_SCHEMA,
+  PostgresqlNormalizationOptionsError,
+} from "./postgresql-normalization.constants";
+
+import type { PostgresQuery } from "../../../postgresql-utilities/postgresql-utilities.types";
+import type {
+  PostgresNormalizationAnalysis,
+  PostgresNormalizationCandidate,
+  PostgresNormalizationCatalog,
+  PostgresNormalizationFinding,
+  PostgresNormalizationOptions,
+  PostgresNormalizationProgress,
+  PostgresNormalizationScope,
+  PostgresNormalizationSkip,
+  PostgresNormalizationTable,
+  PostgresNormalizationTestedCatalog,
+} from "./postgresql-normalization.types";
+import type { DataSource } from "typeorm";
+
 /**
- * Runs the steps of the normalization report, and holds none yet.
+ * Runs the steps of the normalization report in one transaction that cannot write, and says on standard error how far it is.
  */
 @Injectable()
 export class PostgresqlNormalizationService {
   // 🏗 Dependency Injection
 
-  constructor() {}
+  constructor(
+    private readonly catalogs: PostgresqlNormalizationCatalogService,
+    private readonly candidates: PostgresqlNormalizationCandidatesService,
+    private readonly dependencies: PostgresqlNormalizationDependenciesService,
+    private readonly examples: PostgresqlNormalizationExamplesService,
+    private readonly links: PostgresqlNormalizationLinksService,
+    private readonly queries: PostgresqlNormalizationQueryService,
+    private readonly reports: PostgresqlNormalizationReportService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -15,5 +53,234 @@ export class PostgresqlNormalizationService {
 
   // 🔏 Private Methods
 
+  /** The table with its rows counted, or why they cannot be. */
+  private async countTable(
+    query: PostgresQuery,
+    table: PostgresNormalizationTable,
+    { maximumRows }: PostgresNormalizationOptions,
+  ): Promise<PostgresNormalizationSkip | PostgresNormalizationTable> {
+    const { name } = table;
+    try {
+      return {
+        ...table,
+        estimatedRows: await this.queries.countTable(query, name, maximumRows),
+      };
+    } catch (error) {
+      if (!(error instanceof PostgresNormalizationUntestedError)) {
+        throw error;
+      }
+      return { reason: error.message, table: name };
+    }
+  }
+
+  /** What the schema alone shows: of every candidate, or only of those that no rows can test. */
+  private listUntested(
+    candidates: readonly PostgresNormalizationCandidate[],
+    schemaOnly: boolean,
+  ): PostgresNormalizationFinding[] {
+    return candidates
+      .filter((candidate) =>
+        // Several columns add nothing to what one of them is already suspected of.
+        "determinant" in candidate
+          ? schemaOnly && candidate.determinant.length === 1
+          : schemaOnly ||
+            candidate.kind === "derived-column" ||
+            candidate.kind === "repeated-group",
+      )
+      .flatMap((candidate): PostgresNormalizationCandidate[] =>
+        candidate.kind === "dependency"
+          ? candidate.dependents.map((dependent) => ({
+              ...candidate,
+              dependents: [dependent],
+            }))
+          : [candidate],
+      )
+      .map((candidate) => ({
+        candidate,
+        grade:
+          candidate.kind === "derived-column" && candidate.maintained
+            ? "declared"
+            : "suspected",
+      }));
+  }
+
+  /** What to report and test of the tables named. Links lead to others, so it is listed from all of them. */
+  private async readScope(
+    query: PostgresQuery,
+    options: PostgresNormalizationOptions,
+  ): Promise<PostgresNormalizationScope> {
+    const { schemas } = options;
+    const read = await this.catalogs.read(
+      query,
+      schemas === undefined ? {} : { schemas },
+    );
+    const names = this.selectTables(read, options);
+    const { candidates, skipped } = this.candidates.list(read);
+
+    return {
+      candidates: candidates.filter(({ table }) => names.has(table)),
+      catalog: {
+        skipped: read.skipped.filter(({ table }) => names.has(table)),
+        tables: read.tables.filter(({ name }) => names.has(name)),
+      },
+      skipped: skipped.filter(({ table }) => names.has(table)),
+    };
+  }
+
+  /** Counts one more table, and says on standard error how far the tests are, at most every few seconds. */
+  private reportProgress(progress: PostgresNormalizationProgress): void {
+    progress.done += 1;
+    const { done, start, total } = progress;
+    const now = Date.now();
+    if (
+      now - progress.reported >=
+      POSTGRES_NORMALIZATION_PROGRESS_MILLISECONDS
+    ) {
+      progress.reported = now;
+      process.stderr.write(
+        `🔍 Tested ${done} of ${total} tables (${Math.floor((100 * done) / total)}%) in ${((now - start) / 60_000).toFixed(1)} minutes\n`,
+      );
+    }
+  }
+
+  /**
+   * The full name of a table as the command line names it.
+   * @throws PostgresqlNormalizationOptionsError when it is none, or any of several.
+   */
+  private resolveTable(
+    table: string,
+    names: ReadonlySet<string>,
+    schemas: ReadonlySet<string>,
+  ): string {
+    if (names.has(table)) {
+      return table;
+    }
+    if (schemas.size > 1 && !table.includes(".")) {
+      throw new PostgresqlNormalizationOptionsError(
+        `--table ${table} needs its schema, since several were read: write it as <schema>.${table}`,
+      );
+    }
+
+    const name = [...schemas, table].slice(0, 2).join(".");
+    if (!names.has(name)) {
+      throw new PostgresqlNormalizationOptionsError(
+        `--table names no table that was read: ${table}`,
+      );
+    }
+    return name;
+  }
+
+  /**
+   * The names of the tables to report, skipped ones included.
+   * @throws PostgresqlNormalizationOptionsError naming a schema or table that is not there.
+   */
+  private selectTables(
+    { skipped, tables }: PostgresNormalizationCatalog,
+    { schemas = [], tables: chosen }: PostgresNormalizationOptions,
+  ): Set<string> {
+    const names = new Set([
+      ...tables.map(({ name }) => name),
+      ...skipped.map(({ table }) => table),
+    ]);
+    const read = new Set(
+      [...names].map((name) => name.slice(0, name.indexOf("."))),
+    );
+    const empty = schemas.filter((schema) => !read.has(schema));
+    if (empty.length > 0) {
+      throw new PostgresqlNormalizationOptionsError(
+        `--schema names no schema with tables: ${empty.join(", ")}`,
+      );
+    }
+
+    return chosen === undefined
+      ? names
+      : new Set(chosen.map((table) => this.resolveTable(table, names, read)));
+  }
+
+  /** Tests one table after another, and says on standard error how far it is. */
+  private async testTables(
+    query: PostgresQuery,
+    { candidates, catalog: { skipped, tables } }: PostgresNormalizationScope,
+    options: PostgresNormalizationOptions,
+  ): Promise<PostgresNormalizationTestedCatalog> {
+    const tested: PostgresNormalizationTestedCatalog = {
+      counted: { skipped: [...skipped], tables: [] },
+      findings: [],
+      skipped: [],
+    };
+    const start = Date.now();
+    const progress = { done: 0, reported: start, start, total: tables.length };
+    process.stderr.write(`🔍 Testing tables: ${tables.length}\n`);
+
+    for (const table of tables) {
+      const counted = await this.countTable(query, table, options);
+      if ("reason" in counted) {
+        tested.counted.skipped.push(counted);
+      } else {
+        tested.counted.tables.push(counted);
+        const own = candidates.filter((item) => item.table === table.name);
+        for (const tester of [this.dependencies, this.links]) {
+          const { findings, skipped: left } = await tester.test(
+            query,
+            own,
+            options,
+          );
+          tested.findings.push(...findings);
+          tested.skipped.push(...left);
+        }
+      }
+      this.reportProgress(progress);
+    }
+
+    return tested;
+  }
+
   // 🌎 Public Methods
+
+  /**
+   * Reports how far a connected database is normalized, and changes nothing.
+   * @throws PostgresqlNormalizationOptionsError when a schema or table named is not there.
+   */
+  async analyze(
+    dataSource: DataSource,
+    options: PostgresNormalizationOptions,
+  ): Promise<PostgresNormalizationAnalysis> {
+    const runner = dataSource.createQueryRunner();
+    try {
+      for (const sql of POSTGRES_NORMALIZATION_BEGIN_SQL) {
+        await runner.query(sql);
+      }
+      const query: PostgresQuery = async (sql, parameters = []) =>
+        POSTGRES_NORMALIZATION_ROWS_SCHEMA.parse(
+          await runner.query(sql, [...parameters]),
+        );
+      const { examples, schemaOnly } = options;
+      const scope = await this.readScope(query, options);
+      const tested = schemaOnly
+        ? { counted: scope.catalog, findings: [], skipped: [] }
+        : await this.testTables(query, scope, options);
+      const suspected = this.listUntested(scope.candidates, schemaOnly);
+
+      return {
+        ...this.reports.build(
+          tested.counted,
+          {
+            findings: [...suspected, ...tested.findings],
+            skipped: [...scope.skipped, ...tested.skipped],
+          },
+          { schemaOnly },
+        ),
+        examples: examples
+          ? await this.examples.read(query, tested.findings)
+          : [],
+      };
+    } finally {
+      try {
+        await runner.query("ROLLBACK");
+      } catch {
+        // The rollback failing must not hide the error that caused it.
+      }
+      await runner.release();
+    }
+  }
 }
