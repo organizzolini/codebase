@@ -38,7 +38,7 @@ export function PatternEquation(
   } = properties;
 
   // 🪝 Hooks
-  const { data, isError } = useQuery({
+  const { data, isError, isPending } = useQuery({
     queryFn: async ({ signal }) =>
       queryApi(EquationDocument, { attribute }, { signal }),
     queryKey: ["equations", attribute],
@@ -72,7 +72,7 @@ export function PatternEquation(
       >
         {summary}
       </p>
-      {data || isError ? null : <Skeleton className="h-6 w-full" />}
+      {isPending ? <Skeleton className="h-6 w-full" /> : null}
       {conditions ? (
         <ul className="flex flex-wrap gap-1.5">
           {conditions.map(({ parts }) => (
