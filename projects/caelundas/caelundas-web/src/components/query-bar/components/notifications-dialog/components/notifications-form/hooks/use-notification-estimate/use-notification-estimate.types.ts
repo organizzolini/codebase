@@ -1,13 +1,10 @@
-import type {
-  FilteringInput,
-  NotificationMoment,
-} from "../../../../../../../../graphql/generated/operations";
+import type { NotificationMoment } from "../../../../../../../../graphql/generated/operations";
 
 // 🏷️ Types
 
 /** The query to count the notifications of. */
 export interface UseNotificationEstimateParameters {
-  filtering: FilteringInput | undefined;
+  link: string | undefined;
   moments: NotificationMoment[];
 }
 

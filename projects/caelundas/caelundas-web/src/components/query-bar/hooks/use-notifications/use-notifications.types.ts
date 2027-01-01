@@ -1,5 +1,4 @@
 import type {
-  FilteringInput,
   NotificationMoment,
   NotificationSubscriptionFieldsFragment,
 } from "../../../../graphql/generated/operations";
@@ -7,9 +6,8 @@ import type { PushSupport } from "./hooks/use-push-browser/use-push-browser.type
 
 // 🏷️ Types
 
-/** A query's events to be notified of, and its link. */
+/** A query's link, and what of its events to be notified of. */
 export interface NotificationRequest {
-  filtering: FilteringInput;
   link: string;
   moments: NotificationMoment[];
   /** When to sum up the ongoing events daily, as `HH:mm`. */

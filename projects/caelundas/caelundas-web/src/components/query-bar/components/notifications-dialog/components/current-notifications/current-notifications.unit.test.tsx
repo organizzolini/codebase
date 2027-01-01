@@ -4,7 +4,6 @@ import { describe, expect, it, vi } from "vitest";
 import { CurrentNotifications } from "./current-notifications";
 
 const REQUEST = {
-  filtering: { root: { and: [] } },
   link: "?layout=table",
   moments: ["START" as const],
   summaryTime: null,

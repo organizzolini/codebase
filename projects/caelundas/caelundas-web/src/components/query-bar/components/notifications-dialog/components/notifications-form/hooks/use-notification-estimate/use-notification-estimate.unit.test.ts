@@ -15,7 +15,7 @@ import { useNotificationEstimate } from "./use-notification-estimate";
 import type { UseNotificationEstimateParameters } from "./use-notification-estimate.types";
 
 const PARAMETERS: UseNotificationEstimateParameters = {
-  filtering: { root: { and: [] } },
+  link: "?one",
   moments: ["START"],
 };
 
@@ -56,9 +56,7 @@ describe(useNotificationEstimate, () => {
 
   it("counts nothing with no query or no moment", () => {
     expect(readEstimate({ ...PARAMETERS, moments: [] })()).toBeUndefined();
-    expect(
-      readEstimate({ ...PARAMETERS, filtering: undefined })(),
-    ).toBeUndefined();
+    expect(readEstimate({ ...PARAMETERS, link: undefined })()).toBeUndefined();
   });
 
   it("says when it could not count", async () => {

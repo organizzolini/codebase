@@ -1,18 +1,13 @@
 import { useNavigate, useRouter, useSearch } from "@tanstack/react-router";
 
-import { DATE_FIELD, isRelativePeriod } from "@codebase/presentation";
+import { DATE_FIELD, readLinkFiltering } from "@codebase/presentation";
 
-import {
-  listClauses,
-  toEventFilterInput,
-} from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/calendar-events-api.utilities";
 import { formatCalendarDate } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { calendarSearchSchema } from "../../../../hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
 import { NOTIFICATION_ZONE } from "../../../../hooks/use-notifications/use-notifications.constants";
 
 import { EXTENSIONS } from "./use-notification-query.constants";
 
-import type { FilteringInput } from "../../../../../../graphql/generated/operations";
 import type { CalendarSearch } from "../../../../hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type {
   NotificationExtension,
@@ -31,28 +26,25 @@ export function useNotificationQuery(): UseNotificationQueryResult {
   const search = useSearch({ from: "/" });
 
   // 🏗 Setup
-  const filtering = toFiltering(search);
   const toLink = (next: CalendarSearch): string =>
     stringifySearch({ ...next, notifications: undefined });
+  const link = toLink(search);
+  const filtering = readLinkFiltering(link);
 
   // 💪 Handlers
-  const isCurrent: UseNotificationQueryResult["isCurrent"] = ({ link }) => {
-    const subscribed = calendarSearchSchema.safeParse(parseSearch(link));
-
-    return (
-      subscribed.success &&
-      JSON.stringify(toFiltering(subscribed.data)) === JSON.stringify(filtering)
-    );
-  };
+  const isCurrent: UseNotificationQueryResult["isCurrent"] = (subscription) =>
+    filtering !== undefined &&
+    JSON.stringify(readLinkFiltering(subscription.link)) ===
+      JSON.stringify(filtering);
   const listExtensions: UseNotificationQueryResult["listExtensions"] = ({
     firstDay,
     lastDay,
-    link,
+    link: subscribed,
     moments,
     summaryTime,
     summaryZone,
   }) => {
-    const { data } = calendarSearchSchema.safeParse(parseSearch(link));
+    const { data } = calendarSearchSchema.safeParse(parseSearch(subscribed));
     const extensions: NotificationExtension[] = [];
 
     if (data === undefined || lastDay === null) return extensions;
@@ -67,13 +59,11 @@ export function useNotificationQuery(): UseNotificationQueryResult {
       const next = calendarSearchSchema.safeParse(
         replaceDays(data, [first, addMonths(from, months)]),
       ).data;
-      const extended = next && toFiltering(next);
 
-      if (extended) {
+      if (next) {
         extensions.push({
           label,
           request: {
-            filtering: extended,
             link: toLink(next),
             moments,
             summaryTime,
@@ -85,12 +75,12 @@ export function useNotificationQuery(): UseNotificationQueryResult {
 
     return extensions;
   };
-  const openLink: UseNotificationQueryResult["openLink"] = (link) => {
+  const openLink: UseNotificationQueryResult["openLink"] = (opened) => {
     void navigate({
       replace: true,
       resetScroll: false,
       search: {
-        ...calendarSearchSchema.parse(parseSearch(link)),
+        ...calendarSearchSchema.parse(parseSearch(opened)),
         notifications: "open",
       },
     });
@@ -100,9 +90,8 @@ export function useNotificationQuery(): UseNotificationQueryResult {
 
   // 🎁 Result
   return {
-    filtering,
     isCurrent,
-    link: toLink(search),
+    link: filtering && link,
     listExtensions,
     openLink,
   };
@@ -138,31 +127,4 @@ function replaceDays(
       ),
     },
   };
-}
-
-/** A link's filter as the API takes it, its days too unless a word, which never runs out. */
-function toFiltering({
-  filtering,
-}: Readonly<CalendarSearch>): FilteringInput | undefined {
-  const clauses = listClauses(toEventFilterInput(filtering?.rules));
-
-  // A day alone would notify of every event there is.
-  if (clauses.length === 0) return undefined;
-
-  const days = filtering?.rules.find(({ field }) => field === DATE_FIELD);
-
-  if (
-    days !== undefined &&
-    !days.values.some((value) => isRelativePeriod(value))
-  ) {
-    clauses.unshift({
-      condition: {
-        field: DATE_FIELD,
-        operator: "BETWEEN",
-        values: [...days.values],
-      },
-    });
-  }
-
-  return { root: { and: clauses } };
 }

@@ -13,7 +13,6 @@ import { useNotifications } from "./use-notifications";
 import type { NotificationRequest } from "./use-notifications.types";
 
 const REQUEST: NotificationRequest = {
-  filtering: { root: { and: [] } },
   link: "?layout=table",
   moments: ["START"],
   summaryTime: "08:30",

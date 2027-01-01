@@ -17,8 +17,6 @@ const SUBSCRIPTION = {
   summaryZone: null,
 };
 
-const FILTERING = { root: { and: [] } };
-
 function renderForm(
   properties: Partial<NotificationsFormProperties> = {},
 ): ReturnType<typeof vi.fn> {
@@ -27,7 +25,6 @@ function renderForm(
   serveNotificationsApi();
   render(
     <NotificationsForm
-      filtering={FILTERING}
       isCurrent={false}
       isPending={false}
       link="?layout=table"
@@ -47,7 +44,6 @@ describe(NotificationsForm, () => {
     render(
       <NotificationsForm
         className="notifications-form"
-        filtering={FILTERING}
         isCurrent={false}
         isPending={false}
         link="?layout=table"
@@ -73,7 +69,6 @@ describe(NotificationsForm, () => {
     fireEvent.click(screen.getByRole("button", { name: "Turn on" }));
 
     expect(turnOn).toHaveBeenCalledWith({
-      filtering: FILTERING,
       link: "?layout=table",
       moments: ["START"],
       summaryTime: null,
@@ -101,7 +96,6 @@ describe(NotificationsForm, () => {
     fireEvent.click(screen.getByRole("button", { name: "Turn on" }));
 
     expect(turnOn).toHaveBeenCalledWith({
-      filtering: FILTERING,
       link: "?layout=table",
       moments: [],
       summaryTime: "21:15",
@@ -128,7 +122,7 @@ describe(NotificationsForm, () => {
   });
 
   it("asks for a filter when there is none", () => {
-    renderForm({ filtering: undefined });
+    renderForm({ link: undefined });
 
     expect(screen.getByText(/Add a filter/u)).toBeDefined();
     expect(screen.queryByRole("button")).toBeNull();

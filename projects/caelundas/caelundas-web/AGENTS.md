@@ -809,8 +809,8 @@ changing it reads nothing again.
   address made with an earlier server key counts as not subscribed. An iPhone or iPad takes notifications only in
   a Home Screen app, so there the dialog says how to install one. `public/manifest.json` has no
   `start_url` on purpose: the app then opens the query it was installed from.
-- **What is sent** is the page's filter with its days and its link (`useNotificationQuery`). A
-  word such as `this-month` sends no days, so it never runs out.
+- **What is sent** is the page's link alone (`useNotificationQuery`), which the API reads with
+  `readLinkFiltering` too. A word such as `this-month` counts as no days, so it never runs out.
 - **The daily summary** is sent at the time entered in the browser's own time zone, which goes with it
   (`useNotificationChoice`). In another zone the dialog offers to save it again.
 - **Extending** subscribes again with a later last day, counted from the last one or from today

@@ -7,11 +7,8 @@ query Notifications($endpoint: String) {
   }
 }
 
-query NotificationEstimate(
-  $filtering: FilteringInput!
-  $moments: [NotificationMoment!]!
-) {
-  notificationEstimate(filtering: $filtering, moments: $moments)
+query NotificationEstimate($link: String!, $moments: [NotificationMoment!]!) {
+  notificationEstimate(link: $link, moments: $moments)
 }
 
 mutation SubscribeToNotifications(

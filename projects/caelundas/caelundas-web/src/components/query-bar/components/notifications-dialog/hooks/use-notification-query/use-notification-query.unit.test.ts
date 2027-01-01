@@ -69,41 +69,18 @@ describe(useNotificationQuery, () => {
     const { result } = renderHook(() => useNotificationQuery(), { wrapper });
 
     expect(result.current).toStrictEqual({
-      filtering: undefined,
       isCurrent: expect.any(Function),
-      link: "?layout=table",
+      link: undefined,
       listExtensions: expect.any(Function),
       openLink: expect.any(Function),
     });
   });
 
-  it("reads the page's filter and days, and its link without the dialog", async () => {
+  it("is the page's link without the dialog", async () => {
     const search = moonSearch(["2027-01-01", "2027-01-31"]);
     const { result } = await renderQuery({ ...search, notifications: "open" });
 
-    expect(result.current.filtering).toStrictEqual({
-      root: {
-        and: [
-          {
-            condition: {
-              field: "date",
-              operator: "BETWEEN",
-              values: ["2027-01-01", "2027-01-31"],
-            },
-          },
-          { condition: MOON },
-        ],
-      },
-    });
-    expect(result.current.link).not.toContain("notifications");
-  });
-
-  it("sends no days for a current period, which never runs out", async () => {
-    const { result } = await renderQuery(moonSearch(["this-month"]));
-
-    expect(result.current.filtering).toStrictEqual({
-      root: { and: [{ condition: MOON }] },
-    });
+    expect(result.current.link).toBe(defaultStringifySearch(search));
   });
 
   it("is no query with nothing but days", async () => {
@@ -119,7 +96,7 @@ describe(useNotificationQuery, () => {
       },
     });
 
-    expect(result.current.filtering).toBeUndefined();
+    expect(result.current.link).toBeUndefined();
   });
 
   it("knows a subscription to the page's query by its filter, not its layout", async () => {
@@ -146,20 +123,6 @@ describe(useNotificationQuery, () => {
       "1 year",
     ]);
     expect(extensions[0]?.request).toStrictEqual({
-      filtering: {
-        root: {
-          and: [
-            {
-              condition: {
-                field: "date",
-                operator: "BETWEEN",
-                values: ["2027-01-20", "2027-02-28"],
-              },
-            },
-            { condition: MOON },
-          ],
-        },
-      },
       link: defaultStringifySearch(
         moonSearch(["2027-01-20", "2027-02-28"], "timeline"),
       ),

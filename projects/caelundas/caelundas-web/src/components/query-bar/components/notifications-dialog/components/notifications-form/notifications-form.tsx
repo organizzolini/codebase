@@ -17,7 +17,7 @@ import type { ReactNode } from "react";
  */
 export interface NotificationsFormProperties
   extends
-    Pick<UseNotificationQueryResult, "filtering" | "link">,
+    Pick<UseNotificationQueryResult, "link">,
     Pick<UseNotificationsResult, "isPending" | "turnOn"> {
   className?: string;
   /** Whether the subscription is of the page's own query. */
@@ -33,7 +33,7 @@ export interface NotificationsFormProperties
 export function NotificationsForm(
   properties: Readonly<NotificationsFormProperties>,
 ): ReactNode {
-  const { className, filtering, isCurrent, isPending, link } = properties;
+  const { className, isCurrent, isPending, link } = properties;
   const { subscription, turnOn } = properties;
 
   // 🪝 Hooks
@@ -46,7 +46,7 @@ export function NotificationsForm(
     summaryTime,
     summaryZone,
   } = useNotificationChoice({ isCurrent, subscription });
-  const { estimate } = useNotificationEstimate({ filtering, moments });
+  const { estimate } = useNotificationEstimate({ link, moments });
 
   // 🏗 Setup
 
@@ -55,7 +55,7 @@ export function NotificationsForm(
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
-  if (filtering === undefined) {
+  if (link === undefined) {
     return (
       <div
         className={className}
@@ -110,7 +110,7 @@ export function NotificationsForm(
         className="self-start"
         disabled={isPending || isIdle}
         onClick={() => {
-          turnOn({ filtering, link, moments, summaryTime, summaryZone });
+          turnOn({ link, moments, summaryTime, summaryZone });
         }}
       >
         {action}

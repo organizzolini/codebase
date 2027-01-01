@@ -113,7 +113,6 @@ export function NotificationsDialog(
               // Drawn afresh for another subscription, whose choices it starts from.
               key={subscription?.link}
               className="flex flex-col gap-3 border-t pt-4"
-              filtering={query.filtering}
               isCurrent={isCurrent}
               isPending={isPending}
               link={query.link}

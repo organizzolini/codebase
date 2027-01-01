@@ -1,7 +1,4 @@
-import type {
-  FilteringInput,
-  NotificationSubscriptionFieldsFragment,
-} from "../../../../../../graphql/generated/operations";
+import type { NotificationSubscriptionFieldsFragment } from "../../../../../../graphql/generated/operations";
 import type { NotificationRequest } from "../../../../hooks/use-notifications/use-notifications.types";
 
 // 🏷️ Types
@@ -16,12 +13,10 @@ export interface NotificationExtension {
  * The page's query for notifications, and the subscription's later days.
  */
 export interface UseNotificationQueryResult {
-  /** The query's filter with its days; nothing when it has none. */
-  filtering: FilteringInput | undefined;
   /** Whether a subscription is of the page's own query. */
   isCurrent: (subscription: NotificationSubscriptionFieldsFragment) => boolean;
-  /** The query string that opens the page's query. */
-  link: string;
+  /** The query string that opens the page's query; nothing with no filter but days. */
+  link: string | undefined;
   /** Each later last day a subscription can have, its query kept. */
   listExtensions: (
     subscription: NotificationSubscriptionFieldsFragment,

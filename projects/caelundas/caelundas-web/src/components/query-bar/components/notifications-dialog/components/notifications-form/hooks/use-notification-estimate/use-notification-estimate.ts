@@ -16,20 +16,20 @@ import type {
 export function useNotificationEstimate(
   parameters: Readonly<UseNotificationEstimateParameters>,
 ): UseNotificationEstimateResult {
-  const { filtering, moments } = parameters;
+  const { link, moments } = parameters;
 
   // 🪝 Hooks
   const { data, isError, isLoading } = useQuery({
     queryFn:
-      filtering === undefined || moments.length === 0
+      link === undefined || moments.length === 0
         ? skipToken
         : async ({ signal }) =>
             queryApi(
               NotificationEstimateDocument,
-              { filtering, moments },
+              { link, moments },
               { signal },
             ),
-    queryKey: ["notificationEstimate", filtering, moments],
+    queryKey: ["notificationEstimate", link, moments],
   });
 
   // 🏗 Setup
