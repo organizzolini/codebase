@@ -107,6 +107,14 @@ export class PushSubscriptionsService {
     return affected === 1;
   }
 
+  /** Forgets one claimed at `now`, unless its browser has a new query since. */
+  public async removeClaimed(id: string, now: Date): Promise<void> {
+    await this.pushSubscriptionRepository.delete({
+      claimedUntil: this.toClaim(now),
+      id,
+    });
+  }
+
   /** Stores a browser's query from now on, in place of any other. */
   public async save(
     subscription: StoredSubscription,

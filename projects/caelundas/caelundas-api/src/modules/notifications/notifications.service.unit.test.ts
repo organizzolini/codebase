@@ -72,11 +72,7 @@ async function build({
       {
         provide: NotificationQueryService,
         useValue: {
-          checkLink: async (link: string) => {
-            await Promise.resolve();
-
-            return readLink(link);
-          },
+          count,
           readLink,
         },
       },

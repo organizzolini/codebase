@@ -162,6 +162,19 @@ describe(PushSubscriptionsService, () => {
     });
   });
 
+  it("removes a claimed browser only while its claim stands", async () => {
+    expect.hasAssertions();
+
+    const { repository, service } = await build();
+
+    await service.removeClaimed("1", NOW);
+
+    expect(repository.delete).toHaveBeenCalledExactlyOnceWith({
+      claimedUntil: new Date("2027-03-31T02:10:00.000Z"),
+      id: "1",
+    });
+  });
+
   it("saves over what the browser had, from this minute on", async () => {
     expect.hasAssertions();
 

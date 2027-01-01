@@ -55,9 +55,6 @@ async function build(
     typeof vi.fn<(statement: EventsStatement) => Promise<object[]>>
   >;
   readDates: ReturnType<typeof vi.fn<FilteringService["readDates"]>>;
-  readFiltering: ReturnType<
-    typeof vi.fn<CalendarEventsInputService["readFiltering"]>
-  >;
   service: NotificationQueryService;
 }> {
   const compileFiltering = vi
@@ -117,7 +114,6 @@ async function build(
     index,
     query,
     readDates,
-    readFiltering,
     service,
   };
 }
@@ -276,22 +272,5 @@ describe(NotificationQueryService, () => {
     expect(() => service.readLink("?layout=table")).toThrow(
       "no filter besides its dates",
     );
-  });
-
-  it("checks a link's names against the attributes", async () => {
-    expect.hasAssertions();
-
-    const { index, readFiltering, service } = await build(null);
-
-    await expect(service.checkLink(LINK)).resolves.toStrictEqual(
-      service.readLink(LINK),
-    );
-    expect(readFiltering).toHaveBeenCalledExactlyOnceWith(LINKED, index);
-
-    readFiltering.mockImplementation(() => {
-      throw new Error("unknown name");
-    });
-
-    await expect(service.checkLink(LINK)).rejects.toThrow("unknown name");
   });
 });

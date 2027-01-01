@@ -159,18 +159,6 @@ export class NotificationQueryService {
 
   // 🌎 Public Methods
 
-  /** A link's query, refused when the calendar could not answer it. */
-  public async checkLink(link: string): Promise<LinkedQuery> {
-    const query = this.readLink(link);
-
-    this.calendarEventsInputService.readFiltering(
-      query.filtering,
-      await this.attributesService.index(),
-    );
-
-    return query;
-  }
-
   /** How many minutes of the window have a moment; a filter it cannot read is refused even when none is asked for. */
   public async count(
     { filtering, moments }: NotificationQuery,
@@ -237,8 +225,8 @@ export class NotificationQueryService {
   }
 
   /**
-   * A link's query, read as the site reads it. Its names are not checked, which
-   * is too slow to do for every subscription each minute.
+   * A link's query, read as the site reads it. Its names are checked only as
+   * its events are read, which is too slow for every subscription each minute.
    */
   public readLink(link: string): LinkedQuery {
     const filtering = readLinkFiltering(link);

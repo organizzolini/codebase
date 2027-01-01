@@ -88,6 +88,9 @@ async function build({
   >;
   release: ReturnType<typeof vi.fn<PushSubscriptionsService["release"]>>;
   remove: ReturnType<typeof vi.fn<PushSubscriptionsService["remove"]>>;
+  removeClaimed: ReturnType<
+    typeof vi.fn<PushSubscriptionsService["removeClaimed"]>
+  >;
   send: ReturnType<typeof vi.fn<NotificationDeliveryService["send"]>>;
   service: NotificationScheduleService;
 }> {
@@ -113,6 +116,9 @@ async function build({
   const remove = vi
     .fn<PushSubscriptionsService["remove"]>()
     .mockResolvedValue(true);
+  const removeClaimed = vi
+    .fn<PushSubscriptionsService["removeClaimed"]>()
+    .mockResolvedValue();
   const send = vi
     .fn<NotificationDeliveryService["send"]>()
     .mockResolvedValue("sent");
@@ -140,7 +146,7 @@ async function build({
         },
         {
           provide: PushSubscriptionsService,
-          useValue: { claim, finish, release, remove },
+          useValue: { claim, finish, release, remove, removeClaimed },
         },
       ],
     },
@@ -155,6 +161,7 @@ async function build({
     hasMomentsAsked,
     release,
     remove,
+    removeClaimed,
     send,
     service,
   };
@@ -432,14 +439,16 @@ describe(NotificationScheduleService, () => {
     async ({ kept, lastDay }) => {
       expect.hasAssertions();
 
-      const { finish, remove, service } = await build({
+      const { finish, removeClaimed, service } = await build({
         hasMoments: false,
         subscriptions: [claimed({ lastDay })],
       });
 
       await service.tick();
 
-      expect(remove.mock.calls).toStrictEqual(kept ? [] : [["one"]]);
+      expect(removeClaimed.mock.calls).toStrictEqual(
+        kept ? [] : [["1", MINUTE]],
+      );
       expect(finish.mock.calls).toStrictEqual(kept ? [[["1"], MINUTE]] : []);
     },
   );
@@ -447,7 +456,7 @@ describe(NotificationScheduleService, () => {
   it("keeps a subscription whose link it cannot read, and sends the others", async () => {
     expect.hasAssertions();
 
-    const { error, release, remove, send, service } = await build({
+    const { error, release, removeClaimed, send, service } = await build({
       readLink: (link) => {
         if (link === "?old") throw new Error("unreadable");
 
@@ -467,7 +476,7 @@ describe(NotificationScheduleService, () => {
 
     expect(error).toHaveBeenCalledTimes(1);
     expect(release).toHaveBeenNthCalledWith(1, ["1"], MINUTE);
-    expect(remove).not.toHaveBeenCalled();
+    expect(removeClaimed).not.toHaveBeenCalled();
     expect(send.mock.calls.map(([{ endpoint }]) => endpoint)).toStrictEqual([
       "two",
     ]);

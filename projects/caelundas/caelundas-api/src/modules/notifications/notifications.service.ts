@@ -99,7 +99,7 @@ export class NotificationsService {
   }: Pick<NotificationSubscriptionInput, "link" | "moments">): Promise<number> {
     const asked = this.validate(MOMENTS_SCHEMA, moments);
     const { filtering, firstDay } =
-      await this.notificationQueryService.checkLink(link);
+      this.notificationQueryService.readLink(link);
 
     return this.notificationQueryService.count(
       { filtering, moments: asked },
@@ -134,8 +134,9 @@ export class NotificationsService {
     input: GraphQLData<NotificationSubscriptionInput>,
   ): Promise<GraphQLData<NotificationSubscriptionEntity>> {
     const browser = this.validate(SUBSCRIPTION_SCHEMA, input);
-    const { filtering, ...range } =
-      await this.notificationQueryService.checkLink(browser.link);
+    const { filtering, ...range } = this.notificationQueryService.readLink(
+      browser.link,
+    );
 
     if (
       range.lastDay !== null &&

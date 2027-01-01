@@ -178,7 +178,10 @@ export class NotificationScheduleService {
         const query = this.notificationQueryService.readLink(subscription.link);
 
         if (query.lastDay !== null && query.lastDay < earliest) {
-          await this.pushSubscriptionsService.remove(subscription.endpoint);
+          await this.pushSubscriptionsService.removeClaimed(
+            subscription.id,
+            now,
+          );
         } else linked.push({ ...subscription, ...query });
       } catch (error) {
         await this.recover([subscription], now, error);
