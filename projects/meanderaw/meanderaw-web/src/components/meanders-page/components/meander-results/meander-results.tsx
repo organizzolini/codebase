@@ -9,6 +9,7 @@ import { useMeandersReads } from "../../hooks/use-meanders-reads/use-meanders-re
 import { MeanderEntry } from "../meander-entry/meander-entry";
 
 import type { UseMeandersQueryResult } from "../../hooks/use-meanders-query/use-meanders-query.types";
+import type { QueryHeading } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -39,6 +40,9 @@ export function MeanderResults(
   const { unknownError } = query;
 
   // 💪 Handlers
+  // Unlabelled, as a pattern's note says what its name does not.
+  const renderProperties = ({ note }: QueryHeading): ReactNode =>
+    note ? <span className="text-muted-foreground">{note}</span> : null;
 
   // ♻️ Lifecycle
 
@@ -88,6 +92,7 @@ export function MeanderResults(
               selected={query.selected}
             />
           )}
+          renderProperties={renderProperties}
           results={query.results}
           rowKey={(meander) => meander.id}
           value={query.shown}
