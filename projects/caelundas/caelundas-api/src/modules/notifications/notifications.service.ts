@@ -48,9 +48,13 @@ export class NotificationsService {
 
   // 🔏 Private Methods
 
-  /** The days an estimate covers, from now. */
-  private nextDays(): NotificationWindow {
-    const from = moment();
+  /** The days an estimate covers: the first a query is sent in, from now on. */
+  private firstDays(firstDay: null | string): NotificationWindow {
+    // A window starts after its `from`, and an event can be at midnight.
+    const start = moment
+      .tz(firstDay ?? undefined, NOTIFICATION_ZONE)
+      .subtract(1, "millisecond");
+    const from = moment.max(moment(), start);
 
     return {
       from: from.toDate(),
@@ -76,15 +80,19 @@ export class NotificationsService {
 
   // 🌎 Public Methods
 
-  /** How many notifications to expect of a query over the next days. */
+  /** How many notifications to expect of a query in its first days. */
   public async estimate({
     filtering,
     moments,
   }: NotificationQuery): Promise<number> {
-    return this.notificationQueryService.count(
-      { filtering, moments: this.validate(MOMENTS_SCHEMA, moments) },
-      this.nextDays(),
-    );
+    const query = {
+      filtering,
+      moments: this.validate(MOMENTS_SCHEMA, moments),
+    };
+    const { firstDay } =
+      await this.notificationQueryService.readRange(filtering);
+
+    return this.notificationQueryService.count(query, this.firstDays(firstDay));
   }
 
   /** The key to subscribe with, and the query the browser is notified of. */
@@ -122,10 +130,24 @@ export class NotificationsService {
       throw new BadRequestException("The query's dates are already over.");
     }
 
+    if (
+      range.firstDay !== null &&
+      range.lastDay !== null &&
+      range.firstDay > range.lastDay
+    ) {
+      throw new BadRequestException("The query's dates end before they start.");
+    }
+
+    if (!(await this.pushSubscriptionsService.canStore(browser.endpoint))) {
+      throw new BadRequestException(
+        "No more browsers can be notified right now. Try again another day.",
+      );
+    }
+
     // Asked directly, as another call would pass the depth limit.
     const expected = await this.notificationQueryService.count(
       { filtering, moments: browser.moments },
-      this.nextDays(),
+      this.firstDays(range.firstDay),
     );
 
     if (expected > MAXIMUM_ESTIMATE) {

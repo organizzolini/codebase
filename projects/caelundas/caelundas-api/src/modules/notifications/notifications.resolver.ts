@@ -32,7 +32,7 @@ export class NotificationsResolver {
   /** How many notifications a query would send. */
   @Query(() => Int, {
     description:
-      "How many notifications a query would send over the next 30 days, moments in one minute sharing one.",
+      "How many notifications a query would send in its first 30 days from now on, moments in one minute sharing one.",
     name: "notificationEstimate",
   })
   public async estimate(

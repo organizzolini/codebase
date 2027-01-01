@@ -16,8 +16,14 @@ const MAXIMUM_LENGTH = 4096;
 /** The days a subscription is kept past its last, for it to be extended. */
 export const KEPT_DAYS = 30;
 
-/** Takes each subscription once a minute, whichever replica asks first. */
-export const CLAIM_SQL = `with claimed as (update caelundas_private.push_subscriptions set checked_until = $1 where checked_until < $1 returning new.*, old.checked_until as since) select id, endpoint, public_key as "publicKey", authentication_secret as "authenticationSecret", filtering, moments, link, to_char(first_day, 'YYYY-MM-DD') as "firstDay", to_char(last_day, 'YYYY-MM-DD') as "lastDay", since from claimed order by id`;
+/** How long a replica has to send to what it claimed, before another may. */
+export const CLAIM_MINUTES = 10;
+
+/** The most subscriptions stored, as each can cost a read every minute. */
+export const MAXIMUM_SUBSCRIPTIONS = 1000;
+
+/** Takes each subscription not checked up to the minute nor held by a replica. */
+export const CLAIM_SQL = `with claimed as (update caelundas_private.push_subscriptions set claimed_until = $2 where checked_until < $1 and (claimed_until is null or claimed_until <= $1) returning *) select id, endpoint, public_key as "publicKey", authentication_secret as "authenticationSecret", filtering, moments, link, cast(first_day as text) as "firstDay", cast(last_day as text) as "lastDay", checked_until as since from claimed order by id`;
 
 /** The moments a query is notified of, each once. */
 export const MOMENTS_SCHEMA = z

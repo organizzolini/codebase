@@ -1,5 +1,5 @@
 import { getRepositoryToken } from "@nestjs/typeorm";
-import { LessThan } from "typeorm";
+import { In, LessThan } from "typeorm";
 import { describe, expect, it, vi } from "vitest";
 
 import { PushSubscription } from "@codebase/caelundas-db";
@@ -27,6 +27,7 @@ const CLAIMED = { ...STORED, id: "1", since: SINCE };
 /** Builds the service over a repository that holds one subscription, or none. */
 async function build(row: null | StoredSubscription = STORED): Promise<{
   repository: {
+    count: ReturnType<typeof vi.fn<() => Promise<number>>>;
     delete: ReturnType<
       typeof vi.fn<(where: object) => Promise<{ affected: number }>>
     >;
@@ -44,9 +45,13 @@ async function build(row: null | StoredSubscription = STORED): Promise<{
   service: PushSubscriptionsService;
 }> {
   const repository = {
+    count: vi.fn<() => Promise<number>>().mockResolvedValue(1),
     delete: vi
       .fn<(where: object) => Promise<{ affected: number }>>()
       .mockResolvedValue({ affected: row === null ? 0 : 1 }),
+    existsBy: vi
+      .fn<(where: object) => Promise<boolean>>()
+      .mockResolvedValue(row !== null),
     findOneBy: vi
       .fn<(where: object) => Promise<unknown>>()
       .mockResolvedValue(row),
@@ -82,24 +87,47 @@ describe(PushSubscriptionsService, () => {
     expect(instance).toBeInstanceOf(PushSubscriptionsService);
   });
 
-  it("claims the subscriptions due, and gives one back only if still its own", async () => {
+  it("claims the subscriptions due, and settles only those still its own", async () => {
     expect.hasAssertions();
 
     const { repository, service } = await build();
+    const claimedUntil = new Date("2027-03-31T02:10:00.000Z");
 
     await expect(service.claim(NOW)).resolves.toStrictEqual([CLAIMED]);
     expect(repository.query).toHaveBeenCalledWith(
       expect.stringContaining("where checked_until < $1"),
-      [NOW],
+      [NOW, claimedUntil],
     );
 
-    await service.release(CLAIMED, NOW);
+    await service.finish(["1"], NOW);
+    await service.release(["2"], NOW);
+    await service.release([], NOW);
 
-    expect(repository.update).toHaveBeenCalledWith(
-      { checkedUntil: NOW, id: "1" },
-      { checkedUntil: SINCE },
-    );
+    expect(repository.update.mock.calls).toStrictEqual([
+      [
+        { claimedUntil, id: In(["1"]) },
+        { checkedUntil: NOW, claimedUntil: null },
+      ],
+      [{ claimedUntil, id: In(["2"]) }, { claimedUntil: null }],
+    ]);
   });
+
+  it.each([
+    { canStore: true, count: 999, row: null },
+    { canStore: false, count: 1000, row: null },
+    { canStore: true, count: 1000, row: STORED },
+  ])(
+    "can store $row among $count: $canStore",
+    async ({ canStore, count, row }) => {
+      expect.hasAssertions();
+
+      const { repository, service } = await build(row);
+
+      repository.count.mockResolvedValue(count);
+
+      await expect(service.canStore("one")).resolves.toBe(canStore);
+    },
+  );
 
   it("finds a browser's query, never its keys", async () => {
     expect.hasAssertions();
@@ -146,7 +174,7 @@ describe(PushSubscriptionsService, () => {
 
     await expect(service.save(STORED)).resolves.toBe(STORED);
     expect(repository.upsert).toHaveBeenCalledWith(
-      { ...STORED, checkedUntil: NOW },
+      { ...STORED, checkedUntil: NOW, claimedUntil: null },
       ["endpoint"],
     );
 

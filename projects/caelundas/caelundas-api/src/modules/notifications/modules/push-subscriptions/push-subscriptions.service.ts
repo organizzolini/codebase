@@ -1,15 +1,20 @@
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import moment from "moment-timezone";
-import { LessThan, Repository } from "typeorm";
+import { In, LessThan, Repository } from "typeorm";
 
 import { PushSubscription } from "@codebase/caelundas-db";
 
 import { NOTIFICATION_ZONE } from "../notification-query/notification-query.constants";
 
-import { CLAIM_SQL, KEPT_DAYS } from "./push-subscriptions.constants";
+import {
+  CLAIM_MINUTES,
+  CLAIM_SQL,
+  KEPT_DAYS,
+  MAXIMUM_SUBSCRIPTIONS,
+  MOMENTS_SCHEMA,
+} from "./push-subscriptions.constants";
 
-import type { NotificationMoment } from "../../notifications.entities";
 import type {
   ClaimedSubscription,
   StoredSubscription,
@@ -33,16 +38,29 @@ export class PushSubscriptionsService {
 
   // 🔏 Private Methods
 
+  /** When what is claimed at a minute is anyone's again, which marks the claim. */
+  private toClaim(now: Date): Date {
+    return moment(now).add(CLAIM_MINUTES, "minutes").toDate();
+  }
+
   // 🌎 Public Methods
 
+  /** Whether a browser can be stored: one is already, or few enough are. */
+  public async canStore(endpoint: string): Promise<boolean> {
+    return (
+      (await this.pushSubscriptionRepository.count()) < MAXIMUM_SUBSCRIPTIONS ||
+      (await this.pushSubscriptionRepository.existsBy({ endpoint }))
+    );
+  }
+
   /**
-   * Takes every subscription not yet sent its moments up to `now`, so no other
-   * replica sends them too.
+   * Takes every subscription not yet checked up to `now`, so no other replica
+   * sends to them too. One never finished nor released is claimed again later.
    */
   public async claim(now: Date): Promise<ClaimedSubscription[]> {
     return this.pushSubscriptionRepository.query<ClaimedSubscription[]>(
       CLAIM_SQL,
-      [now],
+      [now, this.toClaim(now)],
     );
   }
 
@@ -60,19 +78,26 @@ export class PushSubscriptionsService {
         firstDay: row.firstDay,
         lastDay: row.lastDay,
         link: row.link,
-        moments: row.moments as NotificationMoment[],
+        moments: MOMENTS_SCHEMA.parse(row.moments),
       }
     );
   }
 
-  /** Gives a claimed subscription back, to be sent its moments later. */
-  public async release(
-    { id, since }: ClaimedSubscription,
-    now: Date,
-  ): Promise<void> {
+  /** Marks what was claimed at `now` as sent all up to it. */
+  public async finish(ids: readonly string[], now: Date): Promise<void> {
     await this.pushSubscriptionRepository.update(
-      { checkedUntil: now, id },
-      { checkedUntil: since },
+      { claimedUntil: this.toClaim(now), id: In(ids) },
+      { checkedUntil: now, claimedUntil: null },
+    );
+  }
+
+  /** Gives back what was claimed at `now`, to be sent the same later. */
+  public async release(ids: readonly string[], now: Date): Promise<void> {
+    if (ids.length === 0) return;
+
+    await this.pushSubscriptionRepository.update(
+      { claimedUntil: this.toClaim(now), id: In(ids) },
+      { claimedUntil: null },
     );
   }
 
@@ -105,6 +130,8 @@ export class PushSubscriptionsService {
       {
         ...subscription,
         checkedUntil: moment().startOf("minute").toDate(),
+        // A replica sending the earlier query cannot finish this one.
+        claimedUntil: null,
       },
       ["endpoint"],
     );

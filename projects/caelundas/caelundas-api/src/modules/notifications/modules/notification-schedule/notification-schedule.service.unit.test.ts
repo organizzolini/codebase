@@ -56,6 +56,10 @@ async function build({
   findMoments: ReturnType<
     typeof vi.fn<NotificationQueryService["findMoments"]>
   >;
+  finish: ReturnType<typeof vi.fn<PushSubscriptionsService["finish"]>>;
+  hasMomentsAsked: ReturnType<
+    typeof vi.fn<NotificationQueryService["hasMoments"]>
+  >;
   release: ReturnType<typeof vi.fn<PushSubscriptionsService["release"]>>;
   remove: ReturnType<typeof vi.fn<PushSubscriptionsService["remove"]>>;
   send: ReturnType<typeof vi.fn<NotificationDeliveryService["send"]>>;
@@ -68,6 +72,12 @@ async function build({
   const findMoments = vi
     .fn<NotificationQueryService["findMoments"]>()
     .mockResolvedValue(moments);
+  const finish = vi
+    .fn<PushSubscriptionsService["finish"]>()
+    .mockResolvedValue();
+  const hasMomentsAsked = vi
+    .fn<NotificationQueryService["hasMoments"]>()
+    .mockResolvedValue(hasMoments);
   const release = vi
     .fn<PushSubscriptionsService["release"]>()
     .mockResolvedValue();
@@ -97,20 +107,28 @@ async function build({
           provide: NotificationQueryService,
           useValue: {
             findMoments,
-            hasMoments: vi
-              .fn<NotificationQueryService["hasMoments"]>()
-              .mockResolvedValue(hasMoments),
+            hasMoments: hasMomentsAsked,
           },
         },
         {
           provide: PushSubscriptionsService,
-          useValue: { claim, release, remove, removeExpired },
+          useValue: { claim, finish, release, remove, removeExpired },
         },
       ],
     },
   );
 
-  return { claim, error, findMoments, release, remove, send, service };
+  return {
+    claim,
+    error,
+    findMoments,
+    finish,
+    hasMomentsAsked,
+    release,
+    remove,
+    send,
+    service,
+  };
 }
 
 describe(NotificationScheduleService, () => {
@@ -140,7 +158,7 @@ describe(NotificationScheduleService, () => {
     expect.hasAssertions();
 
     const other = claimed({ endpoint: "two", id: "2", link: "?two" });
-    const { claim, findMoments, send, service } = await build({
+    const { claim, findMoments, finish, send, service } = await build({
       subscriptions: [claimed(), other],
     });
 
@@ -158,6 +176,7 @@ describe(NotificationScheduleService, () => {
       ["one", "Mars in Virgo starts"],
       ["two", "Mars in Virgo starts"],
     ]);
+    expect(finish).toHaveBeenCalledExactlyOnceWith(["1", "2"], MINUTE);
   });
 
   it("reads each query, and no moment older than an hour", async () => {
@@ -185,10 +204,18 @@ describe(NotificationScheduleService, () => {
   it("asks no query when no event at all is due", async () => {
     expect.hasAssertions();
 
-    const { findMoments, send, service } = await build({ hasMoments: false });
+    const { findMoments, finish, hasMomentsAsked, send, service } = await build(
+      {
+        hasMoments: false,
+        subscriptions: [claimed(), claimed({ id: "2", moments: ["end"] })],
+      },
+    );
 
     await service.tick();
 
+    // Asked once for both queries.
+    expect(hasMomentsAsked).toHaveBeenCalledTimes(1);
+    expect(finish).toHaveBeenCalledExactlyOnceWith(["1", "2"], MINUTE);
     expect(findMoments).not.toHaveBeenCalled();
     expect(send).not.toHaveBeenCalled();
   });
@@ -198,15 +225,16 @@ describe(NotificationScheduleService, () => {
 
     const gone = claimed();
     const busy = claimed({ endpoint: "two", id: "2" });
-    const { release, remove, send, service } = await build({
-      subscriptions: [gone, busy],
+    const { finish, release, remove, send, service } = await build({
+      subscriptions: [gone, busy, claimed({ endpoint: "three", id: "3" })],
     });
 
     send.mockResolvedValueOnce("gone").mockResolvedValueOnce("later");
     await service.tick();
 
     expect(remove).toHaveBeenCalledExactlyOnceWith("one");
-    expect(release).toHaveBeenCalledExactlyOnceWith(busy, MINUTE);
+    expect(release).toHaveBeenCalledExactlyOnceWith(["2"], MINUTE);
+    expect(finish).toHaveBeenCalledExactlyOnceWith(["3"], MINUTE);
   });
 
   it("returns the subscriptions of a query that fails, and sends the others", async () => {
@@ -225,7 +253,10 @@ describe(NotificationScheduleService, () => {
     await service.tick();
 
     expect(error).toHaveBeenCalledTimes(2);
-    expect(release).toHaveBeenCalledTimes(2);
+    expect(release.mock.calls).toStrictEqual([
+      [["1"], MINUTE],
+      [["2"], MINUTE],
+    ]);
 
     await service.tick();
 

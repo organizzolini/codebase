@@ -23,6 +23,7 @@ import {
 } from "../../../testing/events-application";
 
 import { NotificationScheduleService } from "./modules/notification-schedule/notification-schedule.service";
+import { PushSubscriptionsService } from "./modules/push-subscriptions/push-subscriptions.service";
 import { NotificationsModule } from "./notifications.module";
 
 import type { Node } from "../../../testing/comparison/query";
@@ -256,6 +257,54 @@ describe("notifications suite", { timeout: 60_000 }, () => {
       tickAt("2026-03-05T03:30:00.000Z", "2026-03-05T03:31:00.000Z"),
     ).resolves.toStrictEqual([
       "Mars Retrograde starts",
+      "Mars Retrograde starts",
+    ]);
+  });
+
+  it("sends again what a replica claimed and never finished, once its claim ends", async () => {
+    expect.hasAssertions();
+
+    await subscribe();
+    await tickAt("2026-03-05T03:29:00.000Z");
+    // A replica took the minute the event starts, then stopped.
+    vi.setSystemTime(new Date("2026-03-05T03:30:00.000Z"));
+    await application.database.module
+      .get(PushSubscriptionsService)
+      .claim(new Date());
+
+    await expect(
+      tickAt(
+        "2026-03-05T03:31:00.000Z",
+        "2026-03-05T03:39:00.000Z",
+        "2026-03-05T03:40:00.000Z",
+        "2026-03-05T03:41:00.000Z",
+      ),
+    ).resolves.toStrictEqual(["Mars Retrograde starts"]);
+  });
+
+  it("sends again what a busy push service gives back after the minute", async () => {
+    expect.hasAssertions();
+
+    await subscribe();
+    await tickAt("2026-03-05T03:29:00.000Z");
+    const ids = await application.database
+      .repository(PushSubscription)
+      .find({ select: { id: true } });
+    const subscriptions = application.database.module.get(
+      PushSubscriptionsService,
+    );
+    const minute = new Date("2026-03-05T03:30:00.000Z");
+    await subscriptions.claim(minute);
+
+    // Another replica ticks before the first gives it back.
+    await expect(tickAt("2026-03-05T03:31:00.000Z")).resolves.toStrictEqual([]);
+
+    await subscriptions.release(
+      ids.map(({ id }) => id),
+      minute,
+    );
+
+    await expect(tickAt("2026-03-05T03:32:00.000Z")).resolves.toStrictEqual([
       "Mars Retrograde starts",
     ]);
   });

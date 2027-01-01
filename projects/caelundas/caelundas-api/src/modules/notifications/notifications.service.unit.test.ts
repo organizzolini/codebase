@@ -23,11 +23,13 @@ const OPEN: NotificationRange = { firstDay: null, lastDay: null };
 
 /** Builds the service over the given answers. */
 async function build({
+  canStore = true,
   delivered = "sent",
   expected = 1,
   publicKey = "key",
   range = OPEN,
 }: {
+  canStore?: boolean;
   delivered?: Awaited<ReturnType<NotificationDeliveryService["send"]>>;
   expected?: number;
   publicKey?: null | string;
@@ -75,7 +77,17 @@ async function build({
             .mockResolvedValue(range),
         },
       },
-      { provide: PushSubscriptionsService, useValue: { find, remove, save } },
+      {
+        provide: PushSubscriptionsService,
+        useValue: {
+          canStore: vi
+            .fn<PushSubscriptionsService["canStore"]>()
+            .mockResolvedValue(canStore),
+          find,
+          remove,
+          save,
+        },
+      },
     ],
   });
 
@@ -119,6 +131,22 @@ describe(NotificationsService, () => {
         to: new Date("2027-04-30T23:00:00.000Z"),
       },
     );
+  });
+
+  it("estimates the first 30 days of a query that starts later", async () => {
+    expect.hasAssertions();
+
+    const { count, service } = await build({
+      range: { firstDay: "2027-06-01", lastDay: null },
+    });
+
+    await service.estimate({ filtering: FILTERING, moments: ["start"] });
+
+    // From midnight on the first in New York, which is counted.
+    expect(count.mock.calls[0]?.[1]).toStrictEqual({
+      from: new Date("2027-06-01T03:59:59.999Z"),
+      to: new Date("2027-07-01T03:59:59.999Z"),
+    });
   });
 
   it("finds the key alone for a browser that gave no address", async () => {
@@ -169,6 +197,16 @@ describe(NotificationsService, () => {
       answers: { range: { firstDay: null, lastDay: "2027-03-30" } },
       message: "already over",
       title: "past dates",
+    },
+    {
+      answers: { range: { firstDay: "2027-05-02", lastDay: "2027-05-01" } },
+      message: "end before they start",
+      title: "reversed dates",
+    },
+    {
+      answers: { canStore: false },
+      message: "No more browsers",
+      title: "a browser over the limit",
     },
     {
       answers: { expected: 601 },

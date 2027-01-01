@@ -17,6 +17,7 @@ import {
   WARNINGS,
 } from "./notification-schedule.constants";
 
+import type { Delivery } from "../notification-delivery/notification-delivery.types";
 import type {
   PushNotification,
   RangeWarning,
@@ -26,6 +27,7 @@ import type {
   NotificationWindow,
 } from "../notification-query/notification-query.types";
 import type { ClaimedSubscription } from "../push-subscriptions/push-subscriptions.types";
+import type { ClaimedGroup } from "./notification-schedule.types";
 
 /**
  * Sends each subscription, every minute, the moments of its query since the
@@ -51,42 +53,32 @@ export class NotificationScheduleService {
 
   // 🔏 Private Methods
 
-  /** Sends a subscription what is due, and keeps, returns or forgets it. */
+  /** Sends a subscription what is due, until its push service stops taking it. */
   private async deliver(
     subscription: ClaimedSubscription,
     notifications: readonly PushNotification[],
-    now: Date,
-  ): Promise<void> {
+  ): Promise<Delivery> {
     for (const notification of notifications) {
       const delivery = await this.notificationDeliveryService.send(
         subscription,
         notification,
       );
 
-      if (delivery === "gone") {
-        await this.pushSubscriptionsService.remove(subscription.endpoint);
-        return;
-      }
-
-      if (delivery === "later") {
-        await this.pushSubscriptionsService.release(subscription, now);
-        return;
-      }
+      if (delivery === "gone" || delivery === "later") return delivery;
     }
+
+    return "sent";
   }
 
-  /** Subscriptions to one query since one instant, which one read answers. */
-  private groupByQuery(
+  /** The subscriptions that share a key, each group with its first. */
+  private group(
     claimed: readonly ClaimedSubscription[],
-  ): [ClaimedSubscription, ...ClaimedSubscription[]][] {
-    const groups = new Map<
-      string,
-      [ClaimedSubscription, ...ClaimedSubscription[]]
-    >();
+    toKey: (subscription: ClaimedSubscription) => string,
+  ): ClaimedGroup[] {
+    const groups = new Map<string, ClaimedGroup>();
 
     for (const subscription of claimed) {
-      const { filtering, moments, since } = subscription;
-      const key = JSON.stringify([filtering, moments, since]);
+      const key = toKey(subscription);
       const group = groups.get(key);
 
       if (group === undefined) groups.set(key, [subscription]);
@@ -122,26 +114,40 @@ export class NotificationScheduleService {
     });
   }
 
-  /** Sends the subscriptions of one query all that fell due. */
-  private async sendGroup(
-    group: readonly [ClaimedSubscription, ...ClaimedSubscription[]],
+  /** Logs a group's failure, and gives back those not settled before it. */
+  private async recover(
+    group: ClaimedGroup,
     now: Date,
+    error: unknown,
   ): Promise<void> {
-    const [query] = group;
-    const window = {
-      from: new Date(
-        Math.max(query.since.getTime(), now.getTime() - LATEST_MILLISECONDS),
-      ),
-      to: now,
-    };
-    // Most minutes have no event at all, which is cheap to ask.
-    const [first, ...others] = (await this.notificationQueryService.hasMoments(
-      window,
-    ))
-      ? await this.notificationQueryService.findMoments(query, window)
+    this.logger.error(
+      "📪 Failed sending a query's notifications",
+      error instanceof Error ? error.stack : undefined,
+    );
+    await this.pushSubscriptionsService.release(
+      group.map(({ id }) => id),
+      now,
+    );
+  }
+
+  /** Sends subscriptions their warnings and the same events, and settles each. */
+  private async sendGroup(
+    group: ClaimedGroup,
+    window: NotificationWindow,
+    hasEvents: boolean,
+  ): Promise<void> {
+    const [first, ...others] = hasEvents
+      ? await this.notificationQueryService.findMoments(group[0], window)
       : [];
 
     for (let at = 0; at < group.length; at += CONCURRENT_PUSHES) {
+      const settled: Record<Delivery, ClaimedSubscription[]> = {
+        gone: [],
+        later: [],
+        refused: [],
+        sent: [],
+      };
+
       await Promise.all(
         group.slice(at, at + CONCURRENT_PUSHES).map(async (subscription) => {
           const warnings = this.listWarnings(subscription, window).map(
@@ -157,39 +163,75 @@ export class NotificationScheduleService {
                     subscription.link,
                   ),
                 ];
+          const delivery = await this.deliver(subscription, [
+            ...warnings,
+            ...events,
+          ]);
 
-          await this.deliver(subscription, [...warnings, ...events], now);
+          settled[delivery].push(subscription);
         }),
       );
+      await this.settle(settled, window.to);
+    }
+  }
+
+  /** Keeps, gives back or forgets subscriptions by what became of their sends. */
+  private async settle(
+    { gone, later, sent }: Record<Delivery, readonly ClaimedSubscription[]>,
+    now: Date,
+  ): Promise<void> {
+    // Kept first, so that a failure after it cannot have them sent to again.
+    await this.pushSubscriptionsService.finish(
+      sent.map(({ id }) => id),
+      now,
+    );
+    await this.pushSubscriptionsService.release(
+      later.map(({ id }) => id),
+      now,
+    );
+
+    for (const { endpoint } of gone) {
+      await this.pushSubscriptionsService.remove(endpoint);
     }
   }
 
   // 🌎 Public Methods
 
-  /** Sends every subscription what fell due, as each minute starts. */
+  /**
+   * Sends every subscription what fell due, as each minute starts. What a
+   * failure leaves claimed is claimed again once its claim runs out.
+   */
   @Cron(CronExpression.EVERY_MINUTE, { waitForCompletion: true })
   public async tick(): Promise<void> {
     // Nothing can be sent without a key to sign with.
     if (this.notificationDeliveryService.publicKey === null) return;
 
-    const minute = moment().startOf("minute").toDate();
+    const to = moment().startOf("minute").toDate();
 
-    await this.pushSubscriptionsService.removeExpired(minute);
-    const claimed = await this.pushSubscriptionsService.claim(minute);
+    await this.pushSubscriptionsService.removeExpired(to);
+    const claimed = await this.pushSubscriptionsService.claim(to);
+    const batches = this.group(claimed, ({ since }) => since.toISOString());
 
-    for (const group of this.groupByQuery(claimed)) {
-      try {
-        await this.sendGroup(group, minute);
-      } catch (error) {
-        this.logger.error(
-          "📪 Failed reading the events of a subscription",
-          error instanceof Error ? error.stack : undefined,
-        );
-        await Promise.all(
-          group.map(async (subscription) =>
-            this.pushSubscriptionsService.release(subscription, minute),
-          ),
-        );
+    for (const batch of batches) {
+      const earliest = to.getTime() - LATEST_MILLISECONDS;
+      const from = new Date(Math.max(batch[0].since.getTime(), earliest));
+      // Most minutes have no event at all, which is cheap to ask.
+      const hasEvents = await this.notificationQueryService.hasMoments({
+        from,
+        to,
+      });
+      const groups = hasEvents
+        ? this.group(batch, ({ filtering, moments }) =>
+            JSON.stringify([filtering, moments]),
+          )
+        : [batch];
+
+      for (const group of groups) {
+        try {
+          await this.sendGroup(group, { from, to }, hasEvents);
+        } catch (error) {
+          await this.recover(group, to, error);
+        }
       }
     }
   }
