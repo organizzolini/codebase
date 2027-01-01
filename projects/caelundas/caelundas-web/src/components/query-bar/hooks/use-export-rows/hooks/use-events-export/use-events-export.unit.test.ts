@@ -5,6 +5,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createTestQueryClient } from "../../../../../../../testing/api/query-client";
 import { serveCalendarApi } from "../../../../../../../testing/calendar/calendar-api/calendar-api";
 import { FIXTURE_EVENTS } from "../../../../../../../testing/calendar/calendar-fixture";
+import {
+  OPEN_END,
+  OPEN_START,
+} from "../../../../../calendar-frame/events-api.constants";
 
 import { useEventsExport } from "./use-events-export";
 
@@ -81,6 +85,32 @@ describe(useEventsExport, () => {
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
+  });
+
+  it("returns its result", () => {
+    const { result } = renderHook(() => useEventsExport());
+
+    expect(result.current).toStrictEqual({
+      exportEvents: expect.any(Function),
+    });
+  });
+
+  it("bounds an open event by the midnights of the days exported", async () => {
+    serveCalendarApi({
+      events: createEvents(1).map((event) => ({
+        ...event,
+        end: OPEN_END.toISOString(),
+        start: OPEN_START.toISOString(),
+      })),
+    });
+
+    await exportMarch({ format: "ics" });
+
+    const file = await readSaved().text();
+
+    // New York's clocks go forward in March.
+    expect(file).toContain("DTSTART:20260301T050000Z");
+    expect(file).toContain("DTEND:20260401T040000Z");
   });
 
   it("saves one file named for its days", async () => {

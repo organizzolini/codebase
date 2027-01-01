@@ -84,25 +84,25 @@ function toCalendarFile(
   const lines: string[] = [...CALENDAR_HEADER];
 
   for (const event of events) {
-    const isInstant = event.start.getTime() === event.end.getTime();
     const start = toKnownDate(event.start);
     const end = toKnownDate(event.end);
+    const startTime = toCalendarTime(start ?? span.start);
+    const endTime = toCalendarTime(end ?? span.end);
     const description = [
       event.note,
       ...(start === null ? [OPEN_EDGE_NOTES.start] : []),
       ...(end === null ? [OPEN_EDGE_NOTES.end] : []),
     ].join("\n");
-    const categories = Object.values(readAttributeNames(event))
-      .flat()
-      .map((name) => toCalendarText(name));
+    const names = new Set(Object.values(readAttributeNames(event)).flat());
+    const categories = [...names].map((name) => toCalendarText(name));
 
     lines.push(
       "BEGIN:VEVENT",
       `UID:${event.id}@caelundas.organizzolini.net`,
       `DTSTAMP:${toCalendarTime(createdAt)}`,
-      `DTSTART:${toCalendarTime(start ?? span.start)}`,
+      `DTSTART:${startTime}`,
       // An end must be after its start, so an instant has none.
-      ...(isInstant ? [] : [`DTEND:${toCalendarTime(end ?? span.end)}`]),
+      ...(startTime === endTime ? [] : [`DTEND:${endTime}`]),
       `SUMMARY:${toCalendarText(event.name)}`,
       `DESCRIPTION:${toCalendarText(description)}`,
       ...(categories.length > 0 ? [`CATEGORIES:${categories.join(",")}`] : []),

@@ -153,7 +153,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **funnel**:
 - **galactic**: Belonging to the Milky Way, as in the Galactic Center and Galactic North Pole deep-sky points.
 - **gap**: The spacing between a flex or grid layout's items, set with Tailwind gap utilities such as gap-2 in the calendar.
-- **gc**: Garbage collection, as in TanStack Query's `gcTime`: how long a read nothing uses is kept. None, for an export's pages.
+- **gc**: Garbage collection, as in TanStack Query's `gcTime`: how long a read nothing uses is kept.
 - **gemini**: The zodiac sign of the twins, mapped from ♊ to its icon and drawn as a night-sky constellation figure.
 - **geocentric**: An Earth-centered eclipse marker, drawn as a globe emoji with its own SVG icon in the event glyph table.
 - **gibbous**: The Moon's phase between quarter and full, as the phase filter and its waxing and waning icons name it.

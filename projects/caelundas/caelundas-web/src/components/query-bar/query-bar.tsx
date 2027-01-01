@@ -6,8 +6,6 @@ import {
   useLoadingCatalog,
 } from "@codebase/presentation";
 
-import { useLayoutNames } from "../layouts-skeleton/hooks/use-index-parts/hooks/use-layout-names/use-layout-names";
-
 import { SkyfieldPanel } from "./components/skyfield-panel/skyfield-panel";
 import { SkyfieldStrips } from "./components/skyfield-strips/skyfield-strips";
 import { useCalendarCatalog } from "./hooks/use-calendar-query/hooks/use-calendar-catalog/use-calendar-catalog";
@@ -94,7 +92,6 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
   });
   const grouping = useGroupCapabilities(layout, valuedAttributes);
   const { onChange: onLayoutChange } = useLayoutQuery();
-  const { readLayoutOption } = useLayoutNames();
   const { buildLocation } = useRouter();
 
   // 🏗 Setup
@@ -109,7 +106,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
     const { pagination = query.pagination, ...rest } = next;
 
     if (next.layout !== query.value.layout) {
-      onLayoutChange(readLayoutOption(next.layout), options?.replace);
+      onLayoutChange(query.readLayoutOption(next.layout), options?.replace);
     } else if (
       JSON.stringify(rest) === JSON.stringify(query.value) &&
       JSON.stringify(pagination) !== JSON.stringify(query.pagination)

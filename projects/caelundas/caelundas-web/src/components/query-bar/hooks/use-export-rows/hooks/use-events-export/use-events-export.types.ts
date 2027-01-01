@@ -16,7 +16,7 @@ export interface EventParts {
   name: string;
   onProgress: EventsExport["onProgress"];
   /** Each file's events, as they are read. */
-  pages: AsyncIterable<EventPageRead>;
+  pages: AsyncIterable<ExportPage, void, void>;
   toFile: (events: readonly CalendarEventRecord[]) => string;
 }
 
@@ -28,6 +28,11 @@ export interface EventsExport {
   /** Told the files written, of how many. */
   onProgress: (done: number, total: number) => void;
   query: EventsReadQuery;
+}
+
+/** A page of events, and the zone its query's days are in. */
+export interface ExportPage extends EventPageRead {
+  timezone: string;
 }
 
 /** Saves a query's events to the reader's device. */

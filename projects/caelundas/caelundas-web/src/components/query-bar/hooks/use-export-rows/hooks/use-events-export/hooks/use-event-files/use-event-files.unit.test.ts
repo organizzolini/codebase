@@ -39,6 +39,14 @@ function readLines(...events: Parameters<typeof toEventFile>[0]): string[] {
 }
 
 describe(useEventFiles, () => {
+  it("returns its result", () => {
+    const { result } = renderHook(() => useEventFiles());
+
+    expect(result.current).toStrictEqual({
+      toEventFile: expect.any(Function),
+    });
+  });
+
   it("writes an event as a calendar imports it", () => {
     expect(
       readLines(
@@ -46,7 +54,7 @@ describe(useEventFiles, () => {
           "trine",
           "2026-03-04T10:00:00.000Z",
           "2026-03-05T11:30:00.000Z",
-          ["Aspect", "Exact"],
+          ["Aspect", "Exact", "Exact"],
         ),
       ),
     ).toStrictEqual([
@@ -54,7 +62,6 @@ describe(useEventFiles, () => {
       "VERSION:2.0",
       "PRODID:-//Caelundas//Events//EN",
       "CALSCALE:GREGORIAN",
-      "METHOD:PUBLISH",
       "X-WR-CALNAME:Caelundas",
       "BEGIN:VEVENT",
       "UID:trine@caelundas.organizzolini.net",
@@ -104,6 +111,16 @@ describe(useEventFiles, () => {
         String.raw`DESCRIPTION:Always\nStarts before the first date Caelundas covers.\nEnds after the last date Caelundas covers.`,
       ]),
     );
+  });
+
+  it("gives no end to an open event that ends as the days start", () => {
+    const file = toEventFile(
+      [createEventRecord({ end: OPTIONS.span.start, start: OPEN_START })],
+      OPTIONS,
+    );
+
+    expect(file).toContain("DTSTART:20260301T050000Z");
+    expect(file).not.toContain("DTEND");
   });
 
   it("writes a spreadsheet with a column for each attribute", () => {
