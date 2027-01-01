@@ -15,7 +15,6 @@ import { PostgresqlNormalizationQueryService } from "./modules/postgresql-normal
 import { PostgresqlNormalizationReportService } from "./modules/postgresql-normalization-report/postgresql-normalization-report.service";
 import {
   POSTGRES_NORMALIZATION_BEGIN_SQL,
-  POSTGRES_NORMALIZATION_EMPTY_SCOPE,
   POSTGRES_NORMALIZATION_PROGRESS_MILLISECONDS,
   POSTGRES_NORMALIZATION_ROWS_SCHEMA,
   POSTGRES_NORMALIZATION_TABLE_MILLISECONDS,
@@ -203,7 +202,14 @@ export class PostgresqlNormalizationService {
     },
   ): Promise<PostgresNormalizationDeployment> {
     return isSame
-      ? { tested: scope, untested: POSTGRES_NORMALIZATION_EMPTY_SCOPE }
+      ? {
+          tested: scope,
+          untested: {
+            candidates: [],
+            catalog: { skipped: [], tables: [] },
+            skipped: [],
+          },
+        }
       : this.deployments.split(scope, await this.catalogs.read(query, options));
   }
 

@@ -4,8 +4,6 @@ import { z } from "zod";
 
 import { PROJECT_NAME_PATTERN } from "../../postgresql.constants";
 
-import type { PostgresNormalizationScope } from "./postgresql-normalization.types";
-
 // 🔐 Private Constants
 
 // 🔑 Public Constants
@@ -25,13 +23,6 @@ export const POSTGRES_NORMALIZATION_BEGIN_SQL: readonly string[] = [
   // A run may keep one of a server's processors busy, and never more.
   "SET LOCAL max_parallel_workers_per_gather = 0",
 ];
-
-/** A scope of nothing. */
-export const POSTGRES_NORMALIZATION_EMPTY_SCOPE: PostgresNormalizationScope = {
-  candidates: [],
-  catalog: { skipped: [], tables: [] },
-  skipped: [],
-};
 
 /** The highest chance of luck that still confirms a finding. */
 export const POSTGRES_NORMALIZATION_MAXIMUM_LUCK = 0.001;
