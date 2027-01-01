@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 
+import { PostgresqlNormalizationReferencesModule } from "./modules/postgresql-normalization-references/postgresql-normalization-references.module";
 import { PostgresqlNormalizationCandidatesService } from "./postgresql-normalization-candidates.service";
 
 /**
@@ -8,7 +9,7 @@ import { PostgresqlNormalizationCandidatesService } from "./postgresql-normaliza
 @Module({
   controllers: [],
   exports: [PostgresqlNormalizationCandidatesService],
-  imports: [],
+  imports: [PostgresqlNormalizationReferencesModule],
   providers: [PostgresqlNormalizationCandidatesService],
 })
 export class PostgresqlNormalizationCandidatesModule {}

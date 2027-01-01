@@ -1,32 +1,24 @@
 import { Injectable } from "@nestjs/common";
-import pluralize from "pluralize";
 
+import { PostgresqlNormalizationReferencesService } from "./modules/postgresql-normalization-references/postgresql-normalization-references.service";
 import {
   POSTGRES_NORMALIZATION_AUDIT_COLUMNS,
   POSTGRES_NORMALIZATION_CLOSURE_SUFFIX,
   POSTGRES_NORMALIZATION_DERIVED_PATTERN,
   POSTGRES_NORMALIZATION_EXCLUDED_TYPE_PATTERN,
   POSTGRES_NORMALIZATION_GROUP_TYPE_PATTERN,
-  POSTGRES_NORMALIZATION_ID_COLUMN,
   POSTGRES_NORMALIZATION_KEY_MAXIMUM,
   POSTGRES_NORMALIZATION_LIST_KEY_MINIMUM,
-  POSTGRES_NORMALIZATION_MAXIMUM_STEPS,
   POSTGRES_NORMALIZATION_NUMBER_PATTERN,
   POSTGRES_NORMALIZATION_PAIR_MAXIMUM,
-  POSTGRES_NORMALIZATION_TOTAL_PATTERN,
-  POSTGRES_NORMALIZATION_TOTAL_TYPE_PATTERN,
 } from "./postgresql-normalization-candidates.constants";
 
 import type {
   PostgresNormalizationCandidate,
   PostgresNormalizationCatalog,
-  PostgresNormalizationForeignKey,
   PostgresNormalizationTable,
 } from "../../postgresql-normalization.types";
-import type {
-  PostgresNormalizationCandidates,
-  PostgresNormalizationRoute,
-} from "./postgresql-normalization-candidates.types";
+import type { PostgresNormalizationCandidates } from "./postgresql-normalization-candidates.types";
 
 /**
  * Lists what a schema may repeat, from its catalog alone. Every candidate is a guess for the rows to confirm.
@@ -35,46 +27,15 @@ import type {
 export class PostgresqlNormalizationCandidatesService {
   // 🏗 Dependency Injection
 
-  constructor() {}
+  constructor(
+    private readonly references: PostgresqlNormalizationReferencesService,
+  ) {}
 
   // 🔐 Private Fields
 
   // 🔑 Public Fields
 
   // 🔏 Private Methods
-
-  /** The routes of 2 or 3 steps from `table` to `target`, passing no table twice. */
-  private findPaths(
-    table: PostgresNormalizationTable,
-    target: string,
-    tables: readonly PostgresNormalizationTable[],
-  ): PostgresNormalizationForeignKey[][] {
-    const paths: PostgresNormalizationForeignKey[][] = [];
-    let routes: PostgresNormalizationRoute[] = [
-      { end: table.name, passed: [], path: [] },
-    ];
-    for (let step = 1; step <= POSTGRES_NORMALIZATION_MAXIMUM_STEPS; step++) {
-      const next = routes.flatMap(({ end, passed, path }) =>
-        tables
-          .filter(({ name }) => name === end)
-          .flatMap(({ foreignKeys }) => foreignKeys)
-          .map((key) => ({
-            end: key.referencedTable,
-            passed: [...passed, end],
-            path: [...path, key],
-          })),
-      );
-      paths.push(
-        ...next
-          .filter(({ end, path }) => end === target && path.length > 1)
-          .map(({ path }) => path),
-      );
-      routes = next.filter(
-        ({ end, passed }) => end !== target && !passed.includes(end),
-      );
-    }
-    return paths;
-  }
 
   /** Whether two keys to the tree's own table make up the primary key. */
   private isClosureTable({
@@ -93,14 +54,6 @@ export class PostgresqlNormalizationCandidatesService {
       columns.size === primaryKey.length &&
       primaryKey.every((column) => columns.has(column))
     );
-  }
-
-  /** Whether `comment_count` counts `comments` or `post_comments`. */
-  private isTotalOf(column: string, childTable: string): boolean {
-    const counted = column.replace(POSTGRES_NORMALIZATION_TOTAL_PATTERN, "");
-    const child = childTable.replace(/^[^.]*\./u, "");
-
-    return `_${pluralize(child)}`.endsWith(`_${pluralize(counted)}`);
   }
 
   /**
@@ -140,38 +93,6 @@ export class PostgresqlNormalizationCandidatesService {
         table: name,
       })),
     );
-  }
-
-  /** Leaves out a table's keys to itself, where every column would match. */
-  private listCopiedColumns(
-    table: PostgresNormalizationTable,
-    tables: readonly PostgresNormalizationTable[],
-  ): PostgresNormalizationCandidate[] {
-    return table.foreignKeys.flatMap((foreignKey) => {
-      const parentColumns = tables
-        .filter(
-          ({ name }) =>
-            name === foreignKey.referencedTable && name !== table.name,
-        )
-        .flatMap(({ columns }) => columns);
-
-      return table.columns
-        .filter(
-          ({ generated, name, type }) =>
-            !generated &&
-            name !== POSTGRES_NORMALIZATION_ID_COLUMN &&
-            !foreignKey.columns.includes(name) &&
-            parentColumns.some(
-              (parent) => parent.name === name && parent.type === type,
-            ),
-        )
-        .map(({ name }) => ({
-          column: name,
-          foreignKey,
-          kind: "copied-parent-column",
-          table: table.name,
-        }));
-    });
   }
 
   /** A determinant gives two candidates when its dependents break different forms. */
@@ -343,22 +264,6 @@ export class PostgresqlNormalizationCandidatesService {
     ].map((group) => ({ columns: group, kind: "repeated-group", table }));
   }
 
-  /** Foreign keys whose table a longer route reaches too. */
-  private listShortcuts(
-    table: PostgresNormalizationTable,
-    tables: readonly PostgresNormalizationTable[],
-  ): PostgresNormalizationCandidate[] {
-    return table.foreignKeys.flatMap((shortcut) =>
-      this.findPaths(table, shortcut.referencedTable, tables).map((path) => ({
-        columns: shortcut.columns,
-        kind: "shortcut-foreign-key",
-        path,
-        shortcut,
-        table: table.name,
-      })),
-    );
-  }
-
   /** What a table is too wide to test. */
   private listSkipped(
     table: PostgresNormalizationTable,
@@ -382,37 +287,6 @@ export class PostgresqlNormalizationCandidatesService {
     ]
       .filter(({ columns, maximum }) => columns.length > maximum)
       .map(({ columns, reason }) => ({ columns, reason, table: table.name }));
-  }
-
-  /** Counts named after a child table. */
-  private listStoredTotals(
-    table: PostgresNormalizationTable,
-    tables: readonly PostgresNormalizationTable[],
-  ): PostgresNormalizationCandidate[] {
-    const children = tables.flatMap(({ foreignKeys, name }) =>
-      foreignKeys
-        .filter(({ referencedTable }) => referencedTable === table.name)
-        .map((childKey) => ({ childKey, childTable: name })),
-    );
-
-    return table.columns
-      .filter(
-        ({ generated, name, type }) =>
-          !generated &&
-          POSTGRES_NORMALIZATION_TOTAL_PATTERN.test(name) &&
-          POSTGRES_NORMALIZATION_TOTAL_TYPE_PATTERN.test(type),
-      )
-      .flatMap(({ name }) =>
-        children
-          .filter(({ childTable }) => this.isTotalOf(name, childTable))
-          .map(({ childKey, childTable }) => ({
-            childKey,
-            childTable,
-            column: name,
-            kind: "stored-total",
-            table: table.name,
-          })),
-      );
   }
 
   /** Every selection of up to `size` of `columns`, the empty one first. */
@@ -441,9 +315,7 @@ export class PostgresqlNormalizationCandidatesService {
       ...this.listDerivedColumns(table),
       ...this.listDependencies(table),
       ...this.listIndependentLists(table),
-      ...this.listShortcuts(table, tables),
-      ...this.listCopiedColumns(table, tables),
-      ...this.listStoredTotals(table, tables),
+      ...this.references.list(table, tables),
     ];
   }
 
