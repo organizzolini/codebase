@@ -20,12 +20,8 @@ args:
 database: enumerrans_staging
 
 resources:
-  requests:
-    cpu: 250m
-    # The ingest peaks under 250 MiB for 1,000,000 numbers. The one node rarely
-    # has 1Gi unreserved, and a pod that asks for more than it has never starts.
-    memory: 384Mi
   limits:
+    # The ingest peaks under 250 MiB for 1,000,000 numbers.
     memory: 1536Mi
 
 env:
