@@ -155,7 +155,8 @@ LEFT JOIN (
       score,
     };
     if (agreeing === rows) {
-      return (commonest / rows) ** rows > POSTGRES_NORMALIZATION_MAXIMUM_LUCK
+      return tested.redundantCells === 0 ||
+        (commonest / rows) ** rows > POSTGRES_NORMALIZATION_MAXIMUM_LUCK
         ? this.suspect(candidate)
         : { ...tested, grade: source.sampled ? "sampled" : "observed" };
     }

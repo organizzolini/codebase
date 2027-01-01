@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
+import { POSTGRES_NORMALIZATION_MAXIMUM_LUCK } from "../../postgresql-normalization.constants";
 import {
   POSTGRES_NORMALIZATION_INCOMPARABLE_REASON,
   PostgresNormalizationUntestedError,
@@ -118,7 +119,7 @@ export class PostgresqlNormalizationDependenciesService {
     );
   }
 
-  /** Whether the opposite dependency holds exactly, and so already counts these cells. */
+  /** Whether the opposite dependency is confirmed, and so already counts these cells. */
   private isCounted(
     { candidate, dependent }: PostgresNormalizationMeasure,
     findings: readonly PostgresNormalizationFinding[],
@@ -129,7 +130,7 @@ export class PostgresqlNormalizationDependenciesService {
       others.length === 0 &&
       findings.some(
         ({ candidate: earlier, grade }) =>
-          grade !== "near" &&
+          (grade === "observed" || grade === "sampled") &&
           earlier.kind === "dependency" &&
           earlier.table === candidate.table &&
           earlier.determinant.length === 1 &&
@@ -149,6 +150,17 @@ export class PostgresqlNormalizationDependenciesService {
       (smaller) =>
         smaller.dependent === dependent &&
         smaller.determinant.every((column) => determinant.includes(column)),
+    );
+  }
+
+  /** Whether luck explains it. Each row after a group's first agrees with a chance of at most the commonest value's share. */
+  private isLuck(
+    { groups, repeats, rows }: PostgresNormalizationMeasure,
+    { commonest }: PostgresNormalizationSpread,
+  ): boolean {
+    return (
+      repeats === 0 ||
+      commonest ** (rows - groups) > POSTGRES_NORMALIZATION_MAXIMUM_LUCK
     );
   }
 
@@ -288,7 +300,7 @@ FROM (
   FROM ${this.queries.selectFilled(source, candidate.determinant)}
   GROUP BY ${[...determinant, dependent].map((_, index) => index + 1).join(", ")}
 )
-SELECT count(*)::float8 AS values, sum(cells * cells) / sum(cells) ^ 2 AS spread, (
+SELECT count(*)::float8 AS values, max(cells) / sum(cells) AS commonest, sum(cells * cells) / sum(cells) ^ 2 AS spread, (
   SELECT sum(agreeing) FROM (
     SELECT sum(cells * cells) / sum(cells) AS agreeing FROM pairs GROUP BY ${determinant.map((_, index) => `determinant${index}`).join(", ")}
   ) AS grouped
@@ -382,7 +394,7 @@ FROM (SELECT sum(cells) AS cells FROM pairs GROUP BY dependent) AS valued`,
     }
   }
 
-  /** The finding of one dependency that holds, or nearly, with enough repetition. */
+  /** The finding of one dependency that holds, or nearly, with enough repetition. What luck explains stays suspected. */
   private async testMeasure(
     run: PostgresNormalizationTableRun,
     measure: PostgresNormalizationMeasure,
@@ -394,15 +406,16 @@ FROM (SELECT sum(cells) AS cells FROM pairs GROUP BY dependent) AS valued`,
     const { query, source, tested } = run;
     const { candidate, excess, groups, repeats, rows } = measure;
     const isExact = excess === 0;
-    const { purity, spread, values } = await this.readSpread(
-      query,
-      source,
-      measure,
-    );
+    const spreads = await this.readSpread(query, source, measure);
+    const { purity, spread, values } = spreads;
     const score = isExact ? 1 : this.score({ groups, purity, rows, spread });
     // A column of one value agrees with everything, so it says nothing.
     if (values === 1 || score < POSTGRES_NORMALIZATION_NEAR_SCORE) {
       return undefined;
+    }
+
+    if (isExact && this.isLuck(measure, spreads)) {
+      return { candidate, grade: "suspected" };
     }
 
     const confirmed = source.sampled ? "sampled" : "observed";

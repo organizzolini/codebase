@@ -22,40 +22,57 @@ const LIMITS = { maximumRows: 1_000_000, minimumSupport: 2 };
 /** Each table's columns, and the query that fills it. */
 const TABLES = {
   '"Mixed ""Case"""':
-    '("Zip Code" varchar(5), "Ci""ty" jsonb, "Open" boolean, tags int[], price money, bits bit(2)) AS SELECT (i % 3)::text, jsonb_build_object(\'city\', i % 3), i % 3 = 0, ARRAY[i % 3, NULL], (i % 3)::money, (i % 3)::bit(2) FROM generate_series(1, 9) AS i',
+    '("Zip Code" varchar(5), "Ci""ty" jsonb, "Open" boolean, tags int[], price money, bits bit(2)) AS SELECT (i % 3)::text, jsonb_build_object(\'city\', i % 3), i % 3 = 0, ARRAY[i % 3, NULL], (i % 3)::money, (i % 3)::bit(2) FROM generate_series(1, 30) AS i',
   branches:
     "(branch, bank) AS SELECT CASE WHEN i = 7 THEN 2 ELSE i % 2 END, CASE WHEN i = 7 THEN 1 ELSE i % 2 END FROM generate_series(0, 199) AS i",
   combined:
     "(a, b, both_parts, a_only, noise) AS SELECT i % 4, i / 4 % 4, (i % 4) * 10 + i / 4 % 4, (i % 4) * 7, i FROM generate_series(0, 63) AS i",
   constants:
-    "(zip, country, missing, mostly_missing) AS SELECT i % 3, 'x', NULL::int, CASE WHEN i % 3 = 0 THEN 1 END FROM generate_series(1, 9) AS i",
+    "(zip, country, missing, mostly_missing) AS SELECT i % 3, 'x', NULL::int, CASE WHEN i % 3 = 0 THEN 1 END FROM generate_series(1, 60) AS i",
   crossed:
-    "(teacher, course, book) AS VALUES (1, 'a', 'p'), (1, 'a', 'q'), (1, 'a', 'r'), (1, 'b', 'p'), (1, 'b', 'q'), (1, 'b', 'r'), (2, 'a', 'p')",
+    "(teacher, course, book) AS SELECT t, c, b FROM generate_series(1, 4) AS t, generate_series(1, 3) AS c, generate_series(1, 4) AS b WHERE t < 4 OR c * b = 1",
+  crossed_constant:
+    "(a, b, c, d) AS SELECT a, 1, c, d FROM generate_series(1, 5) AS a, generate_series(1, 3) AS c, generate_series(1, 5) AS d",
+  crossed_few:
+    "(teacher, course, book) AS SELECT t, CASE WHEN t < 4 THEN c ELSE t END, CASE WHEN t < 4 THEN b ELSE t END FROM generate_series(1, 60) AS t, generate_series(1, 3) AS c, generate_series(1, 3) AS b WHERE t < 4 OR c * b = 1",
   crossed_missing:
     "(teacher, course, book) AS VALUES (1, 'a', 'p'), (1, 'a', 'q'), (1, 'b', 'p'), (2, 'a', 'p'), (2, 'b', 'p'), (2, 'a', 'q'), (2, 'b', 'q')",
   crossed_never:
     "(teacher, course, book) AS VALUES (1, 'a', 'p'), (1, 'a', 'q'), (2, 'a', 'p'), (2, 'b', 'p')",
+  crossed_once:
+    "(teacher, course, book) AS SELECT t, t % 7 + c, t % 5 + b FROM generate_series(1, 60) AS t, generate_series(0, 1) AS c, generate_series(0, 1) AS b WHERE t = 1 OR c + b = 0",
+  crossed_twice:
+    "(teacher, course, book) AS SELECT t, c, b FROM generate_series(1, 2) AS t, generate_series(1, 2) AS c, generate_series(1, 2) AS b",
   crossed_wide:
-    "(a, b, c, d) AS SELECT a, b, c, d FROM generate_series(1, 2) AS a, generate_series(1, 2) AS b, generate_series(1, 2) AS c, generate_series(1, 2) AS d WHERE c = d OR b = 1",
+    "(a, b, c, d) AS SELECT a, b, c, d FROM generate_series(1, 6) AS a, generate_series(1, 2) AS b, generate_series(1, 2) AS c, generate_series(1, 2) AS d WHERE c = d OR b = 1",
   dirty:
     "(zip, city, noisy) AS SELECT i / 100, CASE WHEN i = 7 THEN 1 ELSE i / 100 END, CASE WHEN i % 20 = 7 THEN 1 - i / 100 ELSE i / 100 END FROM generate_series(0, 199) AS i",
   empties:
-    "(zip, city, mixed, region) AS VALUES (1, 'a', 'a', NULL), (1, 'a', NULL, NULL), (2, 'b', 'b', 'r'), (2, 'b', 'b', 'r'), (NULL, 'c', 'c', 's'), (NULL, 'd', 'd', 't'), (NULL, 'e', 'e', 'u')",
-  exact: "(zip, city) AS VALUES (1, 'a'), (1, 'a'), (1, 'a'), (2, 'b')",
+    "(zip, city, mixed, region) AS SELECT filled.* FROM generate_series(1, 10), (VALUES (1, 'a', 'a', NULL), (1, 'a', NULL, NULL), (2, 'b', 'b', 'r'), (2, 'b', 'b', 'r'), (NULL, 'c', 'c', 's'), (NULL, 'd', 'd', 't')) AS filled",
+  exact:
+    "(zip, city) AS SELECT i % 5, 'c' || i % 5 % 3 FROM generate_series(1, 15) AS i",
   gaps: "(zip, city, padding) AS SELECT CASE WHEN i % 10 = 0 THEN i / 10 % 20 END, i / 10 % 20 % 7, repeat('x', 100) FROM generate_series(0, 39999) AS i",
   large:
     "(zip, city, dirty, noise, padding) AS SELECT i % 3000, i % 3000 % 97, CASE WHEN i % 499 = 0 THEN -1 ELSE i % 3000 % 97 END, i * 7919 % 1009, repeat('x', 100) FROM generate_series(0, 119999) AS i",
+  luck_one:
+    "(shelf, note) AS SELECT CASE WHEN i = 500 THEN -1 ELSE i % 97 END, CASE WHEN i = 500 THEN 'x' END FROM generate_series(1, 1000) AS i",
+  luck_few:
+    "(shelf, note) AS VALUES ('x', 'p'), ('x', 'p'), ('y', 'q'), ('y', 'q')",
   medium:
     "(zip, city, dirty, noise, padding) AS SELECT i % 1000, i % 1000 % 97, CASE WHEN i % 499 = 0 THEN -1 ELSE i % 1000 % 97 END, i, repeat('x', 100) FROM generate_series(0, 39999) AS i",
   mixed_types:
-    "(zip, city, payload, place) AS SELECT i % 2, i % 2, json_build_object(), point(1, 1) FROM generate_series(1, 4) AS i",
+    "(zip, city, payload, place) AS SELECT i % 2, i % 2, json_build_object(), point(1, 1) FROM generate_series(1, 40) AS i",
   scattered:
     "(zip, street, house, city, district) AS SELECT i % 10000, i % 10000 / 100, i % 100, i % 10000 * 7 % 101, i % 10000 / 1000 FROM generate_series(0, 39999) AS i",
   skewed:
     "(zip, city) AS SELECT CASE WHEN i * 7 % 1000 < 24 THEN 0 ELSE 1 + i % 200000 END, CASE WHEN i * 7 % 1000 < 24 THEN i % 1009 ELSE i % 200000 % 97 END FROM generate_series(0, 399999) AS i",
   sparse:
-    "(zip, city) AS SELECT least(i, 10), least(i, 10) FROM generate_series(1, 19) AS i",
+    "(zip, city) AS SELECT i % 10, i % 10 FROM generate_series(1, 19) AS i",
   tiny: "(zip, city) AS SELECT i % 20, i % 20 FROM generate_series(1, 200) AS i",
+  twins:
+    "(zip, city) AS SELECT CASE WHEN i < 12 THEN i % 3 ELSE 100 + i / 2 END, CASE WHEN i < 12 THEN i % 3 END FROM generate_series(0, 311) AS i",
+  unrepeated:
+    "(shelf, note) AS SELECT i / 2, CASE WHEN i < 20 THEN i / 2 END FROM generate_series(0, 18) AS i WHERE i % 2 = 0 UNION ALL SELECT 99, NULL FROM generate_series(1, 30)",
   void: "(zip int, city int) AS SELECT 1, 1 WHERE false",
 };
 
@@ -176,10 +193,10 @@ describe(PostgresqlNormalizationDependenciesService, () => {
           {
             candidate: dependency("exact", ["zip"], ["city"]),
             grade: "observed",
-            redundantCells: 2,
-            rows: 4,
+            redundantCells: 10,
+            rows: 15,
             score: 1,
-            support: 2,
+            support: 3,
           },
         ],
         skipped: [],
@@ -208,7 +225,7 @@ describe(PostgresqlNormalizationDependenciesService, () => {
         dependency("empties", ["zip"], ["city", "mixed", "region"]),
       ]);
 
-      // `mixed` is filled once and empty once where zip is 1.
+      // `mixed` is both filled and empty where zip is 1.
       expect(
         tested.findings.map(({ candidate, redundantCells, rows }) => [
           candidate,
@@ -216,8 +233,8 @@ describe(PostgresqlNormalizationDependenciesService, () => {
           redundantCells,
         ]),
       ).toStrictEqual([
-        [dependency("empties", ["zip"], ["city"]), 4, 2],
-        [dependency("empties", ["zip"], ["region"]), 4, 1],
+        [dependency("empties", ["zip"], ["city"]), 40, 38],
+        [dependency("empties", ["zip"], ["region"]), 40, 19],
       ]);
     });
 
@@ -294,17 +311,59 @@ describe(PostgresqlNormalizationDependenciesService, () => {
       expect.hasAssertions();
 
       const { findings } = await runTest([
-        dependency("exact", ["city"], ["zip"]),
-        dependency("exact", ["zip"], ["city"]),
+        dependency("tiny", ["city"], ["zip"]),
+        dependency("tiny", ["zip"], ["city"]),
       ]);
 
       expect(
         findings.map((finding) => [finding.grade, finding.redundantCells]),
       ).toStrictEqual([
-        ["observed", 2],
+        ["observed", 180],
         ["observed", undefined],
       ]);
       expect(findings[1]).not.toHaveProperty("redundantCells");
+    });
+  });
+
+  describe("dependencies that luck explains", () => {
+    it.each([
+      // The one note has a shelf of its own, and every other is empty.
+      ["luck_one", "a column filled once"],
+      ["luck_few", "two notes in four rows"],
+      // Every note that is filled is filled once.
+      ["unrepeated", "no cell that repeats"],
+    ])("only suspects %s, for %s", async (table) => {
+      expect.hasAssertions();
+
+      const candidate = dependency(table, ["shelf"], ["note"]);
+
+      await expect(
+        runTest([candidate], { minimumSupport: 1 }),
+      ).resolves.toStrictEqual({
+        findings: [{ candidate, grade: "suspected" }],
+        skipped: [],
+      });
+    });
+
+    it("counts the cells when the opposite is only suspected", async () => {
+      expect.hasAssertions();
+
+      const { findings } = await runTest([
+        dependency("twins", ["zip"], ["city"]),
+        dependency("twins", ["city"], ["zip"]),
+      ]);
+
+      // Most cities are empty, which luck alone makes agree.
+      expect(
+        findings.map(({ candidate, grade, redundantCells }) => [
+          candidate,
+          grade,
+          redundantCells,
+        ]),
+      ).toStrictEqual([
+        [dependency("twins", ["zip"], ["city"]), "suspected", undefined],
+        [dependency("twins", ["city"], ["zip"]), "observed", 9],
+      ]);
     });
   });
 
@@ -516,15 +575,15 @@ describe(PostgresqlNormalizationDependenciesService, () => {
 
       const candidate = lists("crossed", ["teacher"], ["course"], ["book"]);
 
-      // Teacher 1 has 2 courses and 3 books in 6 rows: 4 and 3 cells too many.
+      // Three teachers have 3 courses and 4 books in 12 rows: 9 and 8 cells too many each.
       await expect(runTest([candidate])).resolves.toStrictEqual({
         findings: [
           {
             candidate,
             grade: "observed",
-            redundantCells: 7,
-            rows: 7,
-            support: 3.5,
+            redundantCells: 51,
+            rows: 37,
+            support: 9.25,
           },
         ],
         skipped: [],
@@ -545,7 +604,7 @@ describe(PostgresqlNormalizationDependenciesService, () => {
     it("counts cells of lists several columns wide", async () => {
       expect.hasAssertions();
 
-      // Each a has (b, c, d) of 1 and all 4 pairs, or 2 and the 2 equal ones.
+      // Each of 6 a has (b, c, d) of 1 and all 4 pairs, or 2 and the 2 equal ones.
       const whole = lists("crossed_wide", ["b"], ["a"], ["c", "d"]);
       const { findings } = await runTest([
         whole,
@@ -553,16 +612,57 @@ describe(PostgresqlNormalizationDependenciesService, () => {
         lists("crossed_wide", ["b", "c"], ["a"], ["d"]),
       ]);
 
-      // b 1: 8 rows of 2 and 4 save 6 + 4 * 2; b 2: 4 of 2 and 2 save 2 + 2 * 2.
+      // b 1: 24 rows of 6 and 4 save 18 + 20 * 2; b 2: 12 of 6 and 2 save 6 + 10 * 2.
       expect(findings).toStrictEqual([
         {
           candidate: whole,
           grade: "observed",
-          redundantCells: 20,
-          rows: 12,
-          support: 6,
+          redundantCells: 84,
+          rows: 36,
+          support: 18,
         },
       ]);
+    });
+
+    it.each([
+      ["crossed_once", "one teacher of 60 with every pairing"],
+      ["crossed_twice", "two teachers with two of each"],
+      ["crossed_few", "three teachers of 60 with every pairing"],
+    ])("only suspects %s, for %s", async (table) => {
+      expect.hasAssertions();
+
+      const candidate = lists(table, ["teacher"], ["course"], ["book"]);
+
+      await expect(
+        runTest([candidate], { minimumSupport: 1 }),
+      ).resolves.toStrictEqual({
+        findings: [{ candidate, grade: "suspected" }],
+        skipped: [],
+      });
+    });
+
+    it("lets a suspected pairing hide only what is no surer", async () => {
+      expect.hasAssertions();
+
+      const suspected = lists("crossed_constant", ["b"], ["a"], ["c", "d"]);
+      const observed = lists("crossed_constant", ["b", "c"], ["a"], ["d"]);
+      const { findings } = await runTest([suspected, observed]);
+
+      expect(
+        findings.map(({ candidate, grade }) => [candidate, grade]),
+      ).toStrictEqual([
+        [suspected, "suspected"],
+        [observed, "observed"],
+      ]);
+
+      const first = lists("crossed_twice", ["teacher"], ["course"], ["book"]);
+
+      await expect(
+        runTest([
+          first,
+          lists("crossed_twice", ["teacher"], ["book"], ["course"]),
+        ]),
+      ).resolves.toMatchObject({ findings: [{ candidate: first }] });
     });
 
     it("does not judge pairings from a sample", async () => {

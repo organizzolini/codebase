@@ -18,7 +18,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **clover**:
 - **collation**: The `collate "C"` clause `compileFacet` puts on a text column's heading order, so Postgres sorts by bytes as DuckDB does.
 - **collide**: A new source row, matched on the match key, taking a primary key another target row already holds; `PostgresqlMergeRowsService` refuses it with `primaryKeyCollisionMessage`.
-- **commonest**: How many of the rows compared reach the value seen most often (a parent's value, a target, or a number of children), which agreement must beat, in `PostgresqlNormalizationLinksService`.
+- **commonest**: How many of the rows compared reach the value seen most often (a parent's value, a target, or a number of children), which agreement must beat, in `PostgresqlNormalizationLinksService`; for a dependency, the share of its rows holding the dependent's most frequent value, empty included.
 - **course**: The fixture table `courses` in the normalization command test, whose teachers' courses and books are independent lists.
 - **creatable**: The entity base layer that adds create-time columns, sitting second in the identifiable, creatable, updatable, deletable chain.
 - **db**: A stray fragment for database; this package's code and docs use the full word, so the headword carries no local role.
@@ -50,7 +50,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **heavy**: A `heft` flag of the query SQL fixture's entities, for a weight of 6 or more, in `query-sql.fixtures.ts`.
 - **heft**: The property of the query SQL fixture's entities that is stored as flags, `light` or `heavy`, in `query-sql.fixtures.ts`.
 - **identifiable**: The entity base layer that adds a primary id, first in the identifiable, creatable, updatable, deletable chain.
-- **imply**: Said of a candidate that a finding with fewer determining columns already covers, which `isListsImplied` leaves out.
+- **imply**: Said of a candidate that an earlier finding with fewer determining columns already covers, which `isListsImplied` leaves out, unless that one is only suspected and this one is confirmed; also of a dependency whose smaller determinant is already known to hold.
 - **incomparable**: A column whose type Postgres cannot sort, such as `json` or `point`, so `listIncomparable` finds it and no test reads it.
 - **ingest**: Copying a schema's tables into their DuckLake analytical twins, by the procedure `AnalyticalIngestService.install` creates and schedules with pg_cron; `ingest-analytical-data` runs it on demand.
 - **initdb**:
@@ -65,7 +65,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **large**: The fixture table of 120,000 rows in the normalization dependencies test, big enough to be read through a small sample first.
 - **launcher**: pg_cron's background process that starts, watches and cancels job runs; `pauseCronJob` allows for its lag.
 - **letter**:
-- **luck**: The share of the compared rows that hold the commonest value, so how often two linked columns would agree without a rule, in `PostgresqlNormalizationLinksService`.
+- **luck**: The chance that rows agree without a rule behind them. What holds in every row stays suspected while that chance is over `POSTGRES_NORMALIZATION_MAXIMUM_LUCK`, for dependencies, independent lists, and links alike.
 - **maintain**: Kept in step by Postgres or TypeORM, as `maintained` says of a generated column or closure table.
 - **maintenance**: DuckLake's background upkeep, which flushes, compacts and expires a table's files; off in test containers.
 - **material**: The link attribute of the query SQL fixture, whose values such as `wood` stand for entities, in `query-sql.fixtures.ts`.
@@ -120,7 +120,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **subgraph**: Part of a graph as its nodes and edges, such as a path or a connected component (`GraphSubgraph`); in a drawn diagram, the Mermaid block that groups one neighborhood's nodes and edges under a title, written `subgraph nb0["Title"]` and closed by `end`.
 - **subscriber**:
 - **superuser**:
-- **suspect**: To report a normalization candidate that only the schema suggests, graded `suspected` since no rows could tell, as `suspect` in `PostgresqlNormalizationLinksService` does.
+- **suspect**: To report a normalization candidate without confirming it, graded `suspected`, since only the schema suggests it, no rows could tell, or luck explains what the rows show.
 - **symbolizable**:
 - **tangle**:
 - **team**: The fixture table `teams` in the normalization links test, referenced by the two columns of its key.

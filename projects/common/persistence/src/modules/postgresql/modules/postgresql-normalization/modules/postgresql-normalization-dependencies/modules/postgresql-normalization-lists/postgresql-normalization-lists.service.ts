@@ -1,14 +1,19 @@
 import { Injectable } from "@nestjs/common";
 
+import { POSTGRES_NORMALIZATION_MAXIMUM_LUCK } from "../../../../postgresql-normalization.constants";
 import { PostgresqlNormalizationQueryService } from "../../../postgresql-normalization-query/postgresql-normalization-query.service";
 
-import { POSTGRES_NORMALIZATION_LISTS_SCHEMA } from "./postgresql-normalization-lists.constants";
+import {
+  POSTGRES_NORMALIZATION_CROSSED_MINIMUM,
+  POSTGRES_NORMALIZATION_LISTS_SCHEMA,
+} from "./postgresql-normalization-lists.constants";
 
 import type {
   PostgresNormalizationFinding,
   PostgresNormalizationLists,
 } from "../../../../postgresql-normalization.types";
 import type { PostgresNormalizationTableRun } from "../../postgresql-normalization-dependencies.types";
+import type { PostgresNormalizationPairing } from "./postgresql-normalization-lists.types";
 
 /**
  * Tests whether two lists are independent: every value of the determinant has every pairing of them.
@@ -44,6 +49,20 @@ export class PostgresqlNormalizationListsService {
     );
   }
 
+  /** Whether luck explains full pairings, with even odds for each pairing beyond the l + r - 1 that could show every value. */
+  private isLuck({
+    crossed,
+    crossedRows,
+    open,
+    rows,
+  }: PostgresNormalizationPairing): boolean {
+    return (
+      crossed < POSTGRES_NORMALIZATION_CROSSED_MINIMUM ||
+      2 * crossedRows <= rows ||
+      0.5 ** open > POSTGRES_NORMALIZATION_MAXIMUM_LUCK
+    );
+  }
+
   /** Whether `whole` holds every column of `part`. */
   private isPart(part: readonly string[], whole: readonly string[]): boolean {
     for (const column of part) {
@@ -72,7 +91,7 @@ export class PostgresqlNormalizationListsService {
     const [lists] = POSTGRES_NORMALIZATION_LISTS_SCHEMA.parse(
       await this.queries.run(
         query,
-        `SELECT coalesce(sum(cells), 0)::float8 AS rows, count(*)::float8 AS groups, coalesce(sum(lefts), 0)::float8 AS lefts, coalesce(sum(rights), 0)::float8 AS rights, coalesce(every(pairs = lefts * rights), false) AS complete, count(*) FILTER (WHERE lefts > 1 AND rights > 1) > 0 AS crossed
+        `SELECT coalesce(sum(cells), 0)::float8 AS rows, count(*)::float8 AS groups, coalesce(sum(lefts), 0)::float8 AS lefts, coalesce(sum(rights), 0)::float8 AS rights, coalesce(every(pairs = lefts * rights), false) AS complete, count(*) FILTER (WHERE lefts > 1 AND rights > 1)::float8 AS crossed, coalesce(sum(cells) FILTER (WHERE lefts > 1 AND rights > 1), 0)::float8 AS "crossedRows", coalesce(sum((lefts - 1) * (rights - 1)), 0)::float8 AS open
 FROM (
   SELECT sum(cells) AS cells, count(*) AS pairs, ${this.countDistinct(left, "left")} AS lefts, ${this.countDistinct(right, "right")} AS rights
   FROM (
@@ -86,8 +105,11 @@ FROM (
       ),
     );
     const { complete, crossed, groups, lefts, rights, rows } = lists;
-    if (!complete || !crossed || rows / groups < limits.minimumSupport) {
+    if (!complete || crossed === 0 || rows / groups < limits.minimumSupport) {
       return undefined;
+    }
+    if (this.isLuck(lists)) {
+      return { candidate, grade: "suspected" };
     }
 
     return {
@@ -129,15 +151,21 @@ FROM (
       return;
     }
 
-    const found: PostgresNormalizationLists[] = [];
+    const confirmed: PostgresNormalizationLists[] = [];
+    const suspected: PostgresNormalizationLists[] = [];
     for (const candidate of candidates.toSorted(
       (left, right) => left.determinant.length - right.determinant.length,
     )) {
-      const finding = this.isListsImplied(candidate, found)
+      const finding = this.isListsImplied(candidate, confirmed)
         ? undefined
         : await this.testPair(run, candidate);
-      if (finding) {
-        found.push(candidate);
+      const isSuspected = finding?.grade === "suspected";
+      // One that luck explains still implies larger ones that it explains too.
+      if (
+        finding &&
+        !(isSuspected && this.isListsImplied(candidate, suspected))
+      ) {
+        (isSuspected ? suspected : confirmed).push(candidate);
         tested.findings.push(finding);
       }
     }

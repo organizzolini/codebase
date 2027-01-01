@@ -622,6 +622,20 @@ describe(PostgresqlNormalizationLinksService, () => {
       ]);
     });
 
+    it("only suspects a shortcut whose path starts from all of its columns", async () => {
+      expect.hasAssertions();
+
+      const candidate = shortcut("plots", key(["tenant"], "plot_regions"), [
+        key(["tenant", "city"], "plot_cities", ["tenant", "id"]),
+        key(["tenant"], "plot_regions"),
+      ]);
+
+      await expect(runTest([candidate])).resolves.toStrictEqual({
+        findings: [{ candidate, grade: "suspected" }],
+        skipped: [],
+      });
+    });
+
     it("suspects what an empty table leaves open, and says it is empty", async () => {
       expect.hasAssertions();
 

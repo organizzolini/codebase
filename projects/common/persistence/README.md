@@ -964,7 +964,7 @@ Each finding has a grade, and the report lists the surest first:
 | Confirmed     | Observed  | It holds in every row, with enough repetition that chance does not explain it                              |
 | Confirmed     | Sampled   | It holds in every row of a sample of a large table, so the rest could still disagree. Counts are estimates |
 | Almost true   | Near      | A few rows disagree, often because of a mistake in the data. Not counted in the repeated cells             |
-| Suspected     | Suspected | Only the schema suggests it, or the rows are too few to tell                                               |
+| Suspected     | Suspected | Only the schema suggests it, or the rows are too few or too alike to rule out luck                         |
 
 - **A normal form is a ceiling.** "No violation found up to 3NF" means that
   the tests found nothing below it, not that nothing is there. Near and
@@ -973,6 +973,21 @@ Each finding has a grade, and the report lists the surest first:
 - **A confirmed finding is a fact about today's rows**, not a rule of the
   business. A copied price that keeps what a customer paid is right to differ
   later, and the report says so when some rows already do.
+
+Luck is ruled out when the chance of it is at most 1 in 1,000:
+
+- **One column decides another:** within each group of equal deciding values, the
+  rows after the first must agree. Each does so by luck at most as often as the
+  most frequent value occurs, empty included. So 15 rows in 5 groups are enough
+  when values vary, and a note filled in one row of 1,000 proves nothing.
+- **Independent lists:** at least 2 groups must have several values of both
+  lists, and hold most of the rows. Each pairing beyond the fewest that could
+  show every value counts as an even chance. So 2 groups of 2 by 2 stay
+  suspected, and 2 groups of 3 by 4 do not.
+- **Across tables:** every row must agree, and each does so by luck as often as the
+  most frequent value to match occurs.
+
+A finding that repeats no cell is never confirmed.
 
 ### What is not tested
 

@@ -32,5 +32,10 @@ export const POSTGRES_NORMALIZATION_UNREPEATED_REASON =
 
 /** How the values of one dependent are spread. */
 export const POSTGRES_NORMALIZATION_SPREAD_SCHEMA = z.tuple([
-  z.object({ purity: z.number(), spread: z.number(), values: z.number() }),
+  z.object({
+    commonest: z.number(),
+    purity: z.number(),
+    spread: z.number(),
+    values: z.number(),
+  }),
 ]);
