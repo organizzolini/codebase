@@ -114,6 +114,27 @@ describe(Layouts, () => {
     },
   );
 
+  it("holds a wide week's day headers solid while the page scrolls", () => {
+    renderWithCatalog(
+      <Layouts
+        anchor={new Date("2026-03-01T12:00:00.000Z")}
+        events={[]}
+        grouping={{ facets: [] }}
+        layout="calendar-week"
+        loadedMetrics={null}
+        onDateChange={() => {}}
+        timeZone="America/New_York"
+        tree={null}
+        valuedAttributes={[]}
+        filtersBelow
+      />,
+    );
+
+    expect(
+      screen.getByTestId("layouts").querySelector(String.raw`.bg-background\!`),
+    ).not.toBeNull();
+  });
+
   it.each([
     ["charts", "layout-database-charts"],
     ["totals", "layout-database-totals"],

@@ -83,6 +83,7 @@ export function LayoutsSkeleton(
         aria-busy="true"
         aria-label="Loading events"
         className={`flex h-dvh flex-col overflow-hidden ${REDUCED_MOTION}`}
+        data-contained={hasToolbar ? "" : undefined}
         data-layout={LAYOUTS[shown]}
         data-view={shown}
         role="status"

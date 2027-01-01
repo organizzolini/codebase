@@ -220,6 +220,7 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
           <LayoutLoading
             {...shared}
             {...range}
+            isPageScrolling={isPageScrolling}
             layout={layout}
             scale={scale}
           />

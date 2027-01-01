@@ -379,7 +379,8 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   first in Filter. Neither has a toolbar above the layout: a phone draws the bar after it, and a desktop only orders its
   toolbar last (`filtersBelow`), since a bar drawn again elsewhere would lose the focus. Either way the page scrolls, never a layout within it, so that
   the layout runs behind the bar and its end clears it (`isPageScrolling`); a wide week and day hold their day headers
-  at the top, solid (`PAGE_GEOMETRY`), and the sky covers the screen. The skyfield layout
+  at the top, solid (`PAGE_GEOMETRY`), and open at midnight, as their skeleton does unless it is `data-contained`, while the
+  table's headings and the timeline's dates scroll away with the page, as on a phone. The sky covers the screen. The skyfield layout
   has no Group or Sort. Its own controls are `SkyfieldPanel` there and `SkyfieldStrips` on a wide desktop, both from
   `useSkyfieldStrips`. The panel stays short enough to leave the sky's center in view, and its sliders move the
   sky live and write the link once they rest, as a drag does (`useSkyfieldDials`). The closing button reads "Show N results" on every layout: `findTotal` counts the
@@ -672,7 +673,7 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   nothing is drawn over anything else. Lanes are packed over every bar of the
   row, not only those on screen, so scrolling never moves a row.
 - The Gantt draws every row and bar it is handed, windowing neither, so the
-  timeline hands bars only to the rows scrolled into view and a few beyond
+  timeline hands bars only to the rows the window shows, whether it or the page scrolls, and a few beyond
   (`useLayoutTimelineWindow`). Rows keep one track
   each, so a row's height stays put as its bars come and go; overlapping
   bars in one row are drawn over each other rather than stacked.
