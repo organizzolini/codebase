@@ -145,46 +145,6 @@ describe(ExecutionService, () => {
     });
   });
 
-  describe("a group of its own", () => {
-    const listExits = (): ReturnType<typeof process.listeners<"exit">> =>
-      process.listeners("exit");
-
-    it("ends with this process, along with what it started", async () => {
-      expect.hasAssertions();
-
-      const before = listExits();
-      // The shell's child holds the output open until it ends too.
-      const running = service.executeAsync(["sh", "-c", "sleep 60; true"], {
-        group: true,
-      });
-      const added = listExits().filter((item) => !before.includes(item));
-      for (const listener of added) listener(0);
-      const result = await running;
-
-      expect(added).toHaveLength(1);
-      expect(result.failure).toMatchObject({ signal: "SIGKILL" });
-      expect(listExits()).toStrictEqual(before);
-      // By then nothing is left to end.
-      expect(() => {
-        added[0]?.(0);
-      }).not.toThrow();
-    });
-
-    it("is not asked for by default, nor guarded when nothing started", async () => {
-      expect.hasAssertions();
-
-      const before = listExits();
-      const running = [
-        service.executeAsync(node("1")),
-        service.executeAsync(["processes-missing-executable"], { group: true }),
-      ];
-
-      expect(listExits()).toStrictEqual(before);
-
-      await Promise.all(running);
-    });
-  });
-
   describe("a real process", () => {
     it("names why a command that is not installed never ran", () => {
       expect.hasAssertions();

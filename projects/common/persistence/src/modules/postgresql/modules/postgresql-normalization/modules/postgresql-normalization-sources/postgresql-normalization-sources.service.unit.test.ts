@@ -209,11 +209,7 @@ describe(PostgresqlNormalizationSourcesService, () => {
     expect(sources.rows).toBe(sources.schema);
     expect(execution.executeAsync).toHaveBeenCalledExactlyOnceWith(
       ["sh", "-c", "exec 1>&2\nload"],
-      {
-        env: { FIXTURE_POSTGRES_PORT: "1" },
-        group: true,
-        output: "inherit",
-      },
+      { env: { FIXTURE_POSTGRES_PORT: "1" }, output: "inherit" },
     );
     expect(execution.executeAsync).toHaveBeenCalledBefore(initialize);
     expect(output.stderr()).not.toContain("findings stay suspected");

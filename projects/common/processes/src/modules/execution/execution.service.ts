@@ -140,7 +140,6 @@ export class ExecutionService {
 
     return {
       cwd: options.cwd,
-      detached: options.group === true,
       env: {
         ...(options.replaceEnvironment === true ? {} : process.env),
         ...options.env,
@@ -178,31 +177,6 @@ export class ExecutionService {
     } catch {
       // A child that reports an error is already reported by the failure that brought us here.
     }
-  }
-
-  /** Keeps a child's errors handled, and ends its own group, if it has one, when this process exits. */
-  private watch(child: ChildProcess, { group }: ExecutionOptions): void {
-    // Stays after the run settles, so a late error is never unhandled.
-    child.on("error", () => {});
-
-    const { pid } = child;
-
-    if (group !== true || pid === undefined) {
-      return;
-    }
-
-    const endOnExit = (): void => {
-      try {
-        process.kill(-pid, "SIGKILL");
-      } catch {
-        // Nothing of the group is left.
-      }
-    };
-
-    process.once("exit", endOnExit);
-    child.once("close", () => {
-      process.removeListener("exit", endOnExit);
-    });
   }
 
   // 🌎 Public Methods
@@ -349,7 +323,8 @@ export class ExecutionService {
         this.resolveSpawnOptions(options, descriptor, progress.deadline),
       );
 
-      this.watch(child, options);
+      // Stays after the run settles, so a late error on the child is never unhandled.
+      child.on("error", () => {});
 
       // A process that never starts, or passes its deadline, rejects `once` with its error.
       await Promise.all([
