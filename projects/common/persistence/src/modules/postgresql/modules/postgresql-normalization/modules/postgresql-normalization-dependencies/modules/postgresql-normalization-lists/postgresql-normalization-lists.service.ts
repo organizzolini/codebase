@@ -1,0 +1,129 @@
+import { Injectable } from "@nestjs/common";
+
+import { PostgresqlNormalizationQueryService } from "../../../postgresql-normalization-query/postgresql-normalization-query.service";
+
+import { POSTGRES_NORMALIZATION_LISTS_SCHEMA } from "./postgresql-normalization-lists.constants";
+
+import type { PostgresNormalizationFinding } from "../../../../postgresql-normalization.types";
+import type {
+  PostgresNormalizationLists,
+  PostgresNormalizationTableRun,
+} from "../../postgresql-normalization-dependencies.types";
+
+/**
+ * Tests whether two lists are independent: every value of the determinant has every pairing of them.
+ */
+@Injectable()
+export class PostgresqlNormalizationListsService {
+  // 🏗 Dependency Injection
+
+  constructor(private readonly queries: PostgresqlNormalizationQueryService) {}
+
+  // 🔐 Private Fields
+
+  // 🔑 Public Fields
+
+  // 🔏 Private Methods
+
+  /** Counts a list's distinct rows, its columns named by `nameColumns`. */
+  private countDistinct(list: readonly string[], prefix: string): string {
+    return `count(DISTINCT ROW(${list.map((_, index) => `${prefix}${index}`).join(", ")}))`;
+  }
+
+  /** Whether lists around part of the determinant already pair these in full. */
+  private isListsImplied(
+    { determinant, lists }: PostgresNormalizationLists,
+    found: readonly PostgresNormalizationLists[],
+  ): boolean {
+    return found.some(
+      (smaller) =>
+        this.isPart(smaller.determinant, determinant) &&
+        lists.every((list) =>
+          smaller.lists.some((whole) => this.isPart(list, whole)),
+        ),
+    );
+  }
+
+  /** Whether `whole` holds every column of `part`. */
+  private isPart(part: readonly string[], whole: readonly string[]): boolean {
+    return part.every((column) => whole.includes(column));
+  }
+
+  /** The finding of two lists that pair in full, counting the cells that one table per list would save. */
+  private async testPair(
+    { limits, query, source }: PostgresNormalizationTableRun,
+    candidate: PostgresNormalizationLists,
+  ): Promise<PostgresNormalizationFinding | undefined> {
+    const {
+      determinant,
+      lists: [left, right],
+    } = candidate;
+    const columns = [
+      ...this.queries.nameColumns(determinant, "determinant"),
+      ...this.queries.nameColumns(left, "left"),
+      ...this.queries.nameColumns(right, "right"),
+    ];
+    const [lists] = POSTGRES_NORMALIZATION_LISTS_SCHEMA.parse(
+      await this.queries.run(
+        query,
+        `SELECT coalesce(sum(cells), 0)::float8 AS rows, count(*)::float8 AS groups, coalesce(sum(lefts), 0)::float8 AS lefts, coalesce(sum(rights), 0)::float8 AS rights, coalesce(bool_and(pairs = lefts * rights), false) AS complete, coalesce(bool_or(lefts > 1 AND rights > 1), false) AS crossed
+FROM (
+  SELECT sum(cells) AS cells, count(*) AS pairs, ${this.countDistinct(left, "left")} AS lefts, ${this.countDistinct(right, "right")} AS rights
+  FROM (
+    SELECT ${columns.join(", ")}, count(*) AS cells
+    FROM ${this.queries.selectFilled(source, determinant)}
+    GROUP BY ${columns.map((_, index) => index + 1).join(", ")}
+  ) AS paired
+  GROUP BY ${determinant.map((_, index) => `determinant${index}`).join(", ")}
+) AS grouped`,
+        source.parameters,
+      ),
+    );
+    const { complete, crossed, groups, lefts, rights, rows } = lists;
+    if (!complete || !crossed || rows / groups < limits.minimumSupport) {
+      return undefined;
+    }
+
+    return {
+      candidate,
+      grade: "observed",
+      redundantCells:
+        (rows - lefts) * left.length + (rows - rights) * right.length,
+      rows,
+      support: rows / groups,
+    };
+  }
+
+  // 🌎 Public Methods
+
+  /** Tests lists on a table read in full, since a sample misses pairings. */
+  async test(
+    run: PostgresNormalizationTableRun,
+    candidates: readonly PostgresNormalizationLists[],
+  ): Promise<void> {
+    const { limits, source, table, tested } = run;
+    if (candidates.length === 0) {
+      return;
+    }
+    if (source.sampled) {
+      tested.skipped.push({
+        reason: `independent lists, since a sample leaves out pairings of a table over ${limits.maximumRows} rows`,
+        table,
+      });
+      return;
+    }
+
+    const found: PostgresNormalizationLists[] = [];
+    for (const candidate of candidates.toSorted(
+      (left, right) => left.determinant.length - right.determinant.length,
+    )) {
+      const finding = this.isListsImplied(candidate, found)
+        ? undefined
+        : await this.testPair(run, candidate);
+      if (finding) {
+        found.push(candidate);
+        tested.findings.push(finding);
+      }
+    }
+  }
+}

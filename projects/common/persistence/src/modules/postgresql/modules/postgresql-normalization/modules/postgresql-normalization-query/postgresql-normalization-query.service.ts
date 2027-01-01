@@ -1,0 +1,169 @@
+import { Injectable } from "@nestjs/common";
+
+import { PostgresqlTablesService } from "../../../../../postgresql-utilities/modules/postgresql-tables/postgresql-tables.service";
+
+import {
+  POSTGRES_NORMALIZATION_COUNT_SCHEMA,
+  POSTGRES_NORMALIZATION_ERROR_SCHEMA,
+  POSTGRES_NORMALIZATION_PLAN_SCHEMA,
+  POSTGRES_NORMALIZATION_TIMEOUT_CODE,
+  POSTGRES_NORMALIZATION_UNTESTED_REASONS,
+  PostgresNormalizationUntestedError,
+} from "./postgresql-normalization-query.constants";
+
+import type { PostgresQuery } from "../../../../../postgresql-utilities/postgresql-utilities.types";
+import type { PostgresNormalizationSource } from "./postgresql-normalization-query.types";
+
+/**
+ * Runs the queries that test candidates, so that one failing does not end the run's transaction, and decides which rows they read.
+ */
+@Injectable()
+export class PostgresqlNormalizationQueryService {
+  // 🏗 Dependency Injection
+
+  constructor(private readonly tables: PostgresqlTablesService) {}
+
+  // 🔐 Private Fields
+
+  // 🔑 Public Fields
+
+  // 🔏 Private Methods
+
+  /** Asks Postgres to plan, not run, a sort by the columns. */
+  private async isComparable(
+    query: PostgresQuery,
+    table: string,
+    columns: readonly string[],
+  ): Promise<boolean> {
+    try {
+      await this.run(
+        query,
+        `SELECT FROM ${this.tables.quotePostgresTable(table)} ORDER BY ${columns.map((column) => this.quoteColumn(column)).join(", ")} LIMIT 0`,
+      );
+      return true;
+    } catch (error) {
+      if (
+        error instanceof PostgresNormalizationUntestedError &&
+        error.code !== POSTGRES_NORMALIZATION_TIMEOUT_CODE
+      ) {
+        return false;
+      }
+      throw error;
+    }
+  }
+
+  // 🌎 Public Methods
+
+  /** The columns whose type cannot tell equal values apart, such as `json` and `point`. */
+  async listIncomparable(
+    query: PostgresQuery,
+    table: string,
+    columns: readonly string[],
+  ): Promise<string[]> {
+    if (
+      columns.length === 0 ||
+      (await this.isComparable(query, table, columns))
+    ) {
+      return [];
+    }
+
+    const incomparable: string[] = [];
+    for (const column of columns) {
+      if (!(await this.isComparable(query, table, [column]))) {
+        incomparable.push(column);
+      }
+    }
+    return incomparable;
+  }
+
+  /** Names columns `prefix0`, `prefix1`, so that none clashes with a name of the query's own. */
+  nameColumns(columns: readonly string[], prefix: string): string[] {
+    return columns.map(
+      (column, index) => `${this.quoteColumn(column)} AS ${prefix}${index}`,
+    );
+  }
+
+  /** Quotes a column's name, doubling any quote inside. */
+  quoteColumn(column: string): string {
+    return `"${column.replaceAll('"', '""')}"`;
+  }
+
+  /** The whole table, or a sample of about `maximumRows` when it is larger. */
+  async readSource(
+    query: PostgresQuery,
+    table: string,
+    maximumRows: number,
+  ): Promise<PostgresNormalizationSource> {
+    const sql = this.tables.quotePostgresTable(table);
+    const [{ rows }] = POSTGRES_NORMALIZATION_COUNT_SCHEMA.parse(
+      await this.run(
+        query,
+        `SELECT count(*)::float8 AS rows FROM (SELECT FROM ${sql} LIMIT $1) AS counted`,
+        [maximumRows + 1],
+      ),
+    );
+    if (rows <= maximumRows) {
+      return { parameters: [], sampled: false, sql, tableRows: rows };
+    }
+
+    // The planner scales its count to the table's size now, analyzed or not.
+    const [{ "QUERY PLAN": plan }] = POSTGRES_NORMALIZATION_PLAN_SCHEMA.parse(
+      await this.run(query, `EXPLAIN (FORMAT JSON) SELECT FROM ${sql}`),
+    );
+
+    return this.sample(
+      table,
+      maximumRows,
+      Math.max(rows, plan[0].Plan["Plan Rows"]),
+    );
+  }
+
+  /**
+   * Runs one query under a savepoint. An error that spares other tests is
+   * undone and thrown as `PostgresNormalizationUntestedError`; any other ends the run.
+   */
+  async run(
+    query: PostgresQuery,
+    sql: string,
+    parameters: readonly unknown[] = [],
+  ): Promise<unknown[]> {
+    await query("SAVEPOINT normalization");
+    try {
+      const rows = await query(sql, parameters);
+      await query("RELEASE SAVEPOINT normalization");
+      return rows;
+    } catch (error) {
+      const { data } = POSTGRES_NORMALIZATION_ERROR_SCHEMA.safeParse(error);
+      const reason =
+        data && POSTGRES_NORMALIZATION_UNTESTED_REASONS.get(data.code);
+      if (data === undefined || reason === undefined) {
+        throw error;
+      }
+      await query("ROLLBACK TO SAVEPOINT normalization");
+      await query("RELEASE SAVEPOINT normalization");
+      throw new PostgresNormalizationUntestedError(data.code, reason, error);
+    }
+  }
+
+  /** About `rows` rows in whole pages, the same ones until the table changes. */
+  sample(
+    table: string,
+    rows: number,
+    tableRows: number,
+  ): PostgresNormalizationSource {
+    return {
+      parameters: [Math.min(100, (100 * rows) / tableRows)],
+      sampled: true,
+      sql: `${this.tables.quotePostgresTable(table)} TABLESAMPLE SYSTEM ($1) REPEATABLE (0)`,
+      tableRows,
+    };
+  }
+
+  /** What follows `FROM` to read the rows whose determinant is filled. */
+  selectFilled(
+    { sql }: PostgresNormalizationSource,
+    determinant: readonly string[],
+  ): string {
+    return `${sql} WHERE ${determinant.map((column) => `${this.quoteColumn(column)} IS NOT NULL`).join(" AND ")}`;
+  }
+}

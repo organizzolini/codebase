@@ -1,0 +1,566 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import { connectDataSource } from "../../../../../../../testing/fixtures/fixture-persistence";
+import { startPostgresContainer } from "../../../../../../../testing/postgres-container/postgres-container.utilities";
+import { PostgresqlTablesService } from "../../../../../postgresql-utilities/modules/postgresql-tables/postgresql-tables.service";
+import { PostgresqlNormalizationQueryService } from "../postgresql-normalization-query/postgresql-normalization-query.service";
+
+import { PostgresqlNormalizationListsService } from "./modules/postgresql-normalization-lists/postgresql-normalization-lists.service";
+import { PostgresqlNormalizationDependenciesService } from "./postgresql-normalization-dependencies.service";
+
+import type { StartedPostgresContainer } from "../../../../../../../testing/postgres-container/postgres-container.types";
+import type { PostgresQuery } from "../../../../../postgresql-utilities/postgresql-utilities.types";
+import type {
+  PostgresNormalizationCandidate,
+  PostgresNormalizationLimits,
+  PostgresNormalizationTested,
+} from "../../postgresql-normalization.types";
+import type { DataSource } from "typeorm";
+
+const LIMITS = { maximumRows: 1_000_000, minimumSupport: 2 };
+
+/** Each table's columns, and the query that fills it. */
+const TABLES = {
+  '"Mixed ""Case"""':
+    '("Zip Code" varchar(5), "Ci""ty" jsonb, "Open" boolean, tags int[], price money, bits bit(2)) AS SELECT (i % 3)::text, jsonb_build_object(\'city\', i % 3), i % 3 = 0, ARRAY[i % 3, NULL], (i % 3)::money, (i % 3)::bit(2) FROM generate_series(1, 9) AS i',
+  combined:
+    "(a, b, both_parts, a_only, noise) AS SELECT i % 4, i / 4 % 4, (i % 4) * 10 + i / 4 % 4, (i % 4) * 7, i FROM generate_series(0, 63) AS i",
+  constants:
+    "(zip, country, missing, mostly_missing) AS SELECT i % 3, 'x', NULL::int, CASE WHEN i % 3 = 0 THEN 1 END FROM generate_series(1, 9) AS i",
+  crossed:
+    "(teacher, course, book) AS VALUES (1, 'a', 'p'), (1, 'a', 'q'), (1, 'a', 'r'), (1, 'b', 'p'), (1, 'b', 'q'), (1, 'b', 'r'), (2, 'a', 'p')",
+  crossed_missing:
+    "(teacher, course, book) AS VALUES (1, 'a', 'p'), (1, 'a', 'q'), (1, 'b', 'p'), (2, 'a', 'p'), (2, 'b', 'p'), (2, 'a', 'q'), (2, 'b', 'q')",
+  crossed_never:
+    "(teacher, course, book) AS VALUES (1, 'a', 'p'), (1, 'a', 'q'), (2, 'a', 'p'), (2, 'b', 'p')",
+  crossed_wide:
+    "(a, b, c, d) AS SELECT a, b, c, d FROM generate_series(1, 2) AS a, generate_series(1, 2) AS b, generate_series(1, 2) AS c, generate_series(1, 2) AS d WHERE c = d OR b = 1",
+  dirty:
+    "(zip, city, noisy) AS SELECT i / 100, CASE WHEN i = 7 THEN 1 ELSE i / 100 END, CASE WHEN i % 20 = 7 THEN 1 - i / 100 ELSE i / 100 END FROM generate_series(0, 199) AS i",
+  empties:
+    "(zip, city, mixed, region) AS VALUES (1, 'a', 'a', NULL), (1, 'a', NULL, NULL), (2, 'b', 'b', 'r'), (2, 'b', 'b', 'r'), (NULL, 'c', 'c', 's'), (NULL, 'd', 'd', 't'), (NULL, 'e', 'e', 'u')",
+  exact: "(zip, city) AS VALUES (1, 'a'), (1, 'a'), (1, 'a'), (2, 'b')",
+  large:
+    "(zip, city, dirty, noise, padding) AS SELECT i / 10, i / 10 % 97, CASE WHEN i % 500 = 0 THEN -1 ELSE i / 10 % 97 END, i * 7919 % 1009, repeat('x', 100) FROM generate_series(0, 119999) AS i",
+  medium:
+    "(zip, city, dirty, noise, padding) AS SELECT i / 10, i / 10 % 97, CASE WHEN i % 500 = 0 THEN -1 ELSE i / 10 % 97 END, i, repeat('x', 100) FROM generate_series(0, 39999) AS i",
+  mixed_types:
+    "(zip, city, payload, place) AS SELECT i % 2, i % 2, json_build_object(), point(1, 1) FROM generate_series(1, 4) AS i",
+  sparse:
+    "(zip, city) AS SELECT least(i, 10), least(i, 10) FROM generate_series(1, 19) AS i",
+  void: "(zip int, city int) AS SELECT 1, 1 WHERE false",
+};
+
+describe(PostgresqlNormalizationDependenciesService, () => {
+  const queries = new PostgresqlNormalizationQueryService(
+    new PostgresqlTablesService(),
+  );
+  const service = new PostgresqlNormalizationDependenciesService(
+    queries,
+    new PostgresqlNormalizationListsService(queries),
+  );
+  let container: StartedPostgresContainer;
+  let dataSource: DataSource;
+
+  const dependency = (
+    table: string,
+    determinant: string[],
+    dependents: string[],
+  ): PostgresNormalizationCandidate => ({
+    breaks: "3NF/BCNF",
+    dependents,
+    determinant,
+    kind: "dependency",
+    table: `fixture.${table}`,
+  });
+
+  const lists = (
+    table: string,
+    determinant: string[],
+    left: string[],
+    right: string[],
+  ): PostgresNormalizationCandidate => ({
+    determinant,
+    kind: "independent-lists",
+    lists: [left, right],
+    table: `fixture.${table}`,
+  });
+
+  /** Runs as the command will: read-only, in one transaction. */
+  const runTest = async (
+    candidates: PostgresNormalizationCandidate[],
+    limits: Partial<PostgresNormalizationLimits> = {},
+    wrap: (query: PostgresQuery) => PostgresQuery = (query) => query,
+  ): Promise<PostgresNormalizationTested> => {
+    const runner = dataSource.createQueryRunner();
+    try {
+      await runner.query(
+        "BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY",
+      );
+      await runner.query("SET LOCAL statement_timeout = '20s'");
+      return await service.test(
+        wrap(async (sql, parameters = []) =>
+          runner.query(sql, [...parameters]),
+        ),
+        candidates,
+        { ...LIMITS, ...limits },
+      );
+    } finally {
+      await runner.query("ROLLBACK");
+      await runner.release();
+    }
+  };
+
+  /** Each finding as `zip -> city`, with its grade. */
+  const summarize = ({ findings }: PostgresNormalizationTested): string[] =>
+    findings.map(({ candidate, grade }) =>
+      candidate.kind === "dependency"
+        ? `${candidate.determinant.join("+")} -> ${candidate.dependents.join("+")} ${grade}`
+        : `${candidate.kind} ${grade}`,
+    );
+
+  beforeAll(async () => {
+    container = await startPostgresContainer({
+      migrations: [],
+      project: "fixture",
+    });
+    dataSource = await connectDataSource(container.connection);
+    for (const [name, definition] of Object.entries(TABLES)) {
+      const [columns = "", rows = ""] = definition.split(
+        / AS (?=SELECT|VALUES)/u,
+      );
+      const isTyped = / (?:int|jsonb)\b/u.test(columns);
+      await dataSource.query(
+        isTyped
+          ? `CREATE TABLE fixture.${name} ${columns}`
+          : `CREATE TABLE fixture.${name} ${columns} AS ${rows}`,
+      );
+      if (isTyped) {
+        await dataSource.query(`INSERT INTO fixture.${name} ${rows}`);
+      }
+    }
+    await dataSource.query(
+      "CREATE TABLE fixture.parted (zip int, city int, padding text) PARTITION BY HASH (zip)",
+    );
+    for (const remainder of [0, 1]) {
+      await dataSource.query(
+        `CREATE TABLE fixture.parted_${String(remainder)} PARTITION OF fixture.parted FOR VALUES WITH (MODULUS 2, REMAINDER ${String(remainder)})`,
+      );
+    }
+    await dataSource.query(
+      "INSERT INTO fixture.parted SELECT zip, city, padding FROM fixture.large",
+    );
+  });
+
+  afterAll(async () => {
+    await dataSource.destroy();
+    await container.stop();
+  });
+
+  describe("dependencies that hold", () => {
+    it("reports support, redundant cells, and the dependent alone", async () => {
+      expect.hasAssertions();
+
+      await expect(
+        runTest([dependency("exact", ["zip"], ["city"])]),
+      ).resolves.toStrictEqual({
+        findings: [
+          {
+            candidate: dependency("exact", ["zip"], ["city"]),
+            grade: "observed",
+            redundantCells: 2,
+            rows: 4,
+            score: 1,
+            support: 2,
+          },
+        ],
+        skipped: [],
+      });
+    });
+
+    it("leaves out 19 rows over 10 values, until the minimum allows them", async () => {
+      expect.hasAssertions();
+
+      const candidates = [dependency("sparse", ["zip"], ["city"])];
+
+      await expect(runTest(candidates)).resolves.toStrictEqual({
+        findings: [],
+        skipped: [],
+      });
+
+      const { findings } = await runTest(candidates, { minimumSupport: 1.9 });
+
+      expect(findings.map(({ support }) => support)).toStrictEqual([1.9]);
+    });
+
+    it("ignores rows without a determinant, and empty dependents' cells", async () => {
+      expect.hasAssertions();
+
+      const tested = await runTest([
+        dependency("empties", ["zip"], ["city", "mixed", "region"]),
+      ]);
+
+      // `mixed` is filled once and empty once where zip is 1.
+      expect(
+        tested.findings.map(({ candidate, redundantCells, rows }) => [
+          candidate,
+          rows,
+          redundantCells,
+        ]),
+      ).toStrictEqual([
+        [dependency("empties", ["zip"], ["city"]), 4, 2],
+        [dependency("empties", ["zip"], ["region"]), 4, 1],
+      ]);
+    });
+
+    it("says nothing of a constant column, on either side", async () => {
+      expect.hasAssertions();
+
+      const tested = await runTest([
+        dependency("constants", ["country"], ["zip", "missing"]),
+        dependency("constants", ["missing"], ["zip", "country"]),
+        dependency(
+          "constants",
+          ["zip"],
+          ["country", "missing", "mostly_missing"],
+        ),
+      ]);
+
+      expect(summarize(tested)).toStrictEqual([
+        "zip -> mostly_missing observed",
+      ]);
+    });
+
+    it("quotes names and compares every type that can be", async () => {
+      expect.hasAssertions();
+
+      const tested = await runTest([
+        dependency(
+          'Mixed "Case"',
+          ["Zip Code"],
+          ['Ci"ty', "Open", "tags", "price", "bits"],
+        ),
+        dependency('Mixed "Case"', ['Ci"ty', "price"], ["bits"]),
+      ]);
+
+      expect(tested.skipped).toStrictEqual([]);
+      expect(summarize(tested)).toStrictEqual([
+        'Zip Code -> Ci"ty observed',
+        "Zip Code -> Open observed",
+        "Zip Code -> tags observed",
+        "Zip Code -> price observed",
+        "Zip Code -> bits observed",
+        'Ci"ty+price -> bits observed',
+      ]);
+    });
+
+    it("tests dependents of both forms with one grouped query", async () => {
+      expect.hasAssertions();
+
+      const statements: string[] = [];
+      const partial: PostgresNormalizationCandidate = {
+        breaks: "2NF",
+        dependents: ["a_only"],
+        determinant: ["a"],
+        kind: "dependency",
+        table: "fixture.combined",
+      };
+      const tested = await runTest(
+        [partial, dependency("combined", ["a"], ["b", "noise"])],
+        {},
+        (query) => async (sql, parameters) => {
+          statements.push(sql);
+          return query(sql, parameters);
+        },
+      );
+
+      expect(tested.findings.map(({ candidate }) => candidate)).toStrictEqual([
+        partial,
+      ]);
+      expect(
+        statements.filter((sql) => sql.includes("count(DISTINCT")),
+      ).toHaveLength(1);
+    });
+
+    it("counts a two-way dependency's cells on the first side only", async () => {
+      expect.hasAssertions();
+
+      const { findings } = await runTest([
+        dependency("exact", ["city"], ["zip"]),
+        dependency("exact", ["zip"], ["city"]),
+      ]);
+
+      expect(
+        findings.map((finding) => [finding.grade, finding.redundantCells]),
+      ).toStrictEqual([
+        ["observed", 2],
+        ["observed", undefined],
+      ]);
+      expect(findings[1]).not.toHaveProperty("redundantCells");
+    });
+  });
+
+  describe("dependencies of pairs", () => {
+    it("reports only the smallest determinant, in any order", async () => {
+      expect.hasAssertions();
+
+      const candidates = [
+        dependency("combined", ["a"], ["both_parts", "a_only"]),
+        dependency("combined", ["b"], ["both_parts", "a_only"]),
+        dependency("combined", ["a", "b"], ["both_parts", "a_only"]),
+        dependency("combined", ["a", "noise"], ["a_only"]),
+      ];
+      const expected = ["a -> a_only observed", "a+b -> both_parts observed"];
+
+      expect(summarize(await runTest(candidates))).toStrictEqual(expected);
+      expect(summarize(await runTest(candidates.toReversed()))).toStrictEqual(
+        expected,
+      );
+    });
+
+    it("does not repeat a near dependency for every pair around it", async () => {
+      expect.hasAssertions();
+
+      const tested = await runTest([
+        dependency("dirty", ["zip"], ["city"]),
+        dependency("dirty", ["noisy", "zip"], ["city"]),
+      ]);
+
+      expect(summarize(tested)).toStrictEqual(["zip -> city near"]);
+    });
+  });
+
+  describe("dependencies that almost hold", () => {
+    it("scores one contradicting row in 200 as worked out by hand", async () => {
+      expect.hasAssertions();
+
+      // Pairs of (zip, city) hold 99, 1, and 100 rows; cities hold 99 and 101.
+      const purity = ((99 ** 2 + 1 ** 2) / 100 + 100 ** 2 / 100) / 200;
+      const spread = (99 ** 2 + 101 ** 2) / 200 ** 2;
+
+      expect(purity).toBeCloseTo(0.9901, 12);
+      expect(spread).toBeCloseTo(0.500_05, 12);
+
+      const { findings } = await runTest([
+        dependency("dirty", ["zip"], ["city", "noisy"]),
+      ]);
+
+      // 1 - 0.0099 / 0.49995 * 199 / 198
+      expect(findings[0]?.score).toBeCloseTo(0.980_098_01, 8);
+      expect(findings).toStrictEqual([
+        {
+          candidate: dependency("dirty", ["zip"], ["city"]),
+          grade: "near",
+          redundantCells: 197,
+          rows: 200,
+          score: findings[0]?.score,
+          support: 100,
+        },
+      ]);
+    });
+  });
+
+  describe("large tables", () => {
+    it("keeps near dependencies of a table read in full", async () => {
+      expect.hasAssertions();
+
+      const tested = await runTest([
+        dependency("large", ["zip"], ["city", "dirty", "noise"]),
+      ]);
+
+      expect(summarize(tested)).toStrictEqual([
+        "zip -> city observed",
+        "zip -> dirty near",
+      ]);
+      expect(tested.findings[0]).toMatchObject({
+        redundantCells: 108_000,
+        rows: 120_000,
+        support: 10,
+      });
+    });
+
+    it.each(["large", "medium", "parted"])(
+      "only samples %s when it is over the maximum, always alike",
+      async (table) => {
+        expect.hasAssertions();
+
+        const candidates = [
+          dependency(
+            table,
+            ["zip"],
+            table === "parted" ? ["city"] : ["city", "dirty", "noise"],
+          ),
+        ];
+        const tested = await runTest(candidates, { maximumRows: 30_000 });
+
+        expect(summarize(tested)).toStrictEqual(["zip -> city sampled"]);
+        expect(tested.findings[0]?.rows).toBeGreaterThan(15_000);
+        expect(tested.findings[0]?.rows).toBeLessThan(45_000);
+        await expect(
+          runTest(candidates, { maximumRows: 30_000 }),
+        ).resolves.toStrictEqual(tested);
+      },
+    );
+
+    it("finds nothing in an empty table", async () => {
+      expect.hasAssertions();
+
+      await expect(
+        runTest([dependency("void", ["zip"], ["city"])]),
+      ).resolves.toStrictEqual({ findings: [], skipped: [] });
+    });
+  });
+
+  describe("independent lists", () => {
+    it("reports every pairing, counting the cells two lists would save", async () => {
+      expect.hasAssertions();
+
+      const candidate = lists("crossed", ["teacher"], ["course"], ["book"]);
+
+      // Teacher 1 has 2 courses and 3 books in 6 rows: 4 and 3 cells too many.
+      await expect(runTest([candidate])).resolves.toStrictEqual({
+        findings: [
+          {
+            candidate,
+            grade: "observed",
+            redundantCells: 7,
+            rows: 7,
+            support: 3.5,
+          },
+        ],
+        skipped: [],
+      });
+    });
+
+    it.each(["crossed_missing", "crossed_never"])(
+      "reports nothing for %s",
+      async (table) => {
+        expect.hasAssertions();
+
+        await expect(
+          runTest([lists(table, ["teacher"], ["course"], ["book"])]),
+        ).resolves.toStrictEqual({ findings: [], skipped: [] });
+      },
+    );
+
+    it("counts cells of lists several columns wide", async () => {
+      expect.hasAssertions();
+
+      // Each a has (b, c, d) of 1 and all 4 pairs, or 2 and the 2 equal ones.
+      const whole = lists("crossed_wide", ["b"], ["a"], ["c", "d"]);
+      const { findings } = await runTest([
+        whole,
+        lists("crossed_wide", ["b"], ["c"], ["a", "d"]),
+        lists("crossed_wide", ["b", "c"], ["a"], ["d"]),
+      ]);
+
+      // b 1: 8 rows of 2 and 4 save 6 + 4 * 2; b 2: 4 of 2 and 2 save 2 + 2 * 2.
+      expect(findings).toStrictEqual([
+        {
+          candidate: whole,
+          grade: "observed",
+          redundantCells: 20,
+          rows: 12,
+          support: 6,
+        },
+      ]);
+    });
+
+    it("does not judge pairings from a sample", async () => {
+      expect.hasAssertions();
+
+      const tested = await runTest(
+        [
+          lists("large", ["zip"], ["city"], ["noise"]),
+          lists("large", ["city"], ["zip"], ["noise"]),
+        ],
+        { maximumRows: 30_000 },
+      );
+
+      expect(tested).toStrictEqual({
+        findings: [],
+        skipped: [
+          {
+            reason:
+              "independent lists, since a sample leaves out pairings of a table over 30000 rows",
+            table: "fixture.large",
+          },
+        ],
+      });
+    });
+  });
+
+  describe("what cannot be tested", () => {
+    it("skips json and point columns and tests the others", async () => {
+      expect.hasAssertions();
+
+      const tested = await runTest([
+        dependency("mixed_types", ["zip"], ["city", "payload", "place"]),
+        dependency("mixed_types", ["place"], ["city"]),
+      ]);
+
+      expect(summarize(tested)).toStrictEqual(["zip -> city observed"]);
+      expect(tested.skipped).toStrictEqual([
+        {
+          columns: ["payload", "place"],
+          reason: "a type that Postgres cannot compare",
+          table: "fixture.mixed_types",
+        },
+      ]);
+    });
+
+    it("skips a table at the timeout, keeping what it found", async () => {
+      expect.hasAssertions();
+
+      const tested = await runTest(
+        [
+          dependency("combined", ["a"], ["a_only"]),
+          dependency("combined", ["b"], ["a_only"]),
+          dependency("exact", ["zip"], ["city"]),
+        ],
+        {},
+        (query) => async (sql, parameters) => {
+          // The second determinant waits instead, past a timeout of its own.
+          if (sql.includes('"b" IS NOT NULL')) {
+            await query("SET LOCAL statement_timeout = '50ms'");
+            return query("SELECT pg_sleep(10)");
+          }
+          return query(sql, parameters);
+        },
+      );
+
+      expect(summarize(tested)).toStrictEqual([
+        "a -> a_only observed",
+        "zip -> city observed",
+      ]);
+      expect(tested.skipped).toStrictEqual([
+        {
+          reason: "a query reached the statement timeout",
+          table: "fixture.combined",
+        },
+      ]);
+    });
+
+    it("rethrows any other error", async () => {
+      expect.hasAssertions();
+
+      await expect(
+        runTest([dependency("absent", ["zip"], ["city"])]),
+      ).rejects.toThrow(/does not exist/u);
+    });
+
+    it("leaves other kinds of candidate alone", async () => {
+      expect.hasAssertions();
+
+      await expect(
+        runTest([
+          {
+            columns: ["tags"],
+            kind: "repeated-group",
+            table: "fixture.absent",
+          },
+        ]),
+      ).resolves.toStrictEqual({ findings: [], skipped: [] });
+    });
+  });
+});

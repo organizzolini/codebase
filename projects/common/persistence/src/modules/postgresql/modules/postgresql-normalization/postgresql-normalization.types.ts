@@ -85,6 +85,29 @@ export interface PostgresNormalizationColumn {
   readonly type: string;
 }
 
+/** What the rows say of a candidate. */
+export interface PostgresNormalizationFinding {
+  /** A dependency is narrowed to one dependent column. */
+  readonly candidate: PostgresNormalizationCandidate;
+
+  readonly grade: PostgresNormalizationGrade;
+
+  /** Whether a copy may keep an earlier value on purpose. */
+  readonly possibleSnapshot?: boolean;
+
+  /** Absent when the opposite dependency already counts them. */
+  readonly redundantCells?: number;
+
+  /** Rows tested, those with an empty determinant left out. */
+  readonly rows?: number;
+
+  /** The μ+ of a near dependency, 1 when it holds exactly. */
+  readonly score?: number;
+
+  /** Rows per distinct value of the determinant. */
+  readonly support?: number;
+}
+
 /** A foreign key, its columns paired by position. */
 export interface PostgresNormalizationForeignKey {
   readonly columns: string[];
@@ -92,6 +115,23 @@ export interface PostgresNormalizationForeignKey {
 
   /** Schema-qualified. */
   readonly referencedTable: string;
+}
+
+/** How sure a finding is. */
+export type PostgresNormalizationGrade =
+  | "declared"
+  | "near"
+  | "observed"
+  | "sampled"
+  | "suspected";
+
+/** What a run may read, and what it takes for a rule. */
+export interface PostgresNormalizationLimits {
+  /** Larger tables are read through a sample only. */
+  readonly maximumRows: number;
+
+  /** The least average rows per distinct determinant. */
+  readonly minimumSupport: number;
 }
 
 /** Something left untested, and why. */
@@ -121,4 +161,10 @@ export interface PostgresNormalizationTable {
 
   /** Every key that tells rows apart, the primary key included. */
   readonly uniqueKeys: string[][];
+}
+
+/** What testing candidates against the rows gives. */
+export interface PostgresNormalizationTested {
+  readonly findings: PostgresNormalizationFinding[];
+  readonly skipped: PostgresNormalizationSkip[];
 }
