@@ -50,10 +50,9 @@ export const BARE_ATTRIBUTE = {
 /** Starts a caller's row's value in a menu, apart from the catalog's. */
 export const CALLER_PREFIX = "caller:";
 
-/** The view strip's option while no preset view is picked. */
+/** The view strip's name for a query no view matches, never offered. */
 export const CUSTOM_VIEW: QueryCatalogOption = {
   name: "Custom",
-  note: "Only what you choose, with no preset beneath.",
   slug: "custom",
 };
 

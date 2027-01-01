@@ -244,21 +244,18 @@ describe(QueryBar, () => {
     });
   });
 
-  it("names the view Custom while none is picked", async () => {
-    const onChange = renderBar(EMPTY_QUERY);
+  it("names the view Custom while none is picked, and offers only views", async () => {
+    renderBar(EMPTY_QUERY);
 
-    press(await openFacet("View", "Custom"), /^Custom/);
+    const menu = await openFacet("View", "Custom");
 
-    expect(onChange).not.toHaveBeenCalled();
-  });
-
-  it("clears the picked view by picking Custom", async () => {
-    const onChange = renderBar(FULL_QUERY);
-    const { viewing: _viewing, ...withoutView } = FIRST_PAGE_QUERY;
-
-    press(await openMenu("View"), /^Custom/);
-
-    expect(changed(onChange)).toStrictEqual(withoutView);
+    expect(
+      within(menu).queryByRole("treeitem", { name: /^Custom/ }),
+    ).toBeNull();
+    expect(
+      within(menu).getByRole("treeitem", { name: "Detail" }),
+    ).toBeDefined();
+    expect(within(menu).queryByRole("treeitem", { selected: true })).toBeNull();
   });
 
   it("emits the layout and leaves the other slices alone", async () => {

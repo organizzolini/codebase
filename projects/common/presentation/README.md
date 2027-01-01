@@ -187,7 +187,8 @@ A catalog may set `requiresSelect`, keeping the last pick.
 A grouping is `facets`, one attribute or grouping step each, and narrows nothing:
 the filter alone does. `defaultGroup` is drawn while the query has no grouping.
 
-The view strip says "Custom" while no preset view is picked; picking Custom clears one.
+The view strip says "Custom" while the query matches no preset view. Custom is not in the menu;
+picking the picked view again clears it.
 
 Each opener draws an icon. `icons` replaces some, by strip (`null` draws none), and
 `icons={false}` draws none at all.
