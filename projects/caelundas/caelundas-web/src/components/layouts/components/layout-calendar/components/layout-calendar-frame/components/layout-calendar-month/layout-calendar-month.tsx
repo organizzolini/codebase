@@ -71,7 +71,7 @@ export function LayoutCalendarMonth(
         onDateChange={onDateChange}
       >
         <WeekNavigation onNavigationChange={onNavigationChange} />
-        <EventCalendarContent className={calendar.contentClassName}>
+        <EventCalendarContent>
           <CalendarMonthGrid
             anchor={anchor}
             groupColors={groupColors}

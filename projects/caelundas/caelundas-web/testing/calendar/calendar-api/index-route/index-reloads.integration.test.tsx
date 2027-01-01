@@ -21,7 +21,6 @@ import {
   queryMonthEvent,
 } from "../../calendar-page";
 import {
-  isCalendarEventsEventPageCall,
   isCalendarEventsTotalsCall,
   readCalendarEventsDays,
   readServedApi,
@@ -230,7 +229,7 @@ describe("index", () => {
       expect(vi.mocked(loadCalendar).mock.calls.length - first).toBe(3);
     });
 
-    it("asks for no further page of the week left behind when two weeks are stepped through in one load, and ends on the last week's data", async () => {
+    it("ends on the last week's data when two weeks are stepped through in one load", async () => {
       await renderCalendarRoute(
         `/?layout=calendar-week&${dateParameter("2026-03-05")}`,
         {
@@ -244,15 +243,14 @@ describe("index", () => {
         },
       );
       const toolbar = await findToolbar();
+      const first = vi.mocked(loadCalendar).mock.calls.length;
 
-      // The next week holds the busy events, three pages of them; its first is on its way when the link moves on.
+      // The next week holds the busy events, three pages of them, still on their way when the link moves on.
       fireEvent.click(within(toolbar).getByRole("button", { name: /Next/u }));
       await waitFor(() => {
-        expect(
-          readServedApi().requests.calendarEvents.filter(
-            isCalendarEventsEventPageCall,
-          ),
-        ).toHaveLength(2);
+        expect(vi.mocked(loadCalendar).mock.calls.length).toBeGreaterThan(
+          first,
+        );
       }, BUILDER_WAIT);
       fireEvent.click(
         within(screen.getByTestId("calendar-toolbar")).getByRole("button", {
@@ -262,23 +260,18 @@ describe("index", () => {
 
       await waitFor(() => {
         expect(
-          [
-            ...document.querySelectorAll('[data-slot="event-calendar-event"]'),
-          ].some((drawn) => drawn.textContent.includes("Body")),
+          screen
+            .queryAllByTestId("calendar-group-heading")
+            .some((drawn) => drawn.textContent.includes("Planetary")),
         ).toBe(true);
       }, BUILDER_WAIT);
       await settle();
 
-      expect(
-        readServedApi()
-          .requests.calendarEvents.filter(isCalendarEventsEventPageCall)
-          .filter((request) => (request.pagination?.page ?? 1) > 1),
-      ).toHaveLength(0);
       // The busy events, with no attribute, are the left week's alone.
       expect(
-        [
-          ...document.querySelectorAll('[data-slot="event-calendar-event"]'),
-        ].some((drawn) => drawn.textContent.includes("Other")),
+        screen
+          .queryAllByTestId("calendar-group-heading")
+          .some((drawn) => drawn.textContent.includes("Other")),
       ).toBe(false);
     });
 

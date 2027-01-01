@@ -17,6 +17,11 @@ export type GridLayoutName = Exclude<
 >;
 
 /**
+ * A layout whose days are drawn by the hour.
+ */
+export type HourLayoutName = "calendar-day" | "calendar-week";
+
+/**
  * A link layout name; the constants list defines the layouts.
  */
 export type LayoutName = (typeof LAYOUT_NAMES)[number];

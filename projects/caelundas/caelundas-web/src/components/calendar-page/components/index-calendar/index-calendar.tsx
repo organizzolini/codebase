@@ -69,7 +69,7 @@ export function IndexCalendar(
     search: layoutHandlers.params,
     valuedAttributes: loaded.valuedAttributes,
   });
-  const { findPagePlace, findTotal } = useLoadedRead();
+  const { findPagePlace, findTotal, isLoadedFor } = useLoadedRead();
 
   // 🏗 Setup
   const search = layoutHandlers.params;
@@ -125,14 +125,17 @@ export function IndexCalendar(
             firstPosition={derived.firstPosition}
             grouping={loaded.grouping}
             icons={derived.icons}
+            isDivided={loaded.isDivided}
             // The sky draws itself, with or without the events.
             isLoading={isLoading && layout !== "skyfield"}
+            isStale={!isLoadedFor(loaded, layout, derived.anchor)}
             lastDay={view.lastDay}
             layout={layout}
             loadedMetrics={shown.metrics}
             onColumnsChange={query.onColumnsChange}
             onDateChange={layoutHandlers.handleDateChange}
             onDayOpen={layoutHandlers.handleDayOpen}
+            onDayScroll={layoutHandlers.handleDayScroll}
             onRangeChange={(range) => {
               layoutHandlers.handleRangeChange(layout, range);
             }}

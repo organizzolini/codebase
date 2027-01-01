@@ -153,6 +153,15 @@ export {
 } from "./components/reui/color-picker";
 export * from "./components/reui/event-calendar/event-calendar";
 export * from "./components/reui/event-calendar/event-calendar-content";
+// Only what an app drawing its own time grid composes is exported.
+export { EventCalendarEvent } from "./components/reui/event-calendar/event-calendar-event";
+export { packTimedSegments } from "./components/reui/event-calendar/event-calendar-lib";
+export {
+  EVENT_TRACK_WIDTH,
+  EventCalendarNowIndicator,
+  EventCalendarTimeGutter,
+  minuteBlockStyle,
+} from "./components/reui/event-calendar/event-calendar-time-grid";
 export type * from "./components/reui/event-calendar/event-calendar-types";
 export * from "./components/reui/filters/filters";
 export * from "./components/reui/frame";

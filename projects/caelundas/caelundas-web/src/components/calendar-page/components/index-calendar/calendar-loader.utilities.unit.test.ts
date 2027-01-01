@@ -56,7 +56,7 @@ const WEEK_LONG_EVENTS: FixtureEvent[] = createBusyEvents(
   "2026-03-01T12:00:00.000Z",
   1100,
 ).map((event) => ({ ...event, end: "2026-03-30T12:00:00.000Z" }));
-// A week reads its events flat, beside its groups.
+// A week reads its events alone.
 const MARCH_WEEK = {
   filtering: { rules: [dateRule("2026-03-15")] },
   layout: "calendar-week",
@@ -368,7 +368,7 @@ describe(loadCalendar, () => {
     });
 
     it.each(["calendar-week", "calendar-day"] as const)(
-      "sends the link's sort with the %s's events and asks for no order of its groups, which its all-day row reads a facet at a time",
+      "sends the link's sort with the %s's events",
       async (layout) => {
         const api = serveCalendarApi({});
         await loadCalendar(client, { ...SORTED, layout });
@@ -1223,8 +1223,6 @@ describe(loadCalendar, () => {
 
     it.each([
       "calendar-month",
-      "calendar-week",
-      "calendar-day",
       "timeline",
       "table",
       "charts",
@@ -1381,13 +1379,27 @@ describe(loadCalendar, () => {
       },
     );
 
-    it("sends the week's events while the tree is still being read, not after it", async () => {
-      const api = serveCalendarApi({ groupPagesDelay: 50 });
+    it.each([
+      [{ facets: FACETS }, true],
+      [undefined, true],
+      [{ facets: [] }, false],
+    ] as const)(
+      "reads no tree for a week grouped by %j, whose events name its groups, and divides its days: %s",
+      async (grouping, isDivided) => {
+        const api = serveCalendarApi();
+        const data = await loadCalendar(client, {
+          ...GROUPED,
+          grouping: grouping && { facets: [...grouping.facets] },
+          layout: "calendar-week",
+        });
 
-      await loadCalendar(client, { ...GROUPED, layout: "calendar-week" });
-
-      expect(api.pending.groupPagesAtEventPage[0]).toBeGreaterThan(0);
-    });
+        expect(data.groups).toBeNull();
+        expect(data.isDivided).toBe(isDivided);
+        expect(
+          api.requests.calendarEvents.filter(isCalendarEventsGroupCall),
+        ).toHaveLength(0);
+      },
+    );
 
     it("fails the load when the groups could not be read", async () => {
       serveCalendarApi({ groupPagesError: "The groups are down" });
@@ -1486,14 +1498,12 @@ describe(loadCalendar, () => {
     it("stops reading the pages that remain when its signal is aborted, and rejects", async () => {
       const api = serveCalendarApi({ events: WEEK_LONG_EVENTS });
       const firstPage = api.hold("eventPages");
-      const firstGroupPage = api.hold("groupPages");
       const controller = new AbortController();
       const loading = loadCalendar(client, MARCH_WEEK, controller.signal);
 
-      await Promise.all([firstPage.requested, firstGroupPage.requested]);
+      await firstPage.requested;
       controller.abort();
       firstPage.release();
-      firstGroupPage.release();
 
       await expect(loading).rejects.toMatchObject({ name: "AbortError" });
 
@@ -1510,9 +1520,13 @@ describe(loadCalendar, () => {
         groupPagesError: "The groups are down",
       });
 
-      await expect(loadCalendar(client, MARCH_WEEK)).rejects.toThrow(
-        "The groups are down",
-      );
+      await expect(
+        loadCalendar(client, {
+          ...MARCH_WEEK,
+          grouping: { facets: ["body"] },
+          layout: "timeline",
+        }),
+      ).rejects.toThrow("The groups are down");
 
       await api.settle();
 

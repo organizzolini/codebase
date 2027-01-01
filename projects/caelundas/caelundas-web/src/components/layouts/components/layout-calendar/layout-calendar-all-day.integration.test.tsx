@@ -1,27 +1,27 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { readServedApi } from "../../../../../testing/calendar/calendar-api/calendar-api";
 import {
-  readCalendarEventsOpenKeys,
-  readServedApi,
-} from "../../../../../testing/calendar/calendar-api/calendar-api";
-import {
-  createBusyEvents,
   createMarsEvent,
-  FIXTURE_EVENTS,
   type FixtureEvent,
 } from "../../../../../testing/calendar/calendar-fixture";
-import {
-  BUILDER_WAIT,
-  pickCalendarLayout,
-} from "../../../../../testing/calendar/calendar-page";
+import { BUILDER_WAIT } from "../../../../../testing/calendar/calendar-page";
 import { dateParameter } from "../../../../../testing/event-filters";
-import { renderCalendarRoute } from "../../../../../testing/render-route";
+import {
+  readLinkSearch,
+  renderCalendarRoute,
+} from "../../../../../testing/render-route";
+
+import { HOURS_ATTRIBUTE } from "./components/calendar-hour-grid/calendar-hour-grid.constants";
 
 // Grouped by body alone.
 const BODY_GROUPING = encodeURIComponent(JSON.stringify({ facets: ["body"] }));
 
 const WEEK = `/?layout=calendar-week&${dateParameter("2026-03-04")}&grouping=${BODY_GROUPING}`;
+
+// Divided by nothing, its groups opening in the all-day row.
+const WHOLE_WEEK = `/?layout=calendar-week&${dateParameter("2026-03-04")}&grouping=${encodeURIComponent(JSON.stringify({ facets: [] }))}`;
 
 // Monday 18:00 to Thursday 06:00: it runs through Tuesday and Wednesday.
 const LONG = createMarsEvent(
@@ -42,69 +42,33 @@ const PAST_MIDNIGHT = createMarsEvent(
   "2026-03-04T07:00:00.000Z",
 );
 
-/** The All week row's pill of a name, once its groups are read. */
-async function findWeekPill(name: string): Promise<HTMLElement> {
-  return waitFor(
-    () =>
-      within(screen.getByRole("group", { name: "All week" })).getByRole(
-        "button",
-        { name },
-      ),
-    BUILDER_WAIT,
-  );
-}
-
-/**
- * The reads of an opened group's events or subgroups. A week's starts-or-ends read shares their shape, so its day keys are skipped.
- */
-function listOpenReads(): unknown[] {
-  return readServedApi().requests.calendarEvents.filter((call) =>
-    readCalendarEventsOpenKeys(call.filtering).some(
-      (key) => !key.startsWith("day-") && !key.startsWith("end-day-"),
-    ),
-  );
-}
-
 /** An hour-grid event as read: its edge, and a label naming it. */
 function named(name: string, edge?: string): unknown[] {
   return [edge, expect.stringContaining(name)];
 }
 
-/** Clicks the column's one group pill. */
-function pressPill(column: number): void {
-  fireEvent.click(
-    within(readColumn(column)).getByTestId("calendar-group-pill"),
-  );
-}
-
-/** One column of the all-day row, Sunday being the first. */
-function readColumn(index: number): HTMLElement {
-  const column = readColumns()[index];
-
-  if (column === undefined) {
-    throw new Error("Expected a column");
-  }
-
-  return column;
-}
-
-/** What each column's group pills say. */
-function readColumnPills(): (null | string)[][] {
+/** What the all-day row lists in each column, Sunday first: the names of its events. */
+function readAllDayEvents(): (null | string)[][] {
   return readColumns().map((column) =>
     within(column)
-      .queryAllByTestId("calendar-group-pill")
-      .map((pill) => pill.ariaLabel),
+      .queryAllByTestId("calendar-event-pill")
+      .map((pill) => pill.textContent),
   );
 }
 
-/** The all-day row's seven columns, Sunday first. */
+/** The day and groups each column of the hours is named for. */
+function readColumnNames(): (string | undefined)[] {
+  return [
+    ...document.querySelectorAll('[data-slot="event-calendar-day-column"]'),
+  ].map((column) => column.ariaLabel?.replace(", March 2026", ""));
+}
+
+/** The all-day row's columns, Sunday first. */
 function readColumns(): HTMLElement[] {
   return [
-    ...screen
-      .getByTestId("calendar-all-day")
-      .querySelectorAll<HTMLElement>(
-        '[data-slot="event-calendar-all-day-cell"]',
-      ),
+    ...document.querySelectorAll<HTMLElement>(
+      '[data-slot="event-calendar-all-day-cell"]',
+    ),
   ];
 }
 
@@ -125,24 +89,51 @@ function readGridDays(): [string | undefined, null | string][][] {
 vi.setConfig({ testTimeout: 30_000 });
 
 describe("the week draws the groups and events the API read", () => {
-  it("counts an event on the days it runs through alone, and reads no closed group's events", async () => {
-    await renderCalendarRoute(WEEK, { api: { events: [LONG, PAST_MIDNIGHT] } });
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("divides each day by its events' groups, and lists in each column what runs through the day", async () => {
+    await renderCalendarRoute(WEEK, {
+      api: {
+        events: [
+          LONG,
+          BEFORE_MIDNIGHT,
+          PAST_MIDNIGHT,
+          { ...LONG, attributeIds: ["body-venus"], id: "venus", name: "Venus" },
+        ],
+      },
+    });
 
     await waitFor(() => {
-      expect(readColumnPills()).toStrictEqual([
+      expect(readAllDayEvents()).toStrictEqual([
+        // Sunday has no event, and Monday and Thursday an end of each.
         [],
         [],
-        ["Mars, 1 events"],
-        ["Mars, 1 events"],
         [],
+        [expect.stringContaining("Venus")],
+        [
+          expect.stringContaining("Before Midnight"),
+          expect.stringContaining("Long"),
+        ],
+        [expect.stringContaining("Venus")],
+        [expect.stringContaining("Long")],
         [],
         [],
       ]);
     }, BUILDER_WAIT);
 
-    await readServedApi().settle();
-
-    expect(listOpenReads()).toStrictEqual([]);
+    expect(readColumnNames()).toStrictEqual([
+      "Sun 1",
+      "Mon 2, Venus",
+      "Mon 2, Mars",
+      "Tue 3, Venus",
+      "Tue 3, Mars",
+      "Wed 4, Venus",
+      "Wed 4, Mars",
+      "Thu 5, Venus",
+      "Thu 5, Mars",
+    ]);
   });
 
   it("draws an event through the whole week once, in the All week row, and lists it there when opened", async () => {
@@ -153,162 +144,72 @@ describe("the week draws the groups and events the API read", () => {
       "2026-03-10T16:00:00.000Z",
     );
 
-    await renderCalendarRoute(WEEK, { api: { events: [LONG, whole] } });
+    await renderCalendarRoute(WEEK, { api: { events: [whole] } });
 
     const week = await screen.findByRole(
       "group",
       { name: "All week" },
       BUILDER_WAIT,
     );
-    const pill = await within(week).findByRole(
-      "button",
-      { name: "Mars, 1 events" },
-      BUILDER_WAIT,
+
+    expect(readAllDayEvents().flat()).toStrictEqual([]);
+
+    fireEvent.click(
+      await within(week).findByRole(
+        "button",
+        { name: "Mars, 1 events" },
+        BUILDER_WAIT,
+      ),
     );
-
-    expect(readColumnPills()).toStrictEqual([
-      [],
-      [],
-      ["Mars, 1 events"],
-      ["Mars, 1 events"],
-      [],
-      [],
-      [],
-    ]);
-
-    fireEvent.click(pill);
 
     await waitFor(() => {
       expect(
-        within(screen.getByRole("group", { name: "All week" }))
+        within(week)
           .getAllByTestId("calendar-event-pill")
           .map((event) => event.textContent),
       ).toStrictEqual([expect.stringContaining("Whole")]);
     }, BUILDER_WAIT);
   });
 
-  it("opens a pill to placeholders, then the events running through that day alone", async () => {
-    await renderCalendarRoute(WEEK, {
-      api: { events: [LONG, BEFORE_MIDNIGHT, PAST_MIDNIGHT] },
-    });
-
-    await waitFor(() => {
-      expect(readColumnPills().slice(2, 4)).toStrictEqual([
-        ["Mars, 2 events"],
-        ["Mars, 1 events"],
-      ]);
-    }, BUILDER_WAIT);
-
-    const api = readServedApi();
-
-    await api.settle();
-
-    const held = api.hold("eventPages");
-
-    pressPill(3);
-    await held.requested;
-
-    const column = readColumn(3);
-
-    expect(
-      within(column).getByTestId("layout-group-placeholder").children,
-    ).toHaveLength(1);
-
-    held.release();
-
-    await waitFor(() => {
-      expect(
-        within(column)
-          .getAllByTestId("calendar-event-pill")
-          .map((pill) => pill.textContent),
-      ).toStrictEqual([expect.stringContaining("Long")]);
-    }, BUILDER_WAIT);
-
-    expect(listOpenReads()).toHaveLength(1);
-
-    // Tuesday reads nothing more: its events are among those read.
-    pressPill(2);
-
-    await waitFor(() => {
-      expect(
-        within(readColumn(2)).getAllByTestId("calendar-event-pill"),
-      ).toHaveLength(2);
-    }, BUILDER_WAIT);
-
-    expect(listOpenReads()).toHaveLength(1);
-  });
-
-  it("shows three placeholder pills in each column while the week's groups first load", async () => {
-    await renderCalendarRoute(
-      `/?layout=calendar-month&${dateParameter("2026-03-04")}&grouping=${BODY_GROUPING}`,
-    );
-    await screen.findAllByTestId(
-      "calendar-group-pill",
-      undefined,
-      BUILDER_WAIT,
-    );
-
-    const api = readServedApi();
-
-    await api.settle();
-
-    const held = api.hold("groupPages");
-
-    await pickCalendarLayout("Week");
-    await held.requested;
-
-    await waitFor(() => {
-      expect(
-        readColumns().map(
-          (column) =>
-            within(column).queryByTestId("skeleton-pills")?.children.length,
-        ),
-      ).toStrictEqual([3, 3, 3, 3, 3, 3, 3]);
-    }, BUILDER_WAIT);
-
-    held.release();
-
-    await waitFor(() => {
-      expect(screen.queryByTestId("skeleton-pills")).toBeNull();
-    }, BUILDER_WAIT);
-    await findWeekPill("Mercury, 1 events");
-  });
-
-  it("opens an hour-grid block without reading, and reads no group open only in one", async () => {
-    const busy = createBusyEvents("2026-03-04T14:00:00.000Z", 5).map(
-      (event): FixtureEvent => ({
-        ...event,
-        attributeIds: ["body-mars"],
-      }),
-    );
+  it("shows the days scrolled to, the weeks around them read already", async () => {
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(1022);
 
     await renderCalendarRoute(WEEK, {
-      api: { events: [...FIXTURE_EVENTS, ...busy] },
+      api: {
+        events: [
+          LONG,
+          createMarsEvent(
+            "Later",
+            "2026-03-11T15:00:00.000Z",
+            "2026-03-11T16:00:00.000Z",
+          ),
+        ],
+      },
     });
-
-    const [label] = await screen.findAllByTestId(
-      "calendar-group-block-label",
-      undefined,
-      BUILDER_WAIT,
-    );
-
-    await findWeekPill("Mercury, 1 events");
+    await screen.findAllByText(/Long/u, undefined, BUILDER_WAIT);
 
     const api = readServedApi();
 
     await api.settle();
 
-    const callsBefore = api.requests.calendarEvents.length;
+    const hours = document.querySelector<HTMLElement>(`[${HOURS_ATTRIBUTE}]`);
 
-    fireEvent.click(label ?? document.body);
+    if (hours === null) throw new Error("Expected the hours");
 
+    // A week on: each day is a seventh of the page.
+    hours.scrollLeft += 1022;
+    fireEvent.scroll(hours);
+
+    await expect(
+      screen.findByText(/Later/u, undefined, BUILDER_WAIT),
+    ).resolves.toBeDefined();
     await waitFor(() => {
-      expect(screen.getAllByTestId("calendar-block-event")).toHaveLength(5);
+      expect(readLinkSearch()).toMatchObject({
+        filtering: {
+          rules: [{ field: "date", values: ["2026-03-08", "2026-03-14"] }],
+        },
+      });
     }, BUILDER_WAIT);
-
-    await api.settle();
-
-    expect(api.requests.calendarEvents).toHaveLength(callsBefore);
   });
 
   it("draws an event crossing midnight as its end days' blocks, never beside itself", async () => {
@@ -344,12 +245,12 @@ describe("the week draws the groups and events the API read", () => {
       ),
     ];
 
-    await renderCalendarRoute(WEEK, { api: { events } });
+    await renderCalendarRoute(WHOLE_WEEK, { api: { events } });
 
     await waitFor(() => {
       expect(readGridDays()).toStrictEqual([
         [named("Eve", "end")],
-        [named("Long", "start"), named("Night", "start"), named("Dusk")],
+        [named("Long", "start"), named("Dusk"), named("Night", "start")],
         [named("Night", "end")],
         [],
         [named("Long", "end")],

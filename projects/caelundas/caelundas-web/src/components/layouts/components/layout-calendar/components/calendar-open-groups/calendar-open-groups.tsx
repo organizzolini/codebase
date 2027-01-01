@@ -4,9 +4,9 @@ import { isOpenAt } from "../../../../../calendar-page/components/index-calendar
 import { LayoutGroupPlaceholder } from "../../../../../layouts-skeleton/components/layout-group-placeholder/layout-group-placeholder";
 import { SkeletonPills } from "../../../../../layouts-skeleton/components/skeleton-pills/skeleton-pills";
 import { CalendarGroupsContext } from "../../layout-calendar.constants";
-import { EventGroupCalendar } from "../event-group-calendar/event-group-calendar";
 
 import { CalendarGroupList } from "./components/calendar-group-list/calendar-group-list";
+import { EventGroupCalendarCard } from "./components/event-group-calendar-card/event-group-calendar-card";
 
 import type { EventGroupNode } from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { ReactNode } from "react";
@@ -31,10 +31,6 @@ export interface CalendarOpenGroupsProperties {
    */
   place: string;
   /**
-   * Whether each listed event shows its start and end; its start alone when absent.
-   */
-  showRange?: boolean;
-  /**
    * Whether each listed event starts with its time; it does when absent.
    */
   showTime?: boolean;
@@ -54,7 +50,6 @@ export function CalendarOpenGroups(
     groups,
     nested,
     place,
-    showRange = false,
     showTime = true,
     timeZone,
   } = properties;
@@ -101,16 +96,13 @@ export function CalendarOpenGroups(
         data-testid="calendar-open-groups-list"
       >
         {cards.map(({ group, isOpen }) => (
-          <EventGroupCalendar
+          <EventGroupCalendarCard
             key={group.id}
-            drawing={{
-              group,
-              isOpen,
-              nested: group.level > 0,
-              onToggle: () => {
-                toggle(place, group.id);
-              },
-              variant: "card",
+            group={group}
+            isOpen={isOpen}
+            nested={group.level > 0}
+            onToggle={() => {
+              toggle(place, group.id);
             }}
           >
             {group.pending === undefined ? (
@@ -118,7 +110,6 @@ export function CalendarOpenGroups(
                 <CalendarOpenGroups
                   groups={group.children}
                   place={place}
-                  showRange={showRange}
                   showTime={showTime}
                   timeZone={timeZone}
                   nested
@@ -126,7 +117,6 @@ export function CalendarOpenGroups(
               ) : (
                 <CalendarGroupList
                   events={group.events}
-                  showRange={showRange}
                   showTime={showTime}
                   timeZone={timeZone}
                 />
@@ -139,7 +129,7 @@ export function CalendarOpenGroups(
                 shape={group.pending.kind === "events" ? "event" : "group"}
               />
             )}
-          </EventGroupCalendar>
+          </EventGroupCalendarCard>
         ))}
       </div>
     </div>

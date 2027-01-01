@@ -1,15 +1,11 @@
 import { useMemo } from "react";
 
 import { useLayoutNames } from "../../../../../layouts-skeleton/hooks/use-index-parts/hooks/use-layout-names/use-layout-names";
-import {
-  NO_GROUPING,
-  NO_NATIVE_TOOLTIP,
-} from "../../layout-calendar.constants";
+import { NO_EVENTS } from "../../components/layout-calendar-frame/components/layout-calendar-week/layout-calendar-week.constants";
+import { NO_NATIVE_TOOLTIP } from "../../layout-calendar.constants";
 
 import { useCalendarGridRenderers } from "./hooks/use-calendar-grid-renderers/use-calendar-grid-renderers";
-import { useEventCalendarEvents } from "./hooks/use-event-calendar-events/use-event-calendar-events";
-import { useLayoutCalendarClusters } from "./hooks/use-layout-calendar-clusters/use-layout-calendar-clusters";
-import { useLayoutCalendarScale } from "./hooks/use-layout-calendar-scale/use-layout-calendar-scale";
+import { useHourBlocks } from "./hooks/use-hour-blocks/use-hour-blocks";
 
 import type {
   UseLayoutCalendarProperties,
@@ -19,92 +15,35 @@ import type {
 // 🧩 Hook
 
 /**
- * Gives what the calendar layouts share, and picks by scale what differs: the frame, events and merging.
+ * Gives what the calendar layouts share: the frame, blocks and renderer.
  */
 export function useLayoutCalendar(
   properties: Readonly<UseLayoutCalendarProperties>,
 ): UseLayoutCalendarResult {
-  const {
-    anchor,
-    attributes,
-    compact,
-    events,
-    fields,
-    filtersBelow,
-    groupColors,
-    grouping = NO_GROUPING,
-    layout,
-    onOpenDay,
-    opening,
-    timeZone,
-  } = properties;
+  const { anchor, layout, timeZone } = properties;
 
   // 🪝 Hooks
   const { toEventCalendarView } = useLayoutNames();
-  const { toCalendarEvents } = useEventCalendarEvents();
-  const scale = useLayoutCalendarScale({ compact, filtersBelow, layout });
-  const clustered = useLayoutCalendarClusters({
-    anchor,
-    attributes,
-    crowdingLimit: scale.crowdingLimit,
-    events,
-    groupColors,
-    grouping,
-    layout,
-    opening,
-    timeZone,
-  });
-  const renderers = useCalendarGridRenderers({
-    clustered,
-    events,
-    fields,
-    groupColors,
-    grouping,
-    onOpenDay,
-    timeZone,
-  });
+  const { blocks, origins } = useHourBlocks(properties);
+  const { renderEvent } = useCalendarGridRenderers({ origins });
 
   // 🏗 Setup
   const view = toEventCalendarView(layout);
   const frame = useMemo(
     () => ({
-      classNames: scale.geometry.classNames,
       date: anchor,
       i18n: NO_NATIVE_TOOLTIP,
       interactions: { drag: false, resize: false, selectSlot: false } as const,
-      scrollMode: scale.geometry.scrollMode,
       timeZone,
       view,
       views: [view],
     }),
-    [anchor, scale.geometry, timeZone, view],
+    [anchor, timeZone, view],
   );
-  // The month and year are drawn by the app, so the event calendar is handed none for them.
-  const calendarEvents = useMemo(
-    () =>
-      toCalendarEvents(clustered.events, {
-        isMonth: layout === "calendar-month" || layout === "calendar-year",
-        origins: clustered.origins,
-      }),
-    [clustered.events, clustered.origins, layout, toCalendarEvents],
-  );
+  // The app draws every layout itself, so the event calendar places no event.
   const grid = useMemo(
-    () => ({
-      events: calendarEvents,
-      onEventClick: clustered.handleEventClick,
-      renderAllDaySection: renderers.renderAllDaySection,
-      renderDayHeader: renderers.renderDayHeader,
-      renderEvent: renderers.renderEvent,
-      renderMoreContent: renderers.renderMoreContent,
-    }),
-    [
-      calendarEvents,
-      clustered.handleEventClick,
-      renderers.renderAllDaySection,
-      renderers.renderDayHeader,
-      renderers.renderEvent,
-      renderers.renderMoreContent,
-    ],
+    () => ({ events: NO_EVENTS, renderEvent }),
+    [renderEvent],
   );
 
   // 💪 Handlers
@@ -113,7 +52,7 @@ export function useLayoutCalendar(
 
   // 🎁 Result
   return {
-    contentClassName: scale.geometry.contentClassName,
+    blocks,
     frame,
     grid,
   };

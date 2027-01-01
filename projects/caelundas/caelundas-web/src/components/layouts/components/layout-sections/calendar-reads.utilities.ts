@@ -17,7 +17,7 @@ import { createEventGroupFields } from "../../../query-bar/hooks/use-layout-para
 import { readDateView } from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout/date-rules.utilities";
 import { DEFAULT_TIMELINE_SCALE } from "../../../query-bar/hooks/use-layout-parameters/layout-names.constants";
 import {
-  isEdgesLayout,
+  isHourLayout,
   isMetricLayout,
   isPagedLayout,
 } from "../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
@@ -31,8 +31,8 @@ import {
   toEventSelectInput,
 } from "../../../query-bar/query-string.utilities";
 import {
-  keepEdgeEvents,
   readEveryEvent,
+  readHourEvents,
 } from "../layout-calendar/hooks/use-layout-calendar/calendar-events.utilities";
 import { dropMetricSorts } from "../layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog.utilities";
 
@@ -103,18 +103,12 @@ export async function readEvents(
     );
   }
 
-  // A week or day holds the events that start or end on its shown days; the events running through them are drawn by their groups.
-  if (isEdgesLayout(search.layout)) {
-    const days = toDays(context.visible);
-
+  if (isHourLayout(search.layout)) {
     return {
-      events: keepEdgeEvents(
-        await readEveryEvent(
-          client,
-          { ...selected, days, edgesOnly: true },
-          paging,
-        ),
-        days,
+      events: await readHourEvents(
+        client,
+        { ...selected, days: toDays(context.visible) },
+        signal,
       ),
       page: null,
     };
@@ -265,7 +259,7 @@ function refuseWideFilter(filter: null | QueryFilterNode): void {
   }
 }
 
-/** The grouping for any view: the link's as written, else the default. */
+/** The grouping for any view: the link's as written, else the default, which a day of no groups still lists its all-day events by. */
 function resolveGrouping(
   search: CalendarSearch,
   valuedAttributes: readonly ValuedAttribute[],

@@ -12,13 +12,8 @@ import { useEventFormat } from "./use-event-format";
 
 import type { CalendarEventRecord } from "../../../../../calendar-frame/events-api.types";
 
-const {
-  formatDuration,
-  formatEventRange,
-  formatEventSpan,
-  formatEventStamp,
-  formatEventWhen,
-} = renderHook(() => useEventFormat()).result.current;
+const { formatDuration, formatEventSpan, formatEventStamp, formatEventWhen } =
+  renderHook(() => useEventFormat()).result.current;
 
 const START = new Date("2026-03-04T10:00:00.000Z");
 const EVENT: CalendarEventRecord = createEventRecord({
@@ -34,18 +29,6 @@ describe("calendar-format utilities", () => {
       expect(formatEventStamp(START, "America/New_York")).toBe(
         "Mar 4, 5:00 AM",
       );
-    });
-  });
-
-  describe(formatEventRange, () => {
-    it("writes the times of a span, and an instant's time alone", () => {
-      expect(
-        formatEventRange(
-          { end: new Date("2026-03-04T11:05:00.000Z"), start: START },
-          "UTC",
-        ),
-      ).toBe("10:00 AM – 11:05 AM");
-      expect(formatEventRange(EVENT, "UTC")).toBe("10:00 AM");
     });
   });
 

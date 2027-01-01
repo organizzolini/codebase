@@ -152,7 +152,14 @@ describe(useGroupCapabilities, () => {
     { hint: undefined, layout: "timeline" },
     { hint: undefined, layout: "totals" },
     { hint: "Colors events by the first group", layout: "calendar-month" },
-    { hint: "Colors events by the first group", layout: "calendar-day" },
+    {
+      hint: "Divides each day into a column per group",
+      layout: "calendar-week",
+    },
+    {
+      hint: "Divides each day into a column per group",
+      layout: "calendar-day",
+    },
   ] as const)("hints $hint in the $layout layout", async ({ hint, layout }) => {
     await expect(renderCapabilities(layout)).resolves.toMatchObject({ hint });
   });

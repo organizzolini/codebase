@@ -1,5 +1,6 @@
 import { isPagedLayout } from "../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
 import { TOP_FACET } from "../../components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/hooks/use-group-facet-store/calendar-group-tree.constants";
+import { DAY_LENGTH } from "../../components/index-calendar/hooks/use-calendar-days/calendar-days.constants";
 
 import type { PageData } from "../../../calendar-frame/events-api.types";
 import type { LayoutName } from "../../../query-bar/hooks/use-layout-parameters/layout-names.types";
@@ -21,7 +22,7 @@ export function useLoadedRead(): UseLoadedReadResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { findLoadedFor, findPagePlace, findTotal };
+  return { findLoadedFor, findPagePlace, findTotal, isLoadedFor };
 }
 
 // 🔏 Private Functions
@@ -67,4 +68,19 @@ function findTotal(
   const page = loaded.page ?? loaded.groups?.store.facets.get(TOP_FACET)?.page;
 
   return page?.total ?? loaded.events.length;
+}
+
+/**
+ * Whether the load was for the layout and day shown, not for the link before, whose answer stays up meanwhile.
+ */
+function isLoadedFor(
+  loaded: Readonly<Pick<CalendarData, "anchor" | "layout">>,
+  layout: LayoutName,
+  anchor: Date,
+): boolean {
+  return (
+    loaded.layout === layout &&
+    loaded.anchor.toISOString().slice(0, DAY_LENGTH) ===
+      anchor.toISOString().slice(0, DAY_LENGTH)
+  );
 }

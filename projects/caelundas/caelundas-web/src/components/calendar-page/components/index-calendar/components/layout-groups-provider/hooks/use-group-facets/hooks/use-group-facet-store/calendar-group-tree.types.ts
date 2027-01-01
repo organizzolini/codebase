@@ -13,8 +13,6 @@ import type {
  */
 export type GroupFacetsQuery = EventsReadQuery & {
   extras?: GroupExtras | undefined;
-  /** What open groups' events are read by, where not as the groups. */
-  leaf?: Pick<EventsReadQuery, "filter">;
   /** The page of the top facet to read, from 1; the first when absent. */
   page?: number | undefined;
   /** The rows a page holds, for groups and events alike; the page strip's default when absent. */

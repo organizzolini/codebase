@@ -17,7 +17,6 @@ import { useGroupColorings } from "./hooks/use-group-colorings/use-group-colorin
 import { useLayoutToolbar } from "./hooks/use-layout-toolbar/use-layout-toolbar";
 import {
   EDGE_CLASS_NAMES,
-  GROUP_BLOCK_CLASS_NAMES,
   OPAQUE_CLASS_NAMES,
   STICKY_CLASS_NAMES,
   VENDORED_SURFACE_CLASS_NAMES,
@@ -95,9 +94,17 @@ export interface LayoutsProperties {
    */
   icons?: boolean;
   /**
+   * Whether the groups divide each day of the week and day layouts; they do not when absent.
+   */
+  isDivided?: boolean;
+  /**
    * Draws the layout's skeleton in its place; the skyfield has none.
    */
   isLoading?: boolean;
+  /**
+   * Whether the events are still those of the link before.
+   */
+  isStale?: boolean | undefined;
   /**
    * The last day the table and metric layouts show, as `YYYY-MM-DD`; the date's whole month when absent.
    */
@@ -122,6 +129,10 @@ export interface LayoutsProperties {
    * Called when a button's menu opens its day in another layout.
    */
   onDayOpen?: DayOpener | undefined;
+  /**
+   * Called with the day, as `YYYY-MM-DD`, the week or day is scrolled to past its period.
+   */
+  onDayScroll?: ((day: string) => void) | undefined;
   /**
    * Called with the days the toolbar's date picker applies; the title is plain text without it.
    */
@@ -186,7 +197,7 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
   });
 
   // 🏗 Setup
-  const groups = { groupColors, grouping, sort, valuedAttributes };
+  const groups = { groupColors, grouping, sort, tree, valuedAttributes };
   const shared = {
     anchor,
     className: layoutClassName,
@@ -196,7 +207,6 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
     onRangeChange: properties.onRangeChange,
     timeZone,
   };
-  const listed = { ...shared, colorOf };
   const toolbar = (
     <CalendarToolbar
       filters={toolbarFilters}
@@ -215,7 +225,7 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
       data-testid="layouts"
     >
       <div
-        className={`flex h-full flex-col ${EDGE_CLASS_NAMES} ${STICKY_CLASS_NAMES} ${GROUP_BLOCK_CLASS_NAMES} ${VENDORED_SURFACE_CLASS_NAMES.gridCells} ${OPAQUE_CLASS_NAMES.buttons} ${OPAQUE_CLASS_NAMES.events} ${OPAQUE_CLASS_NAMES.ganttBars} ${OPAQUE_CLASS_NAMES.labels} ${OPAQUE_CLASS_NAMES.pills}`}
+        className={`flex h-full flex-col ${EDGE_CLASS_NAMES} ${STICKY_CLASS_NAMES} ${VENDORED_SURFACE_CLASS_NAMES.gridCells} ${OPAQUE_CLASS_NAMES.buttons} ${OPAQUE_CLASS_NAMES.events} ${OPAQUE_CLASS_NAMES.ganttBars} ${OPAQUE_CLASS_NAMES.pills}`}
       >
         {above}
         {properties.isLoading ? (
@@ -233,9 +243,10 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
           />
         ) : isPagedLayout(layout) || layout === "timeline" ? (
           <LayoutSections
-            {...listed}
+            {...shared}
             cardWidths={cardWidths}
             className={`flex flex-col ${layoutClassName}`}
+            colorOf={colorOf}
             columns={properties.columns}
             compact={compact}
             events={events}
@@ -247,7 +258,6 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
             onOpenDay={properties.onDayOpen}
             onSortChange={properties.onSortChange}
             scale={scale}
-            tree={tree}
           />
         ) : isMetricLayout(layout) ? (
           <LayoutDatabaseMetrics
@@ -257,19 +267,22 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
             layout={layout}
             loadedMetrics={properties.loadedMetrics}
             onSortChange={properties.onSortChange}
-            tree={tree}
           />
         ) : (
           <LayoutCalendar
-            {...listed}
+            {...shared}
             {...groups}
+            colorOf={colorOf}
             compact={compact}
             events={events}
-            filtersBelow={filtersBelow}
+            filter={properties.eventFilter}
             icons={properties.icons}
+            isDivided={properties.isDivided}
+            isPageScrolling={isPageScrolling}
+            isStale={properties.isStale}
             layout={layout}
+            onDayScroll={properties.onDayScroll}
             onOpenDay={properties.onDayOpen}
-            tree={tree}
           />
         )}
         {/* A phone's query bar ends the page, leaving room for itself. */}
