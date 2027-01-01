@@ -34,6 +34,16 @@ nx run {{nameKebabCase}}:erd:check
 
 See [documentation/entity-relationship-diagram.md](documentation/entity-relationship-diagram.md) for the generated diagram.
 
+### Repeated facts
+
+`nx run {{nameKebabCase}}:normalization:write` records which tables repeat a fact, and
+`nx run {{nameKebabCase}}:normalization:check` prints what is new or gone since. Both need
+Docker: they migrate a throwaway container. The `normalization` options in
+[project.json](project.json) say where the rows to test come from. Without any, the
+report lists only what the schema hints at, and no normal form. See the
+[persistence README](../../common/persistence/README.md#what-each-finding-means)
+for what each finding means.
+
 ## Key Files
 
 - [project.json](project.json): Nx targets and project tags
