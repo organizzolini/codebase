@@ -417,7 +417,7 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   day cells do not repeat them. An All week bar above each week draws those running through its whole Sunday to Saturday, less the month's, which its day cells do not repeat either (a month-long event is in All month alone, and a week with none has no bar). The bars and cells read no events while closed: every figure is a `spanCounts` entry of the month's group reads (`toMonthSpans`: the grid and its weeks). One count read gives them all: the same groups by the `day` and the `end-day` of their events (`toCountCalls`). A day's or a span's events are those started by its first day and not ended before its last (`countSpans`). It goes out with the facet's read. "Runs through A and B" covers the first day of A to the last of B, an event ending at a midnight counting that day, as the API does. So the month bar counts the grid; a week bar the week's span less the grid's (`toSpanView`); and a day cell its `periodCounts` entry less the week bar's figure (`toCellView`), which holds the month bar's. An open group in a bar lists only the events that run through its span. While the month's counts are unread, the grid is `aria-busy` and each bar and each day cell draws three silent placeholder pills (`SkeletonPills`), and a bar with nothing in it then disappears. A day's button (`CalendarDayName`) writes its weekday in two letters below 768 pixels, where three are cut off. The weeks share the height there is, each cell scrolling inside itself rather than into the next; each bar's button is the all-day row's, and each day's date is that button too, over its own cell.
 - The week and day are drawn by the app too (`CalendarHourGrid`), inside the vendored calendar, which
   steps through the dates and draws each event's box. One column of labels stands before rows that
-  scroll sideways as one (`useGridScroll`): the days' headings, one row per grouping facet, All week, All day and the hours.
+  scroll sideways as one (`useGridScroll`), from the one that changes least on the way: All week (`CalendarAllWeek`), the days' headings, one row per grouping facet, All day and the hours.
   Under its heading each day is **divided by the link's facets**, in their order: a
   column for each innermost group, headed by its group at each facet (`CalendarGroupHeading`), which holds that group's
   events, timed in the hours and running through the day in the All day row. An event of two groups is in both
@@ -428,7 +428,7 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
     and their column widens, for the grid scrolls sideways.
   - **Width** (`useGridGeometry`): a day is at least its share of the page, and wider where its
     columns need it: 56 pixels for each event side by side, and at least 120 for a column a group heads. Only the cells and lanes near the screen are in the page.
-  - **A scrolling page**: under the floating query bar, and on a phone, the page scrolls the hours and the headings stay at its top.
+  - **A scrolling page**: under the floating query bar, and on a phone, the page scrolls the hours and the headings stay at its top, the All week row above them scrolling away.
     The hours' own sideways scroller would hold an event's sticky label still, so `useLabelPlace` sets each label's `top` to how much
     of the hours the headings cover. Never pass that through an inherited property: each scroll would restyle the whole grid.
   - **Scrolling past the period**: the week shown and the one on either side are read (`useNearWeeks`) and drawn.
@@ -470,8 +470,8 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   Each whole day's all-day cell draws the groups with events running through its whole day: it began
   before that day and its last day is after it, an event ending at a midnight being last on the day it ends; a divided day's lists
   those events in its groups' columns. Above the
-  week's columns an All week row draws, once, the groups with events running so through all seven days, which no column
-  repeats; the row goes when no week drawn has any, and the day view never has one. It is stricter than the month's All week bar: an
+  days' headings, in the week and the day view, an All week row draws, once, the groups with events running so through all seven days, which no column
+  repeats; the row goes when no week drawn has any. It is stricter than the month's All week bar: an
   event starting on the Sunday is in the hour grid that day, so its other days stay in their columns.
   While a week is unread, its cells draw three placeholder pills, and so do the period's while the page is still the last
   link's (`isStale`); one whose read failed draws none, under the error and its Retry.
@@ -526,7 +526,7 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   start to the next midnight on its first day and one from midnight to its end on its last
   (`addEdgeBlocks`), in the data's zone, so a daylight-saving day splits at its real midnight; one ending at a midnight is last
   on the day before. The blocks replace the event, which the hours never draw beside
-  them, however short it is. The days between show it in the all-day row alone. The
+  them, however short it is. The days between show it in the all-day row alone, or in the All week row where it runs through the whole week. The
   clipped side of a block is squared off, with no marker.
 - Every date is the row button above (`CalendarPeriodButton`) for its own groups: a month's day, a year's month
   and a week's or day's heading (`CalendarDayHeading`), which opens its all-day cell where the day is whole.

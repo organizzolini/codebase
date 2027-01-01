@@ -72,7 +72,7 @@ describe("the Group strip's locked facets", () => {
   it.each([
     { facets: ["Month", "Week", "Day", "Body"], link: "layout=calendar-month" },
     { facets: ["Week", "Day", "Body"], link: "layout=calendar-week" },
-    { facets: ["Day", "Body"], link: "layout=calendar-day" },
+    { facets: ["Week", "Day", "Body"], link: "layout=calendar-day" },
     {
       facets: ["Body", "Year", "Month"],
       link: `layout=timeline&${yearParameter("2026-03-04")}`,

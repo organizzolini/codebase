@@ -36,7 +36,7 @@ export interface SkeletonColumnsProperties {
 // 🧩 Component
 
 /**
- * Draws a named column for each day under its all-day pills, with events down ruled hours beside their labels.
+ * Draws the week's pills over a named column for each day: its all-day pills, then events down ruled hours beside their labels.
  */
 export function SkeletonColumns(
   properties: Readonly<SkeletonColumnsProperties>,
@@ -81,6 +81,15 @@ export function SkeletonColumns(
       className={className}
       data-testid="skeleton-columns"
     >
+      <div className={ALL_DAY_ROW_CLASS_NAME}>
+        <SkeletonPeriod
+          className={gutter}
+          label={toLabel(formatAllWeekLabel(days))}
+        />
+        <SkeletonPills
+          className={`${PENDING_GROUPS_CLASS_NAME} flex-1 content-start p-1`}
+        />
+      </div>
       <div className="flex shrink-0 border-b">
         <div className={ALL_DAY_GUTTER_CLASS_NAME} />
         <div
@@ -98,17 +107,6 @@ export function SkeletonColumns(
           ))}
         </div>
       </div>
-      {isWeek ? (
-        <div className={ALL_DAY_ROW_CLASS_NAME}>
-          <SkeletonPeriod
-            className={gutter}
-            label={toLabel(formatAllWeekLabel(days))}
-          />
-          <SkeletonPills
-            className={`${PENDING_GROUPS_CLASS_NAME} flex-1 content-start p-1`}
-          />
-        </div>
-      ) : null}
       <div className={ALL_DAY_ROW_CLASS_NAME}>
         <SkeletonPeriod
           className={gutter}

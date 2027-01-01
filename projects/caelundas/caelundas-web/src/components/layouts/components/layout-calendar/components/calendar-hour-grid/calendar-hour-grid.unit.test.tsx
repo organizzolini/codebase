@@ -25,6 +25,12 @@ const EVENT = createRecord(
   "2026-03-04T11:00:00Z",
   ["Aspect", "Eclipse"],
 );
+// Runs through the whole week shown.
+const WHOLE = createRecord(
+  "whole",
+  "2026-02-27T12:00:00Z",
+  "2026-03-10T12:00:00Z",
+);
 const FIELDS = createEventGroupFields([
   valuedAttribute({
     id: "kind",
@@ -103,7 +109,9 @@ describe(CalendarHourGrid, () => {
         {...PROPERTIES}
         className="calendar-hour-grid"
       />,
-      { wrapper: Wrapper },
+      {
+        wrapper: Wrapper,
+      },
     );
 
     expect(screen.getByTestId("calendar-hour-grid").className).toBe(
@@ -138,6 +146,23 @@ describe(CalendarHourGrid, () => {
     renderGrid({ period: ["2026-03-04", "2026-03-04"], scale: "day" });
 
     expect(readColumns()).toHaveLength(1);
-    expect(screen.queryByRole("group", { name: "All week" })).toBeNull();
   });
+
+  it.each(["day", "week"] as const)(
+    "draws the %s's rows from the one that changes least as it scrolls to the one that changes most",
+    (scale) => {
+      renderGrid({
+        events: [EVENT, WHOLE],
+        isDivided: true,
+        scale,
+        ...(scale === "day" && { period: ["2026-03-04", "2026-03-04"] }),
+      });
+
+      expect(
+        screen
+          .getAllByTestId("calendar-grid-row")
+          .map(({ ariaLabel }) => ariaLabel),
+      ).toStrictEqual(["All week", "Days", "Kind", "All day", "Hours"]);
+    },
+  );
 });

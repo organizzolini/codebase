@@ -389,13 +389,13 @@ describe("calendar layouts read their groups one facet at a time", () => {
     });
   });
 
-  describe("the week's all-day row", () => {
-    it("holds the groups of the week's all-day events by their own keys, not the timed ones the hour grid draws", async () => {
+  describe("the week's all-week and all-day rows", () => {
+    it("holds the groups of the events through the week by their own keys, not the timed ones the hour grid draws", async () => {
       await renderCalendarRoute(
         `/?layout=calendar-week&${dateParameter("2026-03-04")}&grouping=${BODY_GROUPING}`,
       );
 
-      const row = await screen.findByTestId("calendar-all-day");
+      const row = await screen.findByTestId("calendar-all-week");
 
       await waitFor(() => {
         expect(new Set(readPills(row))).toStrictEqual(
@@ -420,9 +420,9 @@ describe("calendar layouts read their groups one facet at a time", () => {
         { api: { events: [...FIXTURE_EVENTS, venus] } },
       );
 
-      const row = await screen.findByTestId("calendar-all-day");
+      const grid = await screen.findByTestId("calendar-hour-grid");
       const pillOf = (name: string): HTMLElement | undefined =>
-        within(row)
+        within(grid)
           .queryAllByTestId("calendar-group-pill")
           .find((pill) => pill.ariaLabel?.startsWith(name));
 
@@ -434,7 +434,7 @@ describe("calendar layouts read their groups one facet at a time", () => {
       }, BUILDER_WAIT);
 
       const press = (name: RegExp): void => {
-        fireEvent.click(within(row).getByRole("button", { name }));
+        fireEvent.click(within(grid).getByRole("button", { name }));
       };
 
       // The week's row holds Mercury alone, which is planetary, and the days' Venus.
@@ -520,7 +520,7 @@ describe("calendar layouts read their groups one facet at a time", () => {
   });
 
   describe("the Group menu's Expand all and Collapse all", () => {
-    it.each(["calendar-month", "calendar-week"])(
+    it.each(["calendar-month", "calendar-week", "calendar-day"])(
       "open and close every card on the page in the %s",
       async (layout) => {
         await renderCalendarRoute(
@@ -552,9 +552,10 @@ describe("calendar layouts read their groups one facet at a time", () => {
       },
     );
 
-    it("are not offered in the day the groups divide, which has nothing to open", async () => {
+    it("are not offered in a day the groups divide whose week nothing runs through, which has nothing to open", async () => {
       await renderCalendarRoute(
         `/?layout=calendar-day&${dateParameter("2026-03-04")}&grouping=${BODY_GROUPING}`,
+        { api: { events: createBusyEvents("2026-03-04T14:00:00.000Z", 2) } },
       );
       fireEvent.click(await findFacetName("Body"));
       await screen.findByRole("menuitem", { name: /^Remove/u }, BUILDER_WAIT);

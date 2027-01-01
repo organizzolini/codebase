@@ -47,7 +47,6 @@ export function useHourDays(
     events,
     isDivided,
     isStale = false,
-    isWeek,
     pending,
     period,
     timeZone,
@@ -61,8 +60,8 @@ export function useHourDays(
   const { toKeyedGroups } = useKeyedGroups();
   const { toPlace } = useOpenPlaces();
   const placed = useMemo(
-    () => placeEvents(events, { days: [first, last], isWeek, timeZone }),
-    [events, first, isWeek, last, timeZone],
+    () => placeEvents(events, { days: [first, last], timeZone }),
+    [events, first, last, timeZone],
   );
   const blocksByDay = useMemo(
     () => placeBlocks(blocks, timeZone),
@@ -118,11 +117,12 @@ export function useHourDays(
 
     for (
       let sunday = first;
-      isWeek && sunday <= last;
+      sunday <= last;
       sunday = addCalendarDays(sunday, WEEK_DAYS)
     ) {
+      // A day shown is loaded with all that runs through its week.
       made.push({
-        groups: isUnread(sunday)
+        groups: isUnread(sunday === toSunday(firstShown) ? firstShown : sunday)
           ? null
           : toKeyedGroups(placed.get(sunday)?.weekly ?? [], view),
         place: toPlace("week", sunday),
@@ -130,7 +130,7 @@ export function useHourDays(
     }
 
     return made;
-  }, [first, isUnread, isWeek, last, placed, toKeyedGroups, toPlace, view]);
+  }, [first, firstShown, isUnread, last, placed, toKeyedGroups, toPlace, view]);
 
   // 💪 Handlers
 
@@ -229,15 +229,15 @@ function placeBlocks(
 }
 
 /**
- * Places an event on each of its days, and apart, where a row draws them, one through a whole week.
+ * Places an event on each of its days, and apart one through a whole week, which a row of its own draws.
  */
 function placeEvent(
   event: CalendarEventRecord,
   byDay: ReadonlyMap<string, PlacedDay>,
-  { isWeek, span }: Readonly<{ isWeek: boolean; span: [string, string] }>,
+  span: readonly [string, string],
 ): void {
   for (const [day, placed] of byDay) {
-    if (isWeek && isThrough(span, placed.week)) {
+    if (isThrough(span, placed.week)) {
       placed.weekly.push(event);
       continue;
     }
@@ -254,9 +254,8 @@ function placeEvents(
   events: readonly CalendarEventRecord[],
   {
     days: [first, last],
-    isWeek,
     timeZone,
-  }: Readonly<Pick<UseHourDaysProperties, "days" | "isWeek" | "timeZone">>,
+  }: Readonly<Pick<UseHourDaysProperties, "days" | "timeZone">>,
 ): Map<string, PlacedDay> {
   const byDay = new Map<string, PlacedDay>();
 
@@ -274,7 +273,7 @@ function placeEvents(
   for (const event of events) {
     if (Number.isFinite(event.end.getTime() - event.start.getTime())) {
       // The days are read here, not in each placing, which keeps the call stack shallow.
-      placeEvent(event, byDay, { isWeek, span: toEventDays(event, timeZone) });
+      placeEvent(event, byDay, toEventDays(event, timeZone));
     }
   }
 

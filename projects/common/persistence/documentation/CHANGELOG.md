@@ -1,3 +1,9 @@
+## 0.0.54 (2027-01-01)
+
+### 🩹 Fixes
+
+- **persistence:** 🐛 refuse a replace between databases on different migrations ([#4593](https://github.com/organizzolini/codebase/pull/4593), [#4591](https://github.com/organizzolini/codebase/issues/4591))
+
 ## 0.0.53 (2027-01-01)
 
 ### 🩹 Fixes
