@@ -1,7 +1,7 @@
 import { PATH_SEPARATOR } from "../../../../query-link.constants";
 import { toPathKey, withOpenPaths } from "../../../../query-link.utilities";
 
-import type { QueryState } from "../../../../../query-bar/query-bar.types";
+import type { QueryState } from "../../../../components/query-language/query-language.types";
 import type { Refusal } from "../../use-open-paths.types";
 import type { UseOpenFacetsResult } from "./use-open-facets.types";
 

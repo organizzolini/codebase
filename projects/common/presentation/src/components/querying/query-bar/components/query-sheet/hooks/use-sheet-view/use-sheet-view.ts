@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import type { QueryState } from "../../../../query-bar.types";
+import type { QueryState } from "../../../../../query-link/components/query-language/query-language.types";
 import type { QuerySheetView } from "../../query-sheet.types";
 import type { UseSheetViewResult } from "./use-sheet-view.types";
 

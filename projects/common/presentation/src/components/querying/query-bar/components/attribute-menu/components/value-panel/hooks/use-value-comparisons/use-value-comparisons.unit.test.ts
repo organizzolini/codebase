@@ -8,7 +8,7 @@ import { useValueComparisons } from "./use-value-comparisons";
 import type {
   QueryFilterRule,
   QueryState,
-} from "../../../../../../query-bar.types";
+} from "../../../../../../../query-link/components/query-language/query-language.types";
 import type { AttributeComparison } from "../../../../attribute-menu.types";
 
 const {

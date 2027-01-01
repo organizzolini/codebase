@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { useSheetView } from "./use-sheet-view";
 
-import type { QueryState } from "../../../../query-bar.types";
+import type { QueryState } from "../../../../../query-link/components/query-language/query-language.types";
 
 const PLAIN: QueryState = { display: [], layout: "table" };
 const JOINED: QueryState = {

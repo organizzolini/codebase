@@ -8,7 +8,8 @@ import {
 
 import { SheetStrips } from "./sheet-strips";
 
-import type { QueryCatalog, QueryState } from "../../../../query-bar.types";
+import type { QueryState } from "../../../../../query-link/components/query-language/query-language.types";
+import type { QueryCatalog } from "../../../../query-bar.types";
 
 const CATALOG: QueryCatalog = {
   attributes: SAMPLE_ATTRIBUTES,

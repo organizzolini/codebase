@@ -20,7 +20,7 @@ import { useFacetEdits } from "../../hooks/use-facet-edits/use-facet-edits";
 
 import { RowActions } from "./row-actions";
 
-import type { QueryState } from "../../../../query-bar.types";
+import type { QueryState } from "../../../../../query-link/components/query-language/query-language.types";
 import type { ReactNode } from "react";
 
 const { indexAttributes } = renderHook(() => useAttributeIndex()).result

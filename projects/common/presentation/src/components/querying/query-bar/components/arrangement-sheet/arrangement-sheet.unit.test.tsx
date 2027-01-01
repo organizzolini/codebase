@@ -14,7 +14,8 @@ import {
 
 import { ArrangementSheet } from "./arrangement-sheet";
 
-import type { QueryCatalog, QueryState } from "../../query-bar.types";
+import type { QueryState } from "../../../query-link/components/query-language/query-language.types";
+import type { QueryCatalog } from "../../query-bar.types";
 import type { ArrangementSheetProperties } from "./arrangement-sheet";
 
 const EMPTY: QueryState = { display: [], layout: "table" };

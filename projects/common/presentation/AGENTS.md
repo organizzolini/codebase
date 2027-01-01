@@ -111,7 +111,11 @@ rows, and `COUNT_FORMAT` writes its counts. Past 100 pages its menu lists them i
 `readQuery` reads it, dropping each invalid part, and `toQueryInput` sends what
 it keeps. An `ANY` rule with no values is finished: a rule is unfinished only
 when its operator is not in `VALUE_OPTIONAL_OPERATORS`
-(`querying/query-bar/`) and its values are blank.
+(`querying/query-link/components/query-language/`) and its values are blank.
+That folder holds the query's types and operators, and `readLinkFiltering`, which
+reads a whole query string's filter as an API takes it. An API that stores links
+imports it from `@codebase/presentation/query-language`, so nothing it reaches
+may import React, nor a type that does.
 `useQuerySlices` gives `findUnknownSlug`, which checks it against the catalog,
 and `toChosen`, which leaves out defaults, and its hooks take `value` and
 `onChange`, which the page wires to its router.

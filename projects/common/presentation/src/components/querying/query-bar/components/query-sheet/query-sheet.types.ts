@@ -1,9 +1,6 @@
+import type { QueryState } from "../../../query-link/components/query-language/query-language.types";
 import type { QueryStripAdditions } from "../../../query-strip/query-strip.types";
-import type {
-  QueryBarIcons,
-  QueryCatalogLimits,
-  QueryState,
-} from "../../query-bar.types";
+import type { QueryBarIcons, QueryCatalogLimits } from "../../query-bar.types";
 import type {
   Attribute,
   AttributeRowActions,

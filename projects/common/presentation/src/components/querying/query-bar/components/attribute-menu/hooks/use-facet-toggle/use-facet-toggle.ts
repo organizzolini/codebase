@@ -1,4 +1,7 @@
-import type { QuerySortFacet, QueryState } from "../../../../query-bar.types";
+import type {
+  QuerySortFacet,
+  QueryState,
+} from "../../../../../query-link/components/query-language/query-language.types";
 import type {
   AttributeFacet,
   AttributeIndex,

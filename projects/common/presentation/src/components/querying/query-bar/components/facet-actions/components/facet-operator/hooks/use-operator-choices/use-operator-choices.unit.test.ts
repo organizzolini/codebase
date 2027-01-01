@@ -11,7 +11,7 @@ import { useOperatorChoices } from "./use-operator-choices";
 import type {
   QueryFilterRule,
   QueryState,
-} from "../../../../../../query-bar.types";
+} from "../../../../../../../query-link/components/query-language/query-language.types";
 import type { Attribute } from "../../../../../attribute-menu/attribute-menu.types";
 import type { FacetPlace } from "../../../../facet-actions.types";
 

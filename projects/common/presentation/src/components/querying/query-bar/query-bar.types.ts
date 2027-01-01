@@ -1,7 +1,11 @@
+import type {
+  QueryFilterRule,
+  QuerySortFacet,
+  QueryState,
+} from "../query-link/components/query-language/query-language.types";
 import type { QueryMenuNode } from "../query-menu-tree/query-menu-tree.types";
 import type {
   QueryMenuOptions,
-  QuerySortOrder,
   QueryStripAdditions,
   RenderStripInPlace,
 } from "../query-strip/query-strip.types";
@@ -175,43 +179,6 @@ export interface QueryCatalogOption {
   title?: string | undefined;
 }
 
-/** A comparison of one attribute with some values. */
-export interface QueryFilterCondition {
-  field: string;
-  operator: QueryOperator;
-  values: string[];
-}
-
-/** One node of a filter tree: exactly one key is set. */
-export type QueryFilterNode =
-  | { and: QueryFilterNode[] }
-  | { condition: QueryFilterCondition }
-  | { not: QueryFilterNode }
-  | { or: QueryFilterNode[] };
-
-/**
- * One facet: `IS` takes option slugs, `BETWEEN` two ends, `ANY` exceptions.
- */
-export interface QueryFilterRule {
-  /** Results match any of the rules that share this name. */
-  either?: string | undefined;
-  field: string;
-  negated?: boolean | undefined;
-  operator: QueryOperator;
-  values: readonly string[];
-}
-
-// Plain types, so this package does not import the decorated interface classes.
-/** The query as the API takes it, with the page named. */
-export interface QueryInputShape {
-  filtering?: { root: QueryFilterNode };
-  grouping?: { facets: string[] };
-  pagination: { page: number; size: number };
-  selecting?: { attributes: string[] };
-  sorting?: { facets: QuerySortFacet[] };
-  viewing?: { view: string };
-}
-
 /** How a change to the query moves through history. */
 export interface QueryNavigationOptions {
   /** Replaces the history entry instead of adding one. */
@@ -219,22 +186,6 @@ export interface QueryNavigationOptions {
   /** False keeps the reader where they are. */
   resetScroll?: boolean;
 }
-
-/** How a condition compares, named as the GraphQL enum is. */
-export type QueryOperator =
-  | "ALL_OF"
-  | "ANY"
-  | "AT_LEAST"
-  | "AT_MOST"
-  | "BETWEEN"
-  | "CONTAINS"
-  | "GREATER_THAN"
-  | "IS"
-  | "LESS_THAN"
-  | "MATCHES"
-  | "MEANS"
-  | "SIMILAR_TO"
-  | "STARTS_WITH";
 
 /** One way a search looks: an attribute, and how its text compares. */
 export type QuerySearchWay = Pick<QueryFilterRule, "field" | "operator">;
@@ -247,32 +198,3 @@ export type QuerySliceKey =
   | "selecting"
   | "sorting"
   | "viewing";
-
-/** One sort facet: the field it orders by and its order. */
-export interface QuerySortFacet {
-  field: string;
-  order: QuerySortOrder;
-}
-
-/** The API query, plus the layout and display the client keeps. */
-export interface QueryState {
-  display: readonly string[];
-  filtering?: undefined | { rules: readonly QueryFilterRule[] };
-  /** Facets of one attribute each. */
-  grouping?: undefined | { facets: readonly string[] };
-  layout: string;
-  /**
-   * Each opened heading's page, by its `>`-joined path; never sent.
-   */
-  open?: Readonly<Record<string, number>> | undefined;
-  pagination?: undefined | { page: number; size: number };
-  selecting?:
-    | undefined
-    | {
-        attributes: readonly string[];
-        /** Never sent in the query: only headings have them. */
-        metrics?: readonly string[] | undefined;
-      };
-  sorting?: undefined | { facets: readonly QuerySortFacet[] };
-  viewing?: undefined | { view: string };
-}

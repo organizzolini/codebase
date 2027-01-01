@@ -5,8 +5,8 @@ import { CATALOG, EMPTY_QUERY } from "../../../../query-bar.fixtures";
 
 import { SettingsStrip } from "./settings-strip";
 
+import type { QueryState } from "../../../../../query-link/components/query-language/query-language.types";
 import type { QueryMenuNode } from "../../../../../query-menu-tree/query-menu-tree.types";
-import type { QueryState } from "../../../../query-bar.types";
 
 // 🔐 Private Constants
 

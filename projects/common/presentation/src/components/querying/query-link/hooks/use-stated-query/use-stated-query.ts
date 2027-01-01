@@ -2,7 +2,7 @@ import { useCallback } from "react";
 
 import { useQueryCatalog } from "../use-query-catalog/use-query-catalog";
 
-import type { QueryState } from "../../../query-bar/query-bar.types";
+import type { QueryState } from "../../components/query-language/query-language.types";
 import type { UseStatedQueryResult } from "./use-stated-query.types";
 
 // 🧩 Hook
