@@ -2,6 +2,7 @@ adbin
 adduser
 adnum
 adrelid
+ahosts
 AKIA
 alertmanager
 amname

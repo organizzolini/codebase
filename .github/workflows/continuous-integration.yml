@@ -117,6 +117,10 @@ jobs:
       pull-requests: write
       issues: write
     timeout-minutes: ${{ matrix.check.timeout-minutes || 12 }}
+    # A step's `if` cannot read a secret, so this holds only whether there is one.
+    # Forks and Dependabot get none.
+    env:
+      READS_CLUSTER: ${{ matrix.check.target == 'normalization-comment' && secrets.CLUSTER_READER_KUBECONFIG != '' }}
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     strategy:
       fail-fast: false
@@ -202,6 +206,15 @@ jobs:
             emoji: 🪙
             comparison: true
             comparison-build: ""
+          # Checks each affected database project in turn, on a throwaway Postgres and
+          # its production rows. About 15 minutes for all six, after the image's cold
+          # build when its Docker files change, as for the test legs.
+          - target: normalization-comment
+            name: Normalization Compare
+            emoji: 🧮
+            comparison: true
+            comparison-build: ""
+            timeout-minutes: 96
           # A changed conformetry template selects no instance project, because
           # `.nxignore` hides it, so this is the one leg that asks the affected
           # run to add them. See `INCLUDE_TEMPLATES` below.
@@ -338,8 +351,11 @@ jobs:
             matrix.check.target != 'plan-terraform' && 'true' || 'false' }}
           persistence: >-
             ${{ matrix.check['postgres-client'] && 'true' || 'false' }}
-          # The database tests pull the analytical Postgres image.
-          container-registry: ${{ matrix.check.target == 'test-code' && 'true' || 'false' }}
+          # The database tests and the normalization checks pull the analytical
+          # Postgres image.
+          container-registry: >-
+            ${{ (matrix.check.target == 'test-code' ||
+            matrix.check.target == 'normalization-comment') && 'true' || 'false' }}
           uv: ${{ matrix.check.target != 'plan-terraform' && 'true' || 'false' }}
           # The infrastructure project's Terraform checks, tflint, kubeconform,
           # kube-linter, pluto, and hadolint run as part of lint-code, and its plan job
@@ -457,8 +473,9 @@ jobs:
       - name: 🐘 Await Postgres Image
         if: >-
           steps.check-skip.outputs.skip != 'true' &&
-          matrix.check.target == 'test-code' &&
-          matrix.check.shard != 'ic-suite'
+          (matrix.check.target == 'normalization-comment' ||
+          (matrix.check.target == 'test-code' &&
+          matrix.check.shard != 'ic-suite'))
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -534,11 +551,50 @@ jobs:
           NODE_OPTIONS='' node --import @swc-node/register/esm-register \
             integration/src/integration.main.ts run-affected
 
+      # Lets the normalization checks read production rows. The action accepts a
+      # malformed kubeconfig, which the next step finds.
+      - name: 🔑 Set Kubernetes Context
+        if: >-
+          steps.check-skip.outputs.skip != 'true' &&
+          env.READS_CLUSTER == 'true'
+        continue-on-error: true
+        uses: azure/k8s-set-context@5f008dfddbbc9df61ba40a7aaa912c6033ba62fc # v5.0.2
+        with:
+          method: kubeconfig
+          kubeconfig: ${{ secrets.CLUSTER_READER_KUBECONFIG }}
+
+      # The log is public, and a failing kubectl names the server, by address when
+      # it cannot connect. Without a server to hide, no row is read.
+      - name: 🙈 Mask Cluster Server
+        if: >-
+          steps.check-skip.outputs.skip != 'true' &&
+          matrix.check.target == 'normalization-comment'
+        run: |
+          if [ "$READS_CLUSTER" = "true" ]; then
+            server="$(kubectl config view --minify \
+              --output 'jsonpath={.clusters[0].cluster.server}' 2> /dev/null || true)"
+            if [[ "$server" =~ ^https://([A-Za-z0-9.-]+)(:[0-9]+)?/?$ ]]; then
+              host="${BASH_REMATCH[1]}"
+              echo "::add-mask::${server}"
+              echo "::add-mask::${host}"
+              { getent ahosts "$host" || true; } | awk '{ print "::add-mask::" $1 }' | sort -u
+              exit 0
+            fi
+            echo "::warning::CLUSTER_READER_KUBECONFIG names no usable cluster, so only schemas are compared."
+          else
+            echo "⏭️ No kubeconfig, so only schemas are compared."
+          fi
+          echo "NORMALIZATION_SCHEMA_ONLY=true" >> "$GITHUB_ENV"
+
       # The checkout is the pull request's merge commit, which the command needs.
+      # Normalization only warns when it fails, such as when the cluster cannot be
+      # reached. The step's limit comes first, since reaching the job's fails the leg.
       - name: ${{ matrix.check.emoji }} ${{ matrix.check.name }}
         if: >-
           steps.check-skip.outputs.skip != 'true' &&
           matrix.check.comparison
+        continue-on-error: ${{ matrix.check.target == 'normalization-comment' }}
+        timeout-minutes: 24
         env:
           COMPARISON_BUILD_OUTCOME: ${{ steps.build-for-comparison.outcome }}
           GH_TOKEN: ${{ github.token }}
