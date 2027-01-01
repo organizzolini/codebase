@@ -165,6 +165,20 @@ export class PostgresqlTransferService {
   }
 
   /**
+   * The `others` missing from `ran`, but those before the first both share: a
+   * squash leaves their names where they ran.
+   */
+  private missingMigrations(
+    ran: readonly string[],
+    others: readonly string[],
+  ): string[] {
+    const shared = others.findIndex((name) => ran.includes(name));
+    return others
+      .slice(Math.max(shared, 0))
+      .filter((name) => !ran.includes(name));
+  }
+
+  /**
    * Refreshes the target schema's materialized views when asked, whatever the
    * sync changed, so views an interrupted run left stale come right.
    */
@@ -250,12 +264,8 @@ export class PostgresqlTransferService {
       migrationsOf(source),
       migrationsOf(target),
     ]);
-    const missingFromSource = ofTarget.filter(
-      (name) => !ofSource.includes(name),
-    );
-    const missingFromTarget = ofSource.filter(
-      (name) => !ofTarget.includes(name),
-    );
+    const missingFromSource = this.missingMigrations(ofSource, ofTarget);
+    const missingFromTarget = this.missingMigrations(ofTarget, ofSource);
     if (missingFromSource.length + missingFromTarget.length === 0) return;
 
     throw new PostgresqlTransferError(
