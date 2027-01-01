@@ -79,6 +79,7 @@ describe(PostgresqlNormalizationCatalogService, () => {
 
     expect(query).toHaveBeenCalledExactlyOnceWith(expect.any(String), [
       parameter,
+      ["migrations", "typeorm_metadata"],
     ]);
   });
 

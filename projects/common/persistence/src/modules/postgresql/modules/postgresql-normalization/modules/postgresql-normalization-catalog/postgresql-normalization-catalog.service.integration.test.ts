@@ -41,6 +41,7 @@ const SCHEMA = [
   "CREATE TABLE fixture.secret (id int, label text)",
   "REVOKE SELECT ON fixture.secret FROM fixture_username",
   "GRANT SELECT (id) ON fixture.secret TO fixture_username",
+  "CREATE TABLE fixture.typeorm_metadata (type text, value text)",
   "CREATE TABLE fixture.guarded (id int)",
   "ALTER TABLE fixture.guarded ENABLE ROW LEVEL SECURITY",
   "ALTER TABLE fixture.guarded FORCE ROW LEVEL SECURITY",
@@ -137,6 +138,17 @@ describe(PostgresqlNormalizationCatalogService, () => {
   it("reads a partitioned table once, counting its partitions' rows", () => {
     expect(table("fixture.events")?.estimatedRows).toBe(2);
     expect(table("fixture.events_low")).toBeUndefined();
+  });
+
+  it("leaves TypeORM's own tables out, without a word", () => {
+    const names = [
+      ...catalog.skipped.map((entry) => entry.table),
+      ...catalog.tables.map(({ name }) => name),
+    ];
+
+    expect(names).toContain("fixture.keys");
+    expect(names).not.toContain("fixture.migrations");
+    expect(names).not.toContain("fixture.typeorm_metadata");
   });
 
   it("lists what it cannot test, with the reason", () => {

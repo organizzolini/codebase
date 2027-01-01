@@ -1047,6 +1047,8 @@ such as `json` and `point`. Beyond that:
   tried as the column that decides others. Pairs of columns are tried in tables
   with up to 20 such columns, and three or more only as part of a key of up to 6.
 - **Audit columns** of the shared base entities, such as `created_at`, are ignored.
+- **TypeORM's own tables**, `migrations` and `typeorm_metadata`, appear nowhere in
+  the report, not even here.
 - **Schemas with a dot in their name:** tables are named `schema.table`, so
   `--schema` refuses such a schema, and a run over every schema lists its tables
   as not tested.

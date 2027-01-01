@@ -4,7 +4,7 @@ import { z } from "zod";
 
 // 🔑 Public Constants
 
-/** The relations of schemas `$1`, or all non-system ones. Locks none. */
+/** The relations of schemas `$1`, or all non-system ones, but the tables `$2`. Locks none. */
 export const POSTGRES_NORMALIZATION_RELATIONS_SQL = `SELECT n.nspname || '.' || c.relname AS name,
   CASE
     WHEN strpos(n.nspname, '.') > 0 THEN 'a schema with a dot in its name'
@@ -73,7 +73,7 @@ export const POSTGRES_NORMALIZATION_RELATIONS_SQL = `SELECT n.nspname || '.' || 
 FROM pg_class c
 JOIN pg_namespace n ON n.oid = c.relnamespace
 LEFT JOIN pg_am am ON am.oid = c.relam
-WHERE c.relkind IN ('r', 'p', 'v', 'm', 'f') AND NOT c.relispartition
+WHERE c.relkind IN ('r', 'p', 'v', 'm', 'f') AND NOT c.relispartition AND c.relname <> ALL ($2::text[])
   AND CASE
     WHEN $1::text[] IS NULL THEN n.nspname <> 'information_schema' AND NOT starts_with(n.nspname, 'pg_')
       AND NOT EXISTS (

@@ -1,5 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
+import { POSTGRES_SKIPPED_TABLES } from "../../../../../postgresql-utilities/postgresql-utilities.constants";
+
 import {
   POSTGRES_NORMALIZATION_RELATIONS_SCHEMA,
   POSTGRES_NORMALIZATION_RELATIONS_SQL,
@@ -30,13 +32,16 @@ export class PostgresqlNormalizationCatalogService {
 
   // 🌎 Public Methods
 
-  /** Every table of the schemas, since links cross tables, and every relation skipped. */
+  /** Every table of the schemas but TypeORM's own, since links cross tables, and every relation skipped. */
   async read(
     query: PostgresQuery,
     { schemas }: PostgresNormalizationCatalogOptions,
   ): Promise<PostgresNormalizationCatalog> {
     const rows = POSTGRES_NORMALIZATION_RELATIONS_SCHEMA.parse(
-      await query(POSTGRES_NORMALIZATION_RELATIONS_SQL, [schemas ?? null]),
+      await query(POSTGRES_NORMALIZATION_RELATIONS_SQL, [
+        schemas ?? null,
+        POSTGRES_SKIPPED_TABLES,
+      ]),
     );
     const skipped: PostgresNormalizationSkip[] = [];
     const tables: PostgresNormalizationTable[] = [];

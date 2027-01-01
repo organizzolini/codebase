@@ -131,7 +131,7 @@ export const POSTGRES_STOP_SIGNALS: readonly (readonly [
   ["SIGTERM", 143],
 ];
 
-/** The `migrations` and `typeorm_metadata` tables, which a sync leaves out. */
+/** TypeORM's own tables, which a sync and a normalization report leave out. */
 export const POSTGRES_SKIPPED_TABLES = ["migrations", "typeorm_metadata"];
 
 /** The base tables of schema `$1`, but the skipped tables `$2`, sorted. */
