@@ -8,6 +8,8 @@ const SUBSCRIPTION = {
   lastDay: null,
   link: "",
   moments: ["START" as const],
+  summaryTime: null,
+  summaryZone: null,
 };
 
 describe(useNotificationChoice, () => {
@@ -20,7 +22,10 @@ describe(useNotificationChoice, () => {
       action: "Turn on",
       isIdle: false,
       moments: ["HAPPEN", "START", "END"],
+      onSummaryTime: expect.any(Function),
       onToggle: expect.any(Function),
+      summaryTime: null,
+      summaryZone: null,
     });
   });
 
@@ -42,6 +47,49 @@ describe(useNotificationChoice, () => {
     expect(result.current).toMatchObject({
       isIdle: false,
       moments: ["START", "END"],
+    });
+  });
+
+  it("takes a daily summary alone, in the browser's zone, once it has a time", () => {
+    const { timeZone } = Intl.DateTimeFormat().resolvedOptions();
+    const { result } = renderHook(() =>
+      useNotificationChoice({ isCurrent: true, subscription: SUBSCRIPTION }),
+    );
+
+    act(() => {
+      result.current.onToggle("START", false);
+      result.current.onSummaryTime("");
+    });
+
+    expect(result.current.isIdle).toBe(true);
+
+    act(() => {
+      result.current.onSummaryTime("08:30");
+    });
+
+    expect(result.current).toMatchObject({
+      isIdle: false,
+      moments: [],
+      summaryTime: "08:30",
+      summaryZone: timeZone,
+    });
+  });
+
+  it("offers to save a summary subscribed to in another zone", () => {
+    const { result } = renderHook(() =>
+      useNotificationChoice({
+        isCurrent: true,
+        subscription: {
+          ...SUBSCRIPTION,
+          summaryTime: "08:30",
+          summaryZone: "Antarctica/Troll",
+        },
+      }),
+    );
+
+    expect(result.current).toMatchObject({
+      isIdle: false,
+      summaryTime: "08:30",
     });
   });
 

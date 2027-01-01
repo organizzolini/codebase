@@ -1,5 +1,6 @@
 import { Button, Checkbox } from "@codebase/presentation";
 
+import { DailySummary } from "./components/daily-summary/daily-summary";
 import { useNotificationChoice } from "./hooks/use-notification-choice/use-notification-choice";
 import { useNotificationEstimate } from "./hooks/use-notification-estimate/use-notification-estimate";
 import { NOTIFICATION_MOMENTS } from "./notifications-form.constants";
@@ -36,10 +37,15 @@ export function NotificationsForm(
   const { subscription, turnOn } = properties;
 
   // 🪝 Hooks
-  const { action, isIdle, moments, onToggle } = useNotificationChoice({
-    isCurrent,
-    subscription,
-  });
+  const {
+    action,
+    isIdle,
+    moments,
+    onSummaryTime,
+    onToggle,
+    summaryTime,
+    summaryZone,
+  } = useNotificationChoice({ isCurrent, subscription });
   const { estimate } = useNotificationEstimate({ filtering, moments });
 
   // 🏗 Setup
@@ -88,6 +94,12 @@ export function NotificationsForm(
       {estimate !== undefined && (
         <p className="text-muted-foreground">{estimate}</p>
       )}
+      <DailySummary
+        className="flex flex-col gap-2"
+        onSummaryTime={onSummaryTime}
+        summaryTime={summaryTime}
+        summaryZone={summaryZone}
+      />
       {action === "Replace" && (
         <p>
           A browser is notified of one query, so the one on this page will
@@ -98,7 +110,7 @@ export function NotificationsForm(
         className="self-start"
         disabled={isPending || isIdle}
         onClick={() => {
-          turnOn({ filtering, link, moments });
+          turnOn({ filtering, link, moments, summaryTime, summaryZone });
         }}
       >
         {action}

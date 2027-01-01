@@ -811,6 +811,8 @@ changing it reads nothing again.
   `start_url` on purpose: the app then opens the query it was installed from.
 - **What is sent** is the page's filter with its days and its link (`useNotificationQuery`). A
   word such as `this-month` sends no days, so it never runs out.
+- **The daily summary** is sent at the time entered in the browser's own time zone, which goes with it
+  (`useNotificationChoice`). In another zone the dialog offers to save it again.
 - **Extending** subscribes again with a later last day, counted from the last one or from today
   once it is past. The page's own link follows when it is the subscribed query.
 - **`public/service-worker.js`** only shows what the API sends and opens it when pressed. It caches

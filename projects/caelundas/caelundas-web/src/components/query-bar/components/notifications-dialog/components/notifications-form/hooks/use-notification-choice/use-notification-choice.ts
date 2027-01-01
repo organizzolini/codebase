@@ -1,9 +1,9 @@
 import { useState } from "react";
 
-import { NOTIFICATION_MOMENTS } from "../../notifications-form.constants";
+import { NEW_CHOICE } from "./use-notification-choice.constants";
 
-import type { NotificationMoment } from "../../../../../../../../graphql/generated/operations";
 import type {
+  NotificationChoice,
   UseNotificationChoiceParameters,
   UseNotificationChoiceResult,
 } from "./use-notification-choice.types";
@@ -11,22 +11,28 @@ import type {
 // 🧩 Hook
 
 /**
- * Holds the moments ticked, at first those subscribed to or else all, and tells what turning them on would do.
+ * Holds what to be notified of, at first what is subscribed to or else every moment, and tells what turning it on would do.
  */
 export function useNotificationChoice(
   parameters: Readonly<UseNotificationChoiceParameters>,
 ): UseNotificationChoiceResult {
   const { isCurrent, subscription } = parameters;
 
+  const chosen = subscription ?? NEW_CHOICE;
+
   // 🪝 Hooks
-  const [moments, setMoments] = useState<NotificationMoment[]>(
-    subscription?.moments ?? NOTIFICATION_MOMENTS.map(({ moment }) => moment),
-  );
+  const [moments, setMoments] = useState(chosen.moments);
+
+  const [summaryTime, setSummaryTime] = useState(chosen.summaryTime);
 
   // 🏗 Setup
-  const ticked = moments.toSorted().join(",");
-  const isUnchanged =
-    isCurrent && ticked === subscription?.moments.toSorted().join(",");
+  const { timeZone } = Intl.DateTimeFormat().resolvedOptions();
+  const choice = {
+    moments,
+    summaryTime,
+    summaryZone: summaryTime === null ? null : timeZone,
+  };
+  const isUnchanged = isCurrent && toKey(choice) === toKey(chosen);
   const change = isCurrent ? "Save" : "Replace";
 
   // 💪 Handlers
@@ -44,9 +50,29 @@ export function useNotificationChoice(
 
   // 🎁 Result
   return {
+    ...choice,
     action: subscription === null ? "Turn on" : change,
-    isIdle: isUnchanged || moments.length === 0,
-    moments,
+    isIdle: isUnchanged || isIncomplete(choice),
+    onSummaryTime: setSummaryTime,
     onToggle,
   };
+}
+
+// 🔏 Private Functions
+
+/** Whether it notifies of nothing, or its time field is not yet all entered. */
+function isIncomplete({
+  moments,
+  summaryTime,
+}: Readonly<NotificationChoice>): boolean {
+  return summaryTime === "" || (summaryTime === null && moments.length === 0);
+}
+
+/** What tells one choice from another, whatever the order it was ticked in. */
+function toKey({
+  moments,
+  summaryTime,
+  summaryZone,
+}: Readonly<NotificationChoice>): string {
+  return JSON.stringify([moments.toSorted(), summaryTime, summaryZone]);
 }

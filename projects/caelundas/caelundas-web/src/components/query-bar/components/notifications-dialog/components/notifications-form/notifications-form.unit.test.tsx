@@ -13,6 +13,8 @@ const SUBSCRIPTION = {
   lastDay: null,
   link: "",
   moments: ["START" as const, "END" as const],
+  summaryTime: null,
+  summaryZone: null,
 };
 
 const FILTERING = { root: { and: [] } };
@@ -74,6 +76,8 @@ describe(NotificationsForm, () => {
       filtering: FILTERING,
       link: "?layout=table",
       moments: ["START"],
+      summaryTime: null,
+      summaryZone: null,
     });
 
     fireEvent.click(screen.getByRole("checkbox", { name: "Starts" }));
@@ -81,6 +85,28 @@ describe(NotificationsForm, () => {
     expect(
       screen.getByRole("button", { name: "Turn on" }).hasAttribute("disabled"),
     ).toBe(true);
+  });
+
+  it("turns on a daily summary at the time entered, in the browser's zone", () => {
+    const { timeZone } = Intl.DateTimeFormat().resolvedOptions();
+    const turnOn = renderForm();
+
+    for (const name of [/Happens/u, "Starts", "Ends", /daily summary/u]) {
+      fireEvent.click(screen.getByRole("checkbox", { name }));
+    }
+
+    fireEvent.change(screen.getByLabelText(/^at/u), {
+      target: { value: "21:15" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Turn on" }));
+
+    expect(turnOn).toHaveBeenCalledWith({
+      filtering: FILTERING,
+      link: "?layout=table",
+      moments: [],
+      summaryTime: "21:15",
+      summaryZone: timeZone,
+    });
   });
 
   it("says that another query will be replaced", () => {

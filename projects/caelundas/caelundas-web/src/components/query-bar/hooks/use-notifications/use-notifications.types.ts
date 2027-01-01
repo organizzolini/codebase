@@ -12,6 +12,10 @@ export interface NotificationRequest {
   filtering: FilteringInput;
   link: string;
   moments: NotificationMoment[];
+  /** When to sum up the ongoing events daily, as `HH:mm`. */
+  summaryTime: null | string;
+  /** The IANA zone of that time. */
+  summaryZone: null | string;
 }
 
 /**

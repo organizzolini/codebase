@@ -47,6 +47,8 @@ function subscribe(
     lastDay,
     link: defaultStringifySearch(search),
     moments: ["START"],
+    summaryTime: "08:30",
+    summaryZone: "Asia/Tokyo",
   };
 }
 
@@ -162,6 +164,8 @@ describe(useNotificationQuery, () => {
         moonSearch(["2027-01-20", "2027-02-28"], "timeline"),
       ),
       moments: ["START"],
+      summaryTime: "08:30",
+      summaryZone: "Asia/Tokyo",
     });
   });
 

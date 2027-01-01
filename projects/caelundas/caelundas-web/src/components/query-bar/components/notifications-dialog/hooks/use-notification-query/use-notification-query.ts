@@ -49,6 +49,8 @@ export function useNotificationQuery(): UseNotificationQueryResult {
     lastDay,
     link,
     moments,
+    summaryTime,
+    summaryZone,
   }) => {
     const { data } = calendarSearchSchema.safeParse(parseSearch(link));
     const extensions: NotificationExtension[] = [];
@@ -70,7 +72,13 @@ export function useNotificationQuery(): UseNotificationQueryResult {
       if (extended) {
         extensions.push({
           label,
-          request: { filtering: extended, link: toLink(next), moments },
+          request: {
+            filtering: extended,
+            link: toLink(next),
+            moments,
+            summaryTime,
+            summaryZone,
+          },
         });
       }
     }

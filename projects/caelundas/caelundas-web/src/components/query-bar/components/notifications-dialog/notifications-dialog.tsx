@@ -81,8 +81,9 @@ export function NotificationsDialog(
             <DialogTitle>Notifications</DialogTitle>
             <DialogDescription>
               Be notified of a query&apos;s events in this browser, even with
-              the calendar closed. No account is needed: only the query and this
-              browser&apos;s push address are kept, until you turn them off.
+              the calendar closed. No account is needed: only the query, this
+              browser&apos;s push address and the time and time zone of a daily
+              summary are kept, until you turn them off.
             </DialogDescription>
           </DialogHeader>
           {!isReady && (

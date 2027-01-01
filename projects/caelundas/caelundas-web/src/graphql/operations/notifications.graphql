@@ -31,4 +31,6 @@ fragment NotificationSubscriptionFields on NotificationSubscription {
   lastDay
   link
   moments
+  summaryTime
+  summaryZone
 }

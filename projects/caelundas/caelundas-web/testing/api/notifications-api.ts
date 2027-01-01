@@ -56,7 +56,8 @@ export function serveNotificationsApi({
         return HttpResponse.json({ errors: [{ message: refusal }] });
       }
 
-      const { link, moments } = variables.subscription;
+      const { link, moments, summaryTime, summaryZone } =
+        variables.subscription;
 
       sent.subscribed.push(variables.subscription);
 
@@ -67,6 +68,8 @@ export function serveNotificationsApi({
             lastDay: "2027-02-28",
             link,
             moments,
+            summaryTime: summaryTime ?? null,
+            summaryZone: summaryZone ?? null,
           },
         },
       });

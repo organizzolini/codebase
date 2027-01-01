@@ -16,6 +16,8 @@ const REQUEST: NotificationRequest = {
   filtering: { root: { and: [] } },
   link: "?layout=table",
   moments: ["START"],
+  summaryTime: "08:30",
+  summaryZone: "Asia/Tokyo",
 };
 
 const SUBSCRIPTION = {
@@ -23,6 +25,8 @@ const SUBSCRIPTION = {
   lastDay: null,
   link: "?layout=grid",
   moments: ["END" as const],
+  summaryTime: null,
+  summaryZone: null,
 };
 
 function renderNotifications(): ReturnType<

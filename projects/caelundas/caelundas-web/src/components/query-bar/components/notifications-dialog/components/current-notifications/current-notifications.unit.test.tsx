@@ -7,6 +7,8 @@ const REQUEST = {
   filtering: { root: { and: [] } },
   link: "?layout=table",
   moments: ["START" as const],
+  summaryTime: null,
+  summaryZone: null,
 };
 
 const SUBSCRIPTION = {
@@ -14,6 +16,8 @@ const SUBSCRIPTION = {
   lastDay: "2027-01-31",
   link: "?layout=grid",
   moments: ["START" as const],
+  summaryTime: null,
+  summaryZone: null,
 };
 
 describe(CurrentNotifications, () => {

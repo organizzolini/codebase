@@ -118,6 +118,8 @@ describe(NotificationsDialog, () => {
         lastDay: "2099-01-31",
         link: `?filtering=${JSON.stringify(SEARCH.filtering)}`,
         moments: ["START"],
+        summaryTime: null,
+        summaryZone: null,
       },
     });
     const { getSearch } = await renderWithSearch(

@@ -36,7 +36,14 @@ describe(useNotificationsRow, () => {
   it("adds a row, ticked while on, that opens the dialog by the link", async () => {
     stubPushBrowser({ isSubscribed: true });
     serveNotificationsApi({
-      subscription: { firstDay: null, lastDay: null, link: "", moments: [] },
+      subscription: {
+        firstDay: null,
+        lastDay: null,
+        link: "",
+        moments: [],
+        summaryTime: null,
+        summaryZone: null,
+      },
     });
     const { getSearch, wrapper } = await createSearchWrapper({
       layout: "table",
