@@ -1,3 +1,9 @@
+## 0.0.137 (2027-01-01)
+
+### 🚀 Features
+
+- **caelundas:** ✨ put the All week row above the days, in the day view too ([#4595](https://github.com/organizzolini/codebase/pull/4595), [#4594](https://github.com/organizzolini/codebase/issues/4594))
+
 ## 0.0.136 (2027-01-01)
 
 ### 🚀 Features

@@ -1,3 +1,7 @@
+## 0.0.61 (2027-01-01)
+
+This was a version bump only for enumerrans-web to align it with other projects, there were no code changes.
+
 ## 0.0.60 (2027-01-01)
 
 This was a version bump only for enumerrans-web to align it with other projects, there were no code changes.

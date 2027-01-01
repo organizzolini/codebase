@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.44.0](https://github.com/organizzolini/codebase/compare/v8.43.0...v8.44.0) (2027-01-01)
+
+### ✨ Features
+
+* **caelundas:** ✨ put the All week row above the days, in the day view too ([#4595](https://github.com/organizzolini/codebase/issues/4595)) ([7b4c37a](https://github.com/organizzolini/codebase/commit/7b4c37a4bcbaaf6d69c434466ffc66d0100d339e)), closes [#4594](https://github.com/organizzolini/codebase/issues/4594)
+
+### 🐛 Bug Fixes
+
+* **callidescope,testing:** 🐛 keep names with backticks in one code span ([#4583](https://github.com/organizzolini/codebase/issues/4583)) ([f874c46](https://github.com/organizzolini/codebase/commit/f874c46124a27521dd29a5551f4f469aace0900f)), closes [#4580](https://github.com/organizzolini/codebase/issues/4580), references [#4578](https://github.com/organizzolini/codebase/issues/4578)
+* **persistence:** 🐛 refuse a replace between databases on different migrations ([#4593](https://github.com/organizzolini/codebase/issues/4593)) ([f2c5cf9](https://github.com/organizzolini/codebase/commit/f2c5cf9c3f3fc60547cbf17e6b615f32c71ac928)), closes [#4591](https://github.com/organizzolini/codebase/issues/4591)
+
 ## [8.43.0](https://github.com/organizzolini/codebase/compare/v8.42.0...v8.43.0) (2027-01-01)
 
 ### ✨ Features
