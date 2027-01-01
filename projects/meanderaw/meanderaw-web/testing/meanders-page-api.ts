@@ -27,6 +27,8 @@ export interface MeandersPageApi {
   hold: () => () => void;
   /** Whether nothing matches. */
   isEmpty: boolean;
+  /** The note of the heading it answers. */
+  note: null | string;
   rows: QueryInput[];
 }
 
@@ -61,6 +63,7 @@ export function serveMeandersPageApi(): MeandersPageApi {
       return release;
     },
     isEmpty: false,
+    note: "Arches in a row.",
     rows: [],
   };
 
@@ -91,6 +94,7 @@ export function serveMeandersPageApi(): MeandersPageApi {
                       filter: "pattern/arcade",
                       metrics: [],
                       name: "Arcade",
+                      note: api.note,
                     },
                   ],
               pageInfo: { total: api.isEmpty ? 0 : 1 },

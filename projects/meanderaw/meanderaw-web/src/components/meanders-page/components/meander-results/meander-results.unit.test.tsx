@@ -44,6 +44,34 @@ describe(MeanderResults, () => {
     await settleGraphqlMockServer();
   });
 
+  it("says what a pattern looks like beside its name", async () => {
+    serveMeandersPageApi();
+    render(
+      <MeanderResults query={queryOf({ display: [], layout: "list" })} />,
+      { wrapper: RouterWrapper },
+    );
+
+    const heading = await screen.findByRole("button", { name: /^Arcade /u });
+
+    expect(heading.textContent).toContain("Arches in a row.");
+
+    await settleGraphqlMockServer();
+  });
+
+  it("draws only the name of a heading without a note", async () => {
+    serveMeandersPageApi().note = null;
+    render(
+      <MeanderResults query={queryOf({ display: [], layout: "list" })} />,
+      { wrapper: RouterWrapper },
+    );
+
+    const heading = await screen.findByRole("button", { name: /^Arcade /u });
+
+    expect(heading.querySelector(".text-muted-foreground")).toBeNull();
+
+    await settleGraphqlMockServer();
+  });
+
   it("draws the meanders as a table", async () => {
     serveMeandersPageApi();
     render(
