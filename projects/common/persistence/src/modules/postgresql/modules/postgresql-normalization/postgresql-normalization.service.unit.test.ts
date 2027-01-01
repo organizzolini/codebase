@@ -119,6 +119,42 @@ describe(PostgresqlNormalizationService, () => {
     expect(runner.release).toHaveBeenCalledTimes(1);
   });
 
+  it.each([
+    [["app.public", "public.comments"], "public.post"],
+    [["app.public"], "public.post"],
+    [["app.public"], "app"],
+  ])("finds among %j no table %s", async (tables, chosen) => {
+    expect.hasAssertions();
+
+    const { dataSource, service } = await build(tables);
+
+    await expect(
+      service.analyze(dataSource, {
+        ...OPTIONS,
+        schemaOnly: true,
+        tables: [chosen],
+      }),
+    ).rejects.toThrow(`--table names no table that was read: ${chosen}`);
+  });
+
+  it.each([
+    [["app.public", "public.comments"], "public.comments", "public.comments"],
+    [["app.comments", "app.public"], "public", "app.public"],
+  ])("finds among %j, for %s, %s", async (tables, chosen, found) => {
+    const { dataSource, module, service } = await build(tables);
+
+    await service.analyze(dataSource, {
+      ...OPTIONS,
+      schemaOnly: true,
+      tables: [chosen],
+    });
+
+    expect(
+      vi.mocked(module.get(PostgresqlNormalizationReportService)).build.mock
+        .lastCall?.[0].tables,
+    ).toStrictEqual([table(found)]);
+  });
+
   it("passes on what ended the run, even when the rollback fails too", async () => {
     expect.hasAssertions();
 

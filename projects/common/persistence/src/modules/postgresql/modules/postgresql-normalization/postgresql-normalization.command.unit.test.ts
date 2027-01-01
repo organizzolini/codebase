@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
+import { createMock } from "@golevelup/ts-vitest";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
@@ -14,6 +15,7 @@ import { PostgresqlNormalizationReportService } from "./modules/postgresql-norma
 import { PostgresqlNormalizationCommand } from "./postgresql-normalization.command";
 import { PostgresqlNormalizationService } from "./postgresql-normalization.service";
 
+import type { DataSource } from "typeorm";
 import type { MockInstance } from "vitest";
 
 const MOCKS = [
@@ -128,6 +130,52 @@ describe(PostgresqlNormalizationCommand, () => {
     expect(stderr).toContain(message);
     expect(stderr).not.toContain("secret");
     expect(initialize).not.toHaveBeenCalled();
+  });
+
+  it.each(["--output-json", "--output-markdown"])(
+    "refuses a path that %s cannot write before connecting",
+    async (flag) => {
+      expect.hasAssertions();
+
+      const directory = createTemporaryDirectory("fixture-normalization");
+      const file = path.join(directory, "taken");
+      fs.writeFileSync(file, "");
+
+      for (const target of [
+        directory,
+        path.join(directory, "missing", "report"),
+        path.join(file, "report"),
+      ]) {
+        const { exitCode, stderr } = await runNormalization(
+          ...SOURCE,
+          `${flag}=${target}`,
+        );
+
+        expect(exitCode).toBe(1);
+        expect(stderr).toBe(
+          `${flag} cannot write ${target}: name a file in a folder that exists and can be written\n`,
+        );
+      }
+
+      expect(initialize).not.toHaveBeenCalled();
+    },
+  );
+
+  it("masks the password when disconnecting fails", async () => {
+    const { dataSource } = PostgresqlCredentialsService.prototype;
+    vi.mocked(dataSource).mockReturnValue(
+      createMock<DataSource>({
+        destroy: vi
+          .fn<() => Promise<void>>()
+          .mockRejectedValue(new Error("lost secret")),
+        isInitialized: true,
+      }),
+    );
+
+    const { exitCode, stderr } = await runNormalization(...SOURCE);
+
+    expect(exitCode).toBe(1);
+    expect(stderr).toBe("lost ****\n");
   });
 
   it("prints examples after the report, and none to a file", async () => {

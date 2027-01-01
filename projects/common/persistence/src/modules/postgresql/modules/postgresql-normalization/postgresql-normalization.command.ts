@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
@@ -49,6 +50,30 @@ export class PostgresqlNormalizationCommand extends CommandRunner {
 
   // 🔏 Private Methods
 
+  /**
+   * Checks that a file can be replaced, or made in its folder.
+   * @throws PostgresqlNormalizationOptionsError when it cannot.
+   */
+  private checkOutput(flag: string, file: string | undefined): void {
+    if (file !== undefined && !this.isWritable(file)) {
+      throw new PostgresqlNormalizationOptionsError(
+        `${flag} cannot write ${file}: name a file in a folder that exists and can be written`,
+      );
+    }
+  }
+
+  /** Whether `file` is a writable file, or new in a writable folder. */
+  private isWritable(file: string): boolean {
+    const exists = fs.existsSync(file);
+    const target = exists ? file : path.dirname(file);
+    try {
+      fs.accessSync(target, fs.constants.W_OK);
+      return fs.statSync(target).isDirectory() !== exists;
+    } catch {
+      return false;
+    }
+  }
+
   /** The error again, without the password or anything a driver attached, such as a query's values. */
   private maskError(error: unknown, password: string): Error {
     // A host with two addresses fails with an error for each, and no message.
@@ -97,6 +122,8 @@ export class PostgresqlNormalizationCommand extends CommandRunner {
       table,
       ...outputs
     } = data;
+    this.checkOutput("--output-json", outputs.outputJson);
+    this.checkOutput("--output-markdown", outputs.outputMarkdown);
 
     return {
       ...outputs,
@@ -126,16 +153,16 @@ export class PostgresqlNormalizationCommand extends CommandRunner {
       process.stdout.write(`\n${lines.join("\n")}\n`);
     }
 
-    for (const { contents, path } of [
-      { contents: this.reports.renderJson(report), path: outputJson },
+    for (const { contents, file } of [
+      { contents: this.reports.renderJson(report), file: outputJson },
       {
         contents: this.reports.renderMarkdown(report),
-        path: outputMarkdown,
+        file: outputMarkdown,
       },
     ]) {
-      if (path !== undefined) {
-        fs.writeFileSync(path, contents);
-        process.stderr.write(`📝 Wrote ${path}\n`);
+      if (file !== undefined) {
+        fs.writeFileSync(file, contents);
+        process.stderr.write(`📝 Wrote ${file}\n`);
       }
     }
   }
@@ -245,12 +272,14 @@ export class PostgresqlNormalizationCommand extends CommandRunner {
     const dataSource = this.credentials.dataSource(connection);
     let analysis: PostgresNormalizationAnalysis;
     try {
-      await dataSource.initialize();
-      analysis = await this.service.analyze(dataSource, plan.options);
+      try {
+        await dataSource.initialize();
+        analysis = await this.service.analyze(dataSource, plan.options);
+      } finally {
+        if (dataSource.isInitialized) await dataSource.destroy();
+      }
     } catch (error) {
       throw this.maskError(error, connection.password);
-    } finally {
-      if (dataSource.isInitialized) await dataSource.destroy();
     }
 
     this.write(plan, analysis);

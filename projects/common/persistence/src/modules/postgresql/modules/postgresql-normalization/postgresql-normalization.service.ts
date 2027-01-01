@@ -161,8 +161,8 @@ export class PostgresqlNormalizationService {
       );
     }
 
-    const name = [...schemas, table].slice(0, 2).join(".");
-    if (!names.has(name)) {
+    const name = [...schemas, table].join(".");
+    if (schemas.size !== 1 || !names.has(name)) {
       throw new PostgresqlNormalizationOptionsError(
         `--table names no table that was read: ${table}`,
       );
