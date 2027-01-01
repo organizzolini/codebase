@@ -131,10 +131,10 @@ kubectl auth can-i delete deployments --all-namespaces                    # no
 kubectl auth can-i create jobs -n lexico                                  # no
 ```
 
-Continuous integration reads production rows with the same account, in the Normalization Compare leg and Continuous Reporting. Give it the raw kubeconfig, not the base64 form, as the repository secret `CLUSTER_READER_KUBECONFIG`, piped straight to GitHub so it is never printed. Never give it the administrator's kubeconfig.
+Continuous integration reads production rows with the same account, in the Normalization Compare leg and Continuous Reporting. Give it the same base64 line as the repository secret `CLUSTER_READER_KUBECONFIG`, piped straight to GitHub so it is never printed. Never give it the administrator's kubeconfig.
 
 ```bash
-(cd infrastructure/terraform && terraform output -raw cluster_reader_kubeconfig | gh secret set CLUSTER_READER_KUBECONFIG)
+(cd infrastructure/terraform && terraform output -raw cluster_reader_kubeconfig | base64 | tr -d '\n' | gh secret set CLUSTER_READER_KUBECONFIG)
 ```
 
 Code on any pull request branch pushed to this repository can use that secret, and so reaches everything above, port forwarding included. Forks and Dependabot do not get it. Without it, pull requests are checked on schemas alone and `main` records nothing.
