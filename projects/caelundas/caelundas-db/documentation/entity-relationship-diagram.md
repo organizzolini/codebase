@@ -170,6 +170,22 @@ erDiagram
     string ancestorId "not nullable"
     string descendantId "not nullable"
   }
+  PushSubscription {
+    string id PK "not nullable"
+    string authenticationSecret "not nullable"
+    date checkedUntil "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string endpoint "not nullable"
+    json filtering "not nullable"
+    date firstDay "nullable"
+    date lastDay "nullable"
+    string link "not nullable"
+    string moments "not nullable"
+    string publicKey "not nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
 ```
 
 <!-- postgresql-erd:end -->
