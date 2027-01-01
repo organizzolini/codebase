@@ -1,39 +1,28 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import {
-  CalendarGroupsHarness,
-  createLoadedGroup,
-} from "../../../../../../../../../testing/calendar/calendar-groups";
+import { groupNode } from "../../../../../../../../../testing/calendar/calendar-builders";
+import { CalendarGroupsHarness } from "../../../../../../../../../testing/calendar/calendar-groups";
 
 import { CalendarDayHeading } from "./calendar-day-heading";
 
 import type { DayOpener } from "../../../../layout-calendar.types";
 import type { CalendarDayHeadingProperties } from "./calendar-day-heading";
 
-// The spans of Tuesday the 3rd, Wednesday the 4th, then their whole week.
-const SPANS = [
-  { first: "2026-03-02", last: "2026-03-04" },
-  { first: "2026-03-03", last: "2026-03-05" },
-  { first: "2026-02-28", last: "2026-03-08" },
-];
-const HEADING = {
+const HEADING: CalendarDayHeadingProperties = {
   current: "week",
   day: "2026-03-03",
+  groups: [groupNode({ id: "Aspect", label: "Aspect" })],
   onOpenDay: undefined,
-  timeZone: "UTC",
-} as const;
+  place: "2026-03-03",
+};
 
-/** A heading over a day with a group, and one whose only group runs all week. */
+/** A heading over a day with a group. */
 function renderHeading(
   overrides: Partial<CalendarDayHeadingProperties> = {},
 ): HTMLElement {
   render(
-    <CalendarGroupsHarness
-      grouping={{ facets: ["id"] }}
-      groups={[createLoadedGroup("Aspect", { spanCounts: [2, 1, 1] })]}
-      spans={SPANS}
-    >
+    <CalendarGroupsHarness groups={[]}>
       <CalendarDayHeading
         {...HEADING}
         {...overrides}
@@ -51,6 +40,11 @@ describe(CalendarDayHeading, () => {
         {...HEADING}
         className="calendar-day-heading"
       />,
+      {
+        wrapper: ({ children }) => (
+          <CalendarGroupsHarness groups={[]}>{children}</CalendarGroupsHarness>
+        ),
+      },
     );
 
     expect(screen.getByTestId("calendar-day-heading").className).toBe(
@@ -73,18 +67,8 @@ describe(CalendarDayHeading, () => {
     expect(button.getAttribute("aria-expanded")).toBe("false");
   });
 
-  it("has nothing to open where every group runs through the whole week", () => {
-    expect(
-      renderHeading({ day: "2026-03-04" }).getAttribute("aria-expanded"),
-    ).toBeNull();
-  });
-
-  it("opens every group running through the day in the day view, which has no week", () => {
-    expect(
-      renderHeading({ current: "day", day: "2026-03-04" }).getAttribute(
-        "aria-expanded",
-      ),
-    ).toBe("false");
+  it.each([[[]], [null]])("has nothing to open for the groups %j", (groups) => {
+    expect(renderHeading({ groups }).getAttribute("aria-expanded")).toBeNull();
   });
 
   it("opens its day in another layout from its menu", () => {

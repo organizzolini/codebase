@@ -3,6 +3,7 @@ import { readWideViewport } from "../../../layouts-skeleton/hooks/use-index-part
 import { METRIC_LAYOUTS, PAGED_LAYOUTS } from "./layout-names.constants";
 
 import type {
+  HourLayoutName,
   LayoutName,
   MetricLayoutName,
   PagedLayoutName,
@@ -26,9 +27,11 @@ export function isDatabaseLayout(layout: LayoutName | undefined): boolean {
 }
 
 /**
- * Whether a layout reads only its events starting or ending on shown days: the week and the day.
+ * Whether a layout draws its days by the hour, each divided by the groups: the week and the day.
  */
-export function isEdgesLayout(layout: LayoutName | undefined): boolean {
+export function isHourLayout(
+  layout: LayoutName | undefined,
+): layout is HourLayoutName {
   return layout === "calendar-week" || layout === "calendar-day";
 }
 

@@ -16,7 +16,6 @@ describe(useEventFormat, () => {
     expect(result.current).toStrictEqual({
       describeEvent: expect.anything(),
       formatDuration: expect.anything(),
-      formatEventRange: expect.anything(),
       formatEventSpan: expect.anything(),
       formatEventStamp: expect.anything(),
       formatEventTime: expect.anything(),
@@ -32,7 +31,6 @@ describe(useEventFormat, () => {
 
     expect(result.current.describeEvent).toBe(first.describeEvent);
     expect(result.current.formatDuration).toBe(first.formatDuration);
-    expect(result.current.formatEventRange).toBe(first.formatEventRange);
     expect(result.current.formatEventSpan).toBe(first.formatEventSpan);
     expect(result.current.formatEventStamp).toBe(first.formatEventStamp);
     expect(result.current.formatEventTime).toBe(first.formatEventTime);
@@ -42,7 +40,6 @@ describe(useEventFormat, () => {
   it("writes an open edge and its length as endless, never as a date", () => {
     const {
       describeEvent,
-      formatEventRange,
       formatEventSpan,
       formatEventStamp,
       formatEventWhen,
@@ -54,7 +51,6 @@ describe(useEventFormat, () => {
     };
 
     expect(describeEvent(open)).toBe("Kind / Aspect. ∞");
-    expect(formatEventRange(open, "UTC")).toBe("10:00 AM – ∞");
     expect(formatEventSpan(OPEN_START, open.start, "UTC")).toBe(
       "∞ – Mar 4, 2090, 10:00 AM",
     );

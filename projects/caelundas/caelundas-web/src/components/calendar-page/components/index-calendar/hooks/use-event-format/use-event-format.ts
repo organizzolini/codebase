@@ -16,7 +16,7 @@ import type { UseEventFormatResult } from "./use-event-format.types";
 // 🧩 Hook
 
 /**
- * Writes event times, ranges, spans and durations, and the full description screen readers get.
+ * Writes event times, spans and durations, and the full description screen readers get.
  */
 export function useEventFormat(): UseEventFormatResult {
   // 🪝 Hooks
@@ -68,20 +68,6 @@ export function useEventFormat(): UseEventFormatResult {
   );
 
   /**
-   * Writes an event's time range; an instant gets its time alone.
-   */
-  const formatEventRange = useCallback(
-    (event: Readonly<{ end: Date; start: Date }>, timeZone: string): string => {
-      const start = formatEventTime(event.start, timeZone);
-
-      return event.end.getTime() === event.start.getTime()
-        ? start
-        : `${start} – ${formatEventTime(event.end, timeZone)}`;
-    },
-    [formatEventTime],
-  );
-
-  /**
    * Writes an event's start and end, with years when it crosses one.
    */
   const formatEventSpan = useCallback(
@@ -115,7 +101,6 @@ export function useEventFormat(): UseEventFormatResult {
   return {
     describeEvent,
     formatDuration,
-    formatEventRange,
     formatEventSpan,
     formatEventStamp,
     formatEventTime,

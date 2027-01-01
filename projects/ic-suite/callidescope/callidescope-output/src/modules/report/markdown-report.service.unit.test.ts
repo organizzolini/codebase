@@ -891,6 +891,33 @@ describe(MarkdownReportService, () => {
     );
   });
 
+  it("fences a name holding backticks wherever it prints one", () => {
+    const callable = callableBreadth({ name: "each([`a`])" });
+    const rendered = service.renderFindings({
+      deepStacks: [
+        {
+          ...stack({ entry: "each([`a`])" }),
+          limit: 1,
+          metric: "depth",
+          value: 2,
+        },
+      ],
+      previewCount: 3,
+      wideCallables: [
+        {
+          ...callable,
+          isLowerBound: false,
+          limit: 8,
+          metric: "breadth",
+          value: 12,
+        },
+      ],
+    });
+
+    expect(rendered).toContain("**1. ``each([`a`])``** — depth 2");
+    expect(rendered).toContain("- ``each([`a`])`` — 1 direct callees, limit 8");
+  });
+
   it("hides the breadth rows past the preview behind a disclosure", () => {
     const rendered = service.renderProjectSection({
       heading: "## 🔬 Callidescope",

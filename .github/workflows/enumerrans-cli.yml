@@ -38,7 +38,7 @@ jobs:
           kubeconfig: ${{ secrets.KUBECONFIG }}
 
       # Inputs arrive through `env:`, never spliced into the script. A green run means the Job was created, not that it
-      # finished: the step summary shows how to follow it. It fails while another of the project's Jobs runs.
+      # finished: the step summary shows how to follow it. It fails while any project's Job runs.
       - name: 🚀 Start enumerrans-cli
         shell: bash
         env:

@@ -38,8 +38,8 @@ export function SkeletonHours(
     gridTemplateColumns: `repeat(${String(days.length)}, minmax(0, 1fr))`,
   };
   const hours = HOURS.map(({ hour, label }) => ({
-    // A phone's grid scrolls with the page, so it opens on midnight instead.
-    className: hour < OPENING_HOUR ? "md:hidden" : "",
+    // A grid that scrolls with the page opens on midnight instead.
+    className: hour < OPENING_HOUR ? "md:in-data-contained:hidden" : "",
     hour,
     label,
   }));

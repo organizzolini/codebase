@@ -17,7 +17,7 @@ describe(EventCalendarList, () => {
       <EventCalendarList
         className="event-calendar-list"
         event={EVENT}
-        time="none"
+        showTime={false}
         timeZone="UTC"
       />,
     );
@@ -31,31 +31,19 @@ describe(EventCalendarList, () => {
     render(
       <EventCalendarList
         event={EVENT}
-        time="start"
         timeZone="UTC"
+        showTime
       />,
     );
 
     expect(screen.getByText(/10:00/)).toBeDefined();
   });
 
-  it("starts the row with the start and the end for a range", () => {
+  it("starts the row with its pill when it shows no time", () => {
     render(
       <EventCalendarList
         event={EVENT}
-        time="range"
-        timeZone="UTC"
-      />,
-    );
-
-    expect(screen.getByText(/10:00.*11:00/)).toBeDefined();
-  });
-
-  it("starts the row with nothing for none", () => {
-    render(
-      <EventCalendarList
-        event={EVENT}
-        time="none"
+        showTime={false}
         timeZone="UTC"
       />,
     );

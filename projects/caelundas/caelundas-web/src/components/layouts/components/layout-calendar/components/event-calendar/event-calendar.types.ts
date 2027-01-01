@@ -1,24 +1,9 @@
-import type { CSSProperties } from "react";
-
 // 🏷️ Types
 
 /**
- * A card in a group's block, placed by its style.
- */
-export interface EventCalendarBlockDrawing {
-  /**
-   * Where the card sits in its block.
-   */
-  style: CSSProperties;
-  timeZone: string;
-  variant: "block";
-}
-
-/**
- * An event as the grid's pill, a block card, or list row.
+ * An event as the grid's pill, or a list row.
  */
 export type EventCalendarDrawing =
-  | EventCalendarBlockDrawing
   | EventCalendarGridDrawing
   | EventCalendarListDrawing;
 
@@ -42,9 +27,9 @@ export interface EventCalendarGridDrawing {
  */
 export interface EventCalendarListDrawing {
   /**
-   * What the row starts with.
+   * Whether the row starts with the event's time.
    */
-  time: "none" | "range" | "start";
+  showTime: boolean;
   timeZone: string;
   variant: "list";
 }

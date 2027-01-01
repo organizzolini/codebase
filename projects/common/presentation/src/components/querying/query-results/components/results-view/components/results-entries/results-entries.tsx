@@ -1,3 +1,4 @@
+import { toPathKey } from "../../../../../query-link/query-link.utilities";
 import { ResultCards } from "../../../result-cards/result-cards";
 
 import { ResultsRow } from "./components/results-row/results-row";
@@ -57,12 +58,13 @@ export function ResultsEntries<TRow>(
     >
       <ResultCards
         cards={rows.map((row) => ({
-          key: rowKey(row),
+          key: toPathKey([...path, rowKey(row)]),
           node: settings.renderCard(row, columns),
         }))}
         holds="rows"
         layout={layout}
         minimumWidth={cardMinimumWidth}
+        widths={settings.results.widths}
       />
     </div>
   );

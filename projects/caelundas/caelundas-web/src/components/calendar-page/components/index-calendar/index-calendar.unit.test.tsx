@@ -14,6 +14,7 @@ import type { CalendarData } from "./calendar-loader.types";
 const HANDLERS: UseLayoutParametersResult = {
   handleDateChange: () => {},
   handleDayOpen: () => {},
+  handleDayScroll: () => {},
   handleLayoutChange: () => {},
   handleRangeChange: () => {},
   params: {},
@@ -28,6 +29,7 @@ const LOADED: CalendarData = {
   filter: undefined,
   grouping: { facets: [] },
   groups: null,
+  isDivided: true,
   layout: "calendar-month",
   metrics: null,
   page: null,

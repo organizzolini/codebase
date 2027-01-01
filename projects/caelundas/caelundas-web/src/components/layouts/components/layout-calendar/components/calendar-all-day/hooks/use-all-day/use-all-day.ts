@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 
+import { toSunday } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { useWeekNumber } from "../../../../hooks/use-week-number/use-week-number";
 
 import type { UseAllDayResult } from "./use-all-day.types";
@@ -49,7 +50,7 @@ export function useAllDay(): UseAllDayResult {
 
       return first === undefined
         ? undefined
-        : `W${String(getWeekNumber(first))}`;
+        : `W${String(getWeekNumber(toSunday(first)))}`;
     },
     [getWeekNumber],
   );

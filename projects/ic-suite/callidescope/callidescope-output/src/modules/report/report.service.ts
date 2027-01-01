@@ -101,6 +101,24 @@ export class ReportService {
 
   // 🌎 Public Methods
 
+  /** Renders a code span for a table cell, where a bare pipe would end the cell. */
+  public renderCodeCell(text: string): string {
+    return this.renderCodeSpan(text).replaceAll("|", String.raw`\|`);
+  }
+
+  /**
+   * Renders text as a code span on one line, fenced by more backticks than it holds.
+   */
+  public renderCodeSpan(text: string): string {
+    const line = text.replaceAll(/\s+/gu, " ");
+    const runs = line.match(/`+/gu) ?? [];
+    const fence = "`".repeat(Math.max(0, ...runs.map((run) => run.length)) + 1);
+    // Markdown strips one space each side, so it only keeps the fence apart.
+    const padding = line.startsWith("`") || line.endsWith("`") ? " " : "";
+
+    return `${fence}${padding}${line}${padding}${fence}`;
+  }
+
   /** Renders each render node in the same indented frame style as a call stack. */
   public renderRenderStackTree(frames: readonly ReactFrame[]): string {
     return frames

@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { LayoutLoading } from "./layout-loading";
@@ -53,6 +53,19 @@ describe(LayoutLoading, () => {
     expect(
       screen.getByRole("status", { name: "Loading events" }),
     ).toBeDefined();
+  });
+
+  it("marks itself contained unless the page scrolls", () => {
+    renderLoading();
+
+    expect(screen.getByTestId("layout-loading").dataset["contained"]).toBe("");
+
+    cleanup();
+    renderLoading({ isPageScrolling: true });
+
+    expect(
+      screen.getByTestId("layout-loading").dataset["contained"],
+    ).toBeUndefined();
   });
 
   it.each([

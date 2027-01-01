@@ -5,10 +5,14 @@ import {
 } from "@codebase/presentation";
 
 import { SCROLLABLE_EVENTS_CLASS_NAME } from "../../../../layout-calendar.constants";
+import { CalendarHourGrid } from "../../../calendar-hour-grid/calendar-hour-grid";
 import { WeekNavigation } from "../week-navigation/week-navigation";
+
+import { WEEK_GUTTER_CLASS_NAME } from "./layout-calendar-week.constants";
 
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 import type { UseLayoutCalendarResult } from "../../../../hooks/use-layout-calendar/use-layout-calendar.types";
+import type { CalendarHourGridProperties } from "../../../calendar-hour-grid/calendar-hour-grid";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -19,6 +23,10 @@ import type { ReactNode } from "react";
 export interface LayoutCalendarWeekProperties {
   calendar: UseLayoutCalendarResult;
   className?: string;
+  /**
+   * The days and events of the hours.
+   */
+  hours: Omit<CalendarHourGridProperties, "blocks" | "className" | "scale">;
   onDateChange: (date: Date) => void;
   onNavigationChange: (navigation: DateRangeNavigation) => void;
   /**
@@ -30,13 +38,19 @@ export interface LayoutCalendarWeekProperties {
 // 🧩 Component
 
 /**
- * Renders the week or day in the vendored event calendar, which draws the grid, all-day row and headings with the renderers handed it.
+ * Renders the week or day in the vendored event calendar, which steps through the dates and draws each event of the hour grid.
  */
 export function LayoutCalendarWeek(
   properties: Readonly<LayoutCalendarWeekProperties>,
 ): ReactNode {
-  const { calendar, className, onDateChange, onNavigationChange, scale } =
-    properties;
+  const {
+    calendar,
+    className,
+    hours,
+    onDateChange,
+    onNavigationChange,
+    scale,
+  } = properties;
 
   // 🪝 Hooks
 
@@ -59,11 +73,18 @@ export function LayoutCalendarWeek(
       <ReuiEventCalendar<CalendarEventRecord>
         {...calendar.frame}
         {...calendar.grid}
-        className={`min-h-0 flex-1 [--ec-event-min-h:2.25rem] ${SCROLLABLE_EVENTS_CLASS_NAME}`}
+        className={`min-h-0 flex-1 [--ec-event-min-h:2rem] ${SCROLLABLE_EVENTS_CLASS_NAME}`}
         onDateChange={onDateChange}
       >
         <WeekNavigation onNavigationChange={onNavigationChange} />
-        <EventCalendarContent className={calendar.contentClassName} />
+        <EventCalendarContent>
+          <CalendarHourGrid
+            {...hours}
+            blocks={calendar.blocks}
+            className={`flex min-h-0 flex-1 flex-col ${scale === "week" ? WEEK_GUTTER_CLASS_NAME : ""}`}
+            scale={scale}
+          />
+        </EventCalendarContent>
       </ReuiEventCalendar>
     </div>
   );

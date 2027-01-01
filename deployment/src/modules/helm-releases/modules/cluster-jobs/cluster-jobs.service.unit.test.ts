@@ -16,8 +16,8 @@ import type { ProcessesFake } from "../../../../../testing/mocks";
 import type { ClusterJob } from "./cluster-jobs.types";
 import type { ExecutionResult } from "@codebase/processes";
 
-const GET =
-  "kubectl get job lexico-cli-kubernetes-job --namespace lexico --ignore-not-found --output json";
+const LIST =
+  "kubectl get jobs --all-namespaces --selector app.kubernetes.io/name=kubernetes-job --output json";
 
 const CREATE = "kubectl create --namespace lexico --filename -";
 
@@ -38,12 +38,26 @@ const INGESTION: ClusterJob = {
   target: "staging",
 };
 
-/** The Job the cluster holds. */
-const held = (conditions?: { status: string; type: string }[]): string =>
+/** The list of the one Job the cluster holds. */
+const held = (
+  conditions?: { status: string; type: string }[],
+  project = "lexico",
+): string =>
   JSON.stringify({
-    metadata: { uid: "uid-1" },
-    status: conditions === undefined ? {} : { conditions },
+    items: [
+      {
+        metadata: {
+          name: `${project}-cli-kubernetes-job`,
+          namespace: project,
+          uid: "uid-1",
+        },
+        status: conditions === undefined ? {} : { conditions },
+      },
+    ],
   });
+
+/** The list of a cluster that holds no Job. */
+const NONE = JSON.stringify({ items: [] });
 
 describe(ClusterJobsService, () => {
   let workspace: string;
@@ -69,9 +83,11 @@ describe(ClusterJobsService, () => {
       if (line === DELETE) isTaken = false;
       if (line === CREATE && isTaken) return TAKEN;
 
-      return line.startsWith(RENDER)
-        ? { stdout: "kind: Job", ...script[RENDER] }
-        : (script[line] ?? {});
+      if (line.startsWith(RENDER)) {
+        return { stdout: "kind: Job", ...script[RENDER] };
+      }
+
+      return script[line] ?? (line === LIST ? { stdout: NONE } : {});
     });
     const service = await module.resolve(ClusterJobsService);
 
@@ -110,6 +126,7 @@ describe(ClusterJobsService, () => {
 
     expect(calls.map(({ command }) => command.join(" "))).toStrictEqual([
       expect.stringContaining("helm template lexico-cli "),
+      LIST,
       CREATE,
     ]);
     expect(calls.at(-1)?.options?.input).toBe("kind: Job");
@@ -163,15 +180,15 @@ describe(ClusterJobsService, () => {
 
       const { calls, run } = await prepare(
         INGESTION,
-        { [GET]: { stdout: held([{ status: "True", type }]) } },
+        { [LIST]: { stdout: held([{ status: "True", type }]) } },
         true,
       );
       run();
 
       expect(
         calls.slice(1).map(({ command }) => command.join(" ")),
-      ).toStrictEqual([CREATE, GET, DELETE, CREATE]);
-      expect(JSON.parse(String(calls[3]?.options?.input))).toHaveProperty(
+      ).toStrictEqual([LIST, CREATE, LIST, DELETE, CREATE]);
+      expect(JSON.parse(String(calls[4]?.options?.input))).toHaveProperty(
         "preconditions",
         {
           uid: "uid-1",
@@ -184,17 +201,69 @@ describe(ClusterJobsService, () => {
     ["has no conditions yet", undefined],
     ["has not failed", [{ status: "False", type: "Failed" }]],
     ["is suspended", [{ status: "True", type: "Suspended" }]],
-  ])("refuses to start while a Job %s", async (_state, conditions) => {
+  ])(
+    "refuses to start while another project's Job %s",
+    async (_state, conditions) => {
+      expect.hasAssertions();
+
+      const { calls, run } = await prepare(INGESTION, {
+        [LIST]: { stdout: held(conditions, "meanderaw") },
+      });
+
+      expect(run).toThrow(
+        "meanderaw-cli-kubernetes-job is still running, and the cluster runs one Job at a time",
+      );
+      expect(calls.map(({ command }) => command.join(" "))).not.toContain(
+        CREATE,
+      );
+    },
+  );
+
+  it("leaves another project's finished Job alone", async () => {
+    expect.hasAssertions();
+
+    const { calls, run } = await prepare(INGESTION, {
+      [LIST]: {
+        stdout: held([{ status: "True", type: "Complete" }], "meanderaw"),
+      },
+    });
+    run();
+
+    expect(
+      calls.slice(1).map(({ command }) => command.join(" ")),
+    ).toStrictEqual([LIST, CREATE]);
+  });
+
+  it("refuses when the project's own Job starts at the same moment", async () => {
     expect.hasAssertions();
 
     const { calls, run } = await prepare(
       INGESTION,
-      { [GET]: { stdout: held(conditions) } },
+      {
+        get [LIST]() {
+          const isTaken = calls.some(
+            ({ command }) => command.join(" ") === CREATE,
+          );
+
+          return { stdout: isTaken ? held() : NONE };
+        },
+      },
       true,
     );
 
-    expect(run).toThrow("is still running, and a project runs one Job");
+    expect(run).toThrow("lexico-cli-kubernetes-job is still running");
     expect(calls.map(({ command }) => command.join(" "))).not.toContain(DELETE);
+  });
+
+  it("tries once more when the Job that held the name has gone", async () => {
+    expect.hasAssertions();
+
+    const { calls, run } = await prepare(INGESTION, {}, true);
+
+    expect(run).toThrow("(AlreadyExists)");
+    expect(
+      calls.slice(1).map(({ command }) => command.join(" ")),
+    ).toStrictEqual([LIST, CREATE, LIST, CREATE]);
   });
 
   it("names the projects that run in the cluster when given another", async () => {

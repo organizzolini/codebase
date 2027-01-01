@@ -1,6 +1,5 @@
 import { toMonthSpans } from "../../../../../../../../../layouts/components/layout-calendar/components/calendar-month-grid/calendar-month-grid.utilities";
 import { toYearSpans } from "../../../../../../../../../layouts/components/layout-calendar/components/layout-calendar-frame/components/calendar-year-grid/calendar-year-grid.utilities";
-import { toSpanningFilter } from "../../../../../../../../../layouts/components/layout-calendar/hooks/use-layout-calendar/calendar-events.utilities";
 import {
   CALENDAR_PAGE_SIZE,
   DEFAULT_PAGE_SIZE,
@@ -9,22 +8,18 @@ import { toEventSelectInput } from "../../../../../../../../../query-bar/query-s
 import {
   getLayoutDays,
   getMonthGrid,
-  listThroughSpans,
   toDays,
   toRangeDates,
 } from "../../../../../../hooks/use-calendar-days/calendar-days.utilities";
-import { listClauses } from "../../../use-group-facets/calendar-events-api.utilities";
 import { toGroupFacetsQuery } from "../../../use-group-facets/hooks/use-group-facet-store/calendar-group-store.utilities";
 
 import type { SortingFacetInput } from "../../../../../../../../../../graphql/generated/operations";
-import type {
-  EventSpan,
-  FacetsGrouping,
-} from "../../../../../../../../../calendar-frame/events-api.types";
+import type { FacetsGrouping } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { LoadedMetrics } from "../../../../../../../../../layouts/components/layout-database-metrics/hooks/use-metric-values/calendar-metrics.types";
 import type { MetricLayoutOptions } from "../../../../../../../../../layouts/components/layout-database-metrics/layout-database-metrics.types";
 import type {
   GridLayoutName,
+  HourLayoutName,
   TimelineScale,
 } from "../../../../../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { GroupFacetsQuery } from "../../../use-group-facets/hooks/use-group-facet-store/calendar-group-tree.types";
@@ -34,14 +29,14 @@ import type { QueryFilterNode } from "@codebase/presentation";
 // 🌎 Public Functions
 
 /**
- * What a calendar's groups are read by: the days, grouping and sort, counts per day, month or span, and calendar-sized pages.
+ * What the month's or year's groups are read by: the days, grouping and sort, counts per day, month or span, and calendar-sized pages.
  */
 export function toCalendarInputQuery(
   options: Readonly<{
     anchor: Date;
     filter?: null | QueryFilterNode | undefined;
     grouping: FacetsGrouping;
-    layout: GridLayoutName;
+    layout: Exclude<GridLayoutName, HourLayoutName>;
     sort?: readonly SortingFacetInput[] | undefined;
   }>,
 ): GroupFacetsQuery {
@@ -73,29 +68,17 @@ export function toCalendarInputQuery(
     });
   }
 
-  const isMonth = layout === "calendar-month";
-  // A week or day column draws what runs through its day, which no event of a day around them does.
-  const days = toDays(isMonth ? read : visible);
-  const spans = isMonth ? [] : listThroughSpans(days);
+  const days = toDays(read);
 
-  const query = toGroupFacetsQuery({
+  // The month counts each group's events per day, for its cells, and per span, for its bars.
+  return toGroupFacetsQuery({
     ...shared,
     days,
-    // The month counts each group's events per day, for its cells, and per span, for its bars; the week and day, per day's span, and the week through all seven.
-    extras: isMonth
-      ? {
-          periods: { by: "day", first: days[0], last: days[1] },
-          spans: toMonthSpans(getMonthGrid(anchor)),
-        }
-      : { spans },
+    extras: {
+      periods: { by: "day", first: days[0], last: days[1] },
+      spans: toMonthSpans(getMonthGrid(anchor)),
+    },
   });
-
-  // An open group reads only its events that overlap both ends of a span, not every event of the days.
-  if (isMonth) {
-    return query;
-  }
-
-  return { ...query, leaf: toThroughLeaf(query.filter, spans) };
 }
 
 /**
@@ -183,18 +166,3 @@ export function toTimelineInputQuery(
 }
 
 // 🔏 Private Functions
-
-/** An open group's read of the events running through its days' spans. */
-function toThroughLeaf(
-  filter: GroupFacetsQuery["filter"],
-  spans: readonly EventSpan[],
-): NonNullable<GroupFacetsQuery["leaf"]> {
-  const ends: [string, string][] = [];
-
-  // The week's own span, listed last, adds no event its days' lack, only filter nodes, which the API caps.
-  for (const { first, last } of spans.length > 1 ? spans.slice(0, -1) : spans) {
-    ends.push([first, last]);
-  }
-
-  return { filter: { and: [...listClauses(filter), toSpanningFilter(ends)] } };
-}

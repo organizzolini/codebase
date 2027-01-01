@@ -29,6 +29,7 @@ export interface LayoutParameters {
 export interface UseLayoutParametersResult {
   handleDateChange: (date: Date) => void;
   handleDayOpen: DayOpener;
+  handleDayScroll: (day: string) => void;
   handleLayoutChange: (layout: LayoutName) => void;
   handleRangeChange: (layout: LayoutName, range: DateRangeValue) => void;
   /**

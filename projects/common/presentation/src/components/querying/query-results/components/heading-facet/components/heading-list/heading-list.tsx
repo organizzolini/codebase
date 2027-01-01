@@ -6,6 +6,7 @@ import { FacetFooter } from "../../../facet-footer/facet-footer";
 import { ResultCards } from "../../../result-cards/result-cards";
 import { HeadingItem } from "../heading-item/heading-item";
 
+import { HeadingLead } from "./components/heading-lead/heading-lead";
 import { useHeadingEntries } from "./hooks/use-heading-entries/use-heading-entries";
 
 import type { UseQueryReadResult } from "../../../../hooks/use-query-read/use-query-read.types";
@@ -63,22 +64,39 @@ export function HeadingList<TRow>(
   const read = error === undefined ? data?.headings : undefined;
   const headings = toHeadingEntries(read, { onChange, path, value }, withOpen);
   const items = headings.map((entry) => ({
-    key: entry.heading.filter,
+    key: toPathKey(entry.path),
     node: (
       <HeadingItem
         attributes={settings.attributes}
         columnCount={columnCount}
         depth={path.length}
         heading={entry.heading}
+        icon={settings.renderIcon?.(entry.heading, entry.path)}
         isOpen={entry.isOpen}
         layout={layout}
         metrics={metrics}
         onOpenChange={entry.onOpenChange}
         pathKey={toPathKey(entry.path)}
         renderName={settings.renderName}
-        renderOpen={() =>
-          renderOpen({ path: entry.path, title: entry.heading.name })
-        }
+        renderOpen={() => {
+          const lead = settings.renderLead?.(entry.heading);
+
+          return (
+            <>
+              {lead && layout === "table" ? (
+                <HeadingLead
+                  columnCount={columnCount}
+                  depth={path.length}
+                >
+                  {lead}
+                </HeadingLead>
+              ) : (
+                lead
+              )}
+              {renderOpen({ path: entry.path, title: entry.heading.name })}
+            </>
+          );
+        }}
         renderProperties={settings.renderProperties}
       />
     ),
@@ -139,6 +157,7 @@ export function HeadingList<TRow>(
         holds="headings"
         layout={layout}
         minimumWidth={settings.cardMinimumWidth}
+        widths={results.widths}
       />
       {footer}
     </div>

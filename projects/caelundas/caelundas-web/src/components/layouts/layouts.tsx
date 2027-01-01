@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import { LayoutLoading } from "../layouts-skeleton/components/layout-loading/layout-loading";
 import { isComparing } from "../query-bar/hooks/use-group-query/event-group-layouts.utilities";
 import { DEFAULT_TIMELINE_SCALE } from "../query-bar/hooks/use-layout-parameters/layout-names.constants";
@@ -15,7 +17,6 @@ import { useGroupColorings } from "./hooks/use-group-colorings/use-group-colorin
 import { useLayoutToolbar } from "./hooks/use-layout-toolbar/use-layout-toolbar";
 import {
   EDGE_CLASS_NAMES,
-  GROUP_BLOCK_CLASS_NAMES,
   OPAQUE_CLASS_NAMES,
   STICKY_CLASS_NAMES,
   VENDORED_SURFACE_CLASS_NAMES,
@@ -36,6 +37,7 @@ import type {
 import type { DayOpener } from "./components/layout-calendar/layout-calendar.types";
 import type { LoadedMetrics } from "./components/layout-database-metrics/hooks/use-metric-values/calendar-metrics.types";
 import type {
+  CardWidths,
   DateRangeValue,
   FilterDateRange,
   QueryFilterRule,
@@ -76,7 +78,7 @@ export interface LayoutsProperties {
    */
   filters?: ((date: FilterDateRange) => ReactNode) | undefined;
   /**
-   * Whether the filters float at the bottom of a wide page; they are above the layout when absent.
+   * Whether the filters float at the bottom of a wide page, which scrolls behind them; they are above the layout when absent.
    */
   filtersBelow?: boolean;
   /**
@@ -92,9 +94,17 @@ export interface LayoutsProperties {
    */
   icons?: boolean;
   /**
+   * Whether the groups divide each day of the week and day layouts; they do not when absent.
+   */
+  isDivided?: boolean;
+  /**
    * Draws the layout's skeleton in its place; the skyfield has none.
    */
   isLoading?: boolean;
+  /**
+   * Whether the events are still those of the link before.
+   */
+  isStale?: boolean | undefined;
   /**
    * The last day the table and metric layouts show, as `YYYY-MM-DD`; the date's whole month when absent.
    */
@@ -119,6 +129,10 @@ export interface LayoutsProperties {
    * Called when a button's menu opens its day in another layout.
    */
   onDayOpen?: DayOpener | undefined;
+  /**
+   * Called with the day, as `YYYY-MM-DD`, the week or day is scrolled to past its period.
+   */
+  onDayScroll?: ((day: string) => void) | undefined;
   /**
    * Called with the days the toolbar's date picker applies; the title is plain text without it.
    */
@@ -156,6 +170,7 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
     anchor,
     className,
     events: loadedEvents,
+    filtersBelow,
     grouping,
     layout,
     scale = DEFAULT_TIMELINE_SCALE,
@@ -167,13 +182,13 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
   const compact = Boolean(properties.compact);
 
   // 🪝 Hooks
-  const { handleNavigationChange, layoutClassName, toolbarFilters } =
-    useLayoutToolbar({
-      ...properties,
-      compact,
-      layout,
-      scale,
-    });
+  const [cardWidths] = useState<CardWidths>(() => new Map());
+  const {
+    handleNavigationChange,
+    isPageScrolling,
+    layoutClassName,
+    toolbarFilters,
+  } = useLayoutToolbar({ ...properties, compact, layout, scale });
   const { colorOf, events, groupColors } = useGroupColorings({
     colors: properties.colors !== false,
     events: loadedEvents,
@@ -182,23 +197,20 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
   });
 
   // 🏗 Setup
-  const groups = { groupColors, grouping, sort, valuedAttributes };
+  const groups = { groupColors, grouping, sort, tree, valuedAttributes };
   const shared = {
     anchor,
     className: layoutClassName,
+    lastDay: properties.lastDay,
     onDateChange: properties.onDateChange,
     onNavigationChange: handleNavigationChange,
+    onRangeChange: properties.onRangeChange,
     timeZone,
   };
-  const range = {
-    lastDay: properties.lastDay,
-    onRangeChange: properties.onRangeChange,
-  };
-  const listed = { ...shared, colorOf };
   const toolbar = (
     <CalendarToolbar
       filters={toolbarFilters}
-      isLast={properties.filtersBelow}
+      isLast={filtersBelow}
     />
   );
   // A phone has no toolbar row: its filters follow the layout.
@@ -213,62 +225,64 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
       data-testid="layouts"
     >
       <div
-        className={`flex h-full flex-col ${EDGE_CLASS_NAMES} ${STICKY_CLASS_NAMES} ${GROUP_BLOCK_CLASS_NAMES} ${VENDORED_SURFACE_CLASS_NAMES.gridCells} ${OPAQUE_CLASS_NAMES.buttons} ${OPAQUE_CLASS_NAMES.events} ${OPAQUE_CLASS_NAMES.ganttBars} ${OPAQUE_CLASS_NAMES.labels} ${OPAQUE_CLASS_NAMES.pills}`}
+        className={`flex h-full flex-col ${EDGE_CLASS_NAMES} ${STICKY_CLASS_NAMES} ${VENDORED_SURFACE_CLASS_NAMES.gridCells} ${OPAQUE_CLASS_NAMES.buttons} ${OPAQUE_CLASS_NAMES.events} ${OPAQUE_CLASS_NAMES.ganttBars} ${OPAQUE_CLASS_NAMES.pills}`}
       >
         {above}
         {properties.isLoading ? (
           <LayoutLoading
             {...shared}
-            {...range}
+            isPageScrolling={isPageScrolling}
             layout={layout}
             scale={scale}
           />
         ) : layout === "skyfield" ? (
           <LayoutSkyfield
             {...shared}
-            {...range}
-            compact={compact}
+            compact={isPageScrolling}
             events={loadedEvents}
           />
         ) : isPagedLayout(layout) || layout === "timeline" ? (
           <LayoutSections
-            {...listed}
+            {...shared}
+            cardWidths={cardWidths}
             className={`flex flex-col ${layoutClassName}`}
+            colorOf={colorOf}
             columns={properties.columns}
             compact={compact}
             events={events}
             firstPosition={properties.firstPosition}
             {...groups}
-            {...range}
             layout={layout}
             layoutClassName={layoutClassName}
             onColumnsChange={properties.onColumnsChange}
             onOpenDay={properties.onDayOpen}
             onSortChange={properties.onSortChange}
             scale={scale}
-            tree={tree}
           />
         ) : isMetricLayout(layout) ? (
           <LayoutDatabaseMetrics
             {...shared}
             {...groups}
-            {...range}
             compare={isComparing(properties.compare, grouping.facets)}
             layout={layout}
             loadedMetrics={properties.loadedMetrics}
             onSortChange={properties.onSortChange}
-            tree={tree}
           />
         ) : (
           <LayoutCalendar
-            {...listed}
+            {...shared}
             {...groups}
+            colorOf={colorOf}
             compact={compact}
             events={events}
+            filter={properties.eventFilter}
             icons={properties.icons}
+            isDivided={properties.isDivided}
+            isPageScrolling={isPageScrolling}
+            isStale={properties.isStale}
             layout={layout}
+            onDayScroll={properties.onDayScroll}
             onOpenDay={properties.onDayOpen}
-            tree={tree}
           />
         )}
         {/* A phone's query bar ends the page, leaving room for itself. */}

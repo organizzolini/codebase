@@ -18,6 +18,7 @@ import { DEFAULT_PAGE_SIZE } from "../../../../../layouts/components/layout-sect
 import { useSkyfieldTargetLinks } from "../../../../../skyfield/hooks/use-skyfield-target/hooks/use-skyfield-target-links/use-skyfield-target-links";
 import { isOfferedGroup } from "../../../use-group-query/event-group-layouts.utilities";
 import {
+  isHourLayout,
   isMetricLayout,
   readOpeningLayout,
 } from "../../layout-names.utilities";
@@ -175,7 +176,7 @@ function toLayoutValue(parameters: LayoutQueryValue): LayoutQueryValue {
   };
 }
 
-/** The grouping without the date groups a layout cannot draw; none when nothing is left. */
+/** The grouping without the date groups a layout cannot draw; the default when nothing is left, but none kept between week and day. */
 function toOfferedGrouping(
   { facets }: FacetsGrouping,
   layout: LayoutName,
@@ -187,7 +188,11 @@ function toOfferedGrouping(
     if (isOfferedGroup(slug, layout)) offered.push(slug);
   }
 
-  return offered.length === 0 ? undefined : { facets: offered };
+  // Only the week and the day draw no groups.
+  const isKept =
+    offered.length > 0 || (facets.length === 0 && isHourLayout(layout));
+
+  return isKept ? { facets: offered } : undefined;
 }
 
 /** The link showing a day's period in the layout given, else the one shown, at a timeline scale when given. */

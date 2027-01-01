@@ -185,40 +185,28 @@ describe(describeLoad, () => {
     ).resolves.toBeNull();
   });
 
-  it("names nothing for a week whose only events run through its days, which its groups or overlap-read events show", async () => {
-    serveCalendarApi({ events: [RUNS_THROUGH] });
-
-    await expect(
-      describeLoad(
-        client,
-        { layout: "calendar-week" },
-        {
-          ...SETTLE,
-          events: Promise.resolve({ events: [] }),
-          groups: Promise.resolve(null),
-        },
-      ),
-    ).resolves.toBeNull();
-  });
-
-  it("names nothing for an ungrouped day whose only event runs through it, read with no filter", async () => {
-    serveCalendarApi({ events: [RUNS_THROUGH] });
-
+  it("names nothing for a day whose only event runs through it", async () => {
     await expect(
       describeLoad(
         client,
         { layout: "calendar-day" },
         {
           ...SETTLE,
-          events: Promise.resolve({ events: [] }),
-          filter: null,
+          events: Promise.resolve({
+            events: [
+              createEventRecord({
+                end: new Date("2026-03-31T12:00:00.000Z"),
+                start: new Date("2026-03-01T12:00:00.000Z"),
+              }),
+            ],
+          }),
           groups: Promise.resolve(null),
         },
       ),
     ).resolves.toBeNull();
   });
 
-  it("names a match for a day with no event of any kind, not even one running through it", async () => {
+  it("names a match for a day with no event between those around it", async () => {
     serveCalendarApi({ events: AROUND });
 
     await expect(

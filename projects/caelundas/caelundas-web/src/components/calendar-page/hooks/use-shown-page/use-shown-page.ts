@@ -58,6 +58,7 @@ export function useShownPage(
       filter: undefined,
       grouping: { facets: [] },
       groups: null,
+      isDivided: false,
       layout: search.layout,
       metrics: null,
       page: null,

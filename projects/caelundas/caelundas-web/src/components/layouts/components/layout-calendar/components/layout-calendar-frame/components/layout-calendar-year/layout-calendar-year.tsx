@@ -78,7 +78,7 @@ export function LayoutCalendarYear(
         className="min-h-0 flex-1 [--ec-event-min-h:2.25rem]"
         onDateChange={onDateChange}
       >
-        <EventCalendarContent className={calendar.contentClassName}>
+        <EventCalendarContent>
           <CalendarYearGrid
             anchor={anchor}
             groupColors={groupColors}

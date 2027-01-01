@@ -95,6 +95,7 @@ function renderNodes(
       nodeColors={undefined}
       nodes={nodes}
       timeZone="UTC"
+      widths={new Map()}
       {...handlers}
       {...properties}
     />,
@@ -116,6 +117,7 @@ describe(DatabaseCardNodes, () => {
         onMore={() => {}}
         onToggle={() => {}}
         timeZone="UTC"
+        widths={new Map()}
       />,
     );
 
@@ -181,5 +183,14 @@ describe(DatabaseCardNodes, () => {
     renderNodes([group(true, [PLACEHOLDER])]);
 
     expect(screen.getByRole("status", { name: "Loading" })).toBeDefined();
+  });
+
+  it("keeps a group's width under its id", () => {
+    renderNodes([group(false, [])], {
+      layout: "grid",
+      widths: new Map([["aspect", 2]]),
+    });
+
+    expect(screen.getByRole("listitem").dataset["width"]).toBe("2");
   });
 });
