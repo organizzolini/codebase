@@ -23,9 +23,10 @@ env: []
 settings: {}
 
 resources:
+  # What the node can spare beside a release's new API pod, not what a run uses: a pod asking for more stays Pending.
   requests:
-    cpu: 100m
-    memory: 128Mi
+    cpu: 250m
+    memory: 32Mi
   # No CPU limit: a pod may use any CPU the node has idle, and requests share it out when busy
   limits:
     memory: 128Mi
