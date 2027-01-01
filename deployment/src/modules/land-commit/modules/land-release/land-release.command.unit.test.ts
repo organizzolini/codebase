@@ -30,12 +30,22 @@ const QUEUED = succeeded(
 );
 const RUNS = "gh api *";
 
-/** A pending release commit and an empty merge queue. */
+const HELD = succeeded("abc123\trefs/releases/pending\n");
+
+const TIMES = "git log --format=%at merged..abc123";
+
+/** Seconds since the epoch, the given minutes ago, as git prints them. */
+const timeBefore = (minutes: number): string =>
+  `${String(Math.floor(Date.now() / 1000) - minutes * 60)}\n`;
+
+/** A new pending release commit and an empty merge queue. */
 const FREE: Record<string, ScriptedCommand> = {
+  "git merge-base abc123 tip": succeeded("merged\n"),
   "git rev-parse FETCH_HEAD": succeeded("tip\n"),
   "git rev-parse refs/releases/pending": succeeded("abc123\n"),
-  [PENDING]: succeeded("abc123\trefs/releases/pending\n"),
+  [PENDING]: HELD,
   [QUEUE]: succeeded(),
+  [TIMES]: succeeded(timeBefore(1)),
 };
 
 describe(LandReleaseCommand, () => {
@@ -154,7 +164,7 @@ describe(LandReleaseCommand, () => {
     });
 
     expect(lines.at(-1)).toBe(
-      'gh api repos/owner/codebase/actions/workflows/continuous-deployment.yml/runs?branch=main&per_page=30 --jq [.workflow_runs[] | select(.run_number > 7 and .status != "completed" and (.head_commit.message | startswith("chore(release): ") | not))] | length',
+      'gh api repos/owner/codebase/actions/workflows/continuous-deployment.yml/runs?branch=main&per_page=30 --jq [.workflow_runs[] | select(.run_number > 7 and .status != "completed" and (.head_commit.message | startswith("chore(release): 🔖 tag ") | not))] | length',
     );
     expect(lines).not.toContain(PUSH);
     expect(reportLines).toStrictEqual([
@@ -177,18 +187,23 @@ describe(LandReleaseCommand, () => {
     expect(process.exitCode).toBe(0);
   });
 
-  it("lands on a queue that stays busy for longer than a group may take", async () => {
+  it("lands on a busy queue once its oldest commit waited 32 minutes", async () => {
     expect.hasAssertions();
 
-    const lines = await runCommand({
-      ...FREE,
-      [QUEUE]: QUEUED,
-      [RUNS]: succeeded("0\n"),
-    });
+    const script = { ...FREE, [QUEUE]: QUEUED, [RUNS]: succeeded("1\n") };
 
-    expect(setTimeout).toHaveBeenCalledTimes(64);
-    expect(lines).toContain(PUSH);
-    expect(process.exitCode).toBe(0);
+    await expect(
+      runCommand({
+        ...script,
+        [TIMES]: succeeded(timeBefore(1) + timeBefore(30)),
+      }),
+    ).resolves.not.toContain(PUSH);
+    await expect(
+      runCommand({
+        ...script,
+        [TIMES]: succeeded(timeBefore(1) + timeBefore(33)),
+      }),
+    ).resolves.toContain(PUSH);
   });
 
   it("fails when main moves before every push", async () => {
@@ -203,12 +218,26 @@ describe(LandReleaseCommand, () => {
     expect(process.exitCode).toBe(1);
   });
 
-  it("fails, saying why, when the pending commits cannot be read", async () => {
+  it("looks again after a failed read", async () => {
     expect.hasAssertions();
 
-    await runCommand({ [PENDING]: failed("offline", 128) });
+    const lines = await runCommand({
+      ...FREE,
+      [PENDING]: [failed("offline", 128), HELD],
+    });
 
-    expect(reportLines).toStrictEqual([`❌ ${PENDING} exited 128: offline`]);
+    expect(lines).toContain(PUSH);
+    expect(reportLines[0]).toBe(`❌ ${PENDING} exited 128: offline`);
+    expect(process.exitCode).toBe(0);
+  });
+
+  it("fails, saying why, after five failures in a row", async () => {
+    expect.hasAssertions();
+
+    const lines = await runCommand({ [PENDING]: failed("offline", 128) });
+
+    expect(lines).toHaveLength(5);
+    expect(reportLines.at(-1)).toBe(`❌ ${PENDING} exited 128: offline`);
     expect(process.exitCode).toBe(1);
   });
 });

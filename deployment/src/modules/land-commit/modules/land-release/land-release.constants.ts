@@ -6,13 +6,16 @@
 export const PENDING_REFERENCE = "refs/releases/pending";
 
 /** How every release commit's message starts, and no other's. */
-export const RELEASE_COMMIT_PREFIX = "chore(release): ";
+export const RELEASE_COMMIT_PREFIX = "chore(release): 🔖 tag ";
 
 /** A commit's side, what moving it leaves the same, and its hash. */
 export const RELEASE_COMMIT_FORMAT = "%m%x09%at %s%x09%H";
 
-/** Looks at a busy merge queue, 32 minutes, before landing anyway. */
-export const BUSY_LOOK_LIMIT = 64;
+/** Seconds a release commit waits for a busy merge queue: 32 minutes. */
+export const LANDING_DELAY_SECONDS = 1920;
+
+/** Failures in a row before one fails the step. */
+export const FAILURE_LIMIT = 5;
 
 /** Looks in all, leaving some for pushes that lose to a merge. */
 export const LOOK_LIMIT = 74;
@@ -38,6 +41,10 @@ export const deploymentRunsPath = (repository: string): string =>
 /** Counts unfinished runs after this one that make a release. */
 export const waitingReleasesFilter = (runNumber: string): string =>
   `[.workflow_runs[] | select(.run_number > ${runNumber} and .status != "completed" and (.head_commit.message | startswith("${RELEASE_COMMIT_PREFIX}") | not))] | length`;
+
+/** Says that a later merge was released first. */
+export const releasedLaterMessage = (merged: string, later: string): string =>
+  `❌ ${later} was released already and holds ${merged}, so this run has nothing to release`;
 
 /** Says which files keep a release commit off a commit. */
 export const conflictMessage = (destination: string, files: string): string =>

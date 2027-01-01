@@ -39,7 +39,7 @@ export class TagPackagesCommand extends CommandRunner {
 
   // 🌎 Public Methods
 
-  /** Commits leftover versions, tags, and pushes, and exits with the outcome. */
+  /** Tags and pushes, and exits with the outcome. */
   public async run(): Promise<void> {
     try {
       process.exitCode = await this.tagPackagesService.run();

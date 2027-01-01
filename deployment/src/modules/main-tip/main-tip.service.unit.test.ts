@@ -53,31 +53,16 @@ describe(MainTipService, () => {
       expect(fake.commands).toStrictEqual([FETCH, TIP]);
     });
 
-    it("returns the last fetched tip when the fetch fails", async () => {
+    it("fails when the fetch fails, rather than name an older tip", async () => {
       expect.hasAssertions();
 
       const { service: subject } = await createService({
-        [FETCH]: failed("offline"),
-        [TIP]: succeeded("base\n"),
+        [FETCH]: failed("offline", 128),
       });
 
-      expect(subject.fetchTip()).toBe("base");
-    });
-
-    it("prints why a fetch failed, so a wrong tip is explained", async () => {
-      expect.hasAssertions();
-
-      const errors: string[] = [];
-      vi.spyOn(console, "error").mockImplementation((line: unknown): void => {
-        errors.push(String(line));
-      });
-      const { service: subject } = await createService({
-        [FETCH]: failed("fatal: could not read from remote\n", 128),
-        [TIP]: succeeded("older\n"),
-      });
-
-      expect(subject.fetchTip()).toBe("older");
-      expect(errors).toStrictEqual(["fatal: could not read from remote"]);
+      expect(() => subject.fetchTip()).toThrow(
+        "❌ git fetch origin main exited 128: offline",
+      );
     });
   });
 

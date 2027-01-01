@@ -10,18 +10,21 @@ import { ExecutionService } from "@codebase/processes";
 
 import { QUEUE_POLL_MILLISECONDS } from "../../../main-tip/main-tip.constants";
 import { MainTipService } from "../../../main-tip/main-tip.service";
+import { RELEASED_COMMIT_TRAILER } from "../../../tag-packages/tag-packages.constants";
 
 import {
-  BUSY_LOOK_LIMIT,
   conflictMessage,
   deploymentRunsPath,
+  FAILURE_LIMIT,
   HANDED_OVER_MESSAGE,
   LANDED_ALREADY_MESSAGE,
   LANDED_MESSAGE,
+  LANDING_DELAY_SECONDS,
   LOOK_LIMIT,
   PENDING_REFERENCE,
   RELEASE_COMMIT_FORMAT,
   RELEASE_COMMIT_PREFIX,
+  releasedLaterMessage,
   TIMEOUT_MESSAGE,
   WAITING_MESSAGE,
   waitingReleasesFilter,
@@ -137,6 +140,17 @@ export class LandReleaseService {
     );
   }
 
+  /** Whether the oldest commit still to land has made way for long enough. */
+  private hasWaited(pending: string): boolean {
+    const landed = this.findLastLanded(pending, this.mainTipService.fetchTip());
+    const times = this.execution
+      .executeOrThrow(["git", "log", "--format=%at", `${landed}..${pending}`])
+      .stdout.trim()
+      .split("\n");
+
+    return Date.now() / 1000 - Number(times.at(-1)) >= LANDING_DELAY_SECONDS;
+  }
+
   /** Whether a newer merge's release has yet to finish. */
   private hasWaitingRelease(): boolean {
     const repository = this.execution.requireVariable(
@@ -239,6 +253,48 @@ export class LandReleaseService {
     }
   }
 
+  /** Lands the pending commits or hands them over, unless it has to wait. */
+  private landOrHandOver(): string | undefined {
+    const pending = this.fetchPending();
+
+    if (pending === undefined) return LANDED_ALREADY_MESSAGE;
+
+    if (!this.mainTipService.isQueueBusy() || this.hasWaited(pending)) {
+      return this.landOnMain(pending) ? LANDED_MESSAGE : undefined;
+    }
+
+    return this.hasWaitingRelease() ? HANDED_OVER_MESSAGE : undefined;
+  }
+
+  /** Fails when a release of a later merge took this one's version numbers. */
+  private requireLatest(merged: string, references: readonly string[]): void {
+    const released = this.execution
+      .executeOrThrow([
+        "git",
+        "log",
+        `--format=%(trailers:key=${RELEASED_COMMIT_TRAILER})`,
+        `^${merged}`,
+        ...references,
+      ])
+      .stdout.replaceAll(`${RELEASED_COMMIT_TRAILER}: `, "")
+      .split("\n")
+      .filter((commit) => commit !== "" && commit !== merged);
+
+    for (const later of released) {
+      if (
+        this.execution.execute([
+          "git",
+          "merge-base",
+          "--is-ancestor",
+          merged,
+          later,
+        ]).status === 0
+      ) {
+        throw new Error(releasedLaterMessage(merged, later));
+      }
+    }
+  }
+
   // 🌎 Public Methods
 
   /**
@@ -250,6 +306,12 @@ export class LandReleaseService {
     const merged = this.mainTipService.head();
     const pending = this.fetchPending();
     const tip = this.mainTipService.fetchTip();
+
+    this.requireLatest(merged, [
+      tip,
+      ...(pending === undefined ? [] : [pending]),
+    ]);
+
     const landed = this.landedAfter(merged, tip);
 
     if (landed.length > 0) {
@@ -279,25 +341,25 @@ export class LandReleaseService {
    * the merge queue is busy. Returns the exit code.
    */
   public async run(): Promise<number> {
+    let failures = 0;
+
     for (let look = 0; look < LOOK_LIMIT; look += 1) {
-      const pending = this.fetchPending();
+      try {
+        const outcome = this.landOrHandOver();
 
-      if (pending === undefined) {
-        console.info(LANDED_ALREADY_MESSAGE);
-
-        return 0;
-      }
-
-      if (look >= BUSY_LOOK_LIMIT || !this.mainTipService.isQueueBusy()) {
-        if (this.landOnMain(pending)) {
-          console.info(LANDED_MESSAGE);
+        if (outcome !== undefined) {
+          console.info(outcome);
 
           return 0;
         }
-      } else if (this.hasWaitingRelease()) {
-        console.info(HANDED_OVER_MESSAGE);
 
-        return 0;
+        failures = 0;
+      } catch (error: unknown) {
+        failures += 1;
+
+        if (failures === FAILURE_LIMIT) throw error;
+
+        console.error(this.execution.describeError(error));
       }
 
       if (look === 0) console.info(WAITING_MESSAGE);

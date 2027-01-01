@@ -21,27 +21,19 @@ export class MainTipService {
 
   // 🌎 Public Methods
 
-  /**
-   * Fetches the remote's `main` and returns its tip.
-   *
-   * A failed fetch is not fatal: the last fetched tip stands.
-   */
+  /** Fetches the remote's `main` and returns its tip. */
   public fetchTip(): string {
-    const fetched = this.execution.execute([
-      "git",
-      "fetch",
-      "--quiet",
-      "origin",
-      "main",
-    ]);
-
-    if (fetched.status !== 0) {
-      console.error(this.execution.stderrOf(fetched).trim());
-    }
+    this.execution.requireSuccess(
+      this.execution.execute(["git", "fetch", "--quiet", "origin", "main"]),
+      "git fetch origin main",
+    );
 
     return this.execution
-      .execute(["git", "rev-parse", "FETCH_HEAD"])
-      .stdout.trim();
+      .requireSuccess(
+        this.execution.execute(["git", "rev-parse", "FETCH_HEAD"]),
+        "git rev-parse FETCH_HEAD",
+      )
+      .trim();
   }
 
   /**

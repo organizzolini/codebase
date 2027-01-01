@@ -125,6 +125,7 @@ describe(TagCodebaseCommand, () => {
     });
 
     expect(lines).toStrictEqual([
+      `${FIND}.0.0`,
       ADD,
       STAGED,
       `${COMMIT} codebase 1.1.0\n\nReleased-Commit: merged`,
@@ -153,29 +154,42 @@ describe(TagCodebaseCommand, () => {
     });
 
     expect(lines).toStrictEqual([
+      `${FIND}.0.0`,
       ADD,
       STAGED,
       `${COMMIT} packages\n\nReleased-Commit: merged`,
       PUSH,
-      `${FIND}.0.0`,
     ]);
   });
 
-  it("completes a release that stopped before its GitHub release", async () => {
+  it("first makes the GitHub release an earlier run stopped short of", async () => {
+    expect.hasAssertions();
+
+    readNextRelease.mockResolvedValue({
+      notes: "## 1.1.0\n\n* more\n",
+      version: "1.1.0",
+    });
+    const lines = await runCommand({
+      [`${FIND}.0.0`]: failed("Not Found"),
+      [`${FIND}.1.0`]: failed("Not Found"),
+      [STAGED]: failed(),
+    });
+
+    expect(lines.slice(0, 3)).toStrictEqual([
+      `${FIND}.0.0`,
+      `${CREATE} tag_name=v1.0.0 --raw-field name=v1.0.0 --raw-field body=## 1.0.0\n\n* the start`,
+      ADD,
+    ]);
+    expect(lines.at(-1)).toContain("tag_name=v1.1.0");
+  });
+
+  it("lands what is pending when there is nothing to release", async () => {
     expect.hasAssertions();
 
     readNextRelease.mockResolvedValue(undefined);
-    const lines = await runCommand({
-      [`${FIND}.0.0`]: failed("Not Found"),
-      [STAGED]: succeeded(),
-    });
+    const lines = await runCommand({ [STAGED]: succeeded() });
 
-    expect(lines).toStrictEqual([
-      ADD,
-      STAGED,
-      `${FIND}.0.0`,
-      `${CREATE} tag_name=v1.0.0 --raw-field name=v1.0.0 --raw-field body=## 1.0.0\n\n* the start`,
-    ]);
+    expect(lines).toStrictEqual([`${FIND}.0.0`, ADD, STAGED]);
     expect(tryToLand).toHaveBeenCalledExactlyOnceWith();
   });
 

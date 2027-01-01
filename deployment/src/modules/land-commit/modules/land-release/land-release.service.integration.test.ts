@@ -288,6 +288,23 @@ describe(
       expect(git(remote, "tag", "--list")).toBe("v1.0.0\nv1.1.0");
     });
 
+    it("refuses to release a merge again after a later one was released", async () => {
+      const first = merge("feat(lexico): ✨ add a page", { "page.txt": "1" });
+      const second = merge("fix(lexico): 🐛 mend the page", {
+        "page.txt": "2",
+      });
+      const job = await startJob(second);
+
+      job.land.carryEarlierReleases();
+      await job.tag.run();
+
+      const again = await startJob(first);
+
+      expect(() => {
+        again.land.carryEarlierReleases();
+      }).toThrow(`❌ ${second} was released already and holds ${first}`);
+    });
+
     it("names the files in conflict, and leaves main alone", async () => {
       const first = merge("feat(lexico): ✨ add a page", { "page.txt": "1" });
       const job = await startJob(first);

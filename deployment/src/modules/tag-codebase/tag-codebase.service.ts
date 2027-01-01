@@ -188,6 +188,9 @@ export class TagCodebaseService {
 
     const merged = this.requireVariable("GITHUB_SHA");
 
+    // The version before this one, whose run may have stopped just short of it.
+    this.ensureGithubRelease();
+
     if (next !== undefined) this.writeRelease(next);
 
     if (this.commitReleasedFiles(releaseCommitMessage(merged, next?.version))) {
@@ -196,7 +199,8 @@ export class TagCodebaseService {
       console.info(NOTHING_MESSAGE);
     }
 
-    this.ensureGithubRelease();
+    if (next !== undefined) this.ensureGithubRelease();
+
     this.landReleaseService.tryToLand();
 
     return 0;
