@@ -181,7 +181,7 @@ describe(PostgresqlNormalizationCandidatesService, () => {
         "id",
         "first",
         column("described", { comment: "Derived from first" }),
-        column("plain", { comment: "An underived value" }),
+        column("plain", { comment: "See derived_total" }),
         column("total", { comment: "derived", generated: true }),
       ]);
 

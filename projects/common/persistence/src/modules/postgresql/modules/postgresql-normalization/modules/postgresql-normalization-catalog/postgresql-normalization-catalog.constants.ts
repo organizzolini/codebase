@@ -19,7 +19,7 @@ export const POSTGRES_NORMALIZATION_RELATIONS_SQL = `SELECT n.nspname || '.' || 
     WHERE (c.relkind = 'r' AND counted.oid = c.oid) OR counted.oid IN (SELECT relid FROM pg_partition_tree(c.oid) WHERE c.relkind = 'p' AND isleaf)
   ) AS estimated_rows,
   (SELECT coalesce(jsonb_agg(jsonb_strip_nulls(jsonb_build_object(
-      'comment', col_description(c.oid, a.attnum),
+      'comment', (SELECT note.description FROM pg_description note WHERE note.classoid = 'pg_class'::regclass AND note.objoid = c.oid AND note.objsubid = a.attnum),
       'generated', a.attgenerated <> '',
       'name', a.attname,
       'nullable', NOT a.attnotnull,
@@ -34,18 +34,18 @@ export const POSTGRES_NORMALIZATION_RELATIONS_SQL = `SELECT n.nspname || '.' || 
     JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = key.attnum
     WHERE i.indrelid = c.oid AND i.indisprimary AND key.position <= i.indnkeyatts
   ) AS primary_key,
-  (SELECT coalesce(jsonb_agg(unique_key.columns ORDER BY unique_key.is_primary DESC, unique_key.attnums), '[]')
+  (SELECT coalesce(jsonb_agg(unique_key.columns ORDER BY unique_key.is_primary DESC, unique_key.numbers), '[]')
     FROM (
-      SELECT plain.columns, bool_or(plain.indisprimary) AS is_primary, min(plain.attnums) AS attnums
+      SELECT plain.columns, count(*) FILTER (WHERE plain.indisprimary) > 0 AS is_primary, min(plain.numbers) AS numbers
       FROM (
-        SELECT i.indisprimary, array_agg(a.attname ORDER BY key.position) AS columns, array_agg(key.attnum ORDER BY key.position) AS attnums
+        SELECT i.indisprimary, array_agg(a.attname ORDER BY key.position) AS columns, array_agg(key.attnum ORDER BY key.position) AS numbers
         FROM pg_index i
         CROSS JOIN unnest(i.indkey) WITH ORDINALITY AS key(attnum, position)
         JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = key.attnum
         WHERE i.indrelid = c.oid AND i.indisunique AND i.indisvalid AND i.indpred IS NULL AND i.indexprs IS NULL
           AND key.position <= i.indnkeyatts
         GROUP BY i.indexrelid, i.indisprimary, i.indnullsnotdistinct
-        HAVING i.indnullsnotdistinct OR bool_and(a.attnotnull)
+        HAVING i.indnullsnotdistinct OR every(a.attnotnull)
       ) AS plain
       GROUP BY plain.columns
     ) AS unique_key

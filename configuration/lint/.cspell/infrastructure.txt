@@ -13,6 +13,7 @@ attnotnull
 attrdef
 atttypmod
 atttypid
+BCNF
 bitnami
 borchero
 buildcache
@@ -27,6 +28,7 @@ confkey
 confrelid
 conkey
 conname
+conparentid
 conrelid
 constraintdef
 contype
@@ -75,6 +77,7 @@ indnkeyatts
 indnullsnotdistinct
 indpred
 initcap
+isleaf
 isready
 jobid
 jobname
@@ -98,6 +101,7 @@ objoid
 objsubid
 opencontainers
 openrouter
+ordinality
 orioledb
 pgaudit
 PGDATA
@@ -145,6 +149,8 @@ relkind
 reloptions
 relowner
 regtype
+relid
+relispartition
 reltuples
 resolv
 retag
@@ -154,6 +160,7 @@ rolsuper
 rulename
 runid
 ryuk
+savepoint
 schemaname
 SEARCHPATH
 seccomp
@@ -171,6 +178,7 @@ subresource
 subvector
 superkey
 tablename
+tablesample
 textlocal
 tflint
 tfstate

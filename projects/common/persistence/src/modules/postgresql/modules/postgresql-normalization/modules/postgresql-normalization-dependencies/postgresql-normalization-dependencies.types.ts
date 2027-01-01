@@ -57,12 +57,12 @@ export interface PostgresNormalizationMeasure extends PostgresNormalizationDepen
 export interface PostgresNormalizationScore {
   readonly groups: number;
 
-  /** Chance that two rows of one group agree, pdep(X→Y). */
+  /** Chance that two rows of one group agree. */
   readonly purity: number;
 
   readonly rows: number;
 
-  /** Chance that any two rows agree, pdep(Y). */
+  /** Chance that any two rows agree. */
   readonly spread: number;
 }
 
