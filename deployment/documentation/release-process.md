@@ -14,9 +14,9 @@ A release run takes long enough that another pull request often merges while it 
 
 ## Reports
 
-🧝 Continuous Reporting writes the call, dependency, size and vocabulary reports, the entity diagrams, and the synchronized files on each push to `main`, apart from the release, which needs none of them. It checks out the newest `main`, and GitHub keeps only the newest waiting run, so one run can report on several merges.
+🧝 Continuous Reporting writes the call, dependency, size and vocabulary reports, the entity diagrams, the normalization reports, and the synchronized files on each push to `main`, apart from the release, which needs none of them. It checks out the newest `main`, and GitHub keeps only the newest waiting run, so one run can report on several merges. The normalization reports need production rows: when the cluster cannot be read, or a project's check fails, the run warns, leaves those reports as they are, and lands the others.
 
-Its `land-commit` step commits what changed as `chore(documentation): 📝 write the code reports [skip ci]`, which releases nothing and starts no workflow. A commit on `main` restarts every group in the merge queue and makes a running release step aside, so it first waits for the queue to empty and for the release of `main`'s tip to finish, looking every 30 seconds for an hour. It then moves the commit onto that tip and pushes it, and waits again when `main` moved first. A newer merge that changed the same files leaves them to its own run.
+Its `land-commit` step commits what changed as `chore(documentation): 📝 write the code reports [skip ci]`, which releases nothing and starts no workflow. A commit on `main` restarts every group in the merge queue and makes a running release step aside, so it first waits for the queue to empty and for the release of `main`'s tip to finish, looking every 30 seconds for an hour, or until the job's 80 minutes end. It then moves the commit onto that tip and pushes it, and waits again when `main` moved first. A newer merge that changed the same files leaves them to its own run.
 
 A failed release can be run again only while its commit is `main`'s tip, so after one the reports are left to the next merge's run.
 

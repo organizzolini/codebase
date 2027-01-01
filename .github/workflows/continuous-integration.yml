@@ -117,10 +117,6 @@ jobs:
       pull-requests: write
       issues: write
     timeout-minutes: ${{ matrix.check.timeout-minutes || 12 }}
-    # A step's `if` cannot read a secret, so this holds only whether there is one.
-    # Forks and Dependabot get none.
-    env:
-      READS_CLUSTER: ${{ matrix.check.target == 'normalization-comment' && secrets.CLUSTER_READER_KUBECONFIG != '' }}
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     strategy:
       fail-fast: false
@@ -551,40 +547,16 @@ jobs:
           NODE_OPTIONS='' node --import @swc-node/register/esm-register \
             integration/src/integration.main.ts run-affected
 
-      # Lets the normalization checks read production rows. The action accepts a
-      # malformed kubeconfig, which the next step finds.
-      - name: 🔑 Set Kubernetes Context
-        if: >-
-          steps.check-skip.outputs.skip != 'true' &&
-          env.READS_CLUSTER == 'true'
-        continue-on-error: true
-        uses: azure/k8s-set-context@5f008dfddbbc9df61ba40a7aaa912c6033ba62fc # v5.0.2
-        with:
-          method: kubeconfig
-          kubeconfig: ${{ secrets.CLUSTER_READER_KUBECONFIG }}
-
-      # The log is public, and a failing kubectl names the server, by address when
-      # it cannot connect. Without a server to hide, no row is read.
-      - name: 🙈 Mask Cluster Server
+      # Lets the normalization checks read production rows. Forks and Dependabot get
+      # no secret, so only schemas are compared there.
+      - name: 🔭 Setup Cluster Reader
+        id: cluster-reader
         if: >-
           steps.check-skip.outputs.skip != 'true' &&
           matrix.check.target == 'normalization-comment'
-        run: |
-          if [ "$READS_CLUSTER" = "true" ]; then
-            server="$(kubectl config view --minify \
-              --output 'jsonpath={.clusters[0].cluster.server}' 2> /dev/null || true)"
-            if [[ "$server" =~ ^https://([A-Za-z0-9.-]+)(:[0-9]+)?/?$ ]]; then
-              host="${BASH_REMATCH[1]}"
-              echo "::add-mask::${server}"
-              echo "::add-mask::${host}"
-              { getent ahosts "$host" || true; } | awk '{ print "::add-mask::" $1 }' | sort -u
-              exit 0
-            fi
-            echo "::warning::CLUSTER_READER_KUBECONFIG names no usable cluster, so only schemas are compared."
-          else
-            echo "⏭️ No kubeconfig, so only schemas are compared."
-          fi
-          echo "NORMALIZATION_SCHEMA_ONLY=true" >> "$GITHUB_ENV"
+        uses: ./.github/actions/setup-cluster-reader
+        with:
+          kubeconfig: ${{ secrets.CLUSTER_READER_KUBECONFIG }}
 
       # The checkout is the pull request's merge commit, which the command needs.
       # Normalization only warns when it fails, such as when the cluster cannot be
@@ -598,6 +570,7 @@ jobs:
         env:
           COMPARISON_BUILD_OUTCOME: ${{ steps.build-for-comparison.outcome }}
           GH_TOKEN: ${{ github.token }}
+          NORMALIZATION_SCHEMA_ONLY: ${{ steps.cluster-reader.outputs.ready != 'true' }}
           NX_VERBOSE_LOGGING: ${{ inputs.verbose || false }}
           PULL_REQUEST: ${{ github.event.pull_request.number }}
           TARGET: ${{ matrix.check.target }}

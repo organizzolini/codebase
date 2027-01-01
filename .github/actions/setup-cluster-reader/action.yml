@@ -1,0 +1,53 @@
+name: 🔭 Setup Cluster Reader
+description: |
+  A kubectl context that reads production rows, with the cluster's address kept
+  out of the log. Never fails: without a usable kubeconfig, `ready` is "false"
+  (requires checkout first)
+
+inputs:
+  kubeconfig:
+    description: |
+      The `cluster-reader` kubeconfig, or empty where the secret is not given,
+      as on a fork or for Dependabot
+    default: ""
+
+outputs:
+  ready:
+    description: Whether the context can be used, "true" or "false"
+    value: ${{ steps.mask-server.outputs.ready || 'false' }}
+
+runs:
+  using: composite
+  steps:
+    # Accepts a malformed kubeconfig, which the next step finds.
+    - name: 🔑 Set Kubernetes Context
+      if: inputs.kubeconfig != ''
+      continue-on-error: true
+      uses: azure/k8s-set-context@5f008dfddbbc9df61ba40a7aaa912c6033ba62fc # v5.0.2
+      with:
+        method: kubeconfig
+        kubeconfig: ${{ inputs.kubeconfig }}
+
+    # The log is public, and a failing kubectl names the server, by address when
+    # it cannot connect. Without a server to hide, the context is not ready.
+    - name: 🙈 Mask Cluster Server
+      id: mask-server
+      env:
+        HAS_KUBECONFIG: ${{ inputs.kubeconfig != '' }}
+      shell: bash
+      run: |
+        if [ "$HAS_KUBECONFIG" != "true" ]; then
+          echo "⏭️ No kubeconfig, so the cluster is not read."
+          exit 0
+        fi
+        server="$(kubectl config view --minify \
+          --output 'jsonpath={.clusters[0].cluster.server}' 2> /dev/null || true)"
+        if [[ "$server" =~ ^https://([A-Za-z0-9.-]+)(:[0-9]+)?/?$ ]]; then
+          host="${BASH_REMATCH[1]}"
+          echo "::add-mask::${server}"
+          echo "::add-mask::${host}"
+          { getent ahosts "$host" || true; } | awk '{ print "::add-mask::" $1 }' | sort -u
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "::warning::The kubeconfig names no usable cluster, so the cluster is not read."
+        fi
