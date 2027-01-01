@@ -1,9 +1,4 @@
-import type {
-  CalendarEventRecord,
-  FacetsGrouping,
-} from "../../../../../../../calendar-frame/events-api.types";
-import type { EventGroupField } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
-import type { UseLayoutCalendarClustersResult } from "../use-layout-calendar-clusters/use-layout-calendar-clusters.types";
+import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 import type { EventCalendarRenderEventProps } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
@@ -13,11 +8,10 @@ import type { ReactNode } from "react";
  * What the renderer draws.
  */
 export interface UseCalendarGridRenderersProperties {
-  clustered: UseLayoutCalendarClustersResult;
-  fields: readonly EventGroupField[];
-  groupColors: ReadonlyMap<string, string> | undefined;
-  grouping: FacetsGrouping;
-  timeZone: string;
+  /**
+   * The long event each start or end block stands for, by the block's id.
+   */
+  origins: ReadonlyMap<string, CalendarEventRecord>;
 }
 
 /**

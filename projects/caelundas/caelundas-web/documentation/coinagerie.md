@@ -343,7 +343,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **station**: The moment a planet stands still before it turns, drawn as an S ahead of the direction it turns to.
 - **stellium**: Three or more bodies all in conjunction with one another, named by its count and given a glyph icon.
 - **stereographic**: The default sky map, drawn about a pole and keeping the shape of small figures; bodies always ease across it. Its radius is in `POLAR_PROJECTIONS`.
-- **stretch**: A crowded part of one day in the hour grid: every event touching a time with more than the crowding limit side by side, where events merge into blocks by group. Found by `useFindStretches` in `use-find-stretches.ts`.
+- **stretch**: How much wider a day's columns are drawn than they need, to fill the day's share of the page; also the part of a wide row near the screen, the only part drawn. See `useGridGeometry`.
 - **subdivision**: A decan or half-sign tick within a zodiac sign, served to the web as `signSubdivisions` in the skyfield `sky` data.
 - **subtotal**:
 - **summer**: Names the June solstice in the Yearly cycle values, the Sun's northernmost point.
@@ -354,7 +354,6 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **superior**: Describes the conjunction where Mercury or Venus passes behind the Sun, the full phase of its synodic cycle.
 - **synodic**:
 - **tall**: A viewport higher than it is wide, where the width limits how far a fitted target zooms.
-- **tally**: The record of a merge in the hour grid: the group of each stand-in block and the events behind it, by block id (`MergeTally`, `use-merge-runs.types.ts`).
 - **tap**: One touch of a finger on a screen, which a browser sends as a click; an event's card and a locked facet's tooltip open and close on it, since touch has no hover (`useTapTooltip`).
 - **taurus**: Zodiac sign of the bull, whose glyph maps to its own SVG icon, and a constellation in the sky menu.
 - **taxonomy**: The roots, attributes and values `caelundas-cli` declares; a site test reads its listing to check the keys the site writes.

@@ -1,18 +1,14 @@
-import { useMemo } from "react";
-
 import { DAY_LENGTH } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.constants";
 import {
   getLayoutDays,
   toDays,
 } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
-import { useAttributeIndex } from "../../hooks/use-layout-calendar-groups/hooks/use-attribute-index/use-attribute-index";
 import { useLayoutCalendar } from "../../hooks/use-layout-calendar/use-layout-calendar";
 
 import { LayoutCalendarMonth } from "./components/layout-calendar-month/layout-calendar-month";
 import { LayoutCalendarWeek } from "./components/layout-calendar-week/layout-calendar-week";
 import { LayoutCalendarYear } from "./components/layout-calendar-year/layout-calendar-year";
 
-import type { UseLayoutCalendarProperties } from "../../hooks/use-layout-calendar/use-layout-calendar.types";
 import type { UseNearWeeksResult } from "../../hooks/use-near-weeks/use-near-weeks.types";
 import type { CalendarLayoutProperties } from "../../layout-calendar.types";
 import type { ReactNode } from "react";
@@ -20,16 +16,14 @@ import type { ReactNode } from "react";
 // 🔖 Type
 
 /**
- * Scale-resolved calendar layout inputs and group expansion state.
+ * Scale-resolved calendar layout inputs.
  */
 export interface LayoutCalendarFrameProperties extends CalendarLayoutProperties {
   className?: string;
-  fields: UseLayoutCalendarProperties["fields"];
   /**
    * The days drawn around the period, their events, and the weeks still to be read.
    */
   near: Pick<UseNearWeeksResult, "days" | "events" | "pending">;
-  opening: UseLayoutCalendarProperties["opening"];
 }
 
 // 🧩 Component
@@ -43,7 +37,6 @@ export function LayoutCalendarFrame(
   const {
     anchor,
     className,
-    fields,
     groupColors,
     layout,
     near,
@@ -54,12 +47,7 @@ export function LayoutCalendarFrame(
   } = properties;
 
   // 🪝 Hooks
-  const { createAttributeIndex } = useAttributeIndex();
-  const attributes = useMemo(
-    () => createAttributeIndex(fields),
-    [createAttributeIndex, fields],
-  );
-  const calendar = useLayoutCalendar({ ...properties, ...near, attributes });
+  const calendar = useLayoutCalendar({ ...properties, ...near });
 
   // 🏗 Setup
   // The app draws the month and the year, each in a grid of its own; the event calendar draws the rest.

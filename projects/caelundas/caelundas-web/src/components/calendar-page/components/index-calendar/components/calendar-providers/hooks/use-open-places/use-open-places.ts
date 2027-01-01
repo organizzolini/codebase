@@ -29,7 +29,6 @@ export function useOpenPlaces(): UseOpenPlacesResult {
     findPlaces,
     setOpenAt,
     setPlaces,
-    toBlockPlace,
     toPlace,
   };
 }
@@ -139,16 +138,7 @@ function setPlaces(
 }
 
 /**
- * The place of an hour-grid block, which goes by its first event.
- */
-function toBlockPlace(
-  members: readonly { readonly id: string }[] | undefined,
-): string {
-  return `${PLACE_PREFIXES.block}${members?.[0]?.id ?? ""}`;
-}
-
-/**
- * The name of a place whose groups open on their own; `toBlockPlace` names an hour-grid block's.
+ * The name of a place whose groups open on their own.
  */
 function toPlace(kind: PlaceKind, name: string): string {
   return `${PLACE_PREFIXES[kind]}${name}`;

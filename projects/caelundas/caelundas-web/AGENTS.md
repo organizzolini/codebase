@@ -323,7 +323,7 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   exists only if an event in the days shown has its key, while the metric layouts
   also synthesize compare-only nodes (`buildCompareOnlyNode`) for previous-period groups with no current event.
   A Group facet
-  never narrows the events: those with no value at it show under Other. Colors are shaped from the groups loaded; a total is its own read with no grouping, never the visible groups' sum. The clustering of crowded hours in the day and week views is always on. A metric's unit drives its formatting in
+  never narrows the events: those with no value at it show under Other. Colors are shaped from the groups loaded; a total is its own read with no grouping, never the visible groups' sum. A metric's unit drives its formatting in
   `formatMetricValue`, `formatMetricValueCompact` and `formatMetricChange`
   (`src/components/layouts/components/layout-database-metrics/`): `DURATION` is minutes
   written as years down to minutes, `COUNT` a separated number (a change names the
@@ -422,10 +422,15 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   column for each innermost group, headed by its group at each facet (`CalendarGroupHeading`), which holds that group's
   events, timed in the hours and running through the day in the All day row. An event of two groups is in both
   columns, and a day with no event keeps one empty column. `useHourDays` builds the days from the events alone, as no group tree is read. A link whose
-  `grouping` has no facets leaves each day whole (`isDivided` on the load): its crowded events merge into blocks, and its all-day
+  `grouping` has no facets leaves each day whole (`isDivided` on the load), in one column with no group heading; its all-day
   cells hold groups that open, all by the default grouping.
-  - **Width** (`useGridGeometry`): a whole day is its share of the page. A divided day is at least that, and wider where its
-    columns need it: 120 pixels each, or 56 for each event side by side. Only the cells and lanes near the screen are in the page.
+  - **Every event is drawn**: the hours never merge events into a group or a count, however many overlap. They stand side by side
+    and their column widens, for the grid scrolls sideways.
+  - **Width** (`useGridGeometry`): a day is at least its share of the page, and wider where its
+    columns need it: 56 pixels for each event side by side, and at least 120 for a column a group heads. Only the cells and lanes near the screen are in the page.
+  - **A scrolling page**: under the floating query bar, and on a phone, the page scrolls the hours and the headings stay at its top.
+    The hours' own sideways scroller would hold an event's sticky label still, so `useGridScroll` writes how much of the hours
+    the headings cover as `--grid-covered`, and the label sticks that far down.
   - **Scrolling past the period**: the week shown and the one on either side are read (`useNearWeeks`) and drawn.
     Once scrolling rests with a day outside the period in the middle, the link takes that day's
     period in the same history entry (`handleDayScroll`), and the day on screen stays where it was while the next week loads
@@ -447,8 +452,7 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   Every layout groups its events consistently: the table, list, timeline and
   metric layouts and the month's cells and bars draw the group tree the page load read (see
   below), while the week and day group the events they hold on the client with `readGroupKeys`
-  (`useEventGroupKeys`) and `toKeyedGroups` (`useKeyedGroups`), and, save for
-  which block holds it (below), an event falls in every group it has a key for, so a pill's count is its group's distinct events
+  (`useEventGroupKeys`) and `toKeyedGroups` (`useKeyedGroups`), and an event falls in every group it has a key for, so a pill's count is its group's distinct events
   and counts across pills can add up to more than the events. With no grouping in the link the default is Kind. Taking the last facet off the week or day writes an empty `facets`, which divides nothing; elsewhere it writes the default.
   An event with no key at a facet is drawn in an "Other" group, as the table does.
   Every layout orders groups the same way, the Sort in the link and then attribute
@@ -458,7 +462,7 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   key (`groupColors`), else its parent's, and none when neither has one. Pills show the group's icon, name and count
   and open in place, each card on its own: an entry of the link's `open` names the place it is open
   in (`open-places.utilities.ts`), a month's day (`2026-12-15`), a column of the all-day row
-  (`a2026-12-15`), an hour-grid block (`b` and its first event's id), a week's bar or row (`w` and its Sunday), the month's (`m` and its first day), a year's month (`2026-12`) or the year's, a half's or a quarter's bar (`y`, `h` or `q` and its first day), then the
+  (`a2026-12-15`), a week's bar or row (`w` and its Sunday), the month's (`m` and its first day), a year's month (`2026-12`) or the year's, a half's or a quarter's bar (`y`, `h` or `q` and its first day), then the
   group, with `!` before one closed there, `/*` for the whole place and `/1:*` for one facet of it. An entry with no place, as
   Expand all and the other layouts write, is open everywhere a place has no choice of its own.
   Expand all and Collapse all are in each Group facet's menu in every layout, for that facet:
@@ -472,11 +476,11 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   While a week is unread, its cells draw three placeholder pills, and so do the period's while the page is still the last
   link's (`isStale`); one whose read failed draws none, under the error and its Retry.
   A closed card is a pill of its icon, name and count, or with `icons` in `display` of its icon and count alone, on every calendar
-  layout, the hour grid's blocks included (`EventGroupCalendarCard`); an open one always shows its name, and a month's cell of icons has no cap. The days' button names its days (`Dec 13-19`,
+  layout (`EventGroupCalendarCard`); an open one always shows its name, and a month's cell of icons has no cap. The days' button names its days (`Dec 13-19`,
   `Dec 15` in the day view) and the All week row's names the week (`W51`). A click on a button
   opens every group of its row, subgroups too, or closes them all when each is open already, so one partly open opens the rest. A button holds no state: it reads the link's `open`
   (`usePlaceOpening`), so a card opened by hand, Expand all and Collapse all move it too. Nested
-  subgroup cards flow inline and wrap, an open card sized to its content and never wider than about six 14rem columns of subgroup cards (`getCardClassName`), so only the outermost list is a container a pill hides its name by; every open card, group block card and pill
+  subgroup cards flow inline and wrap, an open card sized to its content and never wider than about six 14rem columns of subgroup cards (`getCardClassName`), so only the outermost list is a container a pill hides its name by; every open card and pill
   shares one outline, the foreground at 22% alpha (`getEventOutline`), so the
   starfield shows through it in light and dark, while its fill keeps its color. A group
   of exactly one event is drawn as a group like any other, with its pill or card and a count of
@@ -506,12 +510,11 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   hour, and the duration, as the other periods have no filter field. Hover
   cards are not wrapped, so each event has one menu. The menu also opens from
   a right click anywhere on an event's box: the week and day grid's event box
-  (its box is wrapped whole), an open group block's event cards
-  (`CalendarBlockSpans`), and every single-event timeline bar, through the
+  (its box is wrapped whole) and every single-event timeline bar, through the
   Gantt's `renderEventMenu` slot (`EventTimelineMenu`, the same choices as
   `EventMenuItems`). A box inside another's menu adds none
   (`EventQueryNestedContext`), so a right click on a pill in a box opens one
-  menu. A group's own block or card, a count marker and a row title stand for
+  menu. A group's own card, a count marker and a row title stand for
   no single event, so they have none. All three submenus use presentation's
   `QueryMenuTree` over the event's fields and values (`buildAttributeItems`), every
   field open. The search box takes the focus as the submenu opens; the menu
@@ -519,27 +522,6 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   a whole attribute, Sort fields, Filter a field's values, and a row that cannot
   be picked is grayed. Timings follow;
   the submenu scrolls within `SUBMENU_CLASS_NAME`.
-- The hour grid merges the events of a whole day, never of one its groups divide, and only where they are crowded, a day at a time
-  (`useClusterEvents`): where more than `CROWDING_LIMITS` (4 in the week and on a
-  phone's day, 12 in the day) stand side by side, edge blocks included and each at
-  least as long as it is drawn (`CLUSTER_MINIMUM_MILLISECONDS`), that time is
-  crowded. Events that only touch are not side by side. Every event overlapping a
-  crowded time joins its stretch, and stretches sharing an event are one. In a
-  stretch each event falls under one group, the first it matches in the group
-  tree's order (`useClusterInput`); two or more of a group are one block from the
-  earliest start to the latest end, labeled with the group pill, and a lone one
-  stays as itself, as do the events outside every stretch. Open
-  in place (`EventGroupCalendarBlock`; closed is the default, and the link's `open` keeps it as `b` and its first event's id), its events are drawn as a
-  time grid draws them (`placeSpans`): each card at its own start and as tall as
-  it runs, in lanes side by side where they overlap, clipped to the block, text
-  truncated, with the start and end in the card when it fits and always in its
-  title. The block and each subgroup in it are the all-day row's card
-  (`EventGroupCalendarCard` with a `box`): each opens by its own caret, starts closed, and is
-  kept in `open` at the block's place. Their pills press as spans (`PillInlineButton`), since the
-  vendored block is a button already. A subgroup's card spans its events' time, open or closed. The block grows downward
-  only by what a legible card (1.5rem) and its header need, never past ten hours
-  or its day. Its color is the same closed, open and clicked
-  (`GROUP_BLOCK_CLASS_NAMES`); only a closed block brightens under the pointer.
 - An event that starts and ends on different days draws, in the hour grid, a block from its
   start to the next midnight on its first day and one from midnight to its end on its last
   (`addEdgeBlocks`), in the data's zone, so a daylight-saving day splits at its real midnight; one ending at a midnight is last

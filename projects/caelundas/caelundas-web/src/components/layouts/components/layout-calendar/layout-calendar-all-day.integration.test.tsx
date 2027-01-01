@@ -3,9 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { readServedApi } from "../../../../../testing/calendar/calendar-api/calendar-api";
 import {
-  createBusyEvents,
   createMarsEvent,
-  FIXTURE_EVENTS,
   type FixtureEvent,
 } from "../../../../../testing/calendar/calendar-fixture";
 import { BUILDER_WAIT } from "../../../../../testing/calendar/calendar-page";
@@ -212,43 +210,6 @@ describe("the week draws the groups and events the API read", () => {
         },
       });
     }, BUILDER_WAIT);
-  });
-
-  it("opens an hour-grid block of a whole day without reading", async () => {
-    const busy = createBusyEvents("2026-03-04T14:00:00.000Z", 5).map(
-      (event): FixtureEvent => ({
-        ...event,
-        attributeIds: ["body-mars"],
-      }),
-    );
-
-    await renderCalendarRoute(WHOLE_WEEK, {
-      api: { events: [...FIXTURE_EVENTS, ...busy] },
-    });
-
-    const [label] = await screen.findAllByTestId(
-      "calendar-group-block-label",
-      undefined,
-      BUILDER_WAIT,
-    );
-    const api = readServedApi();
-
-    await api.settle();
-
-    const callsBefore = api.requests.calendarEvents.length;
-
-    fireEvent.click(label ?? document.body);
-
-    await waitFor(() => {
-      expect(screen.getAllByTestId("event-group-calendar-block")).toHaveLength(
-        1,
-      );
-      expect(screen.getByTestId("calendar-group-block-body")).toBeDefined();
-    }, BUILDER_WAIT);
-
-    await api.settle();
-
-    expect(api.requests.calendarEvents).toHaveLength(callsBefore);
   });
 
   it("draws an event crossing midnight as its end days' blocks, never beside itself", async () => {

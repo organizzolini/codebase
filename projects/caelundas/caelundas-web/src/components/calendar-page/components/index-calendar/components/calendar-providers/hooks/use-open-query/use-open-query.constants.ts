@@ -53,7 +53,6 @@ export const PLACE_MONTHS: Readonly<Record<string, number>> = {
  */
 export const PLACE_PREFIXES: Readonly<Record<PlaceKind, string>> = {
   "all-day": "a",
-  block: "b",
   day: "",
   half: "h",
   month: "m",

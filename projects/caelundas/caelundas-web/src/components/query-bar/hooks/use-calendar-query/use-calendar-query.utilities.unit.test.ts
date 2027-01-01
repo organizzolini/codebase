@@ -178,6 +178,16 @@ describe("calendar query rules", () => {
       ).toStrictEqual([LUMINARIES, ...(signs.filtering?.rules ?? [])]);
     });
 
+    it("keeps a link's days whole, as no view has an empty grouping", () => {
+      expect(
+        toCompleteLink(
+          { grouping: { facets: [] } },
+          toValuedAttributes(VIEW_KEYS),
+          [BODY],
+        ),
+      ).toStrictEqual({ filtering: { rules: [LUMINARIES] } });
+    });
+
     it("adds only the required bodies to a link that is no view", () => {
       const sign = filterRule("sign", "IS", ["sign-aries"]);
       const link = { filtering: { rules: [sign] } };

@@ -37,17 +37,6 @@ describe(EventCalendar, () => {
     expect(screen.getByTestId("calendar-grid-event")).toBeDefined();
   });
 
-  it("draws a card in a block at its place", () => {
-    render(
-      <EventCalendar
-        drawing={{ style: { top: "10%" }, timeZone: "UTC", variant: "block" }}
-        event={EVENT}
-      />,
-    );
-
-    expect(screen.getByTestId("calendar-block-event").style.top).toBe("10%");
-  });
-
   it("draws a row in a list with the time it is told", () => {
     render(
       <EventCalendar

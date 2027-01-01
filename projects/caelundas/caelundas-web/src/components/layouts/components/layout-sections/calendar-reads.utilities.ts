@@ -259,7 +259,7 @@ function refuseWideFilter(filter: null | QueryFilterNode): void {
   }
 }
 
-/** The grouping for any view: the link's as written, else the default, which a day of no groups still merges its crowded events by. */
+/** The grouping for any view: the link's as written, else the default, which a day of no groups still lists its all-day events by. */
 function resolveGrouping(
   search: CalendarSearch,
   valuedAttributes: readonly ValuedAttribute[],

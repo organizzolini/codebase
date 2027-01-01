@@ -33,24 +33,6 @@ describe(EventGroupCalendarCard, () => {
     );
   });
 
-  it("passes its block's background down to the label that covers what it holds", () => {
-    render(
-      <div style={{ backgroundColor: "rgb(1, 2, 3)" }}>
-        <EventGroupCalendarCard
-          box="block"
-          group={GROUP}
-          nested={false}
-          onToggle={vi.fn<() => void>()}
-          isOpen
-        />
-      </div>,
-    );
-
-    expect(
-      screen.getByTestId("event-group-calendar-card").style.backgroundColor,
-    ).toBe("inherit");
-  });
-
   it("draws its pill alone when closed, and its content beneath the pill when open", () => {
     const { rerender } = render(
       <EventGroupCalendarCard
@@ -136,26 +118,6 @@ describe(EventGroupCalendarCard, () => {
 
     expect(card.classList).toContain("p-1");
     // The closed pill is 1.5rem with its own border, so 1.375rem inside.
-    expect([...title.classList]).toStrictEqual(
-      expect.arrayContaining(["-mx-1", "-mt-1", "h-5.5!", "w-auto!"]),
-    );
-  });
-
-  it("reaches a span card's title over its border and padding as an opened card's does", () => {
-    render(
-      <EventGroupCalendarCard
-        box="span"
-        group={GROUP}
-        isOpen={false}
-        onToggle={vi.fn<() => void>()}
-        nested
-      />,
-    );
-    const card = screen.getByTestId("calendar-group-card");
-
-    expect(card.classList).toContain("p-1");
-    const title = screen.getByTestId("calendar-group-pill");
-
     expect([...title.classList]).toStrictEqual(
       expect.arrayContaining(["-mx-1", "-mt-1", "h-5.5!", "w-auto!"]),
     );

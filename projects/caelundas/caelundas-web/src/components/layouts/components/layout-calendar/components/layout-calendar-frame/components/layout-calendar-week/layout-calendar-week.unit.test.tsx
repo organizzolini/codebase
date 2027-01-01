@@ -6,7 +6,6 @@ import { useLayoutCalendar } from "../../../../hooks/use-layout-calendar/use-lay
 
 import { LayoutCalendarWeek } from "./layout-calendar-week";
 
-import type { FacetsGrouping } from "../../../../../../../calendar-frame/events-api.types";
 import type { UseLayoutCalendarResult } from "../../../../hooks/use-layout-calendar/use-layout-calendar.types";
 import type { LayoutCalendarWeekProperties } from "./layout-calendar-week";
 import type { DateRangeNavigation } from "@codebase/presentation";
@@ -14,11 +13,6 @@ import type { ReactNode } from "react";
 
 const ANCHOR = new Date("2026-03-04T12:00:00.000Z");
 const DAYS = ["2026-02-22", "2026-03-14"] as const;
-const OPENING = {
-  expanded: new Set<string>(),
-  groups: null,
-  toggle: (): void => {},
-};
 const HOURS: LayoutCalendarWeekProperties["hours"] = {
   anchorDay: "2026-03-04",
   compact: false,
@@ -30,7 +24,6 @@ const HOURS: LayoutCalendarWeekProperties["hours"] = {
   period: ["2026-03-01", "2026-03-07"],
   timeZone: "UTC",
 };
-const GROUPING: FacetsGrouping = { facets: [] };
 
 function Harness(properties: Readonly<{ scale: "day" | "week" }>): ReactNode {
   return (
@@ -52,13 +45,9 @@ function useScale(
 ): UseLayoutCalendarResult {
   return useLayoutCalendar({
     anchor: ANCHOR,
-    compact: false,
     days: DAYS,
     events: [],
-    fields: [],
-    grouping: GROUPING,
     layout: scale,
-    opening: OPENING,
     timeZone: "UTC",
   });
 }

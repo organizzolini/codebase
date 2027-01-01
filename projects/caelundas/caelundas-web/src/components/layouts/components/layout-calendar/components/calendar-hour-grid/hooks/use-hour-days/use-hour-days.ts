@@ -12,8 +12,8 @@ import {
 } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { useCalendarDays } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days";
 import { MINUTES_PER_DAY } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-event-format/calendar-format.constants";
-import { MINUTE_MILLISECONDS } from "../../../../hooks/use-layout-calendar/hooks/use-layout-calendar-clusters/calendar-clusters.constants";
-import { useKeyedGroups } from "../../../event-group-calendar/components/event-group-calendar-block/hooks/use-keyed-groups/use-keyed-groups";
+import { useKeyedGroups } from "../../../../hooks/use-keyed-groups/use-keyed-groups";
+import { MINUTE_MILLISECONDS } from "../../../../hooks/use-layout-calendar/hooks/use-week-edges/use-week-edges.constants";
 
 import { LATEST_START, NO_EVENTS } from "./use-hour-days.constants";
 
@@ -292,7 +292,11 @@ function toColumn({
     segments: HourSegments;
   }
 >): HourColumn {
-  const packed = [...segments.values()];
+  // In the order they start, as the keyboard and a screen reader go through them.
+  const packed = [...segments.values()].toSorted(
+    (left, right) =>
+      left.occurrence.start.getTime() - right.occurrence.start.getTime(),
+  );
   let lanes = 1;
 
   packTimedSegments(packed);

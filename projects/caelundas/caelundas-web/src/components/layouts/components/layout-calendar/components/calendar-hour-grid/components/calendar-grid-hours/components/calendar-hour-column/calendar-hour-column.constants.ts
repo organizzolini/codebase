@@ -22,6 +22,3 @@ export const HOUR_COLUMN_STYLE: CSSProperties = {
     "repeating-linear-gradient(to bottom, transparent, transparent calc(var(--ec-hour-height) - 1px), var(--color-border) calc(var(--ec-hour-height) - 1px), var(--color-border) var(--ec-hour-height))",
   height: `calc(var(--ec-hour-height) * ${String(HOURS_PER_DAY)})`,
 };
-
-/** The layer of the first lane, each next one above it. */
-export const LANE_LAYER = 10;

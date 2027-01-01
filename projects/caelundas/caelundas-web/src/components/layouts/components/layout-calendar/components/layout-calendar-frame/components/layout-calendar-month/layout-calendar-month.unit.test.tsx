@@ -5,29 +5,18 @@ import { useLayoutCalendar } from "../../../../hooks/use-layout-calendar/use-lay
 
 import { LayoutCalendarMonth } from "./layout-calendar-month";
 
-import type { FacetsGrouping } from "../../../../../../../calendar-frame/events-api.types";
 import type { DateRangeNavigation } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
 const ANCHOR = new Date("2026-03-04T12:00:00.000Z");
 const DAYS = ["2026-02-22", "2026-03-14"] as const;
-const OPENING = {
-  expanded: new Set<string>(),
-  groups: null,
-  toggle: (): void => {},
-};
-const GROUPING: FacetsGrouping = { facets: [] };
 
 const calendar = renderHook(() =>
   useLayoutCalendar({
     anchor: ANCHOR,
-    compact: false,
     days: DAYS,
     events: [],
-    fields: [],
-    grouping: GROUPING,
     layout: "calendar-month",
-    opening: OPENING,
     timeZone: "UTC",
   }),
 ).result.current;

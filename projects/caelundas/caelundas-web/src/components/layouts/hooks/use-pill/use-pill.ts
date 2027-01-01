@@ -39,7 +39,6 @@ export function usePill(): UsePillResult {
       count,
       dense,
       expanded,
-      isInline,
       onToggle,
     } = options;
 
@@ -53,7 +52,6 @@ export function usePill(): UsePillResult {
         group.key === null
           ? undefined
           : createElement(AttributeLead, { id: group.key, label: group.label }),
-      isInline,
       label: group.label,
       labelClassName: "truncate @max-[8rem]:hidden",
       onPress: onToggle,

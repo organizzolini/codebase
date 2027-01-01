@@ -10,7 +10,6 @@ import {
   CHIP_CLASS_NAMES,
   COMPACT_MINUTES,
   HOUR_COLUMN_STYLE,
-  LANE_LAYER,
 } from "./calendar-hour-column.constants";
 
 import type {
@@ -106,7 +105,6 @@ export function CalendarHourColumn(
               : CHIP_CLASS_NAMES.stacked;
           const style: GridStyle = {
             ...minuteBlockStyle(startMinimum, endMinimum, 0),
-            "--ec-z": LANE_LAYER + lane,
             left: `calc(${EVENT_TRACK_WIDTH} * ${String(lane / columnCount)})`,
             width: `calc(${EVENT_TRACK_WIDTH} * ${String(columnSpan / columnCount)})`,
           };
@@ -114,7 +112,7 @@ export function CalendarHourColumn(
           return (
             <div
               key={occurrence.key}
-              className="absolute z-(--ec-z) min-h-(--ec-event-min-h,1.5rem) px-0.5 hover:z-40"
+              className="absolute z-10 min-h-(--ec-event-min-h,1.5rem) px-0.5 hover:z-40"
               style={style}
             >
               <EventCalendarEvent

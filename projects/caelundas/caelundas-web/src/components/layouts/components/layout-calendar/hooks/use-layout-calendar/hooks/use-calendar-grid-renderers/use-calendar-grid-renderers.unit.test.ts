@@ -3,20 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { useCalendarGridRenderers } from "./use-calendar-grid-renderers";
 
-const PROPERTIES = {
-  clustered: {
-    events: [],
-    expanded: new Set<string>(),
-    groups: new Map(),
-    handleEventClick: () => {},
-    members: new Map(),
-    origins: new Map(),
-  },
-  fields: [],
-  groupColors: undefined,
-  grouping: { facets: [] },
-  timeZone: "UTC",
-};
+const PROPERTIES = { origins: new Map() };
 
 describe(useCalendarGridRenderers, () => {
   it("returns its result", () => {

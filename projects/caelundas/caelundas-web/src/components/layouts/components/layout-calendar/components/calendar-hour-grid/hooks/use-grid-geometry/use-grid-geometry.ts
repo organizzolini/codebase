@@ -96,23 +96,20 @@ function addHeadings(
 /**
  * The least width a column's events read at.
  */
-function getColumnWidth({ lanes }: HourColumn): number {
-  return Math.max(COLUMN_WIDTH, lanes * LANE_WIDTH);
+function getColumnWidth({ groups, lanes }: HourColumn): number {
+  // A whole day has no group to name.
+  return Math.max(groups.length > 0 ? COLUMN_WIDTH : 0, lanes * LANE_WIDTH);
 }
 
 /**
- * What the columns are widened by to fill their day; a whole day is its day's width.
+ * What the columns are widened by to fill their day.
  */
 function getStretch(columns: readonly HourColumn[], dayWidth: number): number {
   let least = 0;
-  let isWhole = false;
 
-  for (const column of columns) {
-    least += getColumnWidth(column);
-    isWhole ||= column.groups.length === 0;
-  }
+  for (const column of columns) least += getColumnWidth(column);
 
-  return isWhole ? dayWidth / least : Math.max(1, dayWidth / least);
+  return Math.max(1, dayWidth / least);
 }
 
 /**

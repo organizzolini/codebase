@@ -107,9 +107,7 @@ export function LayoutCalendar(
         <LayoutCalendarFrame
           {...properties}
           className="contents"
-          fields={fields}
           near={near}
-          opening={{ ...shared, groups }}
         />
       </CalendarGroupsContext>
     </div>

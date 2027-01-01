@@ -1,25 +1,25 @@
 import { useCallback } from "react";
 
-import { useAttributeIndex } from "../../../../../../hooks/use-layout-calendar-groups/hooks/use-attribute-index/use-attribute-index";
-import { useEventGroupKeys } from "../../../../../../hooks/use-layout-calendar-groups/hooks/use-event-group-keys/use-event-group-keys";
-import { useEventGroupTime } from "../../../../../../hooks/use-layout-calendar-groups/hooks/use-event-group-time/use-event-group-time";
+import { useAttributeIndex } from "../use-layout-calendar-groups/hooks/use-attribute-index/use-attribute-index";
+import { useEventGroupKeys } from "../use-layout-calendar-groups/hooks/use-event-group-keys/use-event-group-keys";
+import { useEventGroupTime } from "../use-layout-calendar-groups/hooks/use-event-group-time/use-event-group-time";
 import {
   NATURAL_COLLATOR,
   NO_GROUP_RANK,
   SORT_SIGNS,
-} from "../../../../../../hooks/use-layout-calendar-groups/use-layout-calendar-groups.constants";
+} from "../use-layout-calendar-groups/use-layout-calendar-groups.constants";
 
-import type { CalendarEventRecord } from "../../../../../../../../../calendar-frame/events-api.types";
+import type { CalendarEventRecord } from "../../../../../calendar-frame/events-api.types";
 import type {
   AttributeIndex,
   EventGroupNode,
-} from "../../../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
+} from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type {
   KeyedBucket,
   KeyedGroupMeta,
   KeyedGroupsView,
   KeyedParent,
-} from "../../../../../../hooks/use-layout-calendar-groups/use-layout-calendar-groups.types";
+} from "../use-layout-calendar-groups/use-layout-calendar-groups.types";
 import type { KeyTools, UseKeyedGroupsResult } from "./use-keyed-groups.types";
 
 // 🧩 Hook

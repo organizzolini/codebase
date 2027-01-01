@@ -1,19 +1,19 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { findFixtureAttributes } from "../../../../../../../../../../../testing/calendar/calendar-attributes";
+import { findFixtureAttributes } from "../../../../../../../testing/calendar/calendar-attributes";
 import {
   attributeValue,
   valuedAttribute,
-} from "../../../../../../../../../../../testing/calendar/calendar-builders";
-import { createRecord } from "../../../../../../../../../../../testing/calendar/calendar-records";
-import { createEventGroupFields } from "../../../../../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
-import { defaultGroup } from "../../../../../../../../../query-bar/query-string.utilities";
+} from "../../../../../../../testing/calendar/calendar-builders";
+import { createRecord } from "../../../../../../../testing/calendar/calendar-records";
+import { createEventGroupFields } from "../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { defaultGroup } from "../../../../../query-bar/query-string.utilities";
 
 import { useKeyedGroups } from "./use-keyed-groups";
 
-import type { CalendarEventRecord } from "../../../../../../../../../calendar-frame/events-api.types";
-import type { EventGroupNode } from "../../../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
+import type { CalendarEventRecord } from "../../../../../calendar-frame/events-api.types";
+import type { EventGroupNode } from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
 
 const { toKeyedGroups } = renderHook(() => useKeyedGroups()).result.current;
 

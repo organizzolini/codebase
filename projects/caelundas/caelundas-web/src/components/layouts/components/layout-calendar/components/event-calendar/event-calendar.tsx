@@ -1,4 +1,3 @@
-import { EventCalendarBlock } from "./components/event-calendar-block/event-calendar-block";
 import { EventCalendarGrid } from "./components/event-calendar-grid/event-calendar-grid";
 import { EventCalendarList } from "./components/event-calendar-list/event-calendar-list";
 
@@ -20,7 +19,7 @@ export interface EventCalendarProperties {
 // 🧩 Component
 
 /**
- * Draws one event in the calendar layout: the hour grid's pill, a card in a group's block, or a row in a group's list.
+ * Draws one event in the calendar layout: the hour grid's pill, or a row in a group's list.
  */
 export function EventCalendar(
   properties: Readonly<EventCalendarProperties>,
@@ -49,13 +48,6 @@ export function EventCalendar(
           description={drawing.description}
           edge={drawing.edge}
           event={event}
-        />
-      )}
-      {drawing.variant === "block" && (
-        <EventCalendarBlock
-          event={event}
-          style={drawing.style}
-          timeZone={drawing.timeZone}
         />
       )}
       {drawing.variant === "list" && (

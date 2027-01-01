@@ -463,26 +463,26 @@ describe("calendar layouts read their groups one facet at a time", () => {
   });
 
   describe("the hour grid's groups", () => {
-    it("names the events with no key at the first facet as Other", async () => {
+    it("draws a whole day's crowd side by side, in no group", async () => {
       await renderCalendarRoute(
         `/?layout=calendar-week&${dateParameter("2026-03-04")}&grouping=${NO_GROUPING}`,
         {
           api: {
-            events: [
-              ...FIXTURE_EVENTS,
-              ...createBusyEvents("2026-03-04T14:00:00.000Z", 5),
-            ],
+            events: createBusyEvents("2026-03-04T14:00:00.000Z", 9),
           },
         },
       );
 
-      await waitFor(() => {
-        expect(
-          screen
-            .getAllByTestId("calendar-group-block-label")
-            .map((label) => label.textContent),
-        ).toStrictEqual([expect.stringContaining("Other")]);
-      }, BUILDER_WAIT);
+      const column = await screen.findByRole(
+        "group",
+        { name: /^Wed 4,/u },
+        BUILDER_WAIT,
+      );
+
+      expect(
+        column.querySelectorAll('[data-slot="event-calendar-event"]'),
+      ).toHaveLength(9);
+      expect(within(column).queryByTestId("calendar-group-pill")).toBeNull();
     });
 
     it("nests a second facet's columns under the first's groups, from each event's own keys", async () => {

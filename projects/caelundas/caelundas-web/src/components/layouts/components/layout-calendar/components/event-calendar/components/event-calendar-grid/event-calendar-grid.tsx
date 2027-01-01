@@ -61,7 +61,7 @@ export function EventCalendarGrid(
         >
           {/* The label stays at the top of the visible part of a tall block, until the block's end pushes it out. */}
           <span
-            className="sticky top-0 flex h-(--ec-event-min-h,2.25rem) items-center"
+            className="sticky top-(--grid-covered,0px) flex h-(--ec-event-min-h,2.25rem) items-center"
             data-testid="calendar-grid-event-label"
           >
             <EventPill

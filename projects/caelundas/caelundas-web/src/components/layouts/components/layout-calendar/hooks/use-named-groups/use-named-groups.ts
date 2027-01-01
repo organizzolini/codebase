@@ -6,7 +6,7 @@ import {
   toEventDays,
 } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { isHourLayout } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
-import { useKeyedGroups } from "../../components/event-group-calendar/components/event-group-calendar-block/hooks/use-keyed-groups/use-keyed-groups";
+import { useKeyedGroups } from "../use-keyed-groups/use-keyed-groups";
 
 import type { CalendarEventRecord } from "../../../../../calendar-frame/events-api.types";
 import type {

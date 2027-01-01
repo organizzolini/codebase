@@ -1,16 +1,7 @@
 import type { CalendarEventRecord } from "../../../../../calendar-frame/events-api.types";
-import type {
-  AttributeIndex,
-  EventGroupField,
-} from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { CalendarLayoutProperties } from "../../layout-calendar.types";
 import type { UseCalendarGridRenderersResult } from "./hooks/use-calendar-grid-renderers/use-calendar-grid-renderers.types";
-import type { UseLayoutCalendarClustersProperties } from "./hooks/use-layout-calendar-clusters/use-layout-calendar-clusters.types";
-import type {
-  CalendarEvent,
-  CalendarView,
-  EventCalendarOccurrence,
-} from "@codebase/presentation";
+import type { CalendarEvent, CalendarView } from "@codebase/presentation";
 
 // 🏷️ Types
 
@@ -31,7 +22,6 @@ export interface LayoutCalendarFrame {
  */
 export interface LayoutCalendarGrid extends UseCalendarGridRenderersResult {
   events: CalendarEvent<CalendarEventRecord>[];
-  onEventClick: (occurrence: EventCalendarOccurrence) => void;
 }
 
 /**
@@ -39,31 +29,12 @@ export interface LayoutCalendarGrid extends UseCalendarGridRenderersResult {
  */
 export type UseLayoutCalendarProperties = Pick<
   CalendarLayoutProperties,
-  | "anchor"
-  | "compact"
-  | "events"
-  | "groupColors"
-  | "grouping"
-  | "isDivided"
-  | "layout"
-  | "timeZone"
+  "anchor" | "events" | "layout" | "timeZone"
 > & {
-  /**
-   * Prebuilt attribute hierarchy for client group key derivation.
-   */
-  attributes?: AttributeIndex;
   /**
    * The first and last day drawn, as `YYYY-MM-DD`.
    */
   days: readonly [string, string];
-  /**
-   * The attribute fields and derived fields the grouping names.
-   */
-  fields: readonly EventGroupField[];
-  /**
-   * The open groups the calendar shares, and what toggles one in a place.
-   */
-  opening: UseLayoutCalendarClustersProperties["opening"];
 };
 
 /**
@@ -71,7 +42,7 @@ export type UseLayoutCalendarProperties = Pick<
  */
 export interface UseLayoutCalendarResult {
   /**
-   * The events the hours draw: each of one day, or a long one's end, or a crowd merged.
+   * The events the hours draw: each of one day, or a long one's end.
    */
   blocks: readonly CalendarEvent<CalendarEventRecord>[];
   frame: LayoutCalendarFrame;

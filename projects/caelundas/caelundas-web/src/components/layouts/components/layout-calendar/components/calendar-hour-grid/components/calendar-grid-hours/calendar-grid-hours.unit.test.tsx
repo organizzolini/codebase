@@ -80,6 +80,14 @@ describe(CalendarGridHours, () => {
     );
   });
 
+  it("keeps its events' layers under the headings the page scrolls them behind", () => {
+    render(<CalendarGridHours {...PROPERTIES} />, { wrapper: Wrapper });
+
+    expect(screen.getByRole("group", { name: "Hours" }).classList).toContain(
+      "isolate",
+    );
+  });
+
   it("draws the columns on screen alone", () => {
     render(
       <CalendarGridHours

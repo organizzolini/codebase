@@ -2,7 +2,6 @@ import { createElement, useCallback } from "react";
 
 import { useEventFormat } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-event-format/use-event-format";
 import { EventCalendar } from "../../../../components/event-calendar/event-calendar";
-import { EventGroupCalendar } from "../../../../components/event-group-calendar/event-group-calendar";
 import { useWeekEdges } from "../use-week-edges/use-week-edges";
 
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
@@ -20,8 +19,7 @@ import type { EventCalendarRenderEventProps } from "@codebase/presentation";
 export function useCalendarGridRenderers(
   properties: Readonly<UseCalendarGridRenderersProperties>,
 ): UseCalendarGridRenderersResult {
-  const { clustered, fields, groupColors, grouping, timeZone } = properties;
-  const { expanded, groups, members, origins } = clustered;
+  const { origins } = properties;
 
   // 🪝 Hooks
   const { describeEvent } = useEventFormat();
@@ -30,47 +28,22 @@ export function useCalendarGridRenderers(
   const renderEvent = useCallback(
     (eventProperties: EventCalendarRenderEventProps<CalendarEventRecord>) => {
       const { event, eventId } = eventProperties.occurrence;
-      const group = groups.get(eventId);
 
       if (event.data === undefined) {
         return event.title;
       }
 
-      // A cluster is a group's block; any other event is its own pill, marked when a long event's block.
-      return group === undefined
-        ? createElement(EventCalendar, {
-            drawing: {
-              description: describeEvent(origins.get(eventId) ?? event.data),
-              edge: isEdgeId(eventId) ? eventId.split(":")[1] : undefined,
-              variant: "grid",
-            },
-            event: event.data,
-          })
-        : createElement(EventGroupCalendar, {
-            drawing: {
-              expanded: expanded.has(eventId),
-              fields,
-              group,
-              groupColors,
-              grouping,
-              members: members.get(eventId) ?? [],
-              timeZone,
-              variant: "block",
-            },
-          });
+      // A long event's block is marked with the end it is of.
+      return createElement(EventCalendar, {
+        drawing: {
+          description: describeEvent(origins.get(eventId) ?? event.data),
+          edge: isEdgeId(eventId) ? eventId.split(":")[1] : undefined,
+          variant: "grid",
+        },
+        event: event.data,
+      });
     },
-    [
-      describeEvent,
-      expanded,
-      fields,
-      groupColors,
-      groups,
-      grouping,
-      isEdgeId,
-      members,
-      origins,
-      timeZone,
-    ],
+    [describeEvent, isEdgeId, origins],
   );
 
   // 🏗 Setup

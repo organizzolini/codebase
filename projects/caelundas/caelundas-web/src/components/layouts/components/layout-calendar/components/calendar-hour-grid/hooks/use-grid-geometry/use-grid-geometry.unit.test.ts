@@ -58,7 +58,7 @@ describe(useGridGeometry, () => {
     });
   });
 
-  it("gives a whole day its share of the page alone, however crowded", () => {
+  it("gives a whole day its share of the page, and more where its events side by side need it", () => {
     const days = [
       createHourDay("2026-03-04", {
         columns: [createHourColumn("2026-03-04", { lanes: 9 })],
@@ -66,9 +66,10 @@ describe(useGridGeometry, () => {
       createHourDay("2026-03-05"),
     ];
 
+    // Nine events of 56 pixels; the quiet day is narrower than a headed column may be.
     expect(measure(days, 90).days).toStrictEqual([
-      { id: "2026-03-04", start: 0, width: 90 },
-      { id: "2026-03-05", start: 90, width: 90 },
+      { id: "2026-03-04", start: 0, width: 504 },
+      { id: "2026-03-05", start: 504, width: 90 },
     ]);
   });
 
@@ -130,9 +131,9 @@ describe(useGridGeometry, () => {
       createHourDay(`2026-03-${String(index + 1).padStart(2, "0")}`),
     );
 
-    expect(measure(days, 10).weeks).toStrictEqual([
-      { id: "2026-03-01", start: 0, width: 70 },
-      { id: "2026-03-08", start: 70, width: 70 },
+    expect(measure(days, 100).weeks).toStrictEqual([
+      { id: "2026-03-01", start: 0, width: 700 },
+      { id: "2026-03-08", start: 700, width: 700 },
     ]);
   });
 });

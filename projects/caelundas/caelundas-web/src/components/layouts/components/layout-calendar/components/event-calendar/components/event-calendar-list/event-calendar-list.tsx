@@ -15,9 +15,9 @@ export interface EventCalendarListProperties {
   className?: string;
   event: CalendarEventRecord;
   /**
-   * What the row starts with: nothing, the event's start, or start and end, which the hour grid's blocks read.
+   * Whether the row starts with the event's start.
    */
-  time: "none" | "range" | "start";
+  time: "none" | "start";
   timeZone: string;
 }
 
@@ -32,10 +32,9 @@ export function EventCalendarList(
   const { className, event, time, timeZone } = properties;
 
   // 🪝 Hooks
-  const { describeEvent, formatEventRange, formatEventTime } = useEventFormat();
+  const { describeEvent, formatEventTime } = useEventFormat();
 
   // 🏗 Setup
-  const isRange = time === "range";
 
   // 💪 Handlers
 
@@ -53,15 +52,11 @@ export function EventCalendarList(
     >
       <EventMenu
         event={event}
-        triggerClassName={`flex min-h-6 max-w-full min-w-0 items-center gap-x-1.5 px-1.5 ${isRange ? "flex-wrap" : ""}`}
+        triggerClassName="flex min-h-6 max-w-full min-w-0 items-center gap-x-1.5 px-1.5"
       >
         {time === "none" ? null : (
-          <span
-            className={`text-muted-foreground shrink-0 tabular-nums whitespace-nowrap ${isRange ? "" : "w-16"}`}
-          >
-            {isRange
-              ? formatEventRange(event, timeZone)
-              : formatEventTime(event.start, timeZone)}
+          <span className="text-muted-foreground w-16 shrink-0 whitespace-nowrap tabular-nums">
+            {formatEventTime(event.start, timeZone)}
           </span>
         )}
         <EventPill

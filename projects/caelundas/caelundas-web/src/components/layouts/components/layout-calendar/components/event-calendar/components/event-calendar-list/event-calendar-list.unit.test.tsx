@@ -39,18 +39,6 @@ describe(EventCalendarList, () => {
     expect(screen.getByText(/10:00/)).toBeDefined();
   });
 
-  it("starts the row with the start and the end for a range", () => {
-    render(
-      <EventCalendarList
-        event={EVENT}
-        time="range"
-        timeZone="UTC"
-      />,
-    );
-
-    expect(screen.getByText(/10:00.*11:00/)).toBeDefined();
-  });
-
   it("starts the row with nothing for none", () => {
     render(
       <EventCalendarList

@@ -32,7 +32,6 @@ export interface OpenEntry {
  */
 export type PlaceKind =
   | "all-day"
-  | "block"
   | "day"
   | "half"
   | "month"

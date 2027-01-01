@@ -63,7 +63,8 @@ export function CalendarGridHours(
       data-testid="calendar-grid-hours"
     >
       <CalendarGridRow
-        className="flex min-h-0 min-w-0 flex-1"
+        // A hovered event rises over the others, never over the headings.
+        className="isolate flex min-h-0 min-w-0 flex-1"
         gutter={
           <EventCalendarTimeGutter
             days={LABEL_DAYS}
