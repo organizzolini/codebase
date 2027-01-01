@@ -1,5 +1,7 @@
 import { Field, Int, ObjectType } from "@nestjs/graphql";
 
+// 🧬 Entities
+
 /**
  * Where a numbered page sits among the pages of a list.
  */
