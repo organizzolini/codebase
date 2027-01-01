@@ -40,6 +40,15 @@
         "module": "src/modules/database"
       }
     },
+    "normalization": {
+      "options": {
+        "args": [
+          "--environment production",
+          "--extension vector",
+          "--project lexico"
+        ]
+      }
+    },
     "oxfmt": {},
     "oxlint": {},
     "prettier": {},

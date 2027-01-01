@@ -39,6 +39,17 @@ nx run lexico-db:erd:check
 
 See [documentation/entity-relationship-diagram.md](documentation/entity-relationship-diagram.md) for the generated diagram.
 
+### Repeated facts
+
+`nx run lexico-db:normalization:write` records which tables repeat a fact, and
+`nx run lexico-db:normalization:check` prints what is new or gone since. Both
+need Docker and the `cluster-reader` kubeconfig: the tables come from this branch's
+migrations in a throwaway container, and the rows from production through the
+read-only `lexico_reader` login. See
+[documentation/normalization.md](documentation/normalization.md) for the report
+and the [persistence README](../../common/persistence/README.md#what-each-finding-means)
+for what each finding means.
+
 ## Key Files
 
 - [project.json](project.json): Nx targets and project tags
@@ -46,6 +57,7 @@ See [documentation/entity-relationship-diagram.md](documentation/entity-relation
 - [src/modules/database/database.module.ts](src/modules/database/database.module.ts): NestJS database module
 - [src/modules/database/database.service.ts](src/modules/database/database.service.ts): Database service
 - [documentation/entity-relationship-diagram.md](documentation/entity-relationship-diagram.md): Generated entity relationship diagram
+- [documentation/normalization.md](documentation/normalization.md): Generated report of repeated facts
 - [documentation/analytical-tables.md](documentation/analytical-tables.md): The DuckLake copies and their ingest
 
 ## Conformetry
