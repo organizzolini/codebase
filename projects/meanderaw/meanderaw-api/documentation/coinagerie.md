@@ -8,7 +8,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **analytical**: The DuckLake copies of the tables, which `attributes` and `meanders` read.
 - **binder**: Collects the values a statement binds, so none reaches the SQL text.
 - **db**:
-- **divide**:
+- **divide**: The operator of an attribute expression that divides its first operand by its second.
 - **equation**: The conditions that define a combined attribute, written out from its stored tree.
 - **filterable**: Said of an attribute a filter may name.
 - **golden**:

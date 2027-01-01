@@ -1,9 +1,9 @@
 // 🏷️ Types
 
-import type { EquationPartEntity } from "./equations.entities";
+import type { EquationPartEntity } from "./equation-text.entities";
 import type { GraphQLData } from "@codebase/interface";
 
-/** A node of an equation's tree, from `EQUATIONS_SQL`. */
+/** A node of an equation's tree, as `EquationsService` reads it. */
 export interface EquationRow {
   /** Whether the attribute it reads is a yes or no. */
   readonly attribute_is_flag: boolean | null;
@@ -16,6 +16,12 @@ export interface EquationRow {
   readonly parent_id: null | string;
   readonly value: null | number;
 }
+
+/** Each node's operands, in order, by its id; a root is under null. */
+export type EquationOperands = ReadonlyMap<
+  null | string,
+  readonly EquationRow[]
+>;
 
 /** An operator between its operands. */
 export interface EquationSymbol {

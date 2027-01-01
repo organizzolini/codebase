@@ -8,6 +8,7 @@ import {
 
 import { EquationsResolver } from "./equations.resolver";
 import { EquationsService } from "./equations.service";
+import { EquationTextModule } from "./modules/equation-text/equation-text.module";
 
 /**
  * Serves the `equation` query from the expression trees
@@ -20,6 +21,7 @@ import { EquationsService } from "./equations.service";
     MeanderawDatabaseModule,
     AnalyticalAnswersModule,
     AnalyticalIngestModule,
+    EquationTextModule,
   ],
   providers: [EquationsResolver, EquationsService],
 })

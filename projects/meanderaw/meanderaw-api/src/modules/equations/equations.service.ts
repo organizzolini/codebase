@@ -9,32 +9,16 @@ import {
 
 import { ANALYTICAL_QUERY_THREADS } from "../../meanderaw-api.constants";
 
-import {
-  EQUATION_SYMBOLS,
-  EQUATIONS_SORT,
-  EQUATIONS_SQL,
-  FLAG_OPERATORS,
-  OR_SYMBOL,
-  TIGHTEST_BINDING,
-} from "./equations.constants";
+import { EQUATIONS_SORT, EQUATIONS_SQL } from "./equations.constants";
+import { EquationTextService } from "./modules/equation-text/equation-text.service";
 
-import type {
-  EquationConditionEntity,
-  EquationPartEntity,
-} from "./equations.entities";
-import type {
-  EquationRow,
-  EquationSymbol,
-  WrittenNode,
-} from "./equations.types";
+import type { EquationConditionEntity } from "./modules/equation-text/equation-text.entities";
+import type { EquationRow } from "./modules/equation-text/equation-text.types";
 import type { GraphQLData } from "@codebase/interface";
 
-/** Each node's operands, in order, by its id. */
-type Operands = ReadonlyMap<null | string, readonly EquationRow[]>;
-
 /**
- * Writes the equation of each combined attribute as text, from the DuckLake
- * copies of the expression trees, and keeps them until those change.
+ * Reads the equation of each combined attribute from the DuckLake copies of the
+ * expression trees, and keeps them until those change.
  */
 @Injectable()
 export class EquationsService {
@@ -43,6 +27,7 @@ export class EquationsService {
   constructor(
     @InjectDataSource() private readonly dataSource: DataSource,
     private readonly analyticalIngestService: AnalyticalIngestService,
+    private readonly equationTextService: EquationTextService,
     analyticalAnswersService: AnalyticalAnswersService,
   ) {
     this.findAll = analyticalAnswersService.keep(dataSource, async () =>
@@ -73,124 +58,7 @@ export class EquationsService {
         threads: ANALYTICAL_QUERY_THREADS,
       },
     );
-    const operands = new Map<null | string, EquationRow[]>();
-
-    for (const row of rows) {
-      const siblings = operands.get(row.parent_id) ?? [];
-      operands.set(row.parent_id, [...siblings, row]);
-    }
-
-    return new Map(
-      rows.flatMap((row) =>
-        row.defines === null
-          ? []
-          : [[row.defines, this.conditions(row, operands)] as const],
-      ),
-    );
-  }
-
-  /** What must all hold, each once: an equation may share a base with another. */
-  private conditions(
-    row: EquationRow,
-    operands: Operands,
-  ): GraphQLData<EquationConditionEntity>[] {
-    const conditions =
-      row.operator === "and"
-        ? (operands.get(row.id) ?? []).flatMap((operand) =>
-            this.conditions(operand, operands),
-          )
-        : [{ parts: [...this.write(row, operands).parts] }];
-
-    return [
-      ...new Map(
-        conditions.map((condition) => [JSON.stringify(condition), condition]),
-      ).values(),
-    ];
-  }
-
-  /** Whether a node answers yes or no. */
-  private isFlag(row: EquationRow): boolean {
-    return row.operator === null
-      ? row.attribute_slug !== null && row.attribute_is_flag === true
-      : FLAG_OPERATORS.has(row.operator);
-  }
-
-  /** The operands with the symbol between them, in parentheses where needed. */
-  private join(
-    rows: readonly EquationRow[],
-    { binding, symbol }: EquationSymbol,
-    operands: Operands,
-  ): WrittenNode {
-    const parts = rows.flatMap(
-      (row, index): GraphQLData<EquationPartEntity>[] => {
-        const written = this.write(row, operands);
-        const isLoose =
-          written.binding < binding ||
-          (written.binding === binding &&
-            (index > 0 || written.symbol !== symbol));
-
-        return [
-          ...(index > 0 ? [{ attribute: null, text: symbol }] : []),
-          ...(isLoose ? this.parenthesize(written) : written.parts),
-        ];
-      },
-    );
-
-    return { binding, parts, symbol };
-  }
-
-  /** A node in parentheses. */
-  private parenthesize({
-    parts,
-  }: WrittenNode): GraphQLData<EquationPartEntity>[] {
-    return [
-      { attribute: null, text: "(" },
-      ...parts,
-      { attribute: null, text: ")" },
-    ];
-  }
-
-  /** A node as text; flags that add up to one or more read as "or". */
-  private write(row: EquationRow, operands: Operands): WrittenNode {
-    const [left, right] = operands.get(row.id) ?? [];
-    const symbol = EQUATION_SYMBOLS[row.operator ?? ""];
-
-    if (left === undefined) {
-      return {
-        binding: TIGHTEST_BINDING,
-        parts: [
-          {
-            attribute: row.attribute_slug,
-            text: row.attribute_name ?? String(row.value),
-          },
-        ],
-      };
-    }
-
-    if (symbol === undefined) {
-      const written = this.write(left, operands);
-
-      return {
-        binding: TIGHTEST_BINDING,
-        parts: [
-          { attribute: null, text: "not " },
-          ...(written.binding < TIGHTEST_BINDING
-            ? this.parenthesize(written)
-            : written.parts),
-        ],
-      };
-    }
-
-    const added = left.operator === "add" ? (operands.get(left.id) ?? []) : [];
-    const isAny =
-      row.operator === "atLeast" &&
-      right?.value === 1 &&
-      added.length > 0 &&
-      added.every((flag) => this.isFlag(flag));
-
-    return isAny
-      ? this.join(added, OR_SYMBOL, operands)
-      : this.join(operands.get(row.id) ?? [], symbol, operands);
+    return this.equationTextService.write(rows);
   }
 
   // 🌎 Public Methods

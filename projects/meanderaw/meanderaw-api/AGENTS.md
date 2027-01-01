@@ -32,6 +32,8 @@ src/
   modules/
     attributes/               # `attributes`: every attribute with its count, and the limits
     equations/                # `equation`: what defines a combined attribute, as text
+      modules/
+        equation-text/        #   writes a stored tree as text
     meanders-query/           # `meanders`, `meandersByPath`: pages of meanders by their attributes
       modules/
         meanders-check/       #   refuses a filter no statement answers

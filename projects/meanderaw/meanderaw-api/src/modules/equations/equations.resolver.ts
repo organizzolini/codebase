@@ -2,8 +2,8 @@ import { Inject } from "@nestjs/common";
 import { Args, Query, Resolver } from "@nestjs/graphql";
 
 import { EQUATION_QUERY_DESCRIPTION } from "./equations.constants";
-import { EquationConditionEntity } from "./equations.entities";
 import { EquationsService } from "./equations.service";
+import { EquationConditionEntity } from "./modules/equation-text/equation-text.entities";
 
 import type { GraphQLData } from "@codebase/interface";
 
