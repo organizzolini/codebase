@@ -55,12 +55,16 @@ See [documentation/entity-relationship-diagram.md](documentation/entity-relation
 ### Repeated facts
 
 `nx run affirmancy-db:normalization:write` records which tables repeat a fact, and
-`nx run affirmancy-db:normalization:check` prints what is new or gone since. Both
-need Docker: they migrate a throwaway container and fill it with the
-`affirmancy-cli` `seed` command, so your local database is never read. See
-[documentation/normalization.md](documentation/normalization.md) for the report
-and the [persistence README](../../common/persistence/README.md#what-each-finding-means)
+`nx run affirmancy-db:normalization:check` prints what is new or gone since. Both need
+Docker: they migrate a throwaway container. The `normalization` options in
+[project.json](project.json) say where the rows to test come from. Without any, the
+report lists only what the schema hints at, and no normal form. See the
+[persistence README](../../common/persistence/README.md#what-each-finding-means)
 for what each finding means.
+
+The rows come from the `affirmancy-cli` `seed` command, which fills the container,
+so your local database is never read. See
+[documentation/normalization.md](documentation/normalization.md) for the report.
 
 ## Key Files
 
