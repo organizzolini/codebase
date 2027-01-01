@@ -86,34 +86,6 @@
         {
           "candidate": {
             "breaks": "3NF/BCNF",
-            "dependents": ["rank"],
-            "determinant": ["is_filterable", "name"],
-            "kind": "dependency",
-            "table": "meanderaw.attributes"
-          },
-          "grade": "observed",
-          "redundantCells": 2700,
-          "rows": 3200,
-          "score": 1,
-          "support": 6.3
-        },
-        {
-          "candidate": {
-            "breaks": "3NF/BCNF",
-            "dependents": ["rank"],
-            "determinant": ["is_selectable", "name"],
-            "kind": "dependency",
-            "table": "meanderaw.attributes"
-          },
-          "grade": "observed",
-          "redundantCells": 2700,
-          "rows": 3200,
-          "score": 1,
-          "support": 6.3
-        },
-        {
-          "candidate": {
-            "breaks": "3NF/BCNF",
             "dependents": ["is_groupable"],
             "determinant": ["name"],
             "kind": "dependency",
@@ -281,266 +253,6 @@
         },
         {
           "candidate": {
-            "breaks": "3NF/BCNF",
-            "dependents": ["default_value"],
-            "determinant": ["is_filter_required", "parent_id"],
-            "kind": "dependency",
-            "table": "meanderaw.attributes"
-          },
-          "grade": "suspected"
-        },
-        {
-          "candidate": {
-            "breaks": "3NF/BCNF",
-            "dependents": ["default_value"],
-            "determinant": ["is_filter_required", "rank"],
-            "kind": "dependency",
-            "table": "meanderaw.attributes"
-          },
-          "grade": "suspected"
-        },
-        {
-          "candidate": {
-            "breaks": "3NF/BCNF",
-            "dependents": ["default_value"],
-            "determinant": ["is_filter_required", "value_type"],
-            "kind": "dependency",
-            "table": "meanderaw.attributes"
-          },
-          "grade": "suspected"
-        },
-        {
-          "candidate": {
-            "breaks": "3NF/BCNF",
-            "dependents": ["expression_id"],
-            "determinant": ["is_filterable", "name"],
-            "kind": "dependency",
-            "table": "meanderaw.attributes"
-          },
-          "grade": "suspected"
-        },
-        {
-          "candidate": {
-            "breaks": "3NF/BCNF",
-            "dependents": ["expression_id"],
-            "determinant": ["is_selectable", "name"],
-            "kind": "dependency",
-            "table": "meanderaw.attributes"
-          },
-          "grade": "suspected"
-        },
-        {
-          "candidate": {
-            "breaks": "3NF/BCNF",
-            "dependents": ["default_value"],
-            "determinant": ["is_sorted_default", "rank"],
-            "kind": "dependency",
-            "table": "meanderaw.attributes"
-          },
-          "grade": "suspected"
-        },
-        {
-          "candidate": {
-            "breaks": "3NF/BCNF",
-            "dependents": ["default_value"],
-            "determinant": ["name"],
-            "kind": "dependency",
-            "table": "meanderaw.attributes"
-          },
-          "grade": "suspected"
-        },
-        {
-          "candidate": {
-            "breaks": "3NF/BCNF",
-            "dependents": ["is_filter_required"],
-            "determinant": ["name"],
-            "kind": "dependency",
-            "table": "meanderaw.attributes"
-          },
-          "grade": "suspected"
-        },
-        {
-          "candidate": {
-            "breaks": "3NF/BCNF",
-            "dependents": ["is_group_default"],
-            "determinant": ["name"],
-            "kind": "dependency",
-            "table": "meanderaw.attributes"
-          },
-          "grade": "suspected"
-        },
-        {
-          "candidate": {
-            "breaks": "3NF/BCNF",
-            "dependents": ["is_selected_default"],
-            "determinant": ["name"],
-            "kind": "dependency",
-            "table": "meanderaw.attributes"
-          },
-          "grade": "suspected"
-        },
-        {
-          "candidate": {
-            "breaks": "3NF/BCNF",
-            "dependents": ["is_sorted_default"],
-            "determinant": ["name"],
-            "kind": "dependency",
-            "table": "meanderaw.attributes"
-          },
-          "grade": "suspected"
-        },
-        {
-          "candidate": {
-            "breaks": "3NF/BCNF",
-            "dependents": ["expression_id"],
-            "determinant": ["name", "rank"],
-            "kind": "dependency",
-            "table": "meanderaw.attributes"
-          },
-          "grade": "suspected"
-        },
-        {
-          "candidate": {
-            "breaks": "3NF/BCNF",
-            "dependents": ["is_filterable"],
-            "determinant": ["name", "rank"],
-            "kind": "dependency",
-            "table": "meanderaw.attributes"
-          },
-          "grade": "suspected"
-        },
-        {
-          "candidate": {
-            "breaks": "3NF/BCNF",
-            "dependents": ["is_selectable"],
-            "determinant": ["name", "rank"],
-            "kind": "dependency",
-            "table": "meanderaw.attributes"
-          },
-          "grade": "suspected"
-        },
-        {
-          "candidate": {
-            "breaks": "3NF/BCNF",
-            "dependents": ["section"],
-            "determinant": ["name"],
-            "kind": "dependency",
-            "table": "meanderaw.attributes"
-          },
-          "grade": "suspected"
-        },
-        {
-          "candidate": {
-            "breaks": "3NF/BCNF",
-            "dependents": ["value_type"],
-            "determinant": ["name"],
-            "kind": "dependency",
-            "table": "meanderaw.attributes"
-          },
-          "grade": "suspected"
-        },
-        {
-          "candidate": {
-            "breaks": "3NF/BCNF",
-            "dependents": ["default_value"],
-            "determinant": ["note"],
-            "kind": "dependency",
-            "table": "meanderaw.attributes"
-          },
-          "grade": "suspected"
-        },
-        {
-          "candidate": {
-            "breaks": "3NF/BCNF",
-            "dependents": ["expression_id"],
-            "determinant": ["note"],
-            "kind": "dependency",
-            "table": "meanderaw.attributes"
-          },
-          "grade": "suspected"
-        },
-        {
-          "candidate": {
-            "breaks": "3NF/BCNF",
-            "dependents": ["is_filter_required"],
-            "determinant": ["note"],
-            "kind": "dependency",
-            "table": "meanderaw.attributes"
-          },
-          "grade": "suspected"
-        },
-        {
-          "candidate": {
-            "breaks": "3NF/BCNF",
-            "dependents": ["is_filterable"],
-            "determinant": ["note"],
-            "kind": "dependency",
-            "table": "meanderaw.attributes"
-          },
-          "grade": "suspected"
-        },
-        {
-          "candidate": {
-            "breaks": "3NF/BCNF",
-            "dependents": ["is_group_default"],
-            "determinant": ["note"],
-            "kind": "dependency",
-            "table": "meanderaw.attributes"
-          },
-          "grade": "suspected"
-        },
-        {
-          "candidate": {
-            "breaks": "3NF/BCNF",
-            "dependents": ["is_selectable"],
-            "determinant": ["note"],
-            "kind": "dependency",
-            "table": "meanderaw.attributes"
-          },
-          "grade": "suspected"
-        },
-        {
-          "candidate": {
-            "breaks": "3NF/BCNF",
-            "dependents": ["is_selected_default"],
-            "determinant": ["note"],
-            "kind": "dependency",
-            "table": "meanderaw.attributes"
-          },
-          "grade": "suspected"
-        },
-        {
-          "candidate": {
-            "breaks": "3NF/BCNF",
-            "dependents": ["is_sorted_default"],
-            "determinant": ["note"],
-            "kind": "dependency",
-            "table": "meanderaw.attributes"
-          },
-          "grade": "suspected"
-        },
-        {
-          "candidate": {
-            "breaks": "3NF/BCNF",
-            "dependents": ["section"],
-            "determinant": ["note"],
-            "kind": "dependency",
-            "table": "meanderaw.attributes"
-          },
-          "grade": "suspected"
-        },
-        {
-          "candidate": {
-            "breaks": "3NF/BCNF",
-            "dependents": ["value_type"],
-            "determinant": ["note"],
-            "kind": "dependency",
-            "table": "meanderaw.attributes"
-          },
-          "grade": "suspected"
-        },
-        {
-          "candidate": {
             "columns": ["parent_id"],
             "kind": "shortcut-foreign-key",
             "path": [
@@ -580,10 +292,10 @@
       ],
       "name": "meanderaw.attributes",
       "normalForm": "2NF",
-      "redundantCells": 11000
+      "redundantCells": 9900
     },
     {
-      "cells": 13000000,
+      "cells": 77000000,
       "columns": ["attribute_id", "meander_id"],
       "findings": [],
       "name": "meanderaw.meander_attributes",
@@ -591,7 +303,7 @@
       "redundantCells": 0
     },
     {
-      "cells": 1900000,
+      "cells": 12000000,
       "columns": [
         "code",
         "columns",
@@ -606,18 +318,7 @@
         "updated_at",
         "updated_by"
       ],
-      "findings": [
-        {
-          "candidate": {
-            "breaks": "3NF/BCNF",
-            "dependents": ["rows"],
-            "determinant": ["columns", "is_hardcoded"],
-            "kind": "dependency",
-            "table": "meanderaw.meanders"
-          },
-          "grade": "suspected"
-        }
-      ],
+      "findings": [],
       "name": "meanderaw.meanders",
       "normalForm": "4NF",
       "redundantCells": 0
