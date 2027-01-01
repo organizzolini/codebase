@@ -30,9 +30,6 @@ describe(PushSubscription, () => {
       authenticationSecret: "secret",
       checkedUntil: new Date("2026-03-04T14:00:00.000Z"),
       endpoint: "https://fcm.googleapis.com/fcm/send/one",
-      filtering: { rules: [] },
-      firstDay: "2026-03-01",
-      lastDay: "2026-03-31",
       link: "?filtering=one",
       moments: ["start", "end"],
       publicKey: "key",
@@ -67,7 +64,7 @@ describe(PushSubscription, () => {
     expect(tables).toStrictEqual([{ name: "push_subscriptions" }]);
   });
 
-  it("reads back what it stores, its days as plain dates", async () => {
+  it("reads back what it stores", async () => {
     expect.hasAssertions();
 
     await subscriptions.save(subscribed());
@@ -75,9 +72,7 @@ describe(PushSubscription, () => {
     await expect(subscriptions.find()).resolves.toMatchObject([
       {
         checkedUntil: new Date("2026-03-04T14:00:00.000Z"),
-        filtering: { rules: [] },
-        firstDay: "2026-03-01",
-        lastDay: "2026-03-31",
+        link: "?filtering=one",
         moments: ["start", "end"],
         summaryTime: null,
       },
@@ -105,11 +100,6 @@ describe(PushSubscription, () => {
   });
 
   it.each([
-    {
-      constraint: "push_subscriptions_days",
-      overrides: { firstDay: "2026-04-01" },
-      title: "days that end before they start",
-    },
     {
       constraint: "push_subscriptions_moments",
       overrides: { moments: [] },

@@ -14,15 +14,11 @@ create table caelundas_private.push_subscriptions (
     checked_until timestamp with time zone not null,
     claimed_until timestamp with time zone,
     endpoint text not null,
-    filtering jsonb not null,
-    first_day date,
-    last_day date,
     link text not null,
     moments text array not null,
     public_key text not null,
     summary_time text,
     summary_zone text,
-    constraint push_subscriptions_days check (first_day is null or last_day is null or first_day <= last_day),
     constraint push_subscriptions_moments check (
         moments <@ array['end', 'happen', 'start'] and (moments <> '{}' or summary_time is not null)
     ),

@@ -10,10 +10,6 @@ import { PostgresqlUpdatableEntity } from "@codebase/persistence";
  * It lives in a schema of its own, which the read-only login is not granted and no sync copies, and says nothing of who the browser belongs to.
  */
 @Check(
-  "push_subscriptions_days",
-  `"first_day" is null or "last_day" is null or "first_day" <= "last_day"`,
-)
-@Check(
   "push_subscriptions_moments",
   `"moments" <@ array['end', 'happen', 'start'] and ("moments" <> '{}' or "summary_time" is not null)`,
 )
@@ -41,19 +37,7 @@ export class PushSubscription extends PostgresqlUpdatableEntity {
   @Column("text")
   endpoint!: string;
 
-  /** The query's filter, its days included, as the API takes it. */
-  @Column("jsonb")
-  filtering!: object;
-
-  /** The query's first day, as `YYYY-MM-DD`; null when open. */
-  @Column("date", { nullable: true })
-  firstDay!: null | string;
-
-  /** The query's last day, as `YYYY-MM-DD`; null when open. */
-  @Column("date", { nullable: true })
-  lastDay!: null | string;
-
-  /** The query string that opens the query on the site. */
+  /** The query, as the query string that opens it on the site. */
   @Column("text")
   link!: string;
 
