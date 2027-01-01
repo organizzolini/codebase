@@ -1892,6 +1892,16 @@ export default [
     },
   },
 
+  // 🗄️ Recorded normalization reports
+  // A foreign key's `columns` and `referencedColumns` pair by position, so sorting either
+  // would change what the record says, and the next `write` would undo it.
+  {
+    files: ["**/documentation/normalization.json"],
+    rules: {
+      "jsonc/sort-array-values": "off",
+    },
+  },
+
   // 📋 YAML Files
   // YAML/YML linting with indent, quoting, and best practice rules
   ...eslintPluginYml.configs["flat/standard"].map((config) => ({

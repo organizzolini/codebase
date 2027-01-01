@@ -162,6 +162,11 @@ const generators: ConformetryNxConfiguration["generators"] = [
         .string()
         .regex(/^[a-z0-9-]+-db$/u)
         .describe("Database project name, ending in -db"),
+      databaseProject: z
+        .string()
+        .describe(
+          "The same name without -db, which the schema and the <PROJECT>_POSTGRES_* variables have, e.g. lexico for lexico-db",
+        ),
       directory: z
         .string()
         .describe(

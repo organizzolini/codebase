@@ -914,6 +914,27 @@
         }
       }
     ],
+    "normalization": {
+      "cache": false,
+      "configurations": {
+        "check": {
+          "command": "SWC_NODE_PROJECT=../../../projects/common/persistence/configuration/tsconfig.json node --import @swc-node/register/esm-register ../../../projects/common/persistence/src/persistence.main.ts postgresql-normalization --output-json documentation/normalization.json --output-markdown documentation/normalization.md --check"
+        },
+        "write": {
+          "command": "SWC_NODE_PROJECT=../../../projects/common/persistence/configuration/tsconfig.json node --import @swc-node/register/esm-register ../../../projects/common/persistence/src/persistence.main.ts postgresql-normalization --output-json documentation/normalization.json --output-markdown documentation/normalization.md --write"
+        }
+      },
+      "defaultConfiguration": "check",
+      "description": "Raise the repeated facts of a database project's tables that its recorded report does not have yet, or that are gone, or record them all with `write`. Neither configuration fails on a finding. The schema comes from a throwaway container with the project's migrations, so Docker must be running. A project names its database, and where the rows to test come from, in `options.args`, one flag and its value per entry: `\"--project lexico\"`, then `--environment production` for a deployed project, `--seed-command` for one that is not, or neither to read the schema alone. The commands have no `{args}`, so a caller's arguments after `--`, such as `--schema-only`, follow the project's; the persistence README lists the options. Never cached: it reads a live database.",
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "{projectRoot}"
+      },
+      "outputs": [
+        "{projectRoot}/documentation/normalization.json",
+        "{projectRoot}/documentation/normalization.md"
+      ]
+    },
     "oxfmt": [
       {
         "cache": true,

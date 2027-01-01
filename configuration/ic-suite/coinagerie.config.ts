@@ -3272,6 +3272,8 @@ export function configureCoinagerie(
   return {
     ...sharedConfiguration,
     exclude: {
+      // Persistence writes this record, in its own words.
+      paths: ["documentation/normalization.json"],
       words: (): (string | RegExp)[] => [
         ...keywordExclusions,
         ...commonWordExclusions,
