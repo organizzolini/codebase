@@ -39,6 +39,8 @@ flowchart LR
   CodeModule
   DatabaseModule
   DrawingModule
+  EquationsModule
+  EquationTextModule
   GeometryModule
   GraphQLModule
   GraphQLSchemaBuilderModule
@@ -75,10 +77,15 @@ flowchart LR
   DrawingModule --> CodeModule
   DrawingModule --> GeometryModule
   DrawingModule --> SvgModule
+  EquationsModule --> AnalyticalAnswersModule
+  EquationsModule --> AnalyticalIngestModule
+  EquationsModule --> DatabaseModule
+  EquationsModule --> EquationTextModule
   GraphQLModule --> GraphQLSchemaBuilderModule
   MeanderawApiModule --> ApiBootstrapModule
   MeanderawApiModule --> AttributesModule
   MeanderawApiModule --> DatabaseModule
+  MeanderawApiModule --> EquationsModule
   MeanderawApiModule --> GraphQLModule
   MeanderawApiModule --> MeandersModule
   MeanderawApiModule --> MeandersQueryModule
@@ -145,6 +152,19 @@ graph LR
   file_src_modules_attributes_attributes_service_ts["src/modules/attributes/attributes.service.ts"]
   file_src_modules_attributes_attributes_service_unit_test_ts["src/modules/attributes/attributes.service.unit.test.ts"]
   file_src_modules_attributes_attributes_types_ts["src/modules/attributes/attributes.types.ts"]
+  file_src_modules_equations_equations_constants_ts["src/modules/equations/equations.constants.ts"]
+  file_src_modules_equations_equations_module_ts["src/modules/equations/equations.module.ts"]
+  file_src_modules_equations_equations_resolver_end_to_end_test_ts["src/modules/equations/equations.resolver.end-to-end.test.ts"]
+  file_src_modules_equations_equations_resolver_ts["src/modules/equations/equations.resolver.ts"]
+  file_src_modules_equations_equations_resolver_unit_test_ts["src/modules/equations/equations.resolver.unit.test.ts"]
+  file_src_modules_equations_equations_service_ts["src/modules/equations/equations.service.ts"]
+  file_src_modules_equations_equations_service_unit_test_ts["src/modules/equations/equations.service.unit.test.ts"]
+  file_src_modules_equations_modules_equation_text_equation_text_constants_ts["src/modules/equations/modules/equation-text/equation-text.constants.ts"]
+  file_src_modules_equations_modules_equation_text_equation_text_entities_ts["src/modules/equations/modules/equation-text/equation-text.entities.ts"]
+  file_src_modules_equations_modules_equation_text_equation_text_module_ts["src/modules/equations/modules/equation-text/equation-text.module.ts"]
+  file_src_modules_equations_modules_equation_text_equation_text_service_ts["src/modules/equations/modules/equation-text/equation-text.service.ts"]
+  file_src_modules_equations_modules_equation_text_equation_text_service_unit_test_ts["src/modules/equations/modules/equation-text/equation-text.service.unit.test.ts"]
+  file_src_modules_equations_modules_equation_text_equation_text_types_ts["src/modules/equations/modules/equation-text/equation-text.types.ts"]
   file_src_modules_meanders_query_meanders_query_entities_ts["src/modules/meanders-query/meanders-query.entities.ts"]
   file_src_modules_meanders_query_meanders_query_module_ts["src/modules/meanders-query/meanders-query.module.ts"]
   file_src_modules_meanders_query_meanders_query_resolver_end_to_end_test_ts["src/modules/meanders-query/meanders-query.resolver.end-to-end.test.ts"]
@@ -183,6 +203,7 @@ graph LR
   file_src_meanderaw_api_end_to_end_test_ts --> file_src_meanderaw_api_constants_ts
   file_src_meanderaw_api_module_ts --> file_src_meanderaw_api_constants_ts
   file_src_meanderaw_api_module_ts --> file_src_modules_attributes_attributes_module_ts
+  file_src_meanderaw_api_module_ts --> file_src_modules_equations_equations_module_ts
   file_src_meanderaw_api_module_ts --> file_src_modules_meanders_query_meanders_query_module_ts
   file_src_meanderaw_api_module_ts --> file_src_modules_meanders_meanders_module_ts
   file_src_meanderaw_api_ts --> file_src_meanderaw_api_constants_ts
@@ -203,6 +224,32 @@ graph LR
   file_src_modules_attributes_attributes_service_ts --> file_src_modules_attributes_attributes_constants_ts
   file_src_modules_attributes_attributes_service_ts --> file_src_modules_attributes_attributes_types_ts
   file_src_modules_attributes_attributes_service_unit_test_ts --> file_src_modules_attributes_attributes_service_ts
+  file_src_modules_equations_equations_module_ts --> file_src_modules_equations_equations_resolver_ts
+  file_src_modules_equations_equations_module_ts --> file_src_modules_equations_equations_service_ts
+  file_src_modules_equations_equations_module_ts --> file_src_modules_equations_modules_equation_text_equation_text_module_ts
+  file_src_modules_equations_equations_resolver_end_to_end_test_ts --> file_src_modules_equations_equations_module_ts
+  file_src_modules_equations_equations_resolver_end_to_end_test_ts --> file_testing_attribute_seed_ts
+  file_src_modules_equations_equations_resolver_end_to_end_test_ts --> file_testing_meanderaw_application_ts
+  file_src_modules_equations_equations_resolver_ts --> file_src_modules_equations_equations_constants_ts
+  file_src_modules_equations_equations_resolver_ts --> file_src_modules_equations_equations_service_ts
+  file_src_modules_equations_equations_resolver_ts --> file_src_modules_equations_modules_equation_text_equation_text_entities_ts
+  file_src_modules_equations_equations_resolver_unit_test_ts --> file_src_modules_equations_equations_resolver_ts
+  file_src_modules_equations_equations_resolver_unit_test_ts --> file_src_modules_equations_equations_service_ts
+  file_src_modules_equations_equations_service_ts --> file_src_meanderaw_api_constants_ts
+  file_src_modules_equations_equations_service_ts --> file_src_modules_equations_equations_constants_ts
+  file_src_modules_equations_equations_service_ts --> file_src_modules_equations_modules_equation_text_equation_text_entities_ts
+  file_src_modules_equations_equations_service_ts --> file_src_modules_equations_modules_equation_text_equation_text_service_ts
+  file_src_modules_equations_equations_service_ts --> file_src_modules_equations_modules_equation_text_equation_text_types_ts
+  file_src_modules_equations_equations_service_unit_test_ts --> file_src_modules_equations_equations_service_ts
+  file_src_modules_equations_equations_service_unit_test_ts --> file_src_modules_equations_modules_equation_text_equation_text_service_ts
+  file_src_modules_equations_modules_equation_text_equation_text_constants_ts --> file_src_modules_equations_modules_equation_text_equation_text_types_ts
+  file_src_modules_equations_modules_equation_text_equation_text_module_ts --> file_src_modules_equations_modules_equation_text_equation_text_service_ts
+  file_src_modules_equations_modules_equation_text_equation_text_service_ts --> file_src_modules_equations_modules_equation_text_equation_text_constants_ts
+  file_src_modules_equations_modules_equation_text_equation_text_service_ts --> file_src_modules_equations_modules_equation_text_equation_text_entities_ts
+  file_src_modules_equations_modules_equation_text_equation_text_service_ts --> file_src_modules_equations_modules_equation_text_equation_text_types_ts
+  file_src_modules_equations_modules_equation_text_equation_text_service_unit_test_ts --> file_src_modules_equations_modules_equation_text_equation_text_service_ts
+  file_src_modules_equations_modules_equation_text_equation_text_service_unit_test_ts --> file_src_modules_equations_modules_equation_text_equation_text_types_ts
+  file_src_modules_equations_modules_equation_text_equation_text_types_ts --> file_src_modules_equations_modules_equation_text_equation_text_entities_ts
   file_src_modules_meanders_query_meanders_query_entities_ts --> file_src_modules_meanders_meanders_entities_ts
   file_src_modules_meanders_query_meanders_query_module_ts --> file_src_modules_meanders_query_meanders_query_resolver_ts
   file_src_modules_meanders_query_meanders_query_module_ts --> file_src_modules_meanders_query_meanders_query_service_ts

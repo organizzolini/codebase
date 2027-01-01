@@ -6,13 +6,13 @@ Call stacks traced through `projects/common/presentation`, deepest first. Each f
 
 | Measure | Value |
 | --- | --- |
-| Callables | 944 |
-| Files | 303 |
-| Calls traced | 707 |
-| Call stacks | 215 |
+| Callables | 945 |
+| Files | 304 |
+| Calls traced | 708 |
+| Call stacks | 216 |
 | Deepest stack | 3 |
 | Stacks through recursion | 0 |
-| Unfollowable calls | 478 |
+| Unfollowable calls | 481 |
 
 ### Limits
 
@@ -57,7 +57,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```
 
 <details>
-<summary>212 more call stacks</summary>
+<summary>213 more call stacks</summary>
 
 **4. `QueryStrip`** — depth ≥ 3 · exported
 
@@ -541,9 +541,9 @@ What this project is judged against, as declared in its own `callidescope.config
 **50. `HeadingList`** — depth ≥ 3 · orphan-root
 
 ```text
-🚀 HeadingList<TRow>(properties: Readonly<HeadingListProperties<TRow>>): ReactNode [projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-list/heading-list.tsx:42]
+🚀 HeadingList<TRow>(properties: Readonly<HeadingListProperties<TRow>>): ReactNode [projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-list/heading-list.tsx:43]
    ↳ Renders the headings read, noting which are drawn, and what ends the facet.
-  └─> map(…)(entry: HeadingEntry): { key: string; node: JSX.Element; } [projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-list/heading-list.tsx:65]
+  └─> map(…)(entry: HeadingEntry): { key: string; node: JSX.Element; } [projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-list/heading-list.tsx:66]
     └─> toPathKey(path: readonly string[]): string [projects/common/presentation/src/components/querying/query-link/query-link.utilities.ts:78]
        ↳ The name a heading's path goes by in the query's `open`.
 ```
@@ -1888,7 +1888,16 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> map(…)(row: TRow): JSX.Element [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/results-entries.tsx:42]
 ```
 
-**209. `toHeadingEntries`** — depth 2 · orphan-root
+**209. `HeadingLead`** — depth ≥ 2 · orphan-root
+
+```text
+🚀 HeadingLead(properties: Readonly<HeadingLeadProperties>): ReactNode [projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-list/components/heading-lead/heading-lead.tsx:26]
+   ↳ Renders what an open heading says before what it holds, as a row of its table.
+  └─> useResultFormat(): UseResultFormatResult [projects/common/presentation/src/components/querying/query-results/hooks/use-result-format/use-result-format.ts:14]
+     ↳ Words and lays out what the results draw.
+```
+
+**210. `toHeadingEntries`** — depth 2 · orphan-root
 
 ```text
 🚀 toHeadingEntries(…): HeadingEntry[] [projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-list/hooks/use-heading-entries/use-heading-entries.ts:30]
@@ -1897,7 +1906,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The name a heading's path goes by in the query's `open`.
 ```
 
-**210. `toShownColumns`** — depth 2 · orphan-root
+**211. `toShownColumns`** — depth 2 · orphan-root
 
 ```text
 🚀 toShownColumns(…): readonly QueryCatalogOption[] [projects/common/presentation/src/components/querying/query-results/hooks/use-shown-columns/use-shown-columns.ts:31]
@@ -1906,7 +1915,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ A grouping's facets or a sort's fields as the APIs count them: a root as its attributes, disabled too, each once.
 ```
 
-**211. `writeQuery`** — depth 2 · orphan-root
+**212. `writeQuery`** — depth 2 · orphan-root
 
 ```text
 🚀 writeQuery(query: Partial<QueryState>): Record<string, unknown> [projects/common/presentation/src/components/querying/query-bar/query-bar.fixtures.ts:136]
@@ -1914,7 +1923,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> map(…)([key, text]: [string, string]): [string, unknown] [projects/common/presentation/src/components/querying/query-bar/query-bar.fixtures.ts:147]
 ```
 
-**212. `renderCells`** — depth 2 · orphan-root
+**213. `renderCells`** — depth 2 · orphan-root
 
 ```text
 🚀 renderCells(…): ReactElement<unknown, string | JSXElementConstructor<any>> [projects/common/presentation/src/components/querying/query-results/query-results.fixtures.ts:97]
@@ -1922,7 +1931,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> some(…)({ slug }: QueryCatalogOption): boolean [projects/common/presentation/src/components/querying/query-results/query-results.fixtures.ts:106]
 ```
 
-**213. `readFacet`** — depth 2 · orphan-root
+**214. `readFacet`** — depth 2 · orphan-root
 
 ```text
 🚀 readFacet(…): Promise<QueryFacetAnswer> [projects/common/presentation/src/components/querying/query-results/query-results.fixtures.ts:130]
@@ -1930,7 +1939,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Answers once the gate open when it was asked opens.
 ```
 
-**214. `readRows`** — depth 2 · orphan-root
+**215. `readRows`** — depth 2 · orphan-root
 
 ```text
 🚀 readRows(…): Promise<{ rows: Item[]; total: number; }> [projects/common/presentation/src/components/querying/query-results/query-results.fixtures.ts:135]
@@ -1938,7 +1947,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Answers once the gate open when it was asked opens.
 ```
 
-**215. `hold`** — depth 2 · orphan-root
+**216. `hold`** — depth 2 · orphan-root
 
 ```text
 🚀 hold(): () => void [projects/common/presentation/src/components/querying/query-results/query-results.fixtures.ts:147]
@@ -1956,7 +1965,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `toggleFilter` | 7 | `readRules`, `toChange`, `toClearedRules`, `toTickedRules`, `toJoin`, `toJoinedRules`, `keepRequired` | `projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/hooks/use-attribute-picks/use-attribute-picks.ts:253` |
 
 <details>
-<summary>287 more callables</summary>
+<summary>288 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
@@ -1991,7 +2000,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `SearchBox` | 5 | `useQueryCatalog`, `listWritten`, `findSearchText`, `toSearchRules`, `useSearchText` | `projects/common/presentation/src/components/querying/query-bar/components/search-box/search-box.tsx:26` |
 | `HeadingFacts` | 5 | `useHeadingProperties`, `useQueryCatalog`, `useResultFormat`, `map(…)`, `map(…)` | `projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-item/components/heading-facts/heading-facts.tsx:39` |
 | `FacetFooter` | 5 | `useFacetEnd`, `useHeadingPaging`, `toFacetPage`, `useKeptHeight`, `toPathKey` | `projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:49` |
-| `HeadingList` | 5 | `useQuerySlices`, `useHeadingEntries`, `map(…)`, `useEffect(…)`, `map(…)` | `projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-list/heading-list.tsx:42` |
+| `HeadingList` | 5 | `useQuerySlices`, `useHeadingEntries`, `map(…)`, `useEffect(…)`, `map(…)` | `projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-list/heading-list.tsx:43` |
 | `QueryResults` | 5 | `useShownColumns`, `toDefaultPageSize`, `toLayout`, `toRequest`, `toQueryInput` | `projects/common/presentation/src/components/querying/query-results/query-results.tsx:43` |
 | `toFacetOptions` | 5 | `toDefaultPageSize`, `toRequest`, `toQueryInput`, `toFacetPage`, `toFacetRead` | `projects/common/presentation/src/components/querying/query-results/query-results.fixtures.ts:171` |
 | `toRowsOptions` | 5 | `toDefaultPageSize`, `toRequest`, `toQueryInput`, `toFacetPage`, `toRowsRead` | `projects/common/presentation/src/components/querying/query-results/query-results.fixtures.ts:191` |
@@ -2239,9 +2248,10 @@ What this project is judged against, as declared in its own `callidescope.config
 | `paginate` | 1 | `toPathKey` | `projects/common/presentation/src/components/querying/query-link/hooks/use-heading-paging/use-heading-paging.ts:26` |
 | `turn` | 1 | `toRowsHeight` | `projects/common/presentation/src/components/querying/query-results/components/facet-footer/hooks/use-kept-height/use-kept-height.ts:26` |
 | `FooterRow` | 1 | `useResultFormat` | `projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:179` |
+| `HeadingLead` | 1 | `useResultFormat` | `projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-list/components/heading-lead/heading-lead.tsx:26` |
 | `toHeadingEntries` | 1 | `toPathKey` | `projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-list/hooks/use-heading-entries/use-heading-entries.ts:30` |
-| `map(…)` | 1 | `toPathKey` | `projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-list/heading-list.tsx:65` |
-| `useEffect(…)` | 1 | `toPathKey` | `projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-list/heading-list.tsx:104` |
+| `map(…)` | 1 | `toPathKey` | `projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-list/heading-list.tsx:66` |
+| `useEffect(…)` | 1 | `toPathKey` | `projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-list/heading-list.tsx:122` |
 | `writeQuery` | 1 | `map(…)` | `projects/common/presentation/src/components/querying/query-bar/query-bar.fixtures.ts:136` |
 | `toSample` | 1 | `map(…)` | `projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/attribute-menu.fixtures.ts:12` |
 | `value` | 1 | `toSample` | `projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/attribute-menu.fixtures.ts:27` |

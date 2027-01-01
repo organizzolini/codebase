@@ -6,13 +6,13 @@ Call stacks traced through `projects/meanderaw/meanderaw-web`, deepest first. Ea
 
 | Measure | Value |
 | --- | --- |
-| Callables | 74 |
-| Files | 37 |
-| Calls traced | 55 |
-| Call stacks | 15 |
+| Callables | 85 |
+| Files | 40 |
+| Calls traced | 62 |
+| Call stacks | 18 |
 | Deepest stack | 5 |
 | Stacks through recursion | 0 |
-| Unfollowable calls | 16 |
+| Unfollowable calls | 17 |
 
 ### Limits
 
@@ -67,7 +67,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```
 
 <details>
-<summary>12 more call stacks</summary>
+<summary>15 more call stacks</summary>
 
 **4. `toQueryCatalog`** — depth 4 · orphan-root
 
@@ -98,12 +98,41 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 MeanderEntry(properties: Readonly<MeanderEntryProperties>): ReactNode [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-entry/meander-entry.tsx:30]
    ↳ Renders a meander as a table row's cells, or as a card: its drawing, code and fields.
-  └─> useMeanderDrawing(…): UseMeanderDrawingResult [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-entry/hooks/use-meander-drawing/use-meander-drawing.ts:7]
+  └─> useMeanderDrawing(…): UseMeanderDrawingResult [projects/meanderaw/meanderaw-web/src/components/meanders-page/hooks/use-meander-drawing/use-meander-drawing.ts:7]
      ↳ A meander's one repeat from the API, tiled into an image.
-    └─> from(…)(_: unknown, index: number): string [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-entry/hooks/use-meander-drawing/use-meander-drawing.ts:25]
+    └─> from(…)(_: unknown, index: number): string [projects/meanderaw/meanderaw-web/src/components/meanders-page/hooks/use-meander-drawing/use-meander-drawing.ts:25]
 ```
 
-**7. `toViews`** — depth 3 · orphan-root
+**7. `MeanderSample`** — depth 3 · orphan-root
+
+```text
+🚀 MeanderSample(properties: Readonly<MeanderSampleProperties>): ReactNode [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/components/meander-sample/meander-sample.tsx:26]
+   ↳ Renders the first meander a heading holds as a small picture of them all, blank until it is read.
+  └─> useMeanderDrawing(…): UseMeanderDrawingResult [projects/meanderaw/meanderaw-web/src/components/meanders-page/hooks/use-meander-drawing/use-meander-drawing.ts:7]
+     ↳ A meander's one repeat from the API, tiled into an image.
+    └─> from(…)(_: unknown, index: number): string [projects/meanderaw/meanderaw-web/src/components/meanders-page/hooks/use-meander-drawing/use-meander-drawing.ts:25]
+```
+
+**8. `EquationTerm`** — depth ≥ 3 · orphan-root
+
+```text
+🚀 EquationTerm(properties: Readonly<EquationTermProperties>): ReactNode [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/components/pattern-equation/components/equation-term/equation-term.tsx:27]
+   ↳ Renders an attribute an equation names, which says what it is when pointed at, focused or tapped.
+  └─> useTapTooltip(): UseTapTooltipResult [projects/common/presentation/src/components/querying/query-strip/components/query-facet/components/query-facet-locked/hooks/use-tap-tooltip/use-tap-tooltip.ts:16]
+     ↳ Lets a tap open and close a tooltip, which by itself answers only a mouse and the keyboard.
+    └─> useCallback(…)(next: boolean, { reason }: { reason: string; }): void [projects/common/presentation/src/components/querying/query-strip/components/query-facet/components/query-facet-locked/hooks/use-tap-tooltip/use-tap-tooltip.ts:29]
+```
+
+**9. `PatternEquation`** — depth 3 · orphan-root
+
+```text
+🚀 PatternEquation(properties: Readonly<PatternEquationProperties>): ReactNode [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/components/pattern-equation/pattern-equation.tsx:31]
+   ↳ Renders the conditions a meander meets to hold a pattern, read once drawn.
+  └─> map(…)(…): JSX.Element [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/components/pattern-equation/pattern-equation.tsx:78]
+    └─> map(…)({ text }: { attribute: string | null; text: string; }): string [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/components/pattern-equation/pattern-equation.tsx:80]
+```
+
+**10. `toViews`** — depth 3 · orphan-root
 
 ```text
 🚀 toViews(catalog: MeandersCatalog, value: QueryState): QueryCatalogOption[] [projects/meanderaw/meanderaw-web/src/components/meanders-page/hooks/use-meanders-views/use-meanders-views.ts:48]
@@ -113,16 +142,16 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> find(…)({ slug }: Attribute): boolean [projects/meanderaw/meanderaw-web/src/components/meanders-page/hooks/use-meanders-views/use-meanders-views.ts:41]
 ```
 
-**8. `MeanderResults`** — depth ≥ 2 · orphan-root
+**11. `MeanderResults`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 MeanderResults(properties: Readonly<MeanderResultsProperties>): ReactNode [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:30]
+🚀 MeanderResults(properties: Readonly<MeanderResultsProperties>): ReactNode [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:33]
    ↳ Renders what a query finds, under its headings, or why its link cannot be read.
   └─> useMeandersFailure(): UseMeandersFailureResult [projects/meanderaw/meanderaw-web/src/components/meanders-page/hooks/use-meanders-failure/use-meanders-failure.ts:15]
      ↳ Words a refused meanders query and offers a way back.
 ```
 
-**9. `readRepeats`** — depth 2 · orphan-root
+**12. `readRepeats`** — depth 2 · orphan-root
 
 ```text
 🚀 readRepeats(display: readonly string[]): number [projects/meanderaw/meanderaw-web/src/components/meanders-page/hooks/use-repeats/use-repeats.ts:28]
@@ -130,7 +159,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> find(…)(entry: string): boolean [projects/meanderaw/meanderaw-web/src/components/meanders-page/hooks/use-repeats/use-repeats.ts:29]
 ```
 
-**10. `toDisplay`** — depth 2 · orphan-root
+**13. `toDisplay`** — depth 2 · orphan-root
 
 ```text
 🚀 toDisplay(display: readonly string[], repeats: number): string[] [projects/meanderaw/meanderaw-web/src/components/meanders-page/hooks/use-repeats/use-repeats.ts:41]
@@ -138,7 +167,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> filter(…)(entry: string): boolean [projects/meanderaw/meanderaw-web/src/components/meanders-page/hooks/use-repeats/use-repeats.ts:42]
 ```
 
-**11. `toResultsShape`** — depth ≥ 2 · orphan-root
+**14. `toResultsShape`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 toResultsShape(…): { depth: number; headers: QueryCatalogOption[]; } [projects/meanderaw/meanderaw-web/src/components/meanders-page/hooks/use-results-shape/use-results-shape.ts:33]
@@ -147,7 +176,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ A grouping's facets or a sort's fields as the APIs count them: a root as its attributes, disabled too, each once.
 ```
 
-**12. `toUnknownError`** — depth ≥ 2 · orphan-root
+**15. `toUnknownError`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 toUnknownError(…): ApiError | undefined [projects/meanderaw/meanderaw-web/src/components/meanders-page/hooks/use-results-shape/use-results-shape.ts:60]
@@ -155,21 +184,21 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> some(…)({ slug }: QueryCatalogOption): boolean [projects/meanderaw/meanderaw-web/src/components/meanders-page/hooks/use-results-shape/use-results-shape.ts:67]
 ```
 
-**13. `handleRepeats`** — depth ≥ 2 · orphan-root
+**16. `handleRepeats`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 handleRepeats(next: number): void [projects/meanderaw/meanderaw-web/src/components/meanders-page/hooks/use-meanders-query/use-meanders-query.ts:68]
   └─> handleChange(next: QueryState, options?: QueryNavigationOptions): void [projects/meanderaw/meanderaw-web/src/components/meanders-page/hooks/use-meanders-query/use-meanders-query.ts:58]
 ```
 
-**14. `loader`** — depth 2 · orphan-root
+**17. `loader`** — depth 2 · orphan-root
 
 ```text
 🚀 loader(…): void [projects/meanderaw/meanderaw-web/src/routes/index.tsx:41]
   └─> catch(…)(): void [projects/meanderaw/meanderaw-web/src/routes/index.tsx:43]
 ```
 
-**15. `getRouter`** — depth 2 · orphan-root
+**18. `getRouter`** — depth 2 · orphan-root
 
 ```text
 🚀 getRouter(): Router<typeof routeTree> [projects/meanderaw/meanderaw-web/src/router.tsx:12]
@@ -189,7 +218,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `MeanderEntry` | 5 | `useQueryCatalog`, `useMeanderDrawing`, `map(…)`, `map(…)`, `map(…)` | `projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-entry/meander-entry.tsx:30` |
 
 <details>
-<summary>20 more callables</summary>
+<summary>24 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
@@ -197,7 +226,10 @@ What this project is judged against, as declared in its own `callidescope.config
 | `toQueryCatalog` | 3 | `map(…)`, `flatMap(…)`, `toDefaults` | `projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.utilities.ts:36` |
 | `toDefaults` | 3 | `filter(…)`, `slugsOf`, `map(…)` | `projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.utilities.ts:71` |
 | `map(…)` | 2 | `find(…)`, `map(…)` | `projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-entry/meander-entry.tsx:42` |
-| `MeanderResults` | 2 | `useMeandersFailure`, `useMeandersReads` | `projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:30` |
+| `MeanderSample` | 2 | `useMeandersReads`, `useMeanderDrawing` | `projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/components/meander-sample/meander-sample.tsx:26` |
+| `PatternEquation` | 2 | `map(…)`, `map(…)` | `projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/components/pattern-equation/pattern-equation.tsx:31` |
+| `map(…)` | 2 | `map(…)`, `map(…)` | `projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/components/pattern-equation/pattern-equation.tsx:78` |
+| `MeanderResults` | 2 | `useMeandersFailure`, `useMeandersReads` | `projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:33` |
 | `flatMap(…)` | 2 | `map(…)`, `filter(…)` | `projects/meanderaw/meanderaw-web/src/components/meanders-page/hooks/use-meanders-views/use-meanders-views.ts:67` |
 | `toResultsShape` | 2 | `expandFacets`, `map(…)` | `projects/meanderaw/meanderaw-web/src/components/meanders-page/hooks/use-results-shape/use-results-shape.ts:33` |
 | `toUnknownError` | 2 | `some(…)`, `ApiError.constructor` | `projects/meanderaw/meanderaw-web/src/components/meanders-page/hooks/use-results-shape/use-results-shape.ts:60` |
@@ -207,7 +239,8 @@ What this project is judged against, as declared in its own `callidescope.config
 | `readFacet` | 1 | `toApiQuery` | `projects/meanderaw/meanderaw-web/src/components/meanders-page/hooks/use-meanders-reads/use-meanders-reads.ts:39` |
 | `readRows` | 1 | `toApiQuery` | `projects/meanderaw/meanderaw-web/src/components/meanders-page/hooks/use-meanders-reads/use-meanders-reads.ts:59` |
 | `toApiQuery` | 1 | `toQueryInput` | `projects/meanderaw/meanderaw-web/src/components/meanders-page/hooks/use-meanders-reads/use-meanders-reads.ts:76` |
-| `useMeanderDrawing` | 1 | `from(…)` | `projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-entry/hooks/use-meander-drawing/use-meander-drawing.ts:7` |
+| `useMeanderDrawing` | 1 | `from(…)` | `projects/meanderaw/meanderaw-web/src/components/meanders-page/hooks/use-meander-drawing/use-meander-drawing.ts:7` |
+| `EquationTerm` | 1 | `useTapTooltip` | `projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/components/pattern-equation/components/equation-term/equation-term.tsx:27` |
 | `toViewAttribute` | 1 | `find(…)` | `projects/meanderaw/meanderaw-web/src/components/meanders-page/hooks/use-meanders-views/use-meanders-views.ts:35` |
 | `readRepeats` | 1 | `find(…)` | `projects/meanderaw/meanderaw-web/src/components/meanders-page/hooks/use-repeats/use-repeats.ts:28` |
 | `toDisplay` | 1 | `filter(…)` | `projects/meanderaw/meanderaw-web/src/components/meanders-page/hooks/use-repeats/use-repeats.ts:41` |

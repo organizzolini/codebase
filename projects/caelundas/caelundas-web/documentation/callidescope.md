@@ -8,7 +8,7 @@ Call stacks traced through `projects/caelundas/caelundas-web`, deepest first. Ea
 | --- | --- |
 | Callables | 2250 |
 | Files | 889 |
-| Calls traced | 2416 |
+| Calls traced | 2417 |
 | Call stacks | 286 |
 | Deepest stack | 6 |
 | Stacks through recursion | 1 |
@@ -461,7 +461,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 Layouts(properties: Readonly<LayoutsProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/layouts.tsx:154]
    ↳ Renders one toolbar row over the picked layout: the timeline as a Gantt, the table as rows, every other layout in the…
-  └─> useLayoutToolbar(properties: Readonly<UseLayoutToolbarProperties>): UseLayoutToolbarResult [projects/caelundas/caelundas-web/src/components/layouts/hooks/use-layout-toolbar/use-layout-toolbar.ts:21]
+  └─> useLayoutToolbar(properties: Readonly<UseLayoutToolbarProperties>): UseLayoutToolbarResult [projects/caelundas/caelundas-web/src/components/layouts/hooks/use-layout-toolbar/use-layout-toolbar.ts:17]
      ↳ Coordinates toolbar navigation, date-range filter controls, and layout sizing.
     └─> useToolbarNavigation(…): UseToolbarNavigationResult [projects/caelundas/caelundas-web/src/components/layouts/hooks/use-layout-toolbar/hooks/use-toolbar-navigation/use-toolbar-navigation.ts:19]
        ↳ Holds the toolbar's navigation in one place above every layout, so switching layouts keeps the focus on its layout…
@@ -1798,7 +1798,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **138. `LayoutLoading`** — depth ≥ 3 · orphan-root
 
 ```text
-🚀 LayoutLoading(properties: Readonly<LayoutLoadingProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-loading/layout-loading.tsx:46]
+🚀 LayoutLoading(properties: Readonly<LayoutLoadingProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-loading/layout-loading.tsx:48]
    ↳ Renders the skeleton of a layout whose events load, under a toolbar that moves its days as the layout's own will.
   └─> useCalendarDays(): UseCalendarDaysResult [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days.ts:34]
      ↳ Writes zoned midnights, tells a whole month, and frames the dates a layout shows.
@@ -2090,7 +2090,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **167. `IndexPending`** — depth 2 · declared
 
 ```text
-🚀 IndexPending(): ReactNode [projects/caelundas/caelundas-web/src/routes/index.tsx:201]
+🚀 IndexPending(): ReactNode [projects/caelundas/caelundas-web/src/routes/index.tsx:203]
    ↳ Renders the skeleton of the layout the link names while the page's own code loads.
   └─> readDisplay(…): { colors: boolean; compact: boolean; compare: boolean; icons: boolean; symbols: CalendarSymbols; } [projects/caelundas/caelundas-web/src/components/query-bar/query-string.utilities.ts:61]
      ↳ How the link says the page looks.
@@ -3199,6 +3199,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `readLayoutMetrics` | 5 | `isComparing`, `toCalendarEventsInput`, `shiftPreviousDays`, `readCalendarEvents`, `toShownTotals` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-database-metrics/hooks/use-metric-values/calendar-metrics.utilities.ts:58` |
 | `refuseBrokenLink` | 5 | `findUnknownColumn`, `findUnknownMetric`, `refuseLink`, `isMetricLayout`, `dropMetricSorts` | `projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/calendar-loader.utilities.ts:284` |
 | `calendarPageOptions` | 5 | `readDateView`, `readDates`, `readOpeningLayout`, `parseCalendarDate`, `getCalendarReloadKey` | `projects/caelundas/caelundas-web/src/components/calendar-page/calendar-page-query.utilities.ts:34` |
+| `IndexPage` | 5 | `useIndexParts`, `calendarPageOptions`, `useShownPage`, `useCompleteLink`, `readDisplay` | `projects/caelundas/caelundas-web/src/routes/index.tsx:129` |
 | `shapeEvent` | 4 | `shapeHeliosRing`, `shapeApsisRing`, `shapePhase`, `shapeMotion` | `projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-bodies/hooks/use-skyfield-rings/use-skyfield-rings.ts:114` |
 | `projectOntoCylinder` | 4 | `readOuterDegrees`, `measureRadian`, `turnToCenter`, `toHeight` | `projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/hooks/use-flat-projection/use-flat-projection.ts:187` |
 | `projectOntoMap` | 4 | `isPolar`, `mapOf`, `projectAboutPole`, `projectAimed` | `projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection.ts:79` |
@@ -3282,7 +3283,6 @@ What this project is judged against, as declared in its own `callidescope.config
 | `useMemo(…)` | 4 | `readDateView`, `readDates`, `parseCalendarDate`, `formatCalendarDate` | `projects/caelundas/caelundas-web/src/components/layouts-skeleton/hooks/use-skeleton-days/use-skeleton-days.ts:31` |
 | `LayoutsSkeleton` | 4 | `useWideViewport`, `useSkeletonWidth`, `useLayoutNames`, `useSkeletonDays` | `projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:43` |
 | `beforeLoad` | 4 | `readOpeningView`, `calendarPageOptions`, `primeCalendarPage`, `dropHiddenPages` | `projects/caelundas/caelundas-web/src/routes/index.tsx:37` |
-| `IndexPage` | 4 | `useIndexParts`, `calendarPageOptions`, `useShownPage`, `useCompleteLink` | `projects/caelundas/caelundas-web/src/routes/index.tsx:129` |
 | `useSkyfieldBodies` | 3 | `useSkyfieldMarks`, `useSkyfieldRings`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-bodies/use-skyfield-bodies.ts:41` |
 | `computeRectangleEdge` | 3 | `readOuterDegrees`, `toHeight`, `measureRadian` | `projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/hooks/use-flat-projection/use-flat-projection.ts:98` |
 | `cutAtSeam` | 3 | `crossesSeam`, `measureSide`, `measureHalfWidth` | `projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/hooks/use-flat-projection/use-flat-projection.ts:118` |
@@ -3338,7 +3338,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `useAllDay` | 3 | `useWeekNumber`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/calendar-all-day/hooks/use-all-day/use-all-day.ts:12` |
 | `SkeletonHours` | 3 | `map(…)`, `map(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-columns/components/skeleton-hours/skeleton-hours.tsx:28` |
 | `useMemo(…)` | 3 | `toDays`, `getVisibleDays`, `from(…)` | `projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-columns/skeleton-columns.tsx:56` |
-| `LayoutLoading` | 3 | `useCalendarDays`, `useLayoutNames`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-loading/layout-loading.tsx:46` |
+| `LayoutLoading` | 3 | `useCalendarDays`, `useLayoutNames`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-loading/layout-loading.tsx:48` |
 | `formatCard` | 3 | `formatBodyCard`, `formatStarCard`, `formatConstellationCard` | `projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/components/skyfield-hover-card/hooks/use-skyfield-hover-card-view/use-skyfield-hover-card-view.ts:96` |
 | `useSkyfieldRangePlayback` | 3 | `useSkyfieldPlayback`, `useEffect(…)`, `useEffect(…)` | `projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-range-playback/use-skyfield-range-playback.ts:15` |
 | `filter(…)` | 3 | `readOpenEntry`, `parentOfGroupId`, `isOpenAt` | `projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-groups.utilities.ts:35` |
@@ -3377,7 +3377,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `useClusterRun` | 3 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-timeline/hooks/use-layout-timeline-clusters/hooks/use-cluster-run/use-cluster-run.ts:15` |
 | `useLanePacking` | 3 | `useCallback(…)`, `useCallback(…)`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-timeline/hooks/use-layout-timeline-lanes/hooks/use-lane-packing/use-lane-packing.ts:13` |
 | `useCallback(…)` | 3 | `toDays`, `getRangeDays`, `getLayoutDays` | `projects/caelundas/caelundas-web/src/components/layouts-skeleton/hooks/use-index-parts/hooks/use-layouts/use-layouts.ts:29` |
-| `useLayoutToolbar` | 3 | `useToolbarNavigation`, `useLayouts`, `useToolbarFilters` | `projects/caelundas/caelundas-web/src/components/layouts/hooks/use-layout-toolbar/use-layout-toolbar.ts:21` |
+| `useLayoutToolbar` | 3 | `useToolbarNavigation`, `useLayouts`, `useToolbarFilters` | `projects/caelundas/caelundas-web/src/components/layouts/hooks/use-layout-toolbar/use-layout-toolbar.ts:17` |
 | `toShownDisplay` | 3 | `isComparable`, `filter(…)`, `defaultDisplay` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-query-link/hooks/use-display-link/use-display-link.ts:86` |
 | `toSelecting` | 3 | `isMetricLayout`, `isPagedLayout`, `readSelectedColumns` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-query-link/use-query-link.ts:224` |
 | `toSelectSearch` | 3 | `isMetricLayout`, `toMetricsSelect`, `readSelectedColumns` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-query-link/use-query-link.ts:239` |
@@ -4006,7 +4006,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `useSkeletonDays` | 1 | `useMemo(…)` | `projects/caelundas/caelundas-web/src/components/layouts-skeleton/hooks/use-skeleton-days/use-skeleton-days.ts:23` |
 | `useSkeletonWidth` | 1 | `useCallback(…)` | `projects/caelundas/caelundas-web/src/components/layouts-skeleton/hooks/use-skeleton-width/use-skeleton-width.ts:10` |
 | `IndexError` | 1 | `useLinkError` | `projects/caelundas/caelundas-web/src/routes/index.tsx:88` |
-| `IndexPending` | 1 | `readDisplay` | `projects/caelundas/caelundas-web/src/routes/index.tsx:201` |
+| `IndexPending` | 1 | `readDisplay` | `projects/caelundas/caelundas-web/src/routes/index.tsx:203` |
 | `getRouter` | 1 | `createQueryClient` | `projects/caelundas/caelundas-web/src/router.tsx:13` |
 
 </details>
