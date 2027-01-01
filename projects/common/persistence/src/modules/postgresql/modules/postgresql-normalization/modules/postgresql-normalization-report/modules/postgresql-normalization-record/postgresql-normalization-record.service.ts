@@ -8,20 +8,20 @@ import {
   POSTGRES_NORMALIZATION_COMPARISON_INTRODUCTION,
   POSTGRES_NORMALIZATION_COMPARISON_PARTS,
   POSTGRES_NORMALIZATION_SCHEMA_KINDS,
-  POSTGRES_NORMALIZATION_SEVERAL_REASONS,
 } from "./postgresql-normalization-record.constants";
 
 import type {
+  PostgresNormalizationAnalysis,
   PostgresNormalizationCandidate,
   PostgresNormalizationFinding,
+  PostgresNormalizationRefutation,
   PostgresNormalizationReport,
-  PostgresNormalizationReportTable,
 } from "../../../../postgresql-normalization.types";
 import type { PostgresNormalizationNeed } from "../../../postgresql-normalization-candidates/modules/postgresql-normalization-references/postgresql-normalization-references.types";
 import type { PostgresNormalizationRecordComparison } from "./postgresql-normalization-record.types";
 
 /**
- * Tells what is new and what is gone since a report was recorded. What a run did not test is neither.
+ * Tells what is new and what is gone since a report was recorded. What a run left undecided is neither.
  */
 @Injectable()
 export class PostgresqlNormalizationRecordService {
@@ -53,60 +53,60 @@ export class PostgresqlNormalizationRecordService {
     };
   }
 
-  /** The table of a report that has all the columns needed. */
-  private findTable(
-    { tables }: PostgresNormalizationReport,
-    { columns, table }: PostgresNormalizationNeed,
-  ): PostgresNormalizationReportTable | undefined {
-    return tables.find(
-      (one) =>
-        one.name === table &&
-        columns.every((column) => one.columns.includes(column)),
-    );
-  }
-
-  /** Whether a run proves that a recorded finding, which it did not find, is over. */
+  /** Whether this run proves that a recorded finding, which it did not find, is over. What it left undecided stays. */
   private isGone(
     { candidate, sampledRows }: PostgresNormalizationFinding,
     current: PostgresNormalizationReport,
+    refutation: PostgresNormalizationRefutation | undefined,
   ): boolean {
     const { kind, table } = candidate;
-    const needs = this.references.listNeeds(candidate);
-    if (needs.some((need) => this.isLost(need, current))) {
+    if (
+      this.references
+        .listNeeds(candidate)
+        .some((need) => this.isLost(need, current))
+    ) {
       return true;
     }
-    const own = this.findTable(current, { columns: [], table });
-    if (own === undefined || POSTGRES_NORMALIZATION_SCHEMA_KINDS.has(kind)) {
-      return own !== undefined;
+    if (POSTGRES_NORMALIZATION_SCHEMA_KINDS.has(kind)) {
+      return current.tables.some(({ name }) => name === table);
     }
 
     return (
-      this.isTested(table, current) &&
+      refutation !== undefined &&
       // A sample that disagrees says nothing of whether most rows still agree.
-      !(own.sampled && sampledRows === undefined) &&
-      this.isRead(candidate, current)
+      !(refutation.sampled && sampledRows === undefined)
     );
   }
 
-  /** Whether the schema no longer has a table or its columns. One that was not read says nothing. */
+  /** Whether the schema no longer has a table or its columns. A schema without any table was not read. */
   private isLost(
     need: PostgresNormalizationNeed,
     current: PostgresNormalizationReport,
   ): boolean {
-    const names = current.tables.map(({ name }) => name);
-    const skipped = current.skipped.map(({ table }) => table);
-    if (names.includes(need.table)) {
-      return this.findTable(current, need) === undefined;
-    }
     const schema = need.table.slice(0, need.table.indexOf(".") + 1);
 
     return (
-      !skipped.includes(need.table) &&
-      [...names, ...skipped].some((name) => name.startsWith(schema))
+      this.isMissing(need, current) &&
+      [
+        ...current.tables.map(({ name }) => name),
+        ...current.skipped.map(({ table }) => table),
+      ].some((name) => name.startsWith(schema))
     );
   }
 
-  /** Whether a finding is not recorded, or was only a suspicion. */
+  /** Whether a report knows nothing of a table, or not of all its columns. The columns of one skipped are not known. */
+  private isMissing(
+    { columns, table }: PostgresNormalizationNeed,
+    { skipped, tables }: PostgresNormalizationReport,
+  ): boolean {
+    const found = tables.find(({ name }) => name === table);
+
+    return found === undefined
+      ? skipped.every((entry) => entry.table !== table)
+      : columns.some((column) => !found.columns.includes(column));
+  }
+
+  /** Whether a finding is not recorded, or was only suspected. Only a changed schema makes a mere suspicion new. */
   private isNew(
     { candidate, grade }: PostgresNormalizationFinding,
     earlier: PostgresNormalizationFinding | undefined,
@@ -118,100 +118,58 @@ export class PostgresqlNormalizationRecordService {
 
     return (
       grade !== "suspected" ||
-      POSTGRES_NORMALIZATION_SCHEMA_KINDS.has(candidate.kind) ||
-      // The rows had refuted it, which a run without them cannot know.
-      !this.isTested(candidate.table, recorded) ||
+      // The record lists all of these for each table that it could read.
+      (POSTGRES_NORMALIZATION_SCHEMA_KINDS.has(candidate.kind) &&
+        recorded.tables.some(({ name }) => name === candidate.table)) ||
       this.references
         .listNeeds(candidate)
-        .some((need) => this.findTable(recorded, need) === undefined)
+        .some((need) => this.isMissing(need, recorded))
     );
   }
 
-  /** Whether every table and column that a candidate needs was read. */
-  private isRead(
-    candidate: PostgresNormalizationCandidate,
-    current: PostgresNormalizationReport,
-  ): boolean {
-    const needs = this.references.listNeeds(candidate);
-    const hasSeveral =
-      "determinant" in candidate &&
-      (candidate.kind === "independent-lists" ||
-        candidate.determinant.length > 1);
-    const skipped = current.skipped.filter(
-      ({ reason }) =>
-        hasSeveral ||
-        !POSTGRES_NORMALIZATION_SEVERAL_REASONS.some((start) =>
-          reason.startsWith(start),
-        ),
-    );
-
-    return needs.every(
-      (need) =>
-        this.findTable(current, need) !== undefined &&
-        !skipped.some(
-          ({ columns, table }) =>
-            table === need.table &&
-            (columns === undefined ||
-              columns.some((column) => need.columns.includes(column))),
-        ),
-    );
-  }
-
-  /** Whether a table's rows were tested, and no test stopped the others. */
-  private isTested(
-    table: string,
-    { skipped, tables }: PostgresNormalizationReport,
-  ): boolean {
-    return (
-      tables.some(
-        ({ name, redundantCells }) =>
-          name === table && redundantCells !== undefined,
-      ) &&
-      !skipped.some(
-        (entry) => entry.table === table && entry.columns === undefined,
-      )
-    );
-  }
-
-  /** Every finding by its kind, tables, and columns, which tell it from any other. */
-  private keyFindings({
-    tables,
-  }: PostgresNormalizationReport): Map<string, PostgresNormalizationFinding> {
+  /** Findings or refutations by kind, tables, and columns, which tell a candidate from any other. */
+  private keyCandidates<
+    Item extends { readonly candidate: PostgresNormalizationCandidate },
+  >(items: readonly Item[]): Map<string, Item> {
     return new Map(
-      tables
-        .flatMap(({ findings }) => findings)
-        .map((finding) => {
-          const { candidate } = finding;
+      items.map((item) => {
+        const { candidate } = item;
 
-          return [
-            JSON.stringify([
-              candidate.kind,
-              this.references
-                .listNeeds(candidate)
-                .map(({ columns, table }) => [table, columns]),
-              "lists" in candidate ? candidate.lists : [],
-            ]),
-            finding,
-          ];
-        }),
+        return [
+          JSON.stringify([
+            candidate.kind,
+            this.references
+              .listNeeds(candidate)
+              .map(({ columns, table }) => [table, columns]),
+            "lists" in candidate ? candidate.lists : [],
+          ]),
+          item,
+        ];
+      }),
     );
   }
 
   // 🌎 Public Methods
 
-  /** What is new and what is gone, each in its report's order. Without a recorded report, everything is new. */
+  /** What is new and what is gone, in report order. Without a recorded report, everything is new. */
   compare(
     recorded: PostgresNormalizationReport | undefined,
-    current: PostgresNormalizationReport,
+    current: Omit<PostgresNormalizationAnalysis, "examples">,
   ): PostgresNormalizationRecordComparison {
     const before = recorded ?? { skipped: [], tables: [] };
-    const earlier = this.keyFindings(before);
-    const now = this.keyFindings(current);
+    const earlier = this.keyCandidates(
+      before.tables.flatMap(({ findings }) => findings),
+    );
+    const now = this.keyCandidates(
+      current.tables.flatMap(({ findings }) => findings),
+    );
+    const over = this.keyCandidates(current.refuted);
 
     return {
       gone: [...earlier]
         .filter(
-          ([key, finding]) => !now.has(key) && this.isGone(finding, current),
+          ([key, finding]) =>
+            !now.has(key) && this.isGone(finding, current, over.get(key)),
         )
         .map(([, finding]) => finding),
       new: [...now]

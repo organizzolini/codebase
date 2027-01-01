@@ -99,7 +99,7 @@ export class PostgresqlNormalizationListsService {
 
   /** The finding of two lists that pair in full, counting the cells that one table per list would save. */
   private async testPair(
-    { limits, query, source }: PostgresNormalizationTableRun,
+    { limits, query, source, tested }: PostgresNormalizationTableRun,
     candidate: PostgresNormalizationLists,
   ): Promise<PostgresNormalizationFinding | undefined> {
     const {
@@ -128,6 +128,9 @@ FROM (
       ),
     );
     const { complete, crossed, groups, lefts, rights, rows } = lists;
+    if (!complete && groups > 0) {
+      tested.refuted.push({ candidate, sampled: false });
+    }
     if (!complete || crossed === 0 || rows / groups < limits.minimumSupport) {
       return undefined;
     }

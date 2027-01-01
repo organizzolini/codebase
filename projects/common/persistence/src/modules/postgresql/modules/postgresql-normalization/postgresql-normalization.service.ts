@@ -31,6 +31,7 @@ import type {
   PostgresNormalizationFinding,
   PostgresNormalizationOptions,
   PostgresNormalizationProgress,
+  PostgresNormalizationRefutation,
   PostgresNormalizationScope,
   PostgresNormalizationSkip,
   PostgresNormalizationTable,
@@ -141,7 +142,7 @@ export class PostgresqlNormalizationService {
 
   /** Adds what the rows could not test, as the schema shows it. */
   private joinUntested(
-    { counted, findings, skipped }: PostgresNormalizationTestedCatalog,
+    { counted, findings, refuted, skipped }: PostgresNormalizationTestedCatalog,
     { tested, untested }: PostgresNormalizationDeployment,
   ): PostgresNormalizationTestedCatalog {
     return {
@@ -154,6 +155,7 @@ export class PostgresqlNormalizationService {
         ...this.listUntested(untested.candidates, true),
         ...findings,
       ],
+      refuted,
       skipped: [...tested.skipped, ...untested.skipped, ...skipped],
     };
   }
@@ -341,11 +343,13 @@ export class PostgresqlNormalizationService {
     );
     const findings: PostgresNormalizationFinding[] = [];
     const left: PostgresNormalizationSkip[] = [];
+    const refuted: PostgresNormalizationRefutation[] = [];
     // Links are few, and pairs of columns can take all of the time.
     for (const tester of [this.links, this.dependencies]) {
       const tested = await tester.test(timed, candidates, options);
       findings.push(...tested.findings);
       left.push(...tested.skipped);
+      refuted.push(...tested.refuted);
     }
     const skipped = this.joinLate(name, left);
 
@@ -355,11 +359,13 @@ export class PostgresqlNormalizationService {
         name,
         Math.min(estimatedRows, options.maximumRows + 1),
       );
-      return { findings, skipped };
+      return { findings, refuted, skipped };
     } catch (error) {
       // A tester that found it empty could not know that it had rows before.
       return {
         findings,
+        // The rows lost may be those that agreed.
+        refuted: [],
         skipped: [
           ...skipped.filter(
             ({ reason }) => reason !== POSTGRES_NORMALIZATION_EMPTY_REASON,
@@ -383,6 +389,7 @@ export class PostgresqlNormalizationService {
     const tested: PostgresNormalizationTestedCatalog = {
       counted: { skipped: [...skipped], tables: [] },
       findings: [],
+      refuted: [],
       skipped: [],
     };
     const start = Date.now();
@@ -395,14 +402,13 @@ export class PostgresqlNormalizationService {
         tested.counted.skipped.push(counted);
       } else {
         tested.counted.tables.push(counted);
-        const own = candidates.filter((item) => item.table === table.name);
-        const { findings, skipped: left } = await this.testTable(
-          query,
-          options,
-          { candidates: own, table: counted },
-        );
-        tested.findings.push(...findings);
-        tested.skipped.push(...left);
+        const result = await this.testTable(query, options, {
+          candidates: candidates.filter((item) => item.table === table.name),
+          table: counted,
+        });
+        tested.findings.push(...result.findings);
+        tested.refuted.push(...result.refuted);
+        tested.skipped.push(...result.skipped);
       }
       this.reportProgress(progress);
     }
@@ -426,6 +432,7 @@ export class PostgresqlNormalizationService {
     let tested: PostgresNormalizationTestedCatalog = {
       counted: scope.catalog,
       findings: this.listUntested(scope.candidates, schemaOnly),
+      refuted: [],
       skipped: scope.skipped,
     };
     if (!schemaOnly) {
@@ -445,11 +452,9 @@ export class PostgresqlNormalizationService {
     }
 
     return {
-      ...this.reports.build(tested.counted, tested, {
-        maximumRows: options.maximumRows,
-        schemaOnly,
-      }),
+      ...this.reports.build(tested.counted, tested, { schemaOnly }),
       examples,
+      refuted: tested.refuted,
     };
   }
 }

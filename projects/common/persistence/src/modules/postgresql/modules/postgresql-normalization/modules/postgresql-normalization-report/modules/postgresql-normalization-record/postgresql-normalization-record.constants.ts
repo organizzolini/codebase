@@ -1,9 +1,3 @@
-import {
-  POSTGRES_NORMALIZATION_KEY_PARTS,
-  POSTGRES_NORMALIZATION_LISTS,
-  POSTGRES_NORMALIZATION_PAIRS,
-} from "../../../postgresql-normalization-candidates/postgresql-normalization-candidates.constants";
-
 import type { PostgresNormalizationCandidate } from "../../../../postgresql-normalization.types";
 import type { PostgresNormalizationRecordComparison } from "./postgresql-normalization-record.types";
 
@@ -42,10 +36,3 @@ export const POSTGRES_NORMALIZATION_SCHEMA_KINDS: ReadonlySet<
   "derived-column",
   "repeated-group",
 ]);
-
-/** Starts of reasons that leave out only what several columns decide. */
-export const POSTGRES_NORMALIZATION_SEVERAL_REASONS: readonly string[] = [
-  POSTGRES_NORMALIZATION_KEY_PARTS,
-  POSTGRES_NORMALIZATION_LISTS,
-  POSTGRES_NORMALIZATION_PAIRS,
-];

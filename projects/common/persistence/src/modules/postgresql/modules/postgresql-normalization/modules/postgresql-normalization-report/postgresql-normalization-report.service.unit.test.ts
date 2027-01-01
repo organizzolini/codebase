@@ -113,8 +113,8 @@ describe(PostgresqlNormalizationReportService, () => {
   ): PostgresNormalizationReport =>
     service.build(
       { skipped: [], tables },
-      { findings, skipped },
-      { maximumRows: 1_000_000, schemaOnly },
+      { findings, refuted: [], skipped },
+      { schemaOnly },
     );
 
   /** Each table of a report, without its columns and findings. */
@@ -314,21 +314,6 @@ describe(PostgresqlNormalizationReportService, () => {
         ["finger_id", "id", "planet_id", "planet_name", "tone"],
       ]);
     });
-
-    it("says which tables were tested on a sample", () => {
-      const large = { ...fingerings, estimatedRows: 1_000_001 };
-
-      expect(build([large]).tables).toMatchObject([{ sampled: true }]);
-      expect(
-        [
-          ...build([{ ...fingerings, estimatedRows: 1_000_000 }]).tables,
-          ...build([large], [], { schemaOnly: true }).tables,
-        ].map(({ sampled }) => sampled),
-      ).toStrictEqual([undefined, undefined]);
-      expect(
-        service.parseJson(service.renderJson(build([large]))).tables,
-      ).toMatchObject([{ sampled: true }]);
-    });
   });
 
   describe("order", () => {
@@ -366,8 +351,8 @@ describe(PostgresqlNormalizationReportService, () => {
       ];
       const report = service.build(
         { skipped, tables },
-        { findings: [], skipped },
-        { maximumRows: 1_000_000, schemaOnly: false },
+        { findings: [], refuted: [], skipped },
+        { schemaOnly: false },
       );
 
       expect(report.skipped).toStrictEqual([

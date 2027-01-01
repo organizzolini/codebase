@@ -252,11 +252,10 @@ describe("postgresql-normalization", () => {
 
         await runNormalization(...check, "--schema-only");
 
-        // Nothing is proven gone, and only tables never tested are suspected.
+        // Nothing is proven gone, and only a table not recorded is suspected.
         expect(readHeadings()).toStrictEqual([
           "## Repeated facts",
           "### New",
-          "#### `shop.empties`",
           "#### `shop.stores`",
         ]);
         expect(readRecord()).toStrictEqual(recorded);
@@ -265,6 +264,61 @@ describe("postgresql-normalization", () => {
           `UPDATE shop.addresses AS a SET city = s.city FROM shop.stores AS s WHERE s.id = a.id;
            DROP TABLE shop.stores`,
         );
+      }
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
+    "calls nothing gone that the rows do not contradict",
+    async () => {
+      expect.hasAssertions();
+
+      const record = `--output-json=${path.join(
+        createTemporaryDirectory("fixture-normalization"),
+        "normalization.json",
+      )}`;
+      await owner.query(
+        `CREATE TABLE shop.covered (id integer PRIMARY KEY, a integer, b integer, c integer);
+         INSERT INTO shop.covered SELECT i, i % 5, i / 5 % 5, (i % 5 = i / 5 % 5)::integer FROM generate_series(1, 300) AS i;
+         CREATE TABLE shop.retyped (id integer PRIMARY KEY, moment text, label text);
+         INSERT INTO shop.retyped SELECT i, '2026-01-' || 10 + i % 20, 'zqx ' || i % 20 % 9 FROM generate_series(1, 300) AS i;
+         CREATE TABLE shop.spread (id integer PRIMARY KEY, zip integer, city integer);
+         INSERT INTO shop.spread SELECT i, i % 30, i % 30 % 9 FROM generate_series(1, 300) AS i;
+         GRANT SELECT ON shop.covered, shop.retyped, shop.spread TO fixture_reader`,
+      );
+      try {
+        await runNormalization(record, "--write");
+
+        expect(summarize()).toMatchObject({
+          "shop.covered": ["dependency a+b -> c observed"],
+          "shop.retyped": ["dependency moment -> label observed"],
+          "shop.spread": ["dependency zip -> city observed"],
+        });
+
+        // A smaller rule, a type never tried, and too few repeated values.
+        await owner.query(
+          `UPDATE shop.covered SET c = a % 2;
+           ALTER TABLE shop.retyped ALTER COLUMN moment TYPE timestamp USING moment::timestamp;
+           INSERT INTO shop.spread SELECT i, i, i % 9 FROM generate_series(301, 700) AS i`,
+        );
+        const { stdout } = await runNormalization(record, "--check");
+
+        expect(summarize()).toMatchObject({
+          "shop.covered": ["dependency a -> c observed"],
+        });
+        expect(summarize()).not.toHaveProperty(["shop.retyped"]);
+        expect(summarize()).not.toHaveProperty(["shop.spread"]);
+        expect(
+          stdout.split("\n").filter((line) => /^###? |^####/u.test(line)),
+        ).toStrictEqual([
+          "## Repeated facts",
+          "### New",
+          "#### `shop.covered`",
+        ]);
+        expect(stdout).not.toContain("too few repeated values");
+      } finally {
+        await owner.query("DROP TABLE shop.covered, shop.retyped, shop.spread");
       }
     },
     INTEGRATION_TEST_TIMEOUT_MILLISECONDS,

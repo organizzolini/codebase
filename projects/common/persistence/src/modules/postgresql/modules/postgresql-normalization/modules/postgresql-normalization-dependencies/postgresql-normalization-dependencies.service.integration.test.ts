@@ -50,6 +50,8 @@ const TABLES = {
     "(a, b, c, d) AS SELECT a, b, c, d FROM generate_series(1, 6) AS a, generate_series(1, 2) AS b, generate_series(1, 2) AS c, generate_series(1, 2) AS d WHERE c = d OR b = 1",
   dirty:
     "(zip, city, noisy) AS SELECT i / 100, CASE WHEN i = 7 THEN 1 ELSE i / 100 END, CASE WHEN i % 20 = 7 THEN 1 - i / 100 ELSE i / 100 END FROM generate_series(0, 199) AS i",
+  dirty_once:
+    "(zip, closed) AS SELECT i % 10, (i = 5)::int FROM generate_series(1, 200) AS i",
   empties:
     "(zip, city, mixed, region) AS SELECT filled.* FROM generate_series(1, 10), (VALUES (1, 'a', 'a', NULL), (1, 'a', NULL, NULL), (2, 'b', 'b', 'r'), (2, 'b', 'b', 'r'), (NULL, 'c', 'c', 's'), (NULL, 'd', 'd', 't')) AS filled",
   exact:
@@ -73,6 +75,8 @@ const TABLES = {
     "(zip, city) AS SELECT CASE WHEN i * 7 % 1000 < 24 THEN 0 ELSE 1 + i % 200000 END, CASE WHEN i * 7 % 1000 < 24 THEN i % 1009 ELSE i % 200000 % 97 END FROM generate_series(0, 399999) AS i",
   sparse:
     "(zip, city) AS SELECT i % 10, i % 10 FROM generate_series(1, 19) AS i",
+  sparse_dirty:
+    "(zip, city) AS SELECT i % 667, CASE WHEN i = 7 THEN -1 ELSE i % 667 % 9 END FROM generate_series(1, 1000) AS i",
   sparse_large:
     "(a, b, c, d) AS SELECT i % 90000, i % 90007, CASE WHEN i > 99 THEN i % 90011 END, i % 90017 FROM generate_series(1, 110000) AS i",
   tiny: "(zip, city) AS SELECT i % 20, i % 20 FROM generate_series(1, 200) AS i",
@@ -119,6 +123,12 @@ describe(PostgresqlNormalizationDependenciesService, () => {
     lists: [left, right],
     table: `fixture.${table}`,
   });
+
+  /** What the rows, all of them read, contradict. */
+  const refute = (
+    ...candidates: PostgresNormalizationCandidate[]
+  ): PostgresNormalizationTested["refuted"] =>
+    candidates.map((candidate) => ({ candidate, sampled: false }));
 
   /** Runs as the command will: read-only, in one transaction. */
   const runTest = async (
@@ -209,6 +219,7 @@ describe(PostgresqlNormalizationDependenciesService, () => {
             support: 3,
           },
         ],
+        refuted: [],
         skipped: [],
       });
     });
@@ -220,6 +231,7 @@ describe(PostgresqlNormalizationDependenciesService, () => {
 
       await expect(runTest(candidates)).resolves.toStrictEqual({
         findings: [],
+        refuted: [],
         skipped: [],
       });
 
@@ -351,6 +363,7 @@ describe(PostgresqlNormalizationDependenciesService, () => {
         runTest([candidate], { minimumSupport: 1 }),
       ).resolves.toStrictEqual({
         findings: [{ candidate, grade: "suspected" }],
+        refuted: [],
         skipped: [],
       });
     });
@@ -470,6 +483,71 @@ describe(PostgresqlNormalizationDependenciesService, () => {
     });
   });
 
+  describe("dependencies that the rows contradict", () => {
+    it.each([
+      ["in most rows", "combined", "a", "noise", {}],
+      ["no less often than chance would", "dirty_once", "zip", "closed", {}],
+      ["in a small sample of a large table", "large", "zip", "noise", {}],
+      ["in the sample read", "medium", "zip", "dirty", { maximumRows: 20_000 }],
+    ] as const)(
+      "are refuted %s",
+      async (_, table, determinant, dependent, limits) => {
+        expect.hasAssertions();
+
+        const candidate = dependency(table, [determinant], [dependent]);
+
+        await expect(runTest([candidate], limits)).resolves.toMatchObject({
+          findings: [],
+          refuted: [{ candidate, sampled: "maximumRows" in limits }],
+        });
+      },
+    );
+
+    it.each<[string, PostgresNormalizationCandidate[]]>([
+      [
+        "holds with too few repeated values",
+        [dependency("sparse", ["zip"], ["city"])],
+      ],
+      [
+        "nearly holds with too few repeated values",
+        [dependency("sparse_dirty", ["zip"], ["city"])],
+      ],
+      [
+        "has one value to depend on it",
+        [dependency("constants", ["zip"], ["country"])],
+      ],
+      [
+        "has no row with a determinant",
+        [dependency("constants", ["missing"], ["zip"])],
+      ],
+      [
+        "a smaller dependency covers",
+        [
+          dependency("combined", ["a"], ["a_only"]),
+          dependency("combined", ["a", "b"], ["a_only"]),
+        ],
+      ],
+      [
+        "a smaller near dependency covers",
+        [
+          dependency("dirty", ["zip"], ["city"]),
+          dependency("dirty", ["zip", "noisy"], ["city"]),
+        ],
+      ],
+      [
+        "smaller lists cover",
+        [
+          lists("crossed_constant", ["a"], ["b", "c"], ["d"]),
+          lists("crossed_constant", ["a", "b"], ["c"], ["d"]),
+        ],
+      ],
+    ])("are not refuted by what %s", async (_, candidates) => {
+      const { refuted } = await runTest(candidates);
+
+      expect(refuted).toStrictEqual([]);
+    });
+  });
+
   describe("large tables", () => {
     it("keeps near dependencies of a table read in full", async () => {
       expect.hasAssertions();
@@ -564,7 +642,7 @@ describe(PostgresqlNormalizationDependenciesService, () => {
         },
       );
 
-      expect(tested).toStrictEqual({ findings: [], skipped: [] });
+      expect(tested).toStrictEqual({ findings: [], refuted: [], skipped: [] });
       // One count per column, and no grouping of the whole table by a pair.
       expect(
         statements.filter(
@@ -596,6 +674,7 @@ describe(PostgresqlNormalizationDependenciesService, () => {
         }),
       ).resolves.toStrictEqual({
         findings: [],
+        refuted: [],
         skipped: [
           {
             columns: ["zip"],
@@ -640,6 +719,7 @@ describe(PostgresqlNormalizationDependenciesService, () => {
           runTest([dependency(table, ["zip"], ["city"])], { maximumRows }),
         ).resolves.toStrictEqual({
           findings: [],
+          refuted: [],
           skipped: [{ reason, table: `fixture.${table}` }],
         });
       },
@@ -663,20 +743,25 @@ describe(PostgresqlNormalizationDependenciesService, () => {
             support: 9.25,
           },
         ],
+        refuted: [],
         skipped: [],
       });
     });
 
-    it.each(["crossed_missing", "crossed_never"])(
-      "reports nothing for %s",
-      async (table) => {
-        expect.hasAssertions();
+    it.each([
+      ["crossed_missing", "contradicts them", true],
+      ["crossed_never", "leaves them undecided", false],
+    ])("reports nothing for %s, which %s", async (table, _, isRefuted) => {
+      expect.hasAssertions();
 
-        await expect(
-          runTest([lists(table, ["teacher"], ["course"], ["book"])]),
-        ).resolves.toStrictEqual({ findings: [], skipped: [] });
-      },
-    );
+      const candidate = lists(table, ["teacher"], ["course"], ["book"]);
+
+      await expect(runTest([candidate])).resolves.toStrictEqual({
+        findings: [],
+        refuted: isRefuted ? refute(candidate) : [],
+        skipped: [],
+      });
+    });
 
     it("counts cells of lists several columns wide", async () => {
       expect.hasAssertions();
@@ -714,6 +799,7 @@ describe(PostgresqlNormalizationDependenciesService, () => {
         runTest([candidate], { minimumSupport: 1 }),
       ).resolves.toStrictEqual({
         findings: [{ candidate, grade: "suspected" }],
+        refuted: [],
         skipped: [],
       });
     });
@@ -755,6 +841,7 @@ describe(PostgresqlNormalizationDependenciesService, () => {
 
       expect(tested).toStrictEqual({
         findings: [],
+        refuted: [],
         skipped: [
           {
             columns: ["city", "noise", "zip"],
@@ -863,6 +950,7 @@ describe(PostgresqlNormalizationDependenciesService, () => {
 
       expect(tested).toStrictEqual({
         findings: [],
+        refuted: [],
         skipped: [
           {
             reason: "some of its tests, since a table gets 2 minutes",
@@ -910,6 +998,7 @@ describe(PostgresqlNormalizationDependenciesService, () => {
         runTest([dependency("absent", ["zip"], ["city"])]),
       ).resolves.toStrictEqual({
         findings: [],
+        refuted: [],
         skipped: [
           {
             reason: "it changed while the run was going on",
@@ -942,7 +1031,7 @@ describe(PostgresqlNormalizationDependenciesService, () => {
             table: "fixture.absent",
           },
         ]),
-      ).resolves.toStrictEqual({ findings: [], skipped: [] });
+      ).resolves.toStrictEqual({ findings: [], refuted: [], skipped: [] });
     });
   });
 });

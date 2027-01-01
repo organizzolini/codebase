@@ -19,6 +19,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **collation**: The `collate "C"` clause `compileFacet` puts on a text column's heading order, so Postgres sorts by bytes as DuckDB does.
 - **collide**: A new source row, matched on the match key, taking a primary key another target row already holds; `PostgresqlMergeRowsService` refuses it with `primaryKeyCollisionMessage`.
 - **commonest**: How many of the rows compared reach the value seen most often (a parent's value, a target, or a number of children), which agreement must beat, in `PostgresqlNormalizationLinksService`; for a dependency, the share of its rows holding the dependent's most frequent value, empty included.
+- **contradict**: Said of rows that disagree with a candidate, such as one `zip` with two cities, too often for the finding to be almost true.
 - **course**: The fixture table `courses` in the normalization command test, whose teachers' courses and books are independent lists.
 - **creatable**: The entity base layer that adds create-time columns, sitting second in the identifiable, creatable, updatable, deletable chain.
 - **db**: A stray fragment for database; this package's code and docs use the full word, so the headword carries no local role.
@@ -96,6 +97,8 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **recycle**: Restarting a session's DuckDB with `ducklake.recycle_ddb()`, which reloads the DuckLake catalogue that a rollback wiped.
 - **redeclared**: A subclass property that repeats a base class's endpoint name, which counts once rather than as a second endpoint.
 - **redeclaring**: A subclass property that gives a base class's endpoint a new name, which leaves two endpoints for one role.
+- **refutation**: A `PostgresNormalizationRefutation`: a candidate that the rows contradict, and whether only a sample was read. `PostgresqlNormalizationRecordService` needs one to call a recorded finding gone, unless the schema shows it.
+- **refute**: To note a candidate that the rows contradict under `refuted`, which no report lists. A candidate neither found nor refuted was left undecided.
 - **relabelled**:
 - **repair**: Rolling back a failed analytical query and recycling its session, so the pooled connection answers again.
 - **routine**:
@@ -147,7 +150,6 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **vertex**: A node in the cycle search of a directed acyclic graph's edges, which holds its visit order and the nodes its edges reach.
 - **via**: The node a cap walk first reached another node from, kept as `GraphEdgesWalk.via` in `render-edges.types.ts` and set by `walkEdges` in `render-edges-limits.utilities.ts`; roots have none. Everyday "via" means "by way of"; here it is the discovery parent, which an undirected walk uses so a node is not drawn back to where it came from.
 - **wood**: A link value of the query SQL fixture, held by its own tag or by `oak`'s, in `query-sql.fixtures.ts`.
-- **worth**: Said of a dependency with enough repetition and few enough contradictions to score, as `isWorthScoring` decides.
 - **writer**: The session that opens a transaction, writes the DuckLake tables, and commits, while a reader session checks what it can see.
 
 <!-- coinagerie:end -->

@@ -66,9 +66,10 @@ export class PostgresqlNormalizationDependenciesService {
 
   /** What a small sample of a large table does not rule out. */
   private async discard(
-    { query, source, table }: PostgresNormalizationTableRun,
+    run: PostgresNormalizationTableRun,
     tests: PostgresNormalizationDeterminant,
   ): Promise<PostgresNormalizationDeterminant> {
+    const { query, source, table } = run;
     if (source.tableRows <= POSTGRES_NORMALIZATION_DISCARD_MINIMUM_ROWS) {
       return tests;
     }
@@ -85,15 +86,18 @@ export class PostgresqlNormalizationDependenciesService {
 
     // Near leaves at most 5% of all rows off their group's commonest value,
     // and so about that of any sample, however its values repeat.
-    return {
-      ...tests,
-      dependencies: measures.filter(
-        ({ excess, rows }) =>
-          excess === 0 ||
-          (!source.sampled &&
-            excess <= rows * POSTGRES_NORMALIZATION_DISCARD_SHARE),
-      ),
-    };
+    const dependencies = measures.filter(
+      ({ excess, rows }) =>
+        excess === 0 ||
+        (!source.sampled &&
+          excess <= rows * POSTGRES_NORMALIZATION_DISCARD_SHARE),
+    );
+    this.refute(
+      run,
+      measures.filter((measure) => !dependencies.includes(measure)),
+    );
+
+    return { ...tests, dependencies };
   }
 
   /** Smaller determinants first, since what they show decides what larger ones add. */
@@ -117,6 +121,16 @@ export class PostgresqlNormalizationDependenciesService {
     return [...groups.values()].toSorted(
       (left, right) => left.determinant.length - right.determinant.length,
     );
+  }
+
+  /** Whether so many rows disagree that no spread of the values makes it near. A sample can show no near one. */
+  private isContradicted(
+    { source }: PostgresNormalizationTableRun,
+    measure: PostgresNormalizationMeasure,
+  ): boolean {
+    const least = source.sampled ? 1 : POSTGRES_NORMALIZATION_NEAR_SCORE;
+
+    return this.boundScore(measure) < least;
   }
 
   /** Whether the opposite dependency is confirmed, and so already counts these cells. */
@@ -150,18 +164,6 @@ export class PostgresqlNormalizationDependenciesService {
       (smaller) =>
         smaller.dependent === dependent &&
         smaller.determinant.every((column) => determinant.includes(column)),
-    );
-  }
-
-  /** Whether values repeat enough, and contradict little enough, to go on. */
-  private isWorthScoring(
-    run: PostgresNormalizationTableRun,
-    measure: PostgresNormalizationMeasure,
-  ): boolean {
-    return (
-      this.support.isMet(run.limits, measure) &&
-      this.boundScore(measure) >=
-        (run.source.sampled ? 1 : POSTGRES_NORMALIZATION_NEAR_SCORE)
     );
   }
 
@@ -245,6 +247,16 @@ export class PostgresqlNormalizationDependenciesService {
       : [];
   }
 
+  /** Notes dependencies that the rows contradict. */
+  private refute(
+    { source, tested }: PostgresNormalizationTableRun,
+    contradicted: readonly PostgresNormalizationDependency[],
+  ): void {
+    for (const { candidate } of contradicted) {
+      tested.refuted.push({ candidate, sampled: source.sampled });
+    }
+  }
+
   /** The μ+ of a dependency: how much better than chance it predicts, from 0 to 1. */
   private score({
     groups,
@@ -290,10 +302,6 @@ export class PostgresqlNormalizationDependenciesService {
     run: PostgresNormalizationTableRun,
     measure: PostgresNormalizationMeasure,
   ): Promise<PostgresNormalizationFinding | undefined> {
-    if (!this.isWorthScoring(run, measure)) {
-      return undefined;
-    }
-
     const { query, source, tested } = run;
     const { candidate, excess, groups, repeats, rows } = measure;
     const isExact = excess === 0;
@@ -301,7 +309,11 @@ export class PostgresqlNormalizationDependenciesService {
     const { purity, spread, values } = spreads;
     const score = isExact ? 1 : this.score({ groups, purity, rows, spread });
     // A column of one value agrees with everything, so it says nothing. A table emptied meanwhile has none.
-    if (values < 2 || score < POSTGRES_NORMALIZATION_NEAR_SCORE) {
+    if (values < 2) {
+      return undefined;
+    }
+    if (score < POSTGRES_NORMALIZATION_NEAR_SCORE) {
+      this.refute(run, [measure]);
       return undefined;
     }
 
@@ -337,11 +349,17 @@ export class PostgresqlNormalizationDependenciesService {
         excess === 0 || !this.isKnown(dependent, candidate.determinant, known),
     );
     for (const measure of remaining) {
+      if (this.isContradicted(run, measure)) {
+        this.refute(run, [measure]);
+        continue;
+      }
       const { determinant } = measure.candidate;
-      if (measure.excess === 0 && !this.support.isMet(run.limits, measure)) {
+      const isMet = this.support.isMet(run.limits, measure);
+      if (measure.excess === 0 && !isMet) {
         this.support.noteUnrepeated(run, determinant);
       }
-      const finding = await this.testMeasure(run, measure);
+      // Too little repetition leaves it undecided.
+      const finding = isMet ? await this.testMeasure(run, measure) : undefined;
       if (finding) {
         run.tested.findings.push(finding);
       }
@@ -388,7 +406,11 @@ export class PostgresqlNormalizationDependenciesService {
     candidates: PostgresNormalizationCandidate[],
     limits: PostgresNormalizationLimits,
   ): Promise<PostgresNormalizationTested> {
-    const tested: PostgresNormalizationTested = { findings: [], skipped: [] };
+    const tested: PostgresNormalizationTested = {
+      findings: [],
+      refuted: [],
+      skipped: [],
+    };
     const within = candidates.filter(
       (candidate) =>
         candidate.kind === "dependency" ||

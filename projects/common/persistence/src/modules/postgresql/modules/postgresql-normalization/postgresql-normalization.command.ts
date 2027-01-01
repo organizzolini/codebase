@@ -67,7 +67,7 @@ export class PostgresqlNormalizationCommand extends CommandRunner {
   private compare(
     { outputComparison, source }: PostgresqlNormalizationCommandPlan,
     recorded: PostgresNormalizationReport | undefined,
-    report: PostgresNormalizationReport,
+    report: Omit<PostgresNormalizationAnalysis, "examples">,
   ): void {
     const section = this.records.renderComparison(
       `Repeated facts${source.project === undefined ? "" : ` in ${source.project}`}`,

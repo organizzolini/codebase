@@ -1043,19 +1043,26 @@ whatever it finds, and 1 on an error, such as a recorded file that it cannot rea
 Without a recorded file, every finding is new. Two findings are the same when
 their kind, tables, and columns are.
 
-- **New:** the record does not have it, or only suspected it and the rows now
-  bear it out, in all of them or nearly all. A suspicion counts as new only when
-  the record had not tested it: its table was missing or untested then, or one of
-  its columns was missing. Otherwise the rows had already refuted it. What the
-  schema alone shows, such as an array column, is new whenever the record lacks it.
-- **Gone:** the record has it, this run did not find it, and the run proves that
-  it is over. Either the schema lost its table or one of its columns, or the run
-  read every table and column it needs. A finding stays when its table was
-  skipped, held no rows, or ran out of time, when `--schema-only` read no rows,
-  and when the table has outgrown `--maximum-rows` since and only a sample was
-  read. What the schema alone shows needs no rows to be gone.
-- **Neither:** a count or a grade that changed, such as a confirmed finding that
-  is only almost true now.
+- **New, when rows or Postgres bear it out:** the record does not have it, or
+  only suspected it. Nearly all rows are enough.
+- **New, when it is only suspected:** the record does not have it, nor one of
+  the tables or columns it is about. A table that the record lists as not tested
+  counts as there, with all of its columns. An array or JSON column, numbered
+  columns, and a comment that says "derived" are also new when the record lacks
+  them for a table that it read.
+- **Gone:** the record has it, this run did not find it, and one of these proves
+  that it is over:
+  - The schema lost a table or column that it needs.
+  - This run tested it, and the rows contradict it, too often for it to be almost
+    true. When only a sample was read, that counts only for a finding that came
+    from a sample too.
+  - The schema alone showed it, such as an array column, and no longer does.
+- **Neither:** everything else. That is a count or a grade that changed, such as
+  a confirmed finding that is only almost true now, and a recorded finding that
+  this run left undecided. It does so when it read no rows of the table, ran out of
+  time, or found too few repeated values, when a finding with fewer determining
+  columns now covers it, and when it no longer tries it, for example because the
+  column became a timestamp or the key grew past 6 columns.
 
 The record covers every table, so neither flag goes with `--table`.
 

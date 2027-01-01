@@ -10,12 +10,14 @@ import { PostgresqlNormalizationCatalogService } from "./modules/postgresql-norm
 import { PostgresqlNormalizationDependenciesService } from "./modules/postgresql-normalization-dependencies/postgresql-normalization-dependencies.service";
 import { PostgresqlNormalizationExamplesService } from "./modules/postgresql-normalization-examples/postgresql-normalization-examples.service";
 import { PostgresqlNormalizationLinksService } from "./modules/postgresql-normalization-links/postgresql-normalization-links.service";
+import { PostgresNormalizationUntestedError } from "./modules/postgresql-normalization-query/postgresql-normalization-query.constants";
 import { PostgresqlNormalizationQueryService } from "./modules/postgresql-normalization-query/postgresql-normalization-query.service";
 import { PostgresqlNormalizationReportService } from "./modules/postgresql-normalization-report/postgresql-normalization-report.service";
 import { PostgresqlNormalizationService } from "./postgresql-normalization.service";
 
 import type { PostgresNormalizationSources } from "./modules/postgresql-normalization-sources/postgresql-normalization-sources.types";
 import type {
+  PostgresNormalizationAnalysis,
   PostgresNormalizationCandidate,
   PostgresNormalizationCatalog,
   PostgresNormalizationOptions,
@@ -85,7 +87,11 @@ describe(PostgresqlNormalizationService, () => {
       module.get(PostgresqlNormalizationDependenciesService),
       module.get(PostgresqlNormalizationLinksService),
     ]) {
-      vi.mocked(tester).test.mockResolvedValue({ findings: [], skipped: [] });
+      vi.mocked(tester).test.mockResolvedValue({
+        findings: [],
+        refuted: [],
+        skipped: [],
+      });
     }
     const runner = createMock<QueryRunner>();
     const dataSource = createMock<DataSource>({
@@ -172,7 +178,7 @@ describe(PostgresqlNormalizationService, () => {
     ] as const) {
       vi.mocked(tester).test.mockImplementation(async (query) => {
         await query(name);
-        return { findings: [], skipped: [] };
+        return { findings: [], refuted: [], skipped: [] };
       });
     }
     vi.mocked(
@@ -310,7 +316,7 @@ describe(PostgresqlNormalizationService, () => {
     expect(
       vi.mocked(module.get(PostgresqlNormalizationReportService)).build.mock
         .lastCall?.[2],
-    ).toStrictEqual({ maximumRows: 10, schemaOnly: true });
+    ).toStrictEqual({ schemaOnly: true });
   });
 
   it.each([
@@ -387,11 +393,13 @@ describe(PostgresqlNormalizationService, () => {
       vi.setSystemTime(start + 5000);
       return {
         findings: [],
+        refuted: [],
         skipped: [{ columns: ["a10", "a2"], reason, table: "sample.a" }, other],
       };
     });
     links.test.mockResolvedValueOnce({
       findings: [],
+      refuted: [],
       skipped: [{ columns: ["a1", "a2"], reason, table: "sample.a" }],
     });
 
@@ -433,12 +441,14 @@ describe(PostgresqlNormalizationService, () => {
       module.get(PostgresqlNormalizationLinksService),
     ).test.mockResolvedValueOnce({
       findings: [],
+      refuted: [],
       skipped: [{ columns: ["a1"], reason, table }],
     });
     vi.mocked(
       module.get(PostgresqlNormalizationDependenciesService),
     ).test.mockResolvedValueOnce({
       findings: [],
+      refuted: [],
       skipped: [{ reason, table }],
     });
 
@@ -448,6 +458,40 @@ describe(PostgresqlNormalizationService, () => {
       vi.mocked(module.get(PostgresqlNormalizationReportService)).build.mock
         .lastCall?.[1].skipped,
     ).toStrictEqual([{ reason, table }]);
+  });
+
+  it("passes on what the rows contradict, but not of a table that changed meanwhile", async () => {
+    captureOutput();
+    const { module, service, sources } = await build(["sample.a", "sample.b"]);
+    const queries = vi.mocked(module.get(PostgresqlNormalizationQueryService));
+    queries.countTable.mockResolvedValue(1);
+    queries.requireRows.mockImplementation(async (_, name) => {
+      await Promise.resolve();
+      if (name === "sample.b") {
+        throw new PostgresNormalizationUntestedError("it changed");
+      }
+    });
+    const refute = (
+      name: string,
+    ): PostgresNormalizationAnalysis["refuted"][number] => ({
+      candidate: { columns: ["a"], kind: "repeated-group", table: name },
+      sampled: false,
+    });
+    vi.mocked(module.get(PostgresqlNormalizationDependenciesService))
+      .test.mockResolvedValueOnce({
+        findings: [],
+        refuted: [refute("sample.a")],
+        skipped: [],
+      })
+      .mockResolvedValueOnce({
+        findings: [],
+        refuted: [refute("sample.b")],
+        skipped: [],
+      });
+
+    const { refuted } = await service.analyze(sources, OPTIONS);
+
+    expect(refuted).toStrictEqual([refute("sample.a")]);
   });
 
   it("says how far it is, but not after every table", async () => {

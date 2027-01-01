@@ -8,6 +8,9 @@ import type { z } from "zod";
 export interface PostgresNormalizationAnalysis extends PostgresNormalizationReport {
   /** One line per near dependency, for a terminal only. */
   readonly examples: string[];
+
+  /** What the rows show not to hold, for no file or terminal. */
+  readonly refuted: PostgresNormalizationRefutation[];
 }
 
 /** A place where a schema may repeat a fact, by kind. */
@@ -182,6 +185,15 @@ export interface PostgresNormalizationProgress {
   readonly total: number;
 }
 
+/** A candidate that the rows contradict, too often to be almost true. */
+export interface PostgresNormalizationRefutation {
+  /** A dependency is narrowed to one dependent column. */
+  readonly candidate: PostgresNormalizationCandidate;
+
+  /** Whether only a sample of the rows was read. */
+  readonly sampled: boolean;
+}
+
 /** What the findings say of a database. */
 export interface PostgresNormalizationReport {
   readonly skipped: PostgresNormalizationSkip[];
@@ -205,9 +217,6 @@ export interface PostgresNormalizationReportTable {
 
   /** Cells repeating another one, absent when no rows were tested. */
   readonly redundantCells?: number;
-
-  /** Whether only a sample of its rows was tested. */
-  readonly sampled?: boolean;
 
   /** Why `normalForm` is absent. */
   readonly unjudged?: PostgresNormalizationUnjudged;
@@ -254,6 +263,10 @@ export interface PostgresNormalizationTable {
 /** What testing candidates against the rows gives. */
 export interface PostgresNormalizationTested {
   readonly findings: PostgresNormalizationFinding[];
+
+  /** What is neither here nor found was left undecided. */
+  readonly refuted: PostgresNormalizationRefutation[];
+
   readonly skipped: PostgresNormalizationSkip[];
 }
 

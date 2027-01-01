@@ -46,7 +46,6 @@ export class PostgresqlNormalizationReportService {
   /** What one table's findings say of it. */
   private buildTable(
     evidence: PostgresNormalizationEvidence,
-    maximumRows: number,
   ): PostgresNormalizationReportTable {
     const { schemaOnly, skipped, table } = evidence;
     const findings = this.sortBy(
@@ -69,9 +68,6 @@ export class PostgresqlNormalizationReportService {
       name: table.name,
       ...this.forms.judge(evidence),
       ...(isTested ? { redundantCells } : {}),
-      ...(isTested && table.estimatedRows > maximumRows
-        ? { sampled: true }
-        : {}),
     };
   }
 
@@ -223,10 +219,7 @@ export class PostgresqlNormalizationReportService {
   build(
     catalog: PostgresNormalizationCatalog,
     tested: PostgresNormalizationTested,
-    {
-      maximumRows,
-      schemaOnly,
-    }: Pick<PostgresNormalizationOptions, "maximumRows" | "schemaOnly">,
+    { schemaOnly }: Pick<PostgresNormalizationOptions, "schemaOnly">,
   ): PostgresNormalizationReport {
     const skipped = new Map(
       [...catalog.skipped, ...tested.skipped].map((entry) => [
@@ -240,19 +233,14 @@ export class PostgresqlNormalizationReportService {
         ([, entry]) => entry,
       ),
       tables: this.sortBy(catalog.tables, ({ name }) => name).map((table) =>
-        this.buildTable(
-          {
-            findings: tested.findings.filter(
-              ({ candidate }) => candidate.table === table.name,
-            ),
-            schemaOnly,
-            skipped: tested.skipped.filter(
-              (entry) => entry.table === table.name,
-            ),
-            table,
-          },
-          maximumRows,
-        ),
+        this.buildTable({
+          findings: tested.findings.filter(
+            ({ candidate }) => candidate.table === table.name,
+          ),
+          schemaOnly,
+          skipped: tested.skipped.filter((entry) => entry.table === table.name),
+          table,
+        }),
       ),
     };
   }

@@ -3,10 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { PostgresqlNormalizationReferencesService } from "../../../postgresql-normalization-candidates/modules/postgresql-normalization-references/postgresql-normalization-references.service";
-import {
-  POSTGRES_NORMALIZATION_EMPTY_REASON,
-  POSTGRES_NORMALIZATION_LATE_REASON,
-} from "../../../postgresql-normalization-query/postgresql-normalization-query.constants";
+import { POSTGRES_NORMALIZATION_LATE_REASON } from "../../../postgresql-normalization-query/postgresql-normalization-query.constants";
 import { PostgresqlNormalizationReportService } from "../../postgresql-normalization-report.service";
 import { PostgresqlNormalizationFormService } from "../postgresql-normalization-form/postgresql-normalization-form.service";
 import { FindingSentencesService } from "../postgresql-normalization-render/modules/finding-sentences/finding-sentences.service";
@@ -15,6 +12,7 @@ import { PostgresqlNormalizationRenderService } from "../postgresql-normalizatio
 import { PostgresqlNormalizationRecordService } from "./postgresql-normalization-record.service";
 
 import type {
+  PostgresNormalizationAnalysis,
   PostgresNormalizationCandidate,
   PostgresNormalizationFinding,
   PostgresNormalizationReport,
@@ -66,6 +64,15 @@ const report = (
   tables: PostgresNormalizationReportTable[],
   ...skipped: PostgresNormalizationSkip[]
 ): PostgresNormalizationReport => ({ skipped, tables });
+
+/** A run that gave `current`, whose rows contradict `findings`. */
+const run = (
+  current: PostgresNormalizationReport,
+  ...findings: PostgresNormalizationFinding[]
+): Omit<PostgresNormalizationAnalysis, "examples"> => ({
+  ...current,
+  refuted: findings.map(({ candidate }) => ({ candidate, sampled: false })),
+});
 
 const dependency = (
   determinant: string,
@@ -137,7 +144,7 @@ describe(PostgresqlNormalizationRecordService, () => {
       const findings = [zip, phones, suspect(copy.candidate)];
 
       expect(
-        service.compare(undefined, report([table(findings)])),
+        service.compare(undefined, run(report([table(findings)]))),
       ).toStrictEqual({ gone: [], new: findings });
     });
 
@@ -148,7 +155,7 @@ describe(PostgresqlNormalizationRecordService, () => {
       expect(
         service.compare(
           report([table([zip, region])]),
-          report([table([zip, label])]),
+          run(report([table([zip, label])]), region),
         ),
       ).toStrictEqual({ gone: [region], new: [label] });
     });
@@ -173,7 +180,10 @@ describe(PostgresqlNormalizationRecordService, () => {
         suspect(zip.candidate),
       ]) {
         expect(
-          service.compare(report([table([zip])]), report([table([current])])),
+          service.compare(
+            report([table([zip])]),
+            run(report([table([current])])),
+          ),
         ).toStrictEqual({ gone: [], new: [] });
       }
     });
@@ -186,31 +196,38 @@ describe(PostgresqlNormalizationRecordService, () => {
         expect(
           service.compare(
             report([table([suspect(zip.candidate)])]),
-            report([table([current])]),
+            run(report([table([current])])),
           ),
         ).toStrictEqual({ gone: [], new: [current] });
       },
     );
 
-    it("is no suspicion that the recorded rows had refuted", () => {
-      const current = report([
-        untested([suspect(zip.candidate), suspect(copy.candidate)]),
-        untested([], { columns: notes.columns, name: notes.name }),
-      ]);
+    it.each<[string, PostgresNormalizationReport]>([
+      ["was tested", report([table(), notes])],
+      ["held no rows", report([untested(), notes])],
+      [
+        "stopped its tests",
+        report([table(), notes], { reason: "a reason", table: NAME }),
+      ],
+      ["was skipped", report([notes], { reason: "a reason", table: NAME })],
+      [
+        "was skipped, as was the one linked",
+        report(
+          [],
+          { reason: "a reason", table: NAME },
+          { reason: "a reason", table: notes.name },
+        ),
+      ],
+    ])("is no suspicion about a recorded table that %s", (_, recorded) => {
+      const findings = [suspect(zip.candidate), suspect(copy.candidate)];
 
-      expect(service.compare(report([table(), notes]), current)).toStrictEqual({
-        gone: [],
-        new: [],
-      });
+      expect(
+        service.compare(recorded, run(report([untested(findings), notes]))),
+      ).toStrictEqual({ gone: [], new: [] });
     });
 
     it.each([
       ["the table was not recorded", report([notes])],
-      ["the table was not tested", report([untested(), notes])],
-      [
-        "the tests of the table stopped",
-        report([table(), notes], { reason: "a reason", table: NAME }),
-      ],
       [
         "the column was not there",
         report([
@@ -222,7 +239,7 @@ describe(PostgresqlNormalizationRecordService, () => {
       const findings = [suspect(zip.candidate), suspect(copy.candidate)];
 
       expect(
-        service.compare(recorded, report([untested(findings), notes])).new,
+        service.compare(recorded, run(report([untested(findings), notes]))).new,
       ).toStrictEqual(findings);
     });
 
@@ -230,14 +247,22 @@ describe(PostgresqlNormalizationRecordService, () => {
       const finding = suspect(copy.candidate);
 
       expect(
-        service.compare(report([table()]), report([untested([finding])])).new,
+        service.compare(report([table()]), run(report([untested([finding])])))
+          .new,
       ).toStrictEqual([finding]);
     });
 
     it("is what only the schema shows, whatever rows were tested", () => {
       expect(
-        service.compare(report([table()]), report([table([phones])])).new,
+        service.compare(report([table()]), run(report([table([phones])]))).new,
       ).toStrictEqual([phones]);
+      // A table that could not be read had no chance to show it.
+      expect(
+        service.compare(
+          report([], { reason: "a reason", table: NAME }),
+          run(report([table([phones])])),
+        ).new,
+      ).toStrictEqual([]);
     });
 
     it("tells two ways to split the same lists apart", () => {
@@ -257,7 +282,7 @@ describe(PostgresqlNormalizationRecordService, () => {
       expect(
         service.compare(
           report([table([split(["city"], ["label", "region"])])]),
-          report([table([current])]),
+          run(report([table([current])])),
         ).new,
       ).toStrictEqual([current]);
     });
@@ -266,121 +291,50 @@ describe(PostgresqlNormalizationRecordService, () => {
   describe("what is gone", () => {
     /** Which of the recorded findings `current` shows to be gone. */
     const findGone = (
-      current: PostgresNormalizationReport,
+      current: Omit<PostgresNormalizationAnalysis, "examples">,
       ...recorded: PostgresNormalizationFinding[]
     ): PostgresNormalizationFinding[] =>
       service.compare(report([table(recorded), notes]), current).gone;
 
-    it("is what the rows no longer show, within a table and across two", () => {
+    it("is what the rows contradict, within a table and across two", () => {
+      const region = dependency("zip", "region");
+
       expect(
-        findGone(report([table(), notes]), zip, copy, phones),
-      ).toStrictEqual([zip, copy, phones]);
+        findGone(run(report([table(), notes]), zip, copy), zip, region, copy),
+      ).toStrictEqual([zip, copy]);
     });
 
     it.each<[string, PostgresNormalizationReport]>([
-      ["only the schema was read", report([untested(), notes])],
+      ["tested without a contradiction", report([table(), notes])],
+      ["read for its schema alone", report([untested(), notes])],
+      ["skipped", report([notes], { reason: "a reason", table: NAME })],
       [
-        "the table held no rows",
-        report([untested([], { unjudged: "no rows" }), notes]),
-      ],
-      [
-        "the table was skipped",
-        report([notes], {
-          reason: "another session kept it locked",
-          table: NAME,
-        }),
-      ],
-      [
-        "the table ran out of time before its first test",
-        report([untested([], { unjudged: "not tested" }), notes], {
-          reason: POSTGRES_NORMALIZATION_LATE_REASON,
-          table: NAME,
-        }),
-      ],
-      [
-        "the tests of the table stopped, whatever they found before",
-        report([table([dependency("label", "region")]), notes], {
-          reason: "a reason",
-          table: NAME,
-        }),
-      ],
-      [
-        "some of its columns ran out of time",
-        report([table(), notes], {
-          columns: ["label", "zip"],
-          reason: POSTGRES_NORMALIZATION_LATE_REASON,
-          table: NAME,
-        }),
-      ],
-      [
-        "no table of its schema was read",
+        "in a schema that was not read",
         report([table([], { name: "other.visits" })]),
       ],
-    ])("is nothing when %s", (_, current) => {
-      expect(findGone(current, zip, copy)).toStrictEqual([]);
+    ])("is nothing of a table %s", (_, current) => {
+      expect(findGone(run(current), zip, copy)).toStrictEqual([]);
     });
 
-    it.each<[string, PostgresNormalizationReport]>([
-      [
-        "was skipped",
-        report([table()], { reason: "a reason", table: "sample.notes" }),
-      ],
-      [
-        "held no rows",
-        report([table(), notes], {
-          reason: POSTGRES_NORMALIZATION_EMPTY_REASON,
-          table: "sample.notes",
-        }),
-      ],
-    ])("is no link to a table that %s", (_, current) => {
-      expect(findGone(current, zip, copy)).toStrictEqual([zip]);
-    });
-
-    it("is what reads no column left out", () => {
-      const label = dependency("label", "region");
-
-      expect(
-        findGone(
-          report([table(), notes], {
-            columns: ["zip"],
-            reason: "a type that Postgres cannot compare",
-            table: NAME,
-          }),
-          zip,
-          label,
-        ),
-      ).toStrictEqual([label]);
-    });
-
-    it("is what one column decides in a table too wide for pairs, and no pair", () => {
-      expect(
-        findGone(
-          report([table(), notes], {
-            columns: COLUMNS,
-            reason:
-              "pairs of determining columns, since more than 20 columns may determine others",
-            table: NAME,
-          }),
-          zip,
-          dependency("zip+label", "city"),
-        ),
-      ).toStrictEqual([zip]);
-    });
-
-    it("is nothing found in all rows when only a sample was read now", () => {
+    it("is nothing found in all rows when only a sample contradicts it", () => {
       const sampled = dependency("label", "city", {
         grade: "sampled",
         sampledRows: 50,
       });
+      const recorded = [
+        zip,
+        dependency("zip", "region", { grade: "near" }),
+        sampled,
+      ];
+      const current = {
+        ...report([table(), notes]),
+        refuted: recorded.map(({ candidate }) => ({
+          candidate,
+          sampled: true,
+        })),
+      };
 
-      expect(
-        findGone(
-          report([table([], { sampled: true }), notes]),
-          zip,
-          dependency("zip", "region", { grade: "near" }),
-          sampled,
-        ),
-      ).toStrictEqual([sampled]);
+      expect(findGone(current, ...recorded)).toStrictEqual([sampled]);
     });
 
     it.each<[string, PostgresNormalizationReport]>([
@@ -395,18 +349,26 @@ describe(PostgresqlNormalizationRecordService, () => {
     ])(
       "is what the schema lost %s of, though no rows were read",
       (_, current) => {
-        expect(findGone(current, zip, copy)).toStrictEqual([zip, copy]);
+        expect(findGone(run(current), zip, copy)).toStrictEqual([zip, copy]);
       },
     );
 
     it("is a link to a table that the schema lost", () => {
-      expect(findGone(report([untested()]), zip, copy)).toStrictEqual([copy]);
+      expect(findGone(run(report([untested()])), zip, copy)).toStrictEqual([
+        copy,
+      ]);
     });
 
-    it("is what only the schema showed, though no rows were read", () => {
-      expect(findGone(report([untested(), notes]), zip, phones)).toStrictEqual([
-        phones,
-      ]);
+    it("is what only the schema showed, unless its table was skipped", () => {
+      expect(
+        findGone(run(report([untested(), notes])), zip, phones),
+      ).toStrictEqual([phones]);
+      expect(
+        findGone(
+          run(report([notes], { reason: "a reason", table: NAME })),
+          phones,
+        ),
+      ).toStrictEqual([]);
     });
   });
 

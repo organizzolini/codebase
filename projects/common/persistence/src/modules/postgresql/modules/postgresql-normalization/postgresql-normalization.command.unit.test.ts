@@ -58,7 +58,12 @@ describe(PostgresqlNormalizationCommand, () => {
     );
     analyze = vi
       .spyOn(PostgresqlNormalizationService.prototype, "analyze")
-      .mockResolvedValue({ examples: [], skipped: [], tables: [] });
+      .mockResolvedValue({
+        examples: [],
+        refuted: [],
+        skipped: [],
+        tables: [],
+      });
   });
 
   afterEach(() => {
@@ -312,6 +317,7 @@ describe(PostgresqlNormalizationCommand, () => {
   it("prints examples after the report, and none to a file", async () => {
     analyze.mockResolvedValue({
       examples: ["- private"],
+      refuted: [],
       skipped: [],
       tables: [],
     });
@@ -358,13 +364,18 @@ describe(PostgresqlNormalizationCommand, () => {
       ...(grade === "suspected" ? {} : { redundantCells }),
     });
 
-    /** Makes the next run find these, `late` columns running out of time. */
+    /** Makes the next run find these, and refute others. */
     const answer = (
       findings: PostgresNormalizationFinding[],
       late: string[] = [],
+      refuted: PostgresNormalizationFinding[] = [],
     ): void => {
       analyze.mockResolvedValue({
         examples: ["- private"],
+        refuted: refuted.map(({ candidate }) => ({
+          candidate,
+          sampled: false,
+        })),
         skipped:
           late.length === 0
             ? []
@@ -429,7 +440,11 @@ describe(PostgresqlNormalizationCommand, () => {
       answer([find("zip"), find("region"), find("street", "suspected")]);
       await run("--write");
       const recorded = read();
-      answer([find("zip", "near"), find("street", "observed", 12_345)]);
+      answer(
+        [find("zip", "near"), find("street", "observed", 12_345)],
+        [],
+        [find("region")],
+      );
 
       const { exitCode, stderr, stdout } = await run(
         "--check",

@@ -277,13 +277,15 @@ FROM (
   private async testTable(
     run: PostgresNormalizationLinkRun,
     links: readonly PostgresNormalizationLink[],
-    { findings, skipped }: PostgresNormalizationTested,
+    { findings, refuted, skipped }: PostgresNormalizationTested,
   ): Promise<void> {
     for (const link of links) {
       try {
         const finding = await this.testLink(run, link);
         if (finding) {
           findings.push(finding);
+        } else {
+          refuted.push({ candidate: link, sampled: run.source.sampled });
         }
       } catch (error) {
         if (!(error instanceof PostgresNormalizationUntestedError)) {
@@ -302,7 +304,11 @@ FROM (
     candidates: PostgresNormalizationCandidate[],
     limits: PostgresNormalizationLimits,
   ): Promise<PostgresNormalizationTested> {
-    const tested: PostgresNormalizationTested = { findings: [], skipped: [] };
+    const tested: PostgresNormalizationTested = {
+      findings: [],
+      refuted: [],
+      skipped: [],
+    };
     const links = candidates.filter(
       (candidate) =>
         candidate.kind === "copied-parent-column" ||

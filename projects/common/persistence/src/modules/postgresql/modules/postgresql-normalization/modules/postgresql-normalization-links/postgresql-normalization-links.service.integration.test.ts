@@ -137,6 +137,12 @@ describe(PostgresqlNormalizationLinksService, () => {
     table: `fixture.${table}`,
   });
 
+  /** What the rows, all of them read, contradict. */
+  const refute = (
+    ...candidates: PostgresNormalizationCandidate[]
+  ): PostgresNormalizationTested["refuted"] =>
+    candidates.map((candidate) => ({ candidate, sampled: false }));
+
   /** Runs as the command will: read-only, in one transaction. */
   const runTest = async (
     candidates: PostgresNormalizationCandidate[],
@@ -194,6 +200,7 @@ describe(PostgresqlNormalizationLinksService, () => {
             score: 1,
           },
         ],
+        refuted: [],
         skipped: [],
       });
     });
@@ -215,6 +222,7 @@ describe(PostgresqlNormalizationLinksService, () => {
             score: 0.99,
           },
         ],
+        refuted: refute(shortcut("sites", key(["far_id"], "regions"))),
         skipped: [],
       });
     });
@@ -279,6 +287,7 @@ describe(PostgresqlNormalizationLinksService, () => {
 
       await expect(runTest([candidate])).resolves.toStrictEqual({
         findings: [{ candidate, grade: "suspected" }],
+        refuted: [],
         skipped: [],
       });
     });
@@ -287,14 +296,17 @@ describe(PostgresqlNormalizationLinksService, () => {
       expect.hasAssertions();
 
       // 980 rows reach region 1, and 960 agree.
-      await expect(
-        runTest([
-          shortcut("sites_crowded", key(["region_id"], "regions"), [
-            key(["city_id"], "cities_crowded"),
-            key(["region_id"], "regions"),
-          ]),
-        ]),
-      ).resolves.toStrictEqual({ findings: [], skipped: [] });
+      const candidate = shortcut(
+        "sites_crowded",
+        key(["region_id"], "regions"),
+        [key(["city_id"], "cities_crowded"), key(["region_id"], "regions")],
+      );
+
+      await expect(runTest([candidate])).resolves.toStrictEqual({
+        findings: [],
+        refuted: refute(candidate),
+        skipped: [],
+      });
     });
 
     it("counts no column that the path starts from", async () => {
@@ -363,6 +375,7 @@ describe(PostgresqlNormalizationLinksService, () => {
             score: 1,
           },
         ],
+        refuted: [],
         skipped: [],
       });
     });
@@ -393,9 +406,13 @@ describe(PostgresqlNormalizationLinksService, () => {
       expect.hasAssertions();
 
       // `skewed` and `missing` match in 90 and 80 rows, as their commonest value would.
-      await expect(
-        runTest([copy("lines", "skewed"), copy("lines", "missing")]),
-      ).resolves.toStrictEqual({ findings: [], skipped: [] });
+      const candidates = [copy("lines", "skewed"), copy("lines", "missing")];
+
+      await expect(runTest(candidates)).resolves.toStrictEqual({
+        findings: [],
+        refuted: refute(...candidates),
+        skipped: [],
+      });
     });
 
     it("asks an inexact copy for half of what chance leaves open", async () => {
@@ -480,6 +497,7 @@ describe(PostgresqlNormalizationLinksService, () => {
 
       await expect(runTest([candidate])).resolves.toStrictEqual({
         findings: [{ candidate, grade: "suspected" }],
+        refuted: [],
         skipped: [],
       });
     });
@@ -507,6 +525,10 @@ describe(PostgresqlNormalizationLinksService, () => {
             score: 1,
           },
         ],
+        refuted: refute(
+          total("posts", "off_count"),
+          total("posts", "one_count"),
+        ),
         skipped: [],
       });
     });
@@ -533,6 +555,10 @@ describe(PostgresqlNormalizationLinksService, () => {
             score: 0.995,
           },
         ],
+        refuted: refute(
+          total("posts_dirty", "zero_count"),
+          total("posts_stray", "comment_count", "comments_few"),
+        ),
         skipped: [],
       });
     });
@@ -561,6 +587,7 @@ describe(PostgresqlNormalizationLinksService, () => {
         runTest([candidate, total("posts", "comment_count", "comments_never")]),
       ).resolves.toStrictEqual({
         findings: [{ candidate, grade: "suspected" }],
+        refuted: refute(total("posts", "comment_count", "comments_never")),
         skipped: [],
       });
     });
@@ -572,6 +599,7 @@ describe(PostgresqlNormalizationLinksService, () => {
         runTest([total("posts", "comment_count")], 19),
       ).resolves.toStrictEqual({
         findings: [],
+        refuted: [],
         skipped: [
           {
             columns: ["comment_count"],
@@ -634,6 +662,7 @@ describe(PostgresqlNormalizationLinksService, () => {
 
       await expect(runTest([candidate])).resolves.toStrictEqual({
         findings: [{ candidate, grade: "suspected" }],
+        refuted: [],
         skipped: [],
       });
     });
@@ -645,6 +674,7 @@ describe(PostgresqlNormalizationLinksService, () => {
 
       await expect(runTest([candidate])).resolves.toStrictEqual({
         findings: [{ candidate, grade: "suspected" }],
+        refuted: [],
         skipped: [{ reason: "it holds no rows", table: "fixture.lines_void" }],
       });
     });
@@ -688,6 +718,7 @@ describe(PostgresqlNormalizationLinksService, () => {
         ),
       ).resolves.toStrictEqual({
         findings: [],
+        refuted: [],
         skipped: ["exact", "dirty"].map((column) => ({
           columns: [column],
           reason: "some of its tests, since a table gets 2 minutes",
@@ -764,7 +795,7 @@ describe(PostgresqlNormalizationLinksService, () => {
             table: "fixture.absent",
           },
         ]),
-      ).resolves.toStrictEqual({ findings: [], skipped: [] });
+      ).resolves.toStrictEqual({ findings: [], refuted: [], skipped: [] });
     });
   });
 });
