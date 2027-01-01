@@ -128,6 +128,28 @@ LEFT JOIN (
     };
   }
 
+  /**
+   * Counts the children of a total, all of which it is compared with.
+   * @throws PostgresNormalizationUntestedError when there are too many.
+   */
+  private async countChildren(
+    { limits: { maximumRows }, query }: PostgresNormalizationLinkRun,
+    { childTable }: PostgresNormalizationTotal,
+  ): Promise<number> {
+    const rows = await this.queries.countRows(
+      query,
+      { parameters: [], sql: this.tables.quotePostgresTable(childTable) },
+      maximumRows + 1,
+    );
+    if (rows > maximumRows) {
+      throw new PostgresNormalizationUntestedError(
+        `a stored total needs every child, and ${childTable} has more than ${maximumRows} rows`,
+      );
+    }
+
+    return rows;
+  }
+
   /** Joins the table a foreign key references, on every column of the key. */
   private join({ from, key, to }: PostgresNormalizationJoin): string {
     return `JOIN ${this.tables.quotePostgresTable(key.referencedTable)} AS ${to} ON ROW(${this.qualify(to, key.referencedColumns)}) = ROW(${this.qualify(from, key.columns)})`;
@@ -206,26 +228,6 @@ FROM (
     return qualified.join(", ");
   }
 
-  /**
-   * Checks that a total can be compared with all of its children.
-   * @throws PostgresNormalizationUntestedError when there are too many.
-   */
-  private async requireChildren(
-    { limits: { maximumRows }, query }: PostgresNormalizationLinkRun,
-    { childTable }: PostgresNormalizationTotal,
-  ): Promise<void> {
-    const rows = await this.queries.countRows(
-      query,
-      { parameters: [], sql: this.tables.quotePostgresTable(childTable) },
-      maximumRows + 1,
-    );
-    if (rows > maximumRows) {
-      throw new PostgresNormalizationUntestedError(
-        `a stored total needs every child, and ${childTable} has more than ${maximumRows} rows`,
-      );
-    }
-  }
-
   /** What only the schema suggests, where the rows cannot tell. */
   private suspect(
     candidate: PostgresNormalizationLink,
@@ -238,16 +240,20 @@ FROM (
     run: PostgresNormalizationLinkRun,
     link: PostgresNormalizationLink,
   ): Promise<PostgresNormalizationFinding | undefined> {
-    let comparison: PostgresNormalizationComparison;
     if (link.kind === "stored-total") {
-      await this.requireChildren(run, link);
-      comparison = this.compareTotal(run.source, link);
-    } else {
-      comparison =
-        link.kind === "shortcut-foreign-key"
-          ? this.compareShortcut(run.source, link)
-          : this.compareCopy(run.source, link);
+      const { query, source } = run;
+      const children = await this.countChildren(run, link);
+      const measure = await this.measure(run, this.compareTotal(source, link));
+      // Children gone since would read as totals that are wrong.
+      await this.queries.requireRows(query, link.childTable, children);
+
+      return this.judge(run, link, measure);
     }
+
+    const comparison =
+      link.kind === "shortcut-foreign-key"
+        ? this.compareShortcut(run.source, link)
+        : this.compareCopy(run.source, link);
 
     return this.judge(run, link, await this.measure(run, comparison));
   }

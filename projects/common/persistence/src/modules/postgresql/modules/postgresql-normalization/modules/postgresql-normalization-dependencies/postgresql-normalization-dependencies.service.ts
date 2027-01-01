@@ -300,11 +300,11 @@ FROM (
   FROM ${this.queries.selectFilled(source, candidate.determinant)}
   GROUP BY ${[...determinant, dependent].map((_, index) => index + 1).join(", ")}
 )
-SELECT count(*)::float8 AS values, max(cells) / sum(cells) AS commonest, sum(cells * cells) / sum(cells) ^ 2 AS spread, (
+SELECT count(*)::float8 AS values, coalesce(max(cells) / sum(cells), 0) AS commonest, coalesce(sum(cells * cells) / sum(cells) ^ 2, 0) AS spread, coalesce((
   SELECT sum(agreeing) FROM (
     SELECT sum(cells * cells) / sum(cells) AS agreeing FROM pairs GROUP BY ${determinant.map((_, index) => `determinant${index}`).join(", ")}
   ) AS grouped
-) / sum(cells) AS purity
+) / sum(cells), 0) AS purity
 FROM (SELECT sum(cells) AS cells FROM pairs GROUP BY dependent) AS valued`,
         source.parameters,
       ),
@@ -409,8 +409,8 @@ FROM (SELECT sum(cells) AS cells FROM pairs GROUP BY dependent) AS valued`,
     const spreads = await this.readSpread(query, source, measure);
     const { purity, spread, values } = spreads;
     const score = isExact ? 1 : this.score({ groups, purity, rows, spread });
-    // A column of one value agrees with everything, so it says nothing.
-    if (values === 1 || score < POSTGRES_NORMALIZATION_NEAR_SCORE) {
+    // A column of one value agrees with everything, so it says nothing. A table emptied meanwhile has none.
+    if (values < 2 || score < POSTGRES_NORMALIZATION_NEAR_SCORE) {
       return undefined;
     }
 

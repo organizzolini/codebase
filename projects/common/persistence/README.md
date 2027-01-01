@@ -921,8 +921,9 @@ rolled back, so a login with only `SELECT` is enough. All counts describe the
 same moment, except those of a table that is truncated, rewritten, or dropped
 during the run. That can happen because each query gives its table locks back as
 soon as it ends, so that a migration waits for one query at most and not for the
-whole run. A table that is dropped meanwhile, or loses a column that a test
-needs, is listed as not tested.
+whole run. So each table is counted again after its tests. One that lost rows
+this way, was dropped, or lacks a column that a test needs is listed as not
+tested, and gets no clean result. Findings made before the change stay.
 
 | Option                     | Does                                                                                                                                                                          |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

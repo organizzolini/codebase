@@ -3,6 +3,7 @@ import { Injectable } from "@nestjs/common";
 import { PostgresqlTablesService } from "../../../../../postgresql-utilities/modules/postgresql-tables/postgresql-tables.service";
 
 import {
+  POSTGRES_NORMALIZATION_CHANGED_REASON,
   POSTGRES_NORMALIZATION_COUNT_SCHEMA,
   POSTGRES_NORMALIZATION_EMPTY_REASON,
   POSTGRES_NORMALIZATION_EMPTY_SAMPLE_REASON,
@@ -175,6 +176,27 @@ export class PostgresqlNormalizationQueryService {
       );
     }
     return { ...sample, sampledRows };
+  }
+
+  /**
+   * Checks that a table still shows at least `rows` rows. A truncated or rewritten one shows none, even to an older snapshot.
+   * @throws PostgresNormalizationUntestedError when it shows fewer.
+   */
+  async requireRows(
+    query: PostgresQuery,
+    table: string,
+    rows: number,
+  ): Promise<void> {
+    const shown = await this.countRows(
+      query,
+      { parameters: [], sql: this.tables.quotePostgresTable(table) },
+      rows,
+    );
+    if (shown < rows) {
+      throw new PostgresNormalizationUntestedError(
+        POSTGRES_NORMALIZATION_CHANGED_REASON,
+      );
+    }
   }
 
   /**

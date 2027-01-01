@@ -5,7 +5,10 @@ import { PostgresqlNormalizationCatalogService } from "./modules/postgresql-norm
 import { PostgresqlNormalizationDependenciesService } from "./modules/postgresql-normalization-dependencies/postgresql-normalization-dependencies.service";
 import { PostgresqlNormalizationExamplesService } from "./modules/postgresql-normalization-examples/postgresql-normalization-examples.service";
 import { PostgresqlNormalizationLinksService } from "./modules/postgresql-normalization-links/postgresql-normalization-links.service";
-import { PostgresNormalizationUntestedError } from "./modules/postgresql-normalization-query/postgresql-normalization-query.constants";
+import {
+  POSTGRES_NORMALIZATION_EMPTY_REASON,
+  PostgresNormalizationUntestedError,
+} from "./modules/postgresql-normalization-query/postgresql-normalization-query.constants";
 import { PostgresqlNormalizationQueryService } from "./modules/postgresql-normalization-query/postgresql-normalization-query.service";
 import { PostgresqlNormalizationReportService } from "./modules/postgresql-normalization-report/postgresql-normalization-report.service";
 import {
@@ -26,6 +29,7 @@ import type {
   PostgresNormalizationScope,
   PostgresNormalizationSkip,
   PostgresNormalizationTable,
+  PostgresNormalizationTested,
   PostgresNormalizationTestedCatalog,
 } from "./postgresql-normalization.types";
 import type { DataSource } from "typeorm";
@@ -66,10 +70,7 @@ export class PostgresqlNormalizationService {
         estimatedRows: await this.queries.countTable(query, name, maximumRows),
       };
     } catch (error) {
-      if (!(error instanceof PostgresNormalizationUntestedError)) {
-        throw error;
-      }
-      return { reason: error.message, table: name };
+      return this.skipTable(name, error);
     }
   }
 
@@ -197,6 +198,50 @@ export class PostgresqlNormalizationService {
       : new Set(chosen.map((table) => this.resolveTable(table, names, read)));
   }
 
+  /** The entry of a table that a query could not read, and any other error again. */
+  private skipTable(table: string, error: unknown): PostgresNormalizationSkip {
+    if (!(error instanceof PostgresNormalizationUntestedError)) {
+      throw error;
+    }
+    return { reason: error.message, table };
+  }
+
+  /** Tests one table, then checks that it still shows the rows counted, so that none emptied meanwhile looks clean. */
+  private async testTable(
+    query: PostgresQuery,
+    { estimatedRows, name }: PostgresNormalizationTable,
+    candidates: PostgresNormalizationCandidate[],
+    options: PostgresNormalizationOptions,
+  ): Promise<PostgresNormalizationTested> {
+    const findings: PostgresNormalizationFinding[] = [];
+    const skipped: PostgresNormalizationSkip[] = [];
+    for (const tester of [this.dependencies, this.links]) {
+      const tested = await tester.test(query, candidates, options);
+      findings.push(...tested.findings);
+      skipped.push(...tested.skipped);
+    }
+
+    try {
+      await this.queries.requireRows(
+        query,
+        name,
+        Math.min(estimatedRows, options.maximumRows + 1),
+      );
+      return { findings, skipped };
+    } catch (error) {
+      // A tester that found it empty could not know that it had rows before.
+      return {
+        findings,
+        skipped: [
+          ...skipped.filter(
+            ({ reason }) => reason !== POSTGRES_NORMALIZATION_EMPTY_REASON,
+          ),
+          this.skipTable(name, error),
+        ],
+      };
+    }
+  }
+
   /** Tests one table after another, and says on standard error how far it is. */
   private async testTables(
     query: PostgresQuery,
@@ -219,15 +264,14 @@ export class PostgresqlNormalizationService {
       } else {
         tested.counted.tables.push(counted);
         const own = candidates.filter((item) => item.table === table.name);
-        for (const tester of [this.dependencies, this.links]) {
-          const { findings, skipped: left } = await tester.test(
-            query,
-            own,
-            options,
-          );
-          tested.findings.push(...findings);
-          tested.skipped.push(...left);
-        }
+        const { findings, skipped: left } = await this.testTable(
+          query,
+          counted,
+          own,
+          options,
+        );
+        tested.findings.push(...findings);
+        tested.skipped.push(...left);
       }
       this.reportProgress(progress);
     }

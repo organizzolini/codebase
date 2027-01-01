@@ -405,6 +405,89 @@ describe("postgresql-normalization", () => {
   );
 
   it(
+    "claims no form of a table emptied or rewritten while it was tested",
+    async () => {
+      expect.hasAssertions();
+
+      const rows =
+        "SELECT i, i % 30, i % 30 % 9 FROM generate_series(1, 300) AS i";
+      await owner.query(
+        `CREATE TABLE shop.emptied (id integer PRIMARY KEY, zip integer, city integer);
+         CREATE TABLE shop.partly (id integer PRIMARY KEY, zip integer, city integer) PARTITION BY RANGE (id);
+         CREATE TABLE shop.partly_low PARTITION OF shop.partly FOR VALUES FROM (0) TO (100);
+         CREATE TABLE shop.partly_high PARTITION OF shop.partly FOR VALUES FROM (100) TO (1000);
+         CREATE TABLE shop.rewritten (id integer PRIMARY KEY, zip integer, city integer);
+         CREATE TABLE shop.sums (id integer PRIMARY KEY, reply_count integer);
+         CREATE TABLE shop.replies (id integer PRIMARY KEY, sum_id integer REFERENCES shop.sums);
+         INSERT INTO shop.emptied ${rows};
+         INSERT INTO shop.partly ${rows};
+         INSERT INTO shop.rewritten ${rows};
+         INSERT INTO shop.sums SELECT i, i % 4 FROM generate_series(1, 40) AS i;
+         INSERT INTO shop.replies SELECT row_number() OVER (), s.id FROM shop.sums AS s, generate_series(1, s.reply_count);
+         GRANT SELECT ON shop.emptied, shop.partly, shop.rewritten, shop.sums, shop.replies TO fixture_reader`,
+      );
+      /** What another session does once a query on a table is over. */
+      const changes = new Map([
+        // Between the two queries of one dependency.
+        [/AS excesses[^]*"emptied"/u, "TRUNCATE shop.emptied"],
+        [
+          /LIMIT \$[^]*"partly"|"partly"[^]*LIMIT \$/u,
+          "TRUNCATE shop.partly_low",
+        ],
+        [/"replies"[^]*LIMIT \$/u, "TRUNCATE shop.replies"],
+        [
+          /"rewritten"[^]*LIMIT \$/u,
+          "ALTER TABLE shop.rewritten ALTER COLUMN zip TYPE bigint",
+        ],
+      ]);
+      const { run } = PostgresqlNormalizationQueryService.prototype;
+      const queries = vi
+        .spyOn(PostgresqlNormalizationQueryService.prototype, "run")
+        .mockImplementation(async function run_(
+          this: PostgresqlNormalizationQueryService,
+          query,
+          sql,
+          parameters,
+        ) {
+          const result = await run.call(this, query, sql, parameters);
+          for (const [pattern, change] of changes) {
+            if (pattern.test(sql)) {
+              changes.delete(pattern);
+              await owner.query(change);
+            }
+          }
+          return result;
+        });
+
+      const { exitCode, stdout } = await runNormalization(
+        ...["emptied", "partly", "rewritten", "sums"].flatMap((table) => [
+          "--table",
+          table,
+        ]),
+      );
+      queries.mockRestore();
+      await owner.query(
+        "DROP TABLE shop.emptied, shop.partly, shop.replies, shop.rewritten, shop.sums",
+      );
+
+      expect(exitCode).toBe(0);
+      expect(changes.size).toBe(0);
+      expect(stdout).toContain(
+        "- it changed while the run was going on: `shop.emptied`, `shop.partly`, `shop.rewritten`, `shop.sums` (`reply_count`)",
+      );
+      expect(
+        stdout.match(/`shop\.\w+`: (?:no violation|not judged)/gu),
+      ).toStrictEqual([
+        "`shop.emptied`: not judged",
+        "`shop.partly`: no violation",
+        "`shop.rewritten`: not judged",
+        "`shop.sums`: no violation",
+      ]);
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
     "runs in a transaction that refuses to write, even for the owner",
     async () => {
       expect.hasAssertions();
