@@ -99,28 +99,21 @@ export class PostgresqlNormalizationCandidatesService {
     );
   }
 
-  /** A determinant gives two candidates when its dependents break different forms. Flags decide nothing alone, and no other flag. */
+  /** A determinant gives two candidates when its dependents break different forms. */
   private listDependencies(
     table: PostgresNormalizationTable,
   ): PostgresNormalizationCandidate[] {
     const columns = this.listPlainColumns(table).map(({ name }) => name);
-    const flags = this.listFlags(table);
     const keyColumns = new Set(table.uniqueKeys.flat());
 
-    const determinants = this.listDeterminants(table).filter((determinant) =>
-      determinant.some((column) => !flags.has(column)),
-    );
-
-    return determinants.flatMap((determinant) => {
+    return this.listDeterminants(table).flatMap((determinant) => {
       const isPartOfKey = table.uniqueKeys.some((key) =>
         determinant.every((column) => key.includes(column)),
       );
       const isPartial = (column: string): boolean =>
         isPartOfKey && !keyColumns.has(column);
-      const hasFlag = determinant.some((column) => flags.has(column));
       const dependents = columns.filter(
-        (column) =>
-          !determinant.includes(column) && !(hasFlag && flags.has(column)),
+        (column) => !determinant.includes(column),
       );
 
       return (["2NF", "3NF/BCNF"] as const)
@@ -158,10 +151,11 @@ export class PostgresqlNormalizationCandidatesService {
   /** Single columns, parts of keys, and pairs, each once and none holding a whole key. */
   private listDeterminants(table: PostgresNormalizationTable): string[][] {
     const columns = this.listDeterminingColumns(table);
+    const paired = this.listPairedColumns(table);
     const sources = [
       {
-        from: columns,
-        size: columns.length > POSTGRES_NORMALIZATION_PAIR_MAXIMUM ? 1 : 2,
+        from: paired,
+        size: paired.length > POSTGRES_NORMALIZATION_PAIR_MAXIMUM ? 1 : 2,
       },
       ...this.listKeys(table).map((key) => ({
         from: columns.filter((column) => key.includes(column)),
@@ -196,16 +190,7 @@ export class PostgresqlNormalizationCandidatesService {
       .map(({ name }) => name);
   }
 
-  /** Flags set from one default agree without a rule, and no design keys a table by them. */
-  private listFlags({ columns }: PostgresNormalizationTable): Set<string> {
-    return new Set(
-      columns
-        .filter(({ type }) => type === POSTGRES_NORMALIZATION_FLAG_TYPE)
-        .map(({ name }) => name),
-    );
-  }
-
-  /** Each way to split the columns around a determinant that is not all flags. */
+  /** Each way to split the columns around a determinant. */
   private listIndependentLists(
     table: PostgresNormalizationTable,
   ): PostgresNormalizationCandidate[] {
@@ -216,10 +201,9 @@ export class PostgresqlNormalizationCandidatesService {
     const determining = this.listDeterminingColumns(table).filter((column) =>
       columns.includes(column),
     );
-    const flags = this.listFlags(table);
 
     return this.listSubsets(determining)
-      .filter((determinant) => determinant.some((column) => !flags.has(column)))
+      .slice(1)
       .flatMap((determinant) => {
         const rest = columns.filter((column) => !determinant.includes(column));
 
@@ -246,6 +230,19 @@ export class PostgresqlNormalizationCandidatesService {
   }: PostgresNormalizationTable): string[][] {
     return uniqueKeys.map((key) =>
       columns.map(({ name }) => name).filter((name) => key.includes(name)),
+    );
+  }
+
+  /** Determining columns that need no key beside them. Flags set from one default agree without a rule. */
+  private listPairedColumns(table: PostgresNormalizationTable): string[] {
+    const flags = new Set(
+      table.columns
+        .filter(({ type }) => type === POSTGRES_NORMALIZATION_FLAG_TYPE)
+        .map(({ name }) => name),
+    );
+
+    return this.listDeterminingColumns(table).filter(
+      (column) => !flags.has(column),
     );
   }
 
@@ -291,7 +288,7 @@ export class PostgresqlNormalizationCandidatesService {
   ): PostgresNormalizationCandidates["skipped"] {
     return [
       {
-        columns: this.listDeterminingColumns(table),
+        columns: this.listPairedColumns(table),
         maximum: POSTGRES_NORMALIZATION_PAIR_MAXIMUM,
         reason: `${POSTGRES_NORMALIZATION_PAIRS}, since more than ${POSTGRES_NORMALIZATION_PAIR_MAXIMUM} columns may determine others`,
       },

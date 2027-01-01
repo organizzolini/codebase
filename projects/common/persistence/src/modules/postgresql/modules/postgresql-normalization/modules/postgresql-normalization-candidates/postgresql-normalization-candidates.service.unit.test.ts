@@ -434,7 +434,7 @@ describe(PostgresqlNormalizationCandidatesService, () => {
       ]);
     });
 
-    it("lets a flag determine only beside another column, and never a flag", () => {
+    it("lets no flag determine, alone or beside another column", () => {
       const flag = { type: "boolean" };
 
       expect(
@@ -450,11 +450,26 @@ describe(PostgresqlNormalizationCandidatesService, () => {
       ).toStrictEqual([
         "label > is_groupable+is_selectable+rank (3NF/BCNF)",
         "rank > is_groupable+is_selectable+label (3NF/BCNF)",
-        "is_groupable+label > rank (3NF/BCNF)",
-        "is_groupable+rank > label (3NF/BCNF)",
-        "is_selectable+label > rank (3NF/BCNF)",
-        "is_selectable+rank > label (3NF/BCNF)",
         "label+rank > is_groupable+is_selectable (3NF/BCNF)",
+      ]);
+    });
+
+    it("lets a flag determine as part of a key, and not beside a column outside it", () => {
+      expect(
+        listDependencies(
+          table(
+            "doors",
+            [column("is_open", { type: "boolean" }), "name", "note"],
+            { uniqueKeys: [["is_open", "name"]] },
+          ),
+        ),
+      ).toStrictEqual([
+        "is_open > note (2NF)",
+        "is_open > name (3NF/BCNF)",
+        "name > note (2NF)",
+        "name > is_open (3NF/BCNF)",
+        "note > is_open+name (3NF/BCNF)",
+        "name+note > is_open (3NF/BCNF)",
       ]);
     });
 
@@ -572,39 +587,6 @@ describe(PostgresqlNormalizationCandidatesService, () => {
       expect(
         listKind("independent-lists", skills(columns, uniqueKeys)),
       ).toStrictEqual([]);
-    });
-
-    it("tries no list around flags alone", () => {
-      const flag = { type: "boolean" };
-      const key = ["course", "is_open", "is_public", "teacher"];
-      const courses = table(
-        "courses",
-        [
-          "course",
-          column("is_open", flag),
-          column("is_public", flag),
-          "teacher",
-        ],
-        { primaryKey: key, uniqueKeys: [key] },
-      );
-
-      expect(
-        new Set(
-          listKind("independent-lists", courses).map(({ determinant }) =>
-            determinant.join("+"),
-          ),
-        ),
-      ).toStrictEqual(
-        new Set([
-          "course",
-          "course+is_open",
-          "course+is_public",
-          "course+teacher",
-          "is_open+teacher",
-          "is_public+teacher",
-          "teacher",
-        ]),
-      );
     });
 
     it("skips a key of more than 6 columns, by name", () => {
