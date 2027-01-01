@@ -40,6 +40,8 @@ const TABLES = {
     "(id, active) AS SELECT i, i % 2 = 0 FROM generate_series(1, 10) AS i",
   lines:
     "(product_id, exact, dirty, mostly, rarely, constant, skewed, sparse, missing, payload, collated, weak, strong, even) AS SELECT i % 10 + 1, i % 10, CASE WHEN i = 7 THEN -1 ELSE i % 10 END, CASE WHEN i <= 30 THEN -1 ELSE i % 10 END, CASE WHEN i <= 50 THEN -1 ELSE i % 10 END, 'x', true, CASE WHEN i % 10 < 4 THEN i % 10 END, NULL::int, json_build_object(), (i % 10)::text COLLATE \"POSIX\", CASE WHEN i <= 21 THEN -1 ELSE greatest(i % 10, 5) END, CASE WHEN i <= 19 THEN -1 ELSE greatest(i % 10, 5) END, CASE WHEN i <= 40 THEN -1 ELSE greatest(i % 10, 1) END FROM generate_series(1, 100) AS i",
+  lines_few:
+    "(product_id, exact, mostly) AS SELECT i, CASE WHEN i < 5 THEN i - 1 ELSE -1 END, CASE WHEN i < 7 THEN i - 1 ELSE -1 END FROM generate_series(1, 7) AS i",
   lines_unlinked: "(product_id, exact) AS VALUES (NULL::int, 1), (NULL, 2)",
   lines_void: "(product_id, exact) AS SELECT 1, 1 WHERE false",
   memberships:
@@ -53,7 +55,7 @@ const TABLES = {
   posts:
     "(id, comment_count, off_count, zero_count, one_count, part, key0) AS SELECT i, CASE WHEN i < 10 THEN 2 ELSE 0 END, CASE WHEN i < 9 THEN 2 ELSE 0 END, 0, 1, 1, 1 FROM generate_series(1, 18) AS i",
   posts_dirty:
-    "(id, comment_count, zero_count) AS SELECT i, CASE WHEN i < 10 THEN 2 WHEN i = 50 THEN 1 ELSE 0 END, 0 FROM generate_series(1, 200) AS i",
+    "(id, comment_count, zero_count) AS SELECT i, CASE WHEN i < 10 THEN 2 WHEN i = 20 THEN 1 ELSE 0 END, 0 FROM generate_series(1, 30) AS i",
   posts_large:
     "(id, comment_count, padding) AS SELECT i, (i % 20 = 0)::int, repeat('x', 100) FROM generate_series(1, 20000) AS i",
   posts_stray:
@@ -438,6 +440,21 @@ describe(PostgresqlNormalizationLinksService, () => {
       expect(findings.map(({ score }) => score)).toStrictEqual([0.6]);
     });
 
+    it("finds nothing in an inexact copy that luck explains in so few rows", async () => {
+      expect.hasAssertions();
+
+      // No value repeats in the 7 parents: 4 rows agree by luck, and 6 do not.
+      const { findings, refuted } = await runTest([
+        copy("lines_few", "exact"),
+        copy("lines_few", "mostly"),
+      ]);
+
+      expect(
+        findings.map(({ candidate, grade }) => [candidate, grade]),
+      ).toStrictEqual([[copy("lines_few", "mostly"), "near"]]);
+      expect(refuted).toStrictEqual(refute(copy("lines_few", "exact")));
+    });
+
     it("only suspects a constant, and agreement in too few rows", async () => {
       expect.hasAssertions();
 
@@ -550,9 +567,9 @@ describe(PostgresqlNormalizationLinksService, () => {
           {
             candidate: near,
             grade: "near",
-            redundantCells: 200,
-            rows: 200,
-            score: 0.995,
+            redundantCells: 30,
+            rows: 30,
+            score: 29 / 30,
           },
         ],
         refuted: refute(

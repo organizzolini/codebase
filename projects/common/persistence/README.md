@@ -1107,8 +1107,10 @@ Luck is ruled out when the chance of it is at most 1 in 1,000:
   lists, and hold most of the rows. Each pairing beyond the fewest that could
   show every value counts as an even chance. So 2 groups of 2 by 2 stay
   suspected, and 2 groups of 3 by 4 do not.
-- **Across tables:** every row must agree, and each does so by luck as often as the
-  most frequent value to match occurs.
+- **Across tables:** each row agrees by luck as often as the most frequent value
+  to match occurs. The chance that as many rows do as were found must be low
+  enough, whether all agree or only most. So 4 of 7 rows that match a parent's
+  value are not reported, and 6 of 7 are almost true.
 
 A finding that repeats no cell is never confirmed.
 

@@ -165,8 +165,9 @@ LEFT JOIN (
   private judge(
     { source }: PostgresNormalizationLinkRun,
     candidate: PostgresNormalizationLink,
-    { agreeing, commonest, filled, rows }: PostgresNormalizationLinkMeasure,
+    measure: PostgresNormalizationLinkMeasure,
   ): PostgresNormalizationFinding | undefined {
+    const { agreeing, commonest, filled, rows } = measure;
     if (rows === 0) {
       return this.suspect(candidate);
     }
@@ -182,14 +183,16 @@ LEFT JOIN (
         : { sampledRows: source.sampledRows }),
       score,
     };
+    const isLuck =
+      this.measureLuck(measure) > POSTGRES_NORMALIZATION_MAXIMUM_LUCK;
     if (agreeing === rows) {
-      return tested.redundantCells === 0 ||
-        (commonest / rows) ** rows > POSTGRES_NORMALIZATION_MAXIMUM_LUCK
+      return tested.redundantCells === 0 || isLuck
         ? this.suspect(candidate)
         : { ...tested, grade: source.sampled ? "sampled" : "observed" };
     }
     // At least half of what luck leaves open must agree, in whole rows so that exactly half counts.
     if (
+      isLuck ||
       2 * (agreeing - commonest) < rows - commonest ||
       (!isCopy && score < POSTGRES_NORMALIZATION_NEAR_SHARE)
     ) {
@@ -222,6 +225,25 @@ FROM (
     );
 
     return measure;
+  }
+
+  /** An upper bound on the chance that as many rows agree by luck, each as often as the commonest value occurs. */
+  private measureLuck({
+    agreeing,
+    commonest,
+    rows,
+  }: PostgresNormalizationLinkMeasure): number {
+    const groups = [
+      { expected: commonest, found: agreeing },
+      { expected: rows - commonest, found: rows - agreeing },
+    ].filter(({ found }) => found > 0);
+
+    return Math.exp(
+      groups.reduce(
+        (sum, { expected, found }) => sum + found * Math.log(expected / found),
+        0,
+      ),
+    );
   }
 
   /** Lists columns of an aliased table. */
