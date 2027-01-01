@@ -520,7 +520,7 @@ describe("calendar layouts read their groups one facet at a time", () => {
   });
 
   describe("the Group menu's Expand all and Collapse all", () => {
-    it.each(["calendar-month", "calendar-week"])(
+    it.each(["calendar-month", "calendar-week", "calendar-day"])(
       "open and close every card on the page in the %s",
       async (layout) => {
         await renderCalendarRoute(
@@ -552,9 +552,10 @@ describe("calendar layouts read their groups one facet at a time", () => {
       },
     );
 
-    it("are not offered in the day the groups divide, which has nothing to open", async () => {
+    it("are not offered in a day the groups divide whose week nothing runs through, which has nothing to open", async () => {
       await renderCalendarRoute(
         `/?layout=calendar-day&${dateParameter("2026-03-04")}&grouping=${BODY_GROUPING}`,
+        { api: { events: createBusyEvents("2026-03-04T14:00:00.000Z", 2) } },
       );
       fireEvent.click(await findFacetName("Body"));
       await screen.findByRole("menuitem", { name: /^Remove/u }, BUILDER_WAIT);

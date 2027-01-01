@@ -526,7 +526,7 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   start to the next midnight on its first day and one from midnight to its end on its last
   (`addEdgeBlocks`), in the data's zone, so a daylight-saving day splits at its real midnight; one ending at a midnight is last
   on the day before. The blocks replace the event, which the hours never draw beside
-  them, however short it is. The days between show it in the all-day row alone. The
+  them, however short it is. The days between show it in the all-day row alone, or in the All week row where it runs through the whole week. The
   clipped side of a block is squared off, with no marker.
 - Every date is the row button above (`CalendarPeriodButton`) for its own groups: a month's day, a year's month
   and a week's or day's heading (`CalendarDayHeading`), which opens its all-day cell where the day is whole.
