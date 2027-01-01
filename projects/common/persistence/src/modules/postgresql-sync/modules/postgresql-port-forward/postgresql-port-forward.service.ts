@@ -51,6 +51,11 @@ export class PostgresqlPortForwardService {
 
   // 🔏 Private Methods
 
+  /** What `kubectl` printed before it closed, else its exit code. */
+  private closedDetail(code: null | number, stderr: string): string {
+    return stderr.trim() || `exit code ${String(code)}`;
+  }
+
   /** A local port nothing is listening on. */
   private async freePort(): Promise<number> {
     const server = net.createServer();
@@ -142,8 +147,7 @@ export class PostgresqlPortForwardService {
   }
 
   /**
-   * Starts `kubectl port-forward`, resolving once the port is ready, and logs
-   * why if it later stops by itself.
+   * Starts the forward, resolving once ready; logs why if it later stops.
    * @throws PostgresPortForwardError when it exits, errors, or times out.
    */
   private async start(port: number): Promise<ChildProcess> {
@@ -193,7 +197,8 @@ export class PostgresqlPortForwardService {
     }
     child.once("close", (code) => {
       // Stopping it with a signal leaves no exit code.
-      if (code !== null) this.logger.error(forwardLostMessage(stderr.trim()));
+      if (code === null) return;
+      this.logger.error(forwardLostMessage(this.closedDetail(code, stderr)));
     });
     return child;
   }
@@ -222,11 +227,7 @@ export class PostgresqlPortForwardService {
       );
     }
     if (outcome.kind === "error") return forwardExitedMessage(outcome.detail);
-    return forwardExitedMessage(
-      stderr.trim() === ""
-        ? `exit code ${String(outcome.code)}`
-        : stderr.trim(),
-    );
+    return forwardExitedMessage(this.closedDetail(outcome.code, stderr));
   }
 
   /**
