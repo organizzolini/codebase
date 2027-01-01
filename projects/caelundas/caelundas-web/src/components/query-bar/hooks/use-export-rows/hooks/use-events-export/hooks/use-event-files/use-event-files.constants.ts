@@ -1,15 +1,6 @@
-import type { ExportFormat } from "./use-event-files.types";
-
 // 🔐 Private Constants
 
 // 🔑 Public Constants
-
-/** The media type of each format. */
-export const EXPORT_TYPES: Readonly<Record<ExportFormat, string>> = {
-  csv: "text/csv;charset=utf-8",
-  ics: "text/calendar;charset=utf-8",
-  json: "application/json",
-};
 
 /** What ends each line of an ICS or CSV file. */
 export const LINE_END = "\r\n";

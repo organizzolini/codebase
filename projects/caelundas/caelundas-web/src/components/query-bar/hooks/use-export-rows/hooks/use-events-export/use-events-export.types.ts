@@ -8,7 +8,7 @@ import type { QueryClient } from "@tanstack/react-query";
 
 // 🏷️ Types
 
-/** An export of several files. */
+/** The files of an export. */
 export interface EventParts {
   /** How many files there are. */
   count: number;
