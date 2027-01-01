@@ -6,6 +6,7 @@ import {
   skyfieldProjectionSchema,
 } from "../use-skyfield/projection-names.constants";
 import {
+  ALTITUDE_RANGE,
   COLOR_DIGITS_PATTERN,
   DEFAULT_CONSTELLATIONS,
   DEFAULT_OBSERVER,
@@ -45,7 +46,7 @@ export function useSkyfieldOverrides(): UseSkyfieldOverridesResult {
     ),
     bottomAltitudeDegrees: readNumber(
       search["skyfield.altBottom"],
-      z.number().min(-90).max(90),
+      z.number().min(ALTITUDE_RANGE.minimum).max(ALTITUDE_RANGE.maximum),
       DEFAULT_OPTIONS.bottomAltitudeDegrees,
     ),
     boundaries: z

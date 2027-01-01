@@ -106,10 +106,12 @@ function buildSky(
 }
 
 /** Where the camera stands, apart from the sky's turn. */
-function cameraOf(): undefined | { poleY: number; zoom: number } {
+function cameraOf(): undefined | { aim: number; poleY: number; zoom: number } {
   const frame = getSkyfieldDrawing()?.frame;
 
-  return frame && { poleY: frame.origin.y, zoom: frame.zoom };
+  return (
+    frame && { aim: frame.aimDegrees, poleY: frame.origin.y, zoom: frame.zoom }
+  );
 }
 
 /** Queues animation frames so a test runs them itself. */
@@ -267,8 +269,9 @@ describe(useSkyfieldCamera, () => {
   it.each([
     ["stereographic", 10, 55],
     ["stereographic", -90, -45],
-    ["orthographic", -90, 0],
-    ["gnomonic", -90, 5],
+    ["orthographic", -90, -45],
+    ["gnomonic", -135, -90],
+    ["gnomonic", 225, 270],
     ["equirectangular", 0, 0],
     ["mercator", -90, -90],
     ["hammer", 45, 0],
@@ -389,7 +392,7 @@ describe(useSkyfieldCamera, () => {
 
     expect(run()).toBe(0);
     expect(getSkyfieldDrawing()?.frame).toMatchObject({
-      aimDegrees: 0,
+      aimDegrees: 45,
       tiltDegrees: 0,
     });
   });
@@ -455,9 +458,9 @@ describe(useSkyfieldCamera, () => {
     sky = { ...buildSky({}), interactive: false };
     rerender();
 
-    // The globe about its pole, not yet over the ecliptic.
+    // The globe as the layout had it, not yet over the ecliptic.
     expect(getSkyfieldDrawing()?.frame).toMatchObject({
-      aimDegrees: 0,
+      aimDegrees: 45,
       projection: "orthographic",
       tiltDegrees: 0,
     });

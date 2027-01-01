@@ -140,7 +140,7 @@ describe(useSkyfieldMotionLoop, () => {
 
   it.each([
     ["the Sun on the south pole's own map", "stereographic", -10],
-    ["nothing off a half-sky map, holding the view", "orthographic", 90],
+    ["the Sun on a half-sky map of the other pole", "orthographic", -10],
     ["the Sun on a cylindrical map, whatever the pole", "mercator", 10],
   ] as const)("follows %s", (_case, projection, altitude) => {
     const motion = createMotionState({
@@ -161,7 +161,7 @@ describe(useSkyfieldMotionLoop, () => {
   });
 
   it.each([
-    ["orthographic", -60, 0],
+    ["orthographic", -120, -90],
     ["mollweide", 60, 0],
     ["equirectangular", 120, 90],
     ["stereographic", 100, 100],

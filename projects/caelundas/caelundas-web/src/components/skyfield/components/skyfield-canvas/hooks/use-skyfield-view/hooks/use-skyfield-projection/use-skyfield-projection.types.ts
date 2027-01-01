@@ -59,9 +59,12 @@ export interface UseSkyfieldProjectionResult {
     to: SkyfieldFrame,
   ) => SkyfieldFrame;
   /**
-   * A plane turned to a sky point; a polar one stays about its pole.
+   * A plane centered on sky points, as far as its map turns.
    */
-  centerPlaneFrame: (plane: SkyfieldFrame, point: SkyPoint) => SkyfieldFrame;
+  centerPlaneFrame: (
+    plane: SkyfieldFrame,
+    points: readonly SkyPoint[],
+  ) => SkyfieldFrame;
   /**
    * The backdrop's view, along the ecliptic.
    */

@@ -141,9 +141,10 @@ which cannot be told from the color it was meant to be, so a number is refused.
   Picking one of another family removes `skyfield.altBottom`, which means
   something else there.
 
-- `skyfield.pole`, `north` by default or `south`, is the pole a polar map is drawn
-  around. Behind a layout it is the ecliptic's own, and changes only the equidistant
-  and equiareal azimuthal maps.
+- `skyfield.pole`, `north` by default or `south`, is the pole a polar map opens on and
+  keeps up. In the Skyfield layout a drag, scroll or step draws the map about whatever point
+  is then in the middle, either pole included. Behind a layout it is the ecliptic's own, and
+  changes only the equidistant and equiareal azimuthal maps.
 - `skyfield.standardParallel`, from 0 to 80 and 0 by default, is how far from
   its middle line, the ecliptic behind a layout, `equirectangular` keeps shapes true. A higher
   one draws a map taller for its width: narrower in the Skyfield layout, while behind a
@@ -166,9 +167,11 @@ which cannot be told from the color it was meant to be, so a number is refused.
   (New York's longitude) by default, which leaves the backdrop on its opening point.
 - `skyfield.vFov` sets how much sky is shown, 90 by default, which draws each backdrop at
   the size above; half of it draws the sky twice as close.
-  `skyfield.altBottom`, from -90 to 90 and 0 by default, sets the lowest altitude of the
-  Skyfield layout alone, held to what the map can show; on a cylindrical map it is the
-  declination in the middle, and an ellipse has none.
+  `skyfield.altBottom`, 0 by default, sets what is in the middle of the Skyfield layout
+  alone. On a polar map it is 45 less than the altitude there, counted from the celestial
+  equator up to `skyfield.pole`: 45 is that pole, -135 the other, and up to 225 goes on past
+  the first and down to the other again. On a cylindrical map it is the declination, from
+  -90 to 90, and an ellipse has none.
 - `skyfield.pixelsPerSecond` sets the drift speed in on-screen pixels per second,
   3 by default.
 - `skyfield.maxMag` sets the faintest magnitude drawn, and `skyfield.starScale`

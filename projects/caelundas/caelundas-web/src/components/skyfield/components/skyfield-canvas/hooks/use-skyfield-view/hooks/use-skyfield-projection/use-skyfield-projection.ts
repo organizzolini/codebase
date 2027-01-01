@@ -162,6 +162,38 @@ export function useSkyfieldProjection(): UseSkyfieldProjectionResult {
 
 // 🔏 Private Functions
 
+/** A polar plane aimed at the middle of some sky points, nearer its pole the closer they come to having none. */
+function aimPlaneFrame(
+  plane: SkyfieldFrame,
+  points: readonly SkyPoint[],
+): SkyfieldFrame {
+  let first = 0;
+  let second = 0;
+  let up = 0;
+
+  for (const [hours, degrees] of points) {
+    const ascension = hours * 15 * RADIANS_PER_DEGREE;
+    const declination = degrees * RADIANS_PER_DEGREE;
+
+    first += (Math.cos(declination) * Math.cos(ascension)) / points.length;
+    second += (Math.cos(declination) * Math.sin(ascension)) / points.length;
+    up += Math.sin(declination) / points.length;
+  }
+
+  up *= plane.pole === "north" ? 1 : -1;
+
+  // Opposite bodies have no middle: without this the view would swing as they cross.
+  const spread = Math.max(0, 1 - Math.hypot(first, second, up));
+
+  return {
+    ...plane,
+    aimDegrees:
+      Math.atan2(Math.hypot(first, second), up + spread ** 4 / 2) /
+      RADIANS_PER_DEGREE,
+    rotationDegrees: 180 - Math.atan2(second, first) / RADIANS_PER_DEGREE,
+  };
+}
+
 /** The view part of the way through a glide, slow at both ends, turning the shorter way at the start and keeping to it. */
 function blendFrames(
   transition: SkyfieldTransition | undefined,
@@ -209,13 +241,15 @@ function blendFrames(
   };
 }
 
-/** A plane turned to a sky point, and centered on it if cylindrical; a polar one stays about its pole. */
+/** A polar plane aimed at some sky points' middle, or a flat one turned to the first, and centered on it if cylindrical. */
 function centerPlaneFrame(
   plane: SkyfieldFrame,
-  [rightAscensionHours, declinationDegrees]: SkyPoint,
+  points: readonly SkyPoint[],
 ): SkyfieldFrame {
+  const [[rightAscensionHours, declinationDegrees] = [0, 0]] = points;
+
   return isPolar(plane.projection)
-    ? plane
+    ? aimPlaneFrame(plane, points)
     : {
         ...plane,
         centerDeclinationDegrees:
@@ -258,31 +292,21 @@ function computeEclipticLongitude([hours, degrees]: SkyPoint): number {
   );
 }
 
-/** The camera's view, zoomed about the screen centre's altitude, which stops at the map's edge. */
+/** The camera's view, drawn about the point of the sky in the middle of the window. */
 function computePolarView(
   camera: Readonly<SkyfieldCameraPose>,
   viewport: Viewport,
   settings: Readonly<{ projection: SkyfieldPolarProjectionName }> &
     SkyfieldMapSettings,
 ): SkyfieldFrame {
-  const scale = (camera.zoom * viewport.height) / REFERENCE_SPAN;
-  // No helpers below: the camera loop is at the call depth limit.
   const center = { x: viewport.width / 2, y: viewport.height / 2 };
-  const { angleShare, maximumPolarDegrees, toRadius } =
-    POLAR_PROJECTIONS[settings.projection];
-  const centerPolar = Math.max(
-    -maximumPolarDegrees,
-    Math.min(maximumPolarDegrees, 90 - camera.altitudeDegrees),
-  );
-  const radius =
-    (scale * toRadius(centerPolar * RADIANS_PER_DEGREE * angleShare)) /
-    (2 * angleShare);
+  const { maximumPolarDegrees } = POLAR_PROJECTIONS[settings.projection];
 
   return {
-    aimDegrees: 0,
+    aimDegrees: 90 - camera.altitudeDegrees,
     center,
     centerDeclinationDegrees: 0,
-    origin: { x: center.x, y: center.y - radius },
+    origin: center,
     outerPolarDegrees: Math.min(POLAR_VIEW_OUTER_DEGREES, maximumPolarDegrees),
     pole: settings.pole,
     projection: settings.projection,
@@ -290,7 +314,7 @@ function computePolarView(
       settings.siderealDegrees +
       (camera.longitudeDegrees - DEFAULT_OBSERVER.longitudeDegrees)
     ),
-    scale,
+    scale: (camera.zoom * viewport.height) / REFERENCE_SPAN,
     standardParallelDegrees: settings.standardParallelDegrees,
     tiltDegrees: 0,
     viewport,

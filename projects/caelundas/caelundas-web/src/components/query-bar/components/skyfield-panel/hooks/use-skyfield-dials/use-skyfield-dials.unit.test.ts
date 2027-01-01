@@ -75,9 +75,9 @@ describe(useSkyfieldDials, () => {
   });
 
   it.each([
-    ["stereographic", -45, 135, 45],
-    ["orthographic", 0, 135, 45],
-    ["gnomonic", 5, 135, 45],
+    ["stereographic", -90, 270, 45],
+    ["orthographic", -90, 270, 45],
+    ["gnomonic", -90, 270, 45],
     ["mercator", -90, 90, 0],
   ] as const)(
     "turns the altitude of a %s map from %d to %d",

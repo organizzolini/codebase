@@ -308,7 +308,7 @@ describe(useSkyfieldProjection, () => {
   });
 
   describe(computeCameraView, () => {
-    it("reproduces the camera translate at the default altitude and zoom", () => {
+    it("draws the default view about its middle, the pole above it", () => {
       const frame = computeCameraView(
         { altitudeDegrees: 45, longitudeDegrees: -74, zoom: 1 },
         VIEWPORT,
@@ -320,8 +320,9 @@ describe(useSkyfieldProjection, () => {
         },
       );
 
-      expect(frame.origin.x).toBe(600);
-      expect(frame.origin.y.toFixed(2)).toBe("65.71");
+      expect(frame.origin).toStrictEqual({ x: 600, y: 400 });
+      // The pole, where the dome's own stood.
+      expect(project(frame, [0, 90]).y.toFixed(2)).toBe("65.71");
       expect(frame.scale.toFixed(3)).toBe("807.043");
       expect(frame.rotationDegrees).toBe(-120);
       expect(frame.outerPolarDegrees).toBe(135);
@@ -377,20 +378,23 @@ describe(useSkyfieldProjection, () => {
       },
     );
 
-    it.each([
-      ["orthographic", 0],
-      ["gnomonic", 5],
-    ] as const)(
-      "stops the %s altitude at the map's edge on both sides of the pole",
-      (projection, lowest) => {
+    it.each(PROJECTIONS)(
+      "centers the $projection view anywhere from one pole to the other, either way round",
+      ({ projection }) => {
         for (const pole of POLES) {
-          const originAt = (altitude: number): ScreenPoint =>
-            viewAt(altitude, { pole, projection }).origin;
+          const sign = pole === "north" ? 1 : -1;
 
-          expect(originAt(-45)).toStrictEqual(originAt(lowest));
-          expect(originAt(lowest + 1)).not.toStrictEqual(originAt(lowest));
-          expect(originAt(200)).toStrictEqual(originAt(180 - lowest));
-          expect(originAt(135).y).toBeGreaterThan(400);
+          for (const altitude of [-90, -60, 0, 30, 90, 120, 200, 270]) {
+            const view = viewAt(altitude, { pole, projection });
+            const declination =
+              altitude > 90 ? 180 - altitude : Math.max(altitude, -90);
+
+            expect(view.origin).toStrictEqual(view.center);
+            expect(unproject(view, view.center)[1]).toBeCloseTo(
+              sign * declination,
+              6,
+            );
+          }
         }
       },
     );
@@ -748,7 +752,10 @@ describe(useSkyfieldProjection, () => {
   describe(centerPlaneFrame, () => {
     it("brings a sky point to the middle of a plane as far as its map turns", () => {
       const plane = createPlaneFrame(VIEWPORT, { projection: "mercator" });
-      const { x, y } = project(centerPlaneFrame(plane, [23, 89.5]), [23, 89.5]);
+      const { x, y } = project(
+        centerPlaneFrame(plane, [[23, 89.5]]),
+        [23, 89.5],
+      );
 
       expect(x).toBeCloseTo(0, 6);
       expect(y).toBeCloseTo(0, 6);
@@ -756,14 +763,51 @@ describe(useSkyfieldProjection, () => {
       const ellipse = createPlaneFrame(VIEWPORT, { projection: "hammer" });
 
       // An ellipse turns to it alone.
-      expect(centerPlaneFrame(ellipse, [23, 60])).toStrictEqual({
+      expect(centerPlaneFrame(ellipse, [[23, 60]])).toStrictEqual({
         ...ellipse,
         rotationDegrees: 180 - 23 * 15,
       });
+    });
 
-      const polar = createPlaneFrame(VIEWPORT);
+    it("aims a polar plane at the middle of some points, about either pole", () => {
+      for (const pole of POLES) {
+        const plane = createPlaneFrame(VIEWPORT, {
+          pole,
+          projection: "orthographic",
+        });
 
-      expect(centerPlaneFrame(polar, [23, 60])).toBe(polar);
+        for (const point of [
+          [23, 60],
+          [5, -70],
+        ] as const) {
+          const { x, y } = project(centerPlaneFrame(plane, [point]), point);
+
+          expect(x).toBeCloseTo(0, 6);
+          expect(y).toBeCloseTo(0, 6);
+        }
+
+        const pair = [
+          [23, 10],
+          [1, 10],
+        ] as const;
+        const aimed = centerPlaneFrame(plane, pair);
+        const [first, second] = pair.map((point) => project(aimed, point));
+
+        expect(first?.x).toBeCloseTo(-(second?.x ?? Number.NaN), 6);
+        expect(first?.y).toBeCloseTo(second?.y ?? Number.NaN, 6);
+      }
+    });
+
+    it("aims at the pole between opposite points, and never jumps as they cross", () => {
+      const plane = createPlaneFrame(VIEWPORT);
+      const aimAt = (declination: number): number =>
+        centerPlaneFrame(plane, [
+          [0, 0],
+          [12, declination],
+        ]).aimDegrees;
+
+      expect(aimAt(0)).toBeCloseTo(0, 6);
+      expect(Math.abs(aimAt(1) - aimAt(-1))).toBeLessThan(5);
     });
   });
 

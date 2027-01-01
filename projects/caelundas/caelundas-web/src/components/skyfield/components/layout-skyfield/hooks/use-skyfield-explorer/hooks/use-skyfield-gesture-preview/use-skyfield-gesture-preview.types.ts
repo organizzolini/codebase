@@ -1,6 +1,7 @@
 import type { UseSkyfieldGeometryResult } from "../../../../../../hooks/use-skyfield-overrides/hooks/use-skyfield-geometry/use-skyfield-geometry.types";
 import type { UseSkyfieldStoreResult } from "../../../../../../hooks/use-skyfield-store/use-skyfield-store.types";
 import type { SkyfieldProjectionName } from "../../../../../../hooks/use-skyfield/skyfield.types";
+import type { UseSkyfieldProjectionResult } from "../../../../../skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection.types";
 import type {
   SkyfieldExplorerState,
   SkyfieldViewPosition,
@@ -30,6 +31,7 @@ export type PreviewCamera = Pick<
   "clampNumber" | "roundAngle" | "wrapLongitude"
 > &
   Pick<UseSkyfieldPendingWriteResult, "toCameraPose"> &
+  Pick<UseSkyfieldProjectionResult, "unprojectScreenPoint"> &
   Pick<
     UseSkyfieldStoreResult,
     | "getSkyfieldCameraPose"

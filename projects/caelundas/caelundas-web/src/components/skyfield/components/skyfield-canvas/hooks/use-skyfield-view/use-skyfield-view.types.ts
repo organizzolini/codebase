@@ -51,7 +51,7 @@ export interface SkyfieldCurve<Row> {
 
 /** How one frame maps the sky to the screen. */
 export interface SkyfieldFrame {
-  /** How far from its pole a polar map looks. */
+  /** How far from its pole a polar map looks, negative past it. */
   aimDegrees: number;
   center: ScreenPoint;
   /** Declination of a cylindrical map's center line, 0 on others. */
