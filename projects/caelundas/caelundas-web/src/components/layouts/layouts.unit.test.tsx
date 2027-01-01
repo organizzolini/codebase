@@ -11,8 +11,8 @@ import { createEventRecord } from "../../../testing/calendar/calendar-records";
 import { createLoadedMetrics } from "../../../testing/metrics/loaded-metrics";
 import { MetricCatalogFixture } from "../../../testing/metrics/metric-catalog";
 
-import { Layouts } from "./layouts";
 import { STICKY_HEADINGS_CLASS_NAME } from "./components/layout-calendar/components/calendar-hour-grid/calendar-hour-grid.constants";
+import { Layouts } from "./layouts";
 import { PAGE_SCROLLING_CLASS_NAME } from "./layouts.constants";
 
 import type { RenderResult } from "@testing-library/react";
