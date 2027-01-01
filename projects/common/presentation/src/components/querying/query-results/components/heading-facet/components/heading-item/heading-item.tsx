@@ -35,10 +35,12 @@ export interface HeadingItemProperties {
   /** How many headings this one is under. */
   depth: number;
   heading: QueryHeading;
-  /** Leads the name on its card. */
+  /** Leads its name. */
   icon?: ReactNode;
   isOpen: boolean;
   layout: QueryResultsLayout;
+  /** What an open one says before what it holds. */
+  lead?: ReactNode;
   /** The metrics a metric's slug is named by. */
   metrics: readonly QueryCatalogOption[];
   onOpenChange: (isOpen: boolean) => void;
@@ -70,6 +72,7 @@ export function HeadingItem(
     icon,
     isOpen,
     layout,
+    lead,
     metrics,
     onOpenChange,
     pathKey,
@@ -139,11 +142,24 @@ export function HeadingItem(
               className="flex flex-wrap items-center gap-2 text-left tabular-nums"
               id={labelId}
             >
+              {icon}
               <span className="font-medium">{name}</span>{" "}
               <Badge variant="secondary">{count}</Badge> {facts}
             </span>
           </th>
         </TableRow>
+        {isOpen && lead ? (
+          <TableRow className="hover:bg-transparent">
+            <TableCell />
+            <TableCell
+              className="whitespace-normal"
+              colSpan={columnCount}
+              style={{ paddingInlineStart: toIndent(depth) }}
+            >
+              {lead}
+            </TableCell>
+          </TableRow>
+        ) : null}
         {isOpen ? renderOpen() : null}
       </>
     );
@@ -177,6 +193,7 @@ export function HeadingItem(
         </CardHeader>
         {isOpen ? (
           <CardContent className="flex flex-col gap-2 px-2">
+            {lead}
             {renderOpen()}
           </CardContent>
         ) : null}

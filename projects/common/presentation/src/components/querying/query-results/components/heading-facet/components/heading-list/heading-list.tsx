@@ -70,8 +70,10 @@ export function HeadingList<TRow>(
         columnCount={columnCount}
         depth={path.length}
         heading={entry.heading}
+        icon={settings.renderIcon?.(entry.heading, entry.path)}
         isOpen={entry.isOpen}
         layout={layout}
+        lead={entry.isOpen ? settings.renderLead?.(entry.heading) : undefined}
         metrics={metrics}
         onOpenChange={entry.onOpenChange}
         pathKey={toPathKey(entry.path)}
