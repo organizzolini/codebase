@@ -86,6 +86,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **relabelled**:
 - **repair**: Rolling back a failed analytical query and recycling its session, so the pooled connection answers again.
 - **routine**:
+- **scatter**: The fixture table `scattered` in the normalization dependencies test, whose equal values lie far apart, so a sample rarely holds two.
 - **scheduler**: The `cron_scheduler` role and the extension that creates it, whose members may schedule pg_cron jobs as themselves; every project's role joins it.
 - **serial**: A PostgreSQL integer type that supplies sequential values, mapped
   to Mermaid `int` by `POSTGRESQL_ERD_TYPE_MAP` in
@@ -93,6 +94,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **shelf**:
 - **shm**: `/dev/shm`, a build step's own memory, where `trust-ca-bundle.sh` writes apt's setting so no image layer keeps it.
 - **sixteen**:
+- **skew**: The fixture table `skewed` in the normalization dependencies test, one of whose groups holds every contradicting row.
 - **sluggable**:
 - **slugger**:
 - **smallint**: A PostgreSQL two-byte integer type, mapped to Mermaid `int` by
@@ -107,6 +109,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **symbolizable**:
 - **tangle**:
 - **texted**:
+- **tiny**: The fixture table of 200 rows in the normalization dependencies test, so few pages that a sample of it is empty.
 - **translatable**: A foreign key `PostgresqlMergeLinksService` can rewrite from source ids to target ids: one column to a known one-column primary key, which gets an id map.
 - **twin**:
 - **under**:
@@ -117,7 +120,8 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **unplaced**: A row that a sort rank does not name, which keeps its place after every ranked row.
 - **unquoted**: A schema name written bare in SQL, which only names matching `PROJECT_NAME_PATTERN` can be; `postgresSearchPathOption` and `postgresSetLocalSearchPath` refuse any other.
 - **unreached**: A row no root's walk reaches, such as one in a cycle, which the batched loader reads by id.
-- **untested**: A candidate Postgres could not test, for a timeout or an incomparable type, raised as `PostgresNormalizationUntestedError` and listed as skipped.
+- **unrepeated**: A determinant whose values a sample repeats too little to confirm what they determine, listed once per table as skipped.
+- **untested**: A candidate that could not be tested, for a canceled query, an incomparable type, or no rows, raised as `PostgresNormalizationUntestedError` and listed as skipped.
 - **untold**: The property of the query SQL fixture's entities that has no sort key, so sorting by it is refused, in `query-sql.fixtures.ts`.
 - **updatable**: The entity base layer that adds update tracking columns, third in the identifiable, creatable, updatable, deletable chain.
 - **verb**: The verb in a log message that the export log convention test expects after the subject emoji, such as exists.

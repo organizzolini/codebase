@@ -3,10 +3,12 @@ import { Injectable } from "@nestjs/common";
 import { PostgresqlTablesService } from "../../../../../postgresql-utilities/modules/postgresql-tables/postgresql-tables.service";
 
 import {
+  POSTGRES_NORMALIZATION_CANCELED_CODE,
   POSTGRES_NORMALIZATION_COUNT_SCHEMA,
+  POSTGRES_NORMALIZATION_EMPTY_REASON,
+  POSTGRES_NORMALIZATION_EMPTY_SAMPLE_REASON,
   POSTGRES_NORMALIZATION_ERROR_SCHEMA,
   POSTGRES_NORMALIZATION_PLAN_SCHEMA,
-  POSTGRES_NORMALIZATION_TIMEOUT_CODE,
   POSTGRES_NORMALIZATION_UNTESTED_REASONS,
   PostgresNormalizationUntestedError,
 } from "./postgresql-normalization-query.constants";
@@ -29,6 +31,26 @@ export class PostgresqlNormalizationQueryService {
 
   // 🔏 Private Methods
 
+  /** Counts a source's rows, stopping at `limit`. */
+  private async countRows(
+    query: PostgresQuery,
+    {
+      parameters,
+      sql,
+    }: Pick<PostgresNormalizationSource, "parameters" | "sql">,
+    limit: number,
+  ): Promise<number> {
+    const [{ rows }] = POSTGRES_NORMALIZATION_COUNT_SCHEMA.parse(
+      await this.run(
+        query,
+        `SELECT count(*)::float8 AS rows FROM (SELECT FROM ${sql} LIMIT $${parameters.length + 1}) AS counted`,
+        [...parameters, limit],
+      ),
+    );
+
+    return rows;
+  }
+
   /** Asks Postgres to plan, not run, a sort by the columns. */
   private async isComparable(
     query: PostgresQuery,
@@ -44,7 +66,7 @@ export class PostgresqlNormalizationQueryService {
     } catch (error) {
       if (
         error instanceof PostgresNormalizationUntestedError &&
-        error.code !== POSTGRES_NORMALIZATION_TIMEOUT_CODE
+        error.code !== POSTGRES_NORMALIZATION_CANCELED_CODE
       ) {
         return false;
       }
@@ -88,22 +110,25 @@ export class PostgresqlNormalizationQueryService {
     return `"${column.replaceAll('"', '""')}"`;
   }
 
-  /** The whole table, or a sample of about `maximumRows` when it is larger. */
+  /**
+   * The whole table, or a sample of about `maximumRows` when it is larger.
+   * @throws PostgresNormalizationUntestedError when either holds no rows.
+   */
   async readSource(
     query: PostgresQuery,
     table: string,
     maximumRows: number,
   ): Promise<PostgresNormalizationSource> {
     const sql = this.tables.quotePostgresTable(table);
-    const [{ rows }] = POSTGRES_NORMALIZATION_COUNT_SCHEMA.parse(
-      await this.run(
-        query,
-        `SELECT count(*)::float8 AS rows FROM (SELECT FROM ${sql} LIMIT $1) AS counted`,
-        [maximumRows + 1],
-      ),
-    );
+    const whole = { parameters: [], sampled: false, sql };
+    const rows = await this.countRows(query, whole, maximumRows + 1);
+    if (rows === 0) {
+      throw new PostgresNormalizationUntestedError(
+        POSTGRES_NORMALIZATION_EMPTY_REASON,
+      );
+    }
     if (rows <= maximumRows) {
-      return { parameters: [], sampled: false, sql, tableRows: rows };
+      return { ...whole, tableRows: rows };
     }
 
     // The planner scales its count to the table's size now, analyzed or not.
@@ -111,11 +136,17 @@ export class PostgresqlNormalizationQueryService {
       await this.run(query, `EXPLAIN (FORMAT JSON) SELECT FROM ${sql}`),
     );
 
-    return this.sample(
+    const sample = this.sample(
       table,
       maximumRows,
       Math.max(rows, plan[0].Plan["Plan Rows"]),
     );
+    if ((await this.countRows(query, sample, 1)) === 0) {
+      throw new PostgresNormalizationUntestedError(
+        POSTGRES_NORMALIZATION_EMPTY_SAMPLE_REASON,
+      );
+    }
+    return sample;
   }
 
   /**
@@ -141,7 +172,7 @@ export class PostgresqlNormalizationQueryService {
       }
       await query("ROLLBACK TO SAVEPOINT normalization");
       await query("RELEASE SAVEPOINT normalization");
-      throw new PostgresNormalizationUntestedError(data.code, reason, error);
+      throw new PostgresNormalizationUntestedError(reason, data.code, error);
     }
   }
 

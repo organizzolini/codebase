@@ -23,6 +23,8 @@ const LIMITS = { maximumRows: 1_000_000, minimumSupport: 2 };
 const TABLES = {
   '"Mixed ""Case"""':
     '("Zip Code" varchar(5), "Ci""ty" jsonb, "Open" boolean, tags int[], price money, bits bit(2)) AS SELECT (i % 3)::text, jsonb_build_object(\'city\', i % 3), i % 3 = 0, ARRAY[i % 3, NULL], (i % 3)::money, (i % 3)::bit(2) FROM generate_series(1, 9) AS i',
+  branches:
+    "(branch, bank) AS SELECT CASE WHEN i = 7 THEN 2 ELSE i % 2 END, CASE WHEN i = 7 THEN 1 ELSE i % 2 END FROM generate_series(0, 199) AS i",
   combined:
     "(a, b, both_parts, a_only, noise) AS SELECT i % 4, i / 4 % 4, (i % 4) * 10 + i / 4 % 4, (i % 4) * 7, i FROM generate_series(0, 63) AS i",
   constants:
@@ -41,13 +43,18 @@ const TABLES = {
     "(zip, city, mixed, region) AS VALUES (1, 'a', 'a', NULL), (1, 'a', NULL, NULL), (2, 'b', 'b', 'r'), (2, 'b', 'b', 'r'), (NULL, 'c', 'c', 's'), (NULL, 'd', 'd', 't'), (NULL, 'e', 'e', 'u')",
   exact: "(zip, city) AS VALUES (1, 'a'), (1, 'a'), (1, 'a'), (2, 'b')",
   large:
-    "(zip, city, dirty, noise, padding) AS SELECT i / 10, i / 10 % 97, CASE WHEN i % 500 = 0 THEN -1 ELSE i / 10 % 97 END, i * 7919 % 1009, repeat('x', 100) FROM generate_series(0, 119999) AS i",
+    "(zip, city, dirty, noise, padding) AS SELECT i % 3000, i % 3000 % 97, CASE WHEN i % 499 = 0 THEN -1 ELSE i % 3000 % 97 END, i * 7919 % 1009, repeat('x', 100) FROM generate_series(0, 119999) AS i",
   medium:
-    "(zip, city, dirty, noise, padding) AS SELECT i / 10, i / 10 % 97, CASE WHEN i % 500 = 0 THEN -1 ELSE i / 10 % 97 END, i, repeat('x', 100) FROM generate_series(0, 39999) AS i",
+    "(zip, city, dirty, noise, padding) AS SELECT i % 1000, i % 1000 % 97, CASE WHEN i % 499 = 0 THEN -1 ELSE i % 1000 % 97 END, i, repeat('x', 100) FROM generate_series(0, 39999) AS i",
   mixed_types:
     "(zip, city, payload, place) AS SELECT i % 2, i % 2, json_build_object(), point(1, 1) FROM generate_series(1, 4) AS i",
+  scattered:
+    "(zip, street, house, city, district) AS SELECT i % 10000, i % 10000 / 100, i % 100, i % 10000 * 7 % 101, i % 10000 / 1000 FROM generate_series(0, 39999) AS i",
+  skewed:
+    "(zip, city) AS SELECT CASE WHEN i * 7 % 1000 < 24 THEN 0 ELSE 1 + i % 200000 END, CASE WHEN i * 7 % 1000 < 24 THEN i % 1009 ELSE i % 200000 % 97 END FROM generate_series(0, 399999) AS i",
   sparse:
     "(zip, city) AS SELECT least(i, 10), least(i, 10) FROM generate_series(1, 19) AS i",
+  tiny: "(zip, city) AS SELECT i % 20, i % 20 FROM generate_series(1, 200) AS i",
   void: "(zip int, city int) AS SELECT 1, 1 WHERE false",
 };
 
@@ -300,6 +307,39 @@ describe(PostgresqlNormalizationDependenciesService, () => {
     });
   });
 
+  describe("dependencies that hold one way and nearly the other", () => {
+    const exact = dependency("branches", ["branch"], ["bank"]);
+    const near = dependency("branches", ["bank"], ["branch"]);
+
+    it.each([
+      {
+        candidates: [exact, near],
+        expected: [
+          ["observed", 197],
+          ["near", undefined],
+        ],
+      },
+      {
+        candidates: [near, exact],
+        expected: [
+          ["near", 197],
+          ["observed", 197],
+        ],
+      },
+    ])(
+      "never takes the exact one's cells: $expected",
+      async ({ candidates, expected }) => {
+        expect.hasAssertions();
+
+        const { findings } = await runTest(candidates);
+
+        expect(
+          findings.map((finding) => [finding.grade, finding.redundantCells]),
+        ).toStrictEqual(expected);
+      },
+    );
+  });
+
   describe("dependencies of pairs", () => {
     it("reports only the smallest determinant, in any order", async () => {
       expect.hasAssertions();
@@ -373,9 +413,9 @@ describe(PostgresqlNormalizationDependenciesService, () => {
         "zip -> dirty near",
       ]);
       expect(tested.findings[0]).toMatchObject({
-        redundantCells: 108_000,
+        redundantCells: 117_000,
         rows: 120_000,
-        support: 10,
+        support: 40,
       });
     });
 
@@ -402,13 +442,56 @@ describe(PostgresqlNormalizationDependenciesService, () => {
       },
     );
 
-    it("finds nothing in an empty table", async () => {
+    it("keeps a near dependency whose dirt fills a small sample's groups", async () => {
       expect.hasAssertions();
 
-      await expect(
-        runTest([dependency("void", ["zip"], ["city"])]),
-      ).resolves.toStrictEqual({ findings: [], skipped: [] });
+      // One zip holds 2.4% of the rows, all dirty; every other holds 2 rows.
+      const { findings } = await runTest([
+        dependency("skewed", ["zip"], ["city"]),
+      ]);
+
+      expect(findings.map(({ grade }) => grade)).toStrictEqual(["near"]);
+      expect(findings[0]?.score).toBeCloseTo(0.953, 2);
     });
+
+    it("lists once the determinants a sample repeats too little", async () => {
+      expect.hasAssertions();
+
+      const tested = await runTest(
+        [
+          dependency("scattered", ["zip"], ["city", "house"]),
+          dependency("scattered", ["street"], ["city", "district"]),
+          dependency("scattered", ["street", "house"], ["city"]),
+        ],
+        { maximumRows: 4000 },
+      );
+
+      expect(summarize(tested)).toStrictEqual(["street -> district sampled"]);
+      expect(tested.skipped).toStrictEqual([
+        {
+          columns: ["house", "street", "zip"],
+          reason: "too few repeated values in the sample",
+          table: "fixture.scattered",
+        },
+      ]);
+    });
+
+    it.each([
+      ["tiny", 100, "a sample of it held no rows"],
+      ["void", 1_000_000, "it holds no rows"],
+    ])(
+      "skips %s, read up to %d rows: %s",
+      async (table, maximumRows, reason) => {
+        expect.hasAssertions();
+
+        await expect(
+          runTest([dependency(table, ["zip"], ["city"])], { maximumRows }),
+        ).resolves.toStrictEqual({
+          findings: [],
+          skipped: [{ reason, table: `fixture.${table}` }],
+        });
+      },
+    );
   });
 
   describe("independent lists", () => {
@@ -509,7 +592,7 @@ describe(PostgresqlNormalizationDependenciesService, () => {
       ]);
     });
 
-    it("skips a table at the timeout, keeping what it found", async () => {
+    it("skips a table whose query is canceled, keeping what it found", async () => {
       expect.hasAssertions();
 
       const tested = await runTest(
@@ -535,8 +618,39 @@ describe(PostgresqlNormalizationDependenciesService, () => {
       ]);
       expect(tested.skipped).toStrictEqual([
         {
-          reason: "a query reached the statement timeout",
+          reason: "a query was canceled, for example by the statement timeout",
           table: "fixture.combined",
+        },
+      ]);
+    });
+
+    it("still lists what a sample could not judge before a canceled query", async () => {
+      expect.hasAssertions();
+
+      const { skipped } = await runTest(
+        [
+          dependency("scattered", ["zip"], ["city"]),
+          dependency("scattered", ["street"], ["district"]),
+        ],
+        { maximumRows: 4000 },
+        (query) => async (sql, parameters) => {
+          if (sql.includes('"street" IS NOT NULL')) {
+            await query("SET LOCAL statement_timeout = '50ms'");
+            return query("SELECT pg_sleep(10)");
+          }
+          return query(sql, parameters);
+        },
+      );
+
+      expect(skipped).toStrictEqual([
+        {
+          columns: ["zip"],
+          reason: "too few repeated values in the sample",
+          table: "fixture.scattered",
+        },
+        {
+          reason: "a query was canceled, for example by the statement timeout",
+          table: "fixture.scattered",
         },
       ]);
     });

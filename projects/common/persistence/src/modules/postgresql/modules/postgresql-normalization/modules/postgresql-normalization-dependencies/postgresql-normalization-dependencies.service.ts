@@ -10,10 +10,11 @@ import { PostgresqlNormalizationListsService } from "./modules/postgresql-normal
 import {
   POSTGRES_NORMALIZATION_DISCARD_MINIMUM_ROWS,
   POSTGRES_NORMALIZATION_DISCARD_ROWS,
-  POSTGRES_NORMALIZATION_DISCARD_SCORE,
+  POSTGRES_NORMALIZATION_DISCARD_SHARE,
   POSTGRES_NORMALIZATION_MEASURE_SCHEMA,
   POSTGRES_NORMALIZATION_NEAR_SCORE,
   POSTGRES_NORMALIZATION_SPREAD_SCHEMA,
+  POSTGRES_NORMALIZATION_UNREPEATED_REASON,
 } from "./postgresql-normalization-dependencies.constants";
 
 import type { PostgresQuery } from "../../../../../postgresql-utilities/postgresql-utilities.types";
@@ -81,13 +82,15 @@ export class PostgresqlNormalizationDependenciesService {
       tests,
     );
 
+    // Near leaves at most 5% of all rows off their group's commonest value,
+    // and so about that of any sample, however its values repeat.
     return {
       ...tests,
       dependencies: measures.filter(
-        (measure) =>
-          measure.excess === 0 ||
+        ({ excess, rows }) =>
+          excess === 0 ||
           (!source.sampled &&
-            this.boundScore(measure) >= POSTGRES_NORMALIZATION_DISCARD_SCORE),
+            excess <= rows * POSTGRES_NORMALIZATION_DISCARD_SHARE),
       ),
     };
   }
@@ -115,7 +118,7 @@ export class PostgresqlNormalizationDependenciesService {
     );
   }
 
-  /** Whether the opposite dependency, of two single columns, already counts these cells. */
+  /** Whether the opposite dependency holds exactly, and so already counts these cells. */
   private isCounted(
     { candidate, dependent }: PostgresNormalizationMeasure,
     findings: readonly PostgresNormalizationFinding[],
@@ -125,7 +128,8 @@ export class PostgresqlNormalizationDependenciesService {
     return (
       others.length === 0 &&
       findings.some(
-        ({ candidate: earlier }) =>
+        ({ candidate: earlier, grade }) =>
+          grade !== "near" &&
           earlier.kind === "dependency" &&
           earlier.table === candidate.table &&
           earlier.determinant.length === 1 &&
@@ -148,18 +152,36 @@ export class PostgresqlNormalizationDependenciesService {
     );
   }
 
+  /** Whether the determinant repeats enough to tell a rule from chance. */
+  private isRepeated(
+    { limits }: PostgresNormalizationTableRun,
+    { groups, rows }: PostgresNormalizationMeasure,
+  ): boolean {
+    return rows > groups && rows / groups >= limits.minimumSupport;
+  }
+
+  /** Whether a sample contradicts a dependency nowhere, yet repeats too little to confirm it. */
+  private isUnrepeated(
+    run: PostgresNormalizationTableRun,
+    measures: readonly PostgresNormalizationMeasure[],
+  ): boolean {
+    return (
+      run.source.sampled &&
+      measures.some(
+        (measure) => measure.excess === 0 && !this.isRepeated(run, measure),
+      )
+    );
+  }
+
   /** Whether values repeat enough, and contradict little enough, to go on. */
   private isWorthScoring(
-    { limits, source }: PostgresNormalizationTableRun,
+    run: PostgresNormalizationTableRun,
     measure: PostgresNormalizationMeasure,
   ): boolean {
-    const { groups, rows } = measure;
-
     return (
-      rows > groups &&
-      rows / groups >= limits.minimumSupport &&
+      this.isRepeated(run, measure) &&
       this.boundScore(measure) >=
-        (source.sampled ? 1 : POSTGRES_NORMALIZATION_NEAR_SCORE)
+        (run.source.sampled ? 1 : POSTGRES_NORMALIZATION_NEAR_SCORE)
     );
   }
 
@@ -291,16 +313,41 @@ FROM (SELECT sum(cells) AS cells FROM pairs GROUP BY dependent) AS valued`,
     return Math.max(0, 1 - (error * (rows - 1)) / (rows - groups));
   }
 
-  /** Tests the dependencies on each determinant that smaller ones leave open. */
+  /** Tests a table's dependencies, and lists once what its sample could not judge. */
   private async testDependencies(
     run: PostgresNormalizationTableRun,
     candidates: readonly PostgresNormalizationDependency["candidate"][],
   ): Promise<void> {
+    const unrepeated = new Set<string>();
+    try {
+      await this.testDeterminants(
+        run,
+        this.groupByDeterminant(candidates),
+        unrepeated,
+      );
+    } finally {
+      // A canceled query ends the table, yet what came before still counts.
+      if (unrepeated.size > 0) {
+        run.tested.skipped.push({
+          columns: [...unrepeated].toSorted((left, right) =>
+            left.localeCompare(right, "en", { numeric: true }),
+          ),
+          reason: POSTGRES_NORMALIZATION_UNREPEATED_REASON,
+          table: run.table,
+        });
+      }
+    }
+  }
+
+  /** Tests the dependencies on each determinant that smaller ones leave open. */
+  private async testDeterminants(
+    run: PostgresNormalizationTableRun,
+    determinants: readonly PostgresNormalizationDeterminant[],
+    unrepeated: Set<string>,
+  ): Promise<void> {
     const known: PostgresNormalizationKnown[] = [];
 
-    for (const { dependencies, determinant } of this.groupByDeterminant(
-      candidates,
-    )) {
+    for (const { dependencies, determinant } of determinants) {
       const exact = known.filter((smaller) => smaller.exact);
       const open = await this.discard(run, {
         dependencies: dependencies.filter(
@@ -308,12 +355,18 @@ FROM (SELECT sum(cells) AS cells FROM pairs GROUP BY dependent) AS valued`,
         ),
         determinant,
       });
-      for (const measure of await this.measure(run.query, run.source, open)) {
-        const finding =
-          measure.excess > 0 &&
-          this.isKnown(measure.dependent, determinant, known)
-            ? undefined
-            : await this.testMeasure(run, measure);
+      const measures = await this.measure(run.query, run.source, open);
+      if (this.isUnrepeated(run, measures)) {
+        for (const column of determinant) {
+          unrepeated.add(column);
+        }
+      }
+      const remaining = measures.filter(
+        ({ dependent, excess }) =>
+          excess === 0 || !this.isKnown(dependent, determinant, known),
+      );
+      for (const measure of remaining) {
+        const finding = await this.testMeasure(run, measure);
         if (finding) {
           run.tested.findings.push(finding);
         }
@@ -380,10 +433,6 @@ FROM (SELECT sum(cells) AS cells FROM pairs GROUP BY dependent) AS valued`,
       run.table,
       run.limits.maximumRows,
     );
-    if (source.tableRows === 0) {
-      return;
-    }
-
     await this.testDependencies({ ...run, source }, dependencies);
     await this.lists.test(
       { ...run, source },

@@ -58,7 +58,7 @@ describe(PostgresqlNormalizationQueryService, () => {
   });
 
   it.each([
-    ["57014", "a query reached the statement timeout"],
+    ["57014", "a query was canceled, for example by the statement timeout"],
     ["42883", "a type that Postgres cannot compare"],
     ["42804", "a type that Postgres cannot compare"],
   ])("undoes a query failing with %s and says why", async (code, reason) => {

@@ -8,8 +8,15 @@ import { z } from "zod";
 export const POSTGRES_NORMALIZATION_INCOMPARABLE_REASON =
   "a type that Postgres cannot compare";
 
-/** Postgres's code for a query canceled, as by the statement timeout. */
-export const POSTGRES_NORMALIZATION_TIMEOUT_CODE = "57014";
+/** Why an empty table is not tested. */
+export const POSTGRES_NORMALIZATION_EMPTY_REASON = "it holds no rows";
+
+/** Why a table whose sample came back empty is not tested. */
+export const POSTGRES_NORMALIZATION_EMPTY_SAMPLE_REASON =
+  "a sample of it held no rows";
+
+/** Postgres's code for a canceled query, by a timeout or a person. */
+export const POSTGRES_NORMALIZATION_CANCELED_CODE = "57014";
 
 /** Why a test could not run, by Postgres's error code. */
 export const POSTGRES_NORMALIZATION_UNTESTED_REASONS: ReadonlyMap<
@@ -19,8 +26,8 @@ export const POSTGRES_NORMALIZATION_UNTESTED_REASONS: ReadonlyMap<
   ["42804", POSTGRES_NORMALIZATION_INCOMPARABLE_REASON],
   ["42883", POSTGRES_NORMALIZATION_INCOMPARABLE_REASON],
   [
-    POSTGRES_NORMALIZATION_TIMEOUT_CODE,
-    "a query reached the statement timeout",
+    POSTGRES_NORMALIZATION_CANCELED_CODE,
+    "a query was canceled, for example by the statement timeout",
   ],
 ]);
 
@@ -43,12 +50,14 @@ export const POSTGRES_NORMALIZATION_PLAN_SCHEMA = z.tuple([
   }),
 ]);
 
-/** A test Postgres could not run, for a reason that spares the others. */
+/** A test that could not run, for a reason that spares the others. */
 export class PostgresNormalizationUntestedError extends Error {
-  constructor(code: string, reason: string, cause: unknown) {
+  constructor(reason: string, code?: string, cause?: unknown) {
     super(reason, { cause });
     this.name = PostgresNormalizationUntestedError.name;
     this.code = code;
   }
-  readonly code: string;
+
+  /** Postgres's error code, when a query failed. */
+  readonly code: string | undefined;
 }

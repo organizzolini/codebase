@@ -10,8 +10,8 @@ export const POSTGRES_NORMALIZATION_DISCARD_MINIMUM_ROWS = 100_000;
 /** Rows of the sample that rules out dependencies. */
 export const POSTGRES_NORMALIZATION_DISCARD_ROWS = 10_000;
 
-/** A small sample rules out scores below this, far from near. */
-export const POSTGRES_NORMALIZATION_DISCARD_SCORE = 0.5;
+/** Share of a sample's rows that, once contradicting, rule out near. */
+export const POSTGRES_NORMALIZATION_DISCARD_SHARE = 0.2;
 
 /** The least μ+ of a near dependency. */
 export const POSTGRES_NORMALIZATION_NEAR_SCORE = 0.95;
@@ -25,6 +25,10 @@ export const POSTGRES_NORMALIZATION_MEASURE_SCHEMA = z.tuple([
     rows: z.number(),
   }),
 ]);
+
+/** Why a sample could not judge what its rows do not contradict. */
+export const POSTGRES_NORMALIZATION_UNREPEATED_REASON =
+  "too few repeated values in the sample";
 
 /** How the values of one dependent are spread. */
 export const POSTGRES_NORMALIZATION_SPREAD_SCHEMA = z.tuple([
