@@ -407,6 +407,30 @@ describe(PostgresqlNormalizationCandidatesService, () => {
       ]);
     });
 
+    it("lets a flag determine only beside another column, and never a flag", () => {
+      const flag = { type: "boolean" };
+
+      expect(
+        listDependencies(
+          table("tags", [
+            "id",
+            "label",
+            "rank",
+            column("is_groupable", flag),
+            column("is_selectable", flag),
+          ]),
+        ),
+      ).toStrictEqual([
+        "label > is_groupable+is_selectable+rank (3NF/BCNF)",
+        "rank > is_groupable+is_selectable+label (3NF/BCNF)",
+        "is_groupable+label > rank (3NF/BCNF)",
+        "is_groupable+rank > label (3NF/BCNF)",
+        "is_selectable+label > rank (3NF/BCNF)",
+        "is_selectable+rank > label (3NF/BCNF)",
+        "label+rank > is_groupable+is_selectable (3NF/BCNF)",
+      ]);
+    });
+
     it("leaves audit columns out of everything", () => {
       const users = keyTo("users", "created_by");
       const audited = [
@@ -521,6 +545,39 @@ describe(PostgresqlNormalizationCandidatesService, () => {
       expect(
         listKind("independent-lists", skills(columns, uniqueKeys)),
       ).toStrictEqual([]);
+    });
+
+    it("tries no list around flags alone", () => {
+      const flag = { type: "boolean" };
+      const key = ["course", "is_open", "is_public", "teacher"];
+      const courses = table(
+        "courses",
+        [
+          "course",
+          column("is_open", flag),
+          column("is_public", flag),
+          "teacher",
+        ],
+        { primaryKey: key, uniqueKeys: [key] },
+      );
+
+      expect(
+        new Set(
+          listKind("independent-lists", courses).map(({ determinant }) =>
+            determinant.join("+"),
+          ),
+        ),
+      ).toStrictEqual(
+        new Set([
+          "course",
+          "course+is_open",
+          "course+is_public",
+          "course+teacher",
+          "is_open+teacher",
+          "is_public+teacher",
+          "teacher",
+        ]),
+      );
     });
 
     it("skips a key of more than 6 columns, by name", () => {

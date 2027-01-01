@@ -19,6 +19,9 @@ export const POSTGRES_NORMALIZATION_CLOSURE_SUFFIX = "_closure";
 /** A comment saying that a column repeats others. */
 export const POSTGRES_NORMALIZATION_DERIVED_PATTERN = /\bderived\b/iu;
 
+/** The type of a column that only says yes or no. */
+export const POSTGRES_NORMALIZATION_FLAG_TYPE = "boolean";
+
 /** Types holding several values: arrays and JSON. */
 export const POSTGRES_NORMALIZATION_GROUP_TYPE_PATTERN = /^jsonb?$|\[\]$/u;
 

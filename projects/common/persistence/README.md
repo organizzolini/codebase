@@ -1074,6 +1074,8 @@ such as `json` and `point`. Beyond that:
 - **Determining columns:** timestamps, floating-point numbers, and JSON are never
   tried as the column that decides others. Pairs of columns are tried in tables
   with up to 20 such columns, and three or more only as part of a key of up to 6.
+  `boolean` columns are tried only beside a column of another type, and then not
+  as deciding another `boolean`: flags set from one default agree without a rule.
 - **Audit columns** of the shared base entities, such as `created_at`, are ignored.
 - **TypeORM's own tables**, `migrations` and `typeorm_metadata`, appear nowhere in
   the report, not even here.

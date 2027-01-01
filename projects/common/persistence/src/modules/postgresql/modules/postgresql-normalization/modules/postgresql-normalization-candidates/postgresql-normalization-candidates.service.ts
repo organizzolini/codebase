@@ -6,6 +6,7 @@ import {
   POSTGRES_NORMALIZATION_CLOSURE_SUFFIX,
   POSTGRES_NORMALIZATION_DERIVED_PATTERN,
   POSTGRES_NORMALIZATION_EXCLUDED_TYPE_PATTERN,
+  POSTGRES_NORMALIZATION_FLAG_TYPE,
   POSTGRES_NORMALIZATION_GROUP_TYPE_PATTERN,
   POSTGRES_NORMALIZATION_KEY_MAXIMUM,
   POSTGRES_NORMALIZATION_LIST_KEY_MINIMUM,
@@ -95,21 +96,28 @@ export class PostgresqlNormalizationCandidatesService {
     );
   }
 
-  /** A determinant gives two candidates when its dependents break different forms. */
+  /** A determinant gives two candidates when its dependents break different forms. Flags decide nothing alone, and no other flag. */
   private listDependencies(
     table: PostgresNormalizationTable,
   ): PostgresNormalizationCandidate[] {
     const columns = this.listPlainColumns(table).map(({ name }) => name);
+    const flags = this.listFlags(table);
     const keyColumns = new Set(table.uniqueKeys.flat());
 
-    return this.listDeterminants(table).flatMap((determinant) => {
+    const determinants = this.listDeterminants(table).filter((determinant) =>
+      determinant.some((column) => !flags.has(column)),
+    );
+
+    return determinants.flatMap((determinant) => {
       const isPartOfKey = table.uniqueKeys.some((key) =>
         determinant.every((column) => key.includes(column)),
       );
       const isPartial = (column: string): boolean =>
         isPartOfKey && !keyColumns.has(column);
+      const hasFlag = determinant.some((column) => flags.has(column));
       const dependents = columns.filter(
-        (column) => !determinant.includes(column),
+        (column) =>
+          !determinant.includes(column) && !(hasFlag && flags.has(column)),
       );
 
       return (["2NF", "3NF/BCNF"] as const)
@@ -185,7 +193,16 @@ export class PostgresqlNormalizationCandidatesService {
       .map(({ name }) => name);
   }
 
-  /** Each way to split the columns around a determinant. */
+  /** Flags set from one default agree without a rule, and no design keys a table by them. */
+  private listFlags({ columns }: PostgresNormalizationTable): Set<string> {
+    return new Set(
+      columns
+        .filter(({ type }) => type === POSTGRES_NORMALIZATION_FLAG_TYPE)
+        .map(({ name }) => name),
+    );
+  }
+
+  /** Each way to split the columns around a determinant that is not all flags. */
   private listIndependentLists(
     table: PostgresNormalizationTable,
   ): PostgresNormalizationCandidate[] {
@@ -196,9 +213,10 @@ export class PostgresqlNormalizationCandidatesService {
     const determining = this.listDeterminingColumns(table).filter((column) =>
       columns.includes(column),
     );
+    const flags = this.listFlags(table);
 
     return this.listSubsets(determining)
-      .slice(1)
+      .filter((determinant) => determinant.some((column) => !flags.has(column)))
       .flatMap((determinant) => {
         const rest = columns.filter((column) => !determinant.includes(column));
 
