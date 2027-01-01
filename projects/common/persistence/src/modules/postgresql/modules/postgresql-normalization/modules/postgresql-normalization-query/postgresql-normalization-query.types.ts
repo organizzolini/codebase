@@ -8,6 +8,9 @@ export interface PostgresNormalizationSource {
   /** Whether `sql` leaves rows out. */
   readonly sampled: boolean;
 
+  /** Rows the sample holds, once counted. */
+  readonly sampledRows?: number;
+
   /** The item of a `FROM` clause, quoted. */
   readonly sql: string;
 

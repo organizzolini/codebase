@@ -101,6 +101,9 @@ export interface PostgresNormalizationFinding {
   /** Rows tested, those with an empty determinant left out. */
   readonly rows?: number;
 
+  /** Rows its sample held, when not the whole table was read. */
+  readonly sampledRows?: number;
+
   /** A dependency's μ+, or the share of rows agreeing across tables. */
   readonly score?: number;
 

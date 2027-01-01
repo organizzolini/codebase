@@ -17,8 +17,5 @@ export const POSTGRES_NORMALIZATION_LINK_SCHEMA = z.tuple([
   }),
 ]);
 
-/** The least of what luck leaves open that must agree. */
-export const POSTGRES_NORMALIZATION_MINIMUM_LIFT = 0.5;
-
 /** The least share of agreeing rows of a near link. */
 export const POSTGRES_NORMALIZATION_NEAR_SHARE = 0.95;

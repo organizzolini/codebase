@@ -80,6 +80,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **oak**: A link value of the query SQL fixture that implies `wood`, in `query-sql.fixtures.ts`.
 - **pause**: Deactivating a pg_cron job, which cancels its current run, before a test runs the job's command; `pauseCronJob` does it.
 - **pgsslmode**: The variable naming whether a Postgres client tool connects over TLS; `disable` through the forward, whose tunnel `kubectl` already encrypts. Set by `postgresProcessEnvironment` in `postgresql-credentials.service.ts`.
+- **plot**: The fixture table `plots` in the normalization links test, whose composite shortcut shares `tenant` with the key its path starts from.
 - **possible**: The mark of a copied column that may keep an earlier value on purpose, `possibleSnapshot` on a `PostgresNormalizationFinding`.
 - **predicate**: A `--filter` once its column is resolved, the comparison of one column with one value that becomes one WHERE term.
 - **product**: The fixture table `products` in the normalization links test, whose columns its child table `lines` copies.

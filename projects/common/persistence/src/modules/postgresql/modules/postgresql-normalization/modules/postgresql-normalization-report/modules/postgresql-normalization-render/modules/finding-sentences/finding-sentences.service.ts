@@ -24,6 +24,27 @@ export class FindingSentencesService {
 
   // 🔏 Private Methods
 
+  /** Shares the count of a link between the columns it repeats, not those that its path starts from. */
+  private countColumns(
+    { redundantCells }: PostgresNormalizationFinding,
+    candidate: PostgresNormalizationLinked,
+  ): PostgresNormalizationDependent[] {
+    const columns =
+      "columns" in candidate ? candidate.columns : [candidate.column];
+    const determinant =
+      candidate.kind === "shortcut-foreign-key"
+        ? candidate.path.slice(0, 1).flatMap((key) => key.columns)
+        : [];
+    const repeated = columns.filter((column) => !determinant.includes(column));
+
+    return columns.map((name) => ({
+      name,
+      ...(redundantCells !== undefined && repeated.includes(name)
+        ? { redundantCells: redundantCells / repeated.length }
+        : {}),
+    }));
+  }
+
   /** What follows from one determinant, each repeat counted. */
   private describeDependencies({
     dependents,
@@ -42,10 +63,9 @@ export class FindingSentencesService {
     const arrow = this.quote(`${determinant.join(", ")} → ${names.join(", ")}`);
 
     return [
-      `${arrow}: ${this.join(names)} ${claim} from ${this.join(determinant)}${this.describeRepeats(dependents)}.`,
+      `${arrow}: ${this.join(names)} ${claim} from ${this.join(determinant)}${this.describeRepeats(dependents, grade)}.`,
       ...(grade === "suspected" ? [] : this.describeUncounted(dependents)),
       ...(grade === "near" ? this.describeScores(dependents) : []),
-      ...(grade === "sampled" ? ["Only a sample of the rows was read."] : []),
     ].join(" ");
   }
 
@@ -69,44 +89,29 @@ export class FindingSentencesService {
     return this.describeLink(finding, candidate);
   }
 
-  /** What agrees across tables. */
+  /** What agrees across tables. A near one gets its share, since its count includes the rows that differ. */
   private describeLink(
     finding: PostgresNormalizationFinding,
     candidate: PostgresNormalizationLinked,
   ): string {
-    const columns =
-      "columns" in candidate ? candidate.columns : [candidate.column];
+    const columns = this.countColumns(finding, candidate);
+    const names = this.join(columns.map(({ name }) => name));
     const [one, many] =
       candidate.kind === "shortcut-foreign-key"
         ? ["leads", "lead"]
         : ["matches", "match"];
     const claim = columns.length === 1 ? one : many;
+    const extent =
+      finding.grade === "near"
+        ? this.describeShare(finding)
+        : this.describeRepeats(columns, finding.grade);
 
     return [
-      `${this.join(columns)} ${finding.grade === "suspected" ? `may ${many}` : claim} ${this.describeTarget(candidate)}${this.describeLinkRepeats(finding, columns.length)}.`,
+      `${names} ${finding.grade === "suspected" ? `may ${many}` : claim} ${this.describeTarget(candidate)}${extent}.`,
       ...(finding.possibleSnapshot
         ? ["It may keep an earlier value on purpose."]
         : []),
-      ...(finding.grade === "sampled"
-        ? ["Only a sample of the rows was read."]
-        : []),
     ].join(" ");
-  }
-
-  /** How far a link holds. A near one gets its share, since its count includes the rows that differ. */
-  private describeLinkRepeats(
-    { grade, redundantCells, score }: PostgresNormalizationFinding,
-    columns: number,
-  ): string {
-    if (grade === "near") {
-      return score === undefined
-        ? " in most rows"
-        : `, in ${Math.round(score * 100)}% of the rows`;
-    }
-
-    return redundantCells === undefined
-      ? ""
-      : `, so ${columns === 1 ? "it repeats" : "they repeat"} ${this.formatTimes(redundantCells / columns)}`;
   }
 
   /** Which lists pair in full, and how many cells that repeats. */
@@ -127,16 +132,21 @@ export class FindingSentencesService {
   /** How often each counted column repeats, as the end of a sentence. */
   private describeRepeats(
     dependents: readonly PostgresNormalizationDependent[],
+    grade: PostgresNormalizationFinding["grade"],
   ): string {
+    const isEstimate = grade === "sampled";
     const repeats = dependents.flatMap(({ name, redundantCells }) =>
       redundantCells === undefined
         ? []
         : [
-            `${dependents.length === 1 ? "it" : this.quote(name)} repeats ${this.formatTimes(redundantCells)}`,
+            `${dependents.length === 1 ? "it" : this.quote(name)} repeats ${this.formatTimes(redundantCells, isEstimate)}`,
           ],
     );
 
-    return repeats.length === 0 ? "" : `, so ${this.enumerate(repeats)}`;
+    return [
+      ...(repeats.length === 0 ? [] : [`, so ${this.enumerate(repeats)}`]),
+      ...(isEstimate ? [", judging by a sample of the rows"] : []),
+    ].join("");
   }
 
   /** How near each dependency is to holding. */
@@ -151,6 +161,16 @@ export class FindingSentencesService {
     return scores.length === 0
       ? []
       : [`${start} ${this.enumerate(scores)}, where 1.00 is always.`];
+  }
+
+  /** In how many of the rows read a near link holds. */
+  private describeShare({
+    sampledRows,
+    score,
+  }: PostgresNormalizationFinding): string {
+    return score === undefined
+      ? " in most rows"
+      : `, in ${Math.round(score * 100)}% of the rows${sampledRows === undefined ? "" : " of a sample"}`;
   }
 
   /** What a linked column is compared with. */
@@ -196,9 +216,14 @@ export class FindingSentencesService {
     ].join(" and ");
   }
 
-  /** Writes how often something happens. */
-  private formatTimes(count: number): string {
-    return count === 1 ? "once" : `${this.formatCount(count)} times`;
+  /** Writes how often something happens, or what a sample makes of it. */
+  private formatTimes(count: number, isEstimate: boolean): string {
+    const times = `${this.formatCount(count)} ${count === 1 ? "time" : "times"}`;
+    if (isEstimate) {
+      return `an estimated ${times}`;
+    }
+
+    return count === 1 ? "once" : times;
   }
 
   /** Writes quoted names as in a sentence. */

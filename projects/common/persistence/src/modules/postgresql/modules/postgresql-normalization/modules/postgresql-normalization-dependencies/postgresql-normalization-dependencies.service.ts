@@ -414,6 +414,9 @@ FROM (SELECT sum(cells) AS cells FROM pairs GROUP BY dependent) AS valued`,
         ? {}
         : { redundantCells: repeats }),
       rows,
+      ...(source.sampledRows === undefined
+        ? {}
+        : { sampledRows: source.sampledRows }),
       score,
       support: rows / groups,
     };

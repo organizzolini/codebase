@@ -7,7 +7,6 @@ import { PostgresqlNormalizationQueryService } from "../postgresql-normalization
 import {
   POSTGRES_NORMALIZATION_LINK_SCHEMA,
   POSTGRES_NORMALIZATION_MAXIMUM_LUCK,
-  POSTGRES_NORMALIZATION_MINIMUM_LIFT,
   POSTGRES_NORMALIZATION_NEAR_SHARE,
 } from "./postgresql-normalization-links.constants";
 
@@ -127,6 +126,15 @@ LEFT JOIN (
     };
   }
 
+  /** How many columns a link repeats. Those that a shortcut's path starts from determine the others. */
+  private countRepeated(candidate: PostgresNormalizationLink): number {
+    return candidate.kind === "shortcut-foreign-key"
+      ? candidate.columns.filter(
+          (column) => !candidate.path[0]?.columns.includes(column),
+        ).length
+      : 1;
+  }
+
   /** Joins the table a foreign key references, on every column of the key. */
   private join({ from, key, to }: PostgresNormalizationJoin): string {
     return `JOIN ${this.tables.quotePostgresTable(key.referencedTable)} AS ${to} ON ROW(${this.qualify(to, key.referencedColumns)}) = ROW(${this.qualify(from, key.columns)})`;
@@ -144,22 +152,23 @@ LEFT JOIN (
 
     const isCopy = candidate.kind === "copied-parent-column";
     const score = agreeing / rows;
-    const luck = commonest / rows;
     const tested = {
       candidate,
-      redundantCells:
-        "columns" in candidate ? filled * candidate.columns.length : filled,
+      redundantCells: filled * this.countRepeated(candidate),
       rows,
+      ...(source.sampledRows === undefined
+        ? {}
+        : { sampledRows: source.sampledRows }),
       score,
     };
     if (agreeing === rows) {
-      return luck ** rows > POSTGRES_NORMALIZATION_MAXIMUM_LUCK
+      return (commonest / rows) ** rows > POSTGRES_NORMALIZATION_MAXIMUM_LUCK
         ? this.suspect(candidate)
         : { ...tested, grade: source.sampled ? "sampled" : "observed" };
     }
-    // Half of what luck leaves open is always over half of the rows.
+    // At least half of what luck leaves open must agree, in whole rows so that exactly half counts.
     if (
-      score - luck < POSTGRES_NORMALIZATION_MINIMUM_LIFT * (1 - luck) ||
+      2 * (agreeing - commonest) < rows - commonest ||
       (!isCopy && score < POSTGRES_NORMALIZATION_NEAR_SHARE)
     ) {
       return undefined;

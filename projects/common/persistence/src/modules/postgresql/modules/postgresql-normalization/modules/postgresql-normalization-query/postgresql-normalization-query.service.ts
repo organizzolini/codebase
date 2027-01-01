@@ -56,20 +56,20 @@ export class PostgresqlNormalizationQueryService {
 
   // 🌎 Public Methods
 
-  /** Counts a source's rows, stopping at `limit`. */
+  /** Counts a source's rows, stopping at `limit` if given. */
   async countRows(
     query: PostgresQuery,
     {
       parameters,
       sql,
     }: Pick<PostgresNormalizationSource, "parameters" | "sql">,
-    limit: number,
+    limit?: number,
   ): Promise<number> {
     const [{ rows }] = POSTGRES_NORMALIZATION_COUNT_SCHEMA.parse(
       await this.run(
         query,
         `SELECT count(*)::float8 AS rows FROM (SELECT FROM ${sql} LIMIT $${parameters.length + 1}) AS counted`,
-        [...parameters, limit],
+        [...parameters, limit ?? null],
       ),
     );
 
@@ -141,12 +141,13 @@ export class PostgresqlNormalizationQueryService {
       maximumRows,
       Math.max(rows, plan[0].Plan["Plan Rows"]),
     );
-    if ((await this.countRows(query, sample, 1)) === 0) {
+    const sampledRows = await this.countRows(query, sample);
+    if (sampledRows === 0) {
       throw new PostgresNormalizationUntestedError(
         POSTGRES_NORMALIZATION_EMPTY_SAMPLE_REASON,
       );
     }
-    return sample;
+    return { ...sample, sampledRows };
   }
 
   /**

@@ -147,7 +147,23 @@ describe(FindingSentencesService, () => {
       expect(
         service.list([dependency("planet_id", { grade: "sampled" })]),
       ).toStrictEqual([
-        "`finger_id → planet_id`: `planet_id` follows from `finger_id`, so it repeats 190 times. Only a sample of the rows was read.",
+        "`finger_id → planet_id`: `planet_id` follows from `finger_id`, so it repeats an estimated 190 times, judging by a sample of the rows.",
+      ]);
+    });
+
+    it("estimates each count of a sample, and says it read one without counts", () => {
+      const { candidate } = dependency("planet_id");
+
+      expect(
+        service.list([
+          dependency("planet_id", { grade: "sampled" }),
+          dependency("planet_name", { grade: "sampled", redundantCells: 1 }),
+        ]),
+      ).toStrictEqual([
+        "`finger_id → planet_id, planet_name`: `planet_id` and `planet_name` follow from `finger_id`, so `planet_id` repeats an estimated 190 times and `planet_name` repeats an estimated 1 time, judging by a sample of the rows.",
+      ]);
+      expect(service.list([{ candidate, grade: "sampled" }])).toStrictEqual([
+        "`finger_id → planet_id`: `planet_id` follows from `finger_id`, judging by a sample of the rows. The repeats of `planet_id` are not counted, since the opposite finding already is.",
       ]);
     });
 
@@ -168,7 +184,19 @@ describe(FindingSentencesService, () => {
       ],
       [
         shortcut(["country_id", "region_id"]),
-        "`country_id` and `region_id` lead to the same row of `sample.countries` as `city_id` through `sample.cities`, so they repeat 100 times.",
+        "`country_id` and `region_id` lead to the same row of `sample.countries` as `city_id` through `sample.cities`, so `country_id` repeats 100 times and `region_id` repeats 100 times.",
+      ],
+      [
+        shortcut(["city_id", "country_id"]),
+        "`city_id` and `country_id` lead to the same row of `sample.countries` as `city_id` through `sample.cities`, so `country_id` repeats 200 times.",
+      ],
+      [
+        { ...shortcut(["city_id"]), redundantCells: 0 },
+        "`city_id` leads to the same row of `sample.countries` as `city_id` through `sample.cities`.",
+      ],
+      [
+        { ...copy, grade: "sampled" as const, redundantCells: 1_200_000 },
+        "`price` matches `price` of the row of `sample.products` that `product_id` leads to, so it repeats an estimated 1,200,000 times, judging by a sample of the rows.",
       ],
       [
         copy,
@@ -188,11 +216,13 @@ describe(FindingSentencesService, () => {
           { candidate: total.candidate, grade: "near" },
           { ...total, grade: "near", score: 0.99 },
           { ...copy, grade: "near", possibleSnapshot: true, score: 0.8 },
+          { ...copy, grade: "near", sampledRows: 100, score: 0.8 },
         ]),
       ).toStrictEqual([
         "`comment_count` matches the number of rows of `sample.comments` that point to its row in most rows.",
         "`comment_count` matches the number of rows of `sample.comments` that point to its row, in 99% of the rows.",
         "`price` matches `price` of the row of `sample.products` that `product_id` leads to, in 80% of the rows. It may keep an earlier value on purpose.",
+        "`price` matches `price` of the row of `sample.products` that `product_id` leads to, in 80% of the rows of a sample.",
       ]);
     });
 

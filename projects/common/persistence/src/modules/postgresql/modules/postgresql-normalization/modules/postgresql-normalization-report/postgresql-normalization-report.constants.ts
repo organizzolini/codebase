@@ -63,6 +63,7 @@ const findingSchema = z.object({
   possibleSnapshot: z.boolean().exactOptional(),
   redundantCells: z.number().exactOptional(),
   rows: z.number().exactOptional(),
+  sampledRows: z.number().exactOptional(),
   score: z.number().exactOptional(),
   support: z.number().exactOptional(),
 });

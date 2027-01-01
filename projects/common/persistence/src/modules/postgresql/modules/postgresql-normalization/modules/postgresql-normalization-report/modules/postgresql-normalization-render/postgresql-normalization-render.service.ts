@@ -63,9 +63,10 @@ export class PostgresqlNormalizationRenderService {
       : `no violation found up to ${normalForm}`;
   }
 
-  /** The repeated cells, and their share of all cells. */
+  /** The repeated cells, and their share of all cells. One count judged by a sample makes the sum an estimate. */
   private describeRepeats({
     cells,
+    findings,
     redundantCells,
   }: PostgresNormalizationReportTable): string {
     if (cells === undefined || redundantCells === undefined) {
@@ -76,7 +77,12 @@ export class PostgresqlNormalizationRenderService {
     }
     const percentage = Math.round((redundantCells / cells) * 100);
 
-    return `${this.sentences.formatCount(redundantCells)} (${percentage === 0 ? "under 1" : percentage}%)`;
+    const isEstimate = findings.some(
+      (finding) =>
+        finding.grade === "sampled" && finding.redundantCells !== undefined,
+    );
+
+    return `${isEstimate ? "about " : ""}${this.sentences.formatCount(redundantCells)} (${percentage === 0 ? "under 1" : percentage}%)`;
   }
 
   /** Keeps Markdown from reading a reason's characters as its own. */

@@ -42,6 +42,7 @@ const TABLES = {
   empties:
     "(zip, city, mixed, region) AS VALUES (1, 'a', 'a', NULL), (1, 'a', NULL, NULL), (2, 'b', 'b', 'r'), (2, 'b', 'b', 'r'), (NULL, 'c', 'c', 's'), (NULL, 'd', 'd', 't'), (NULL, 'e', 'e', 'u')",
   exact: "(zip, city) AS VALUES (1, 'a'), (1, 'a'), (1, 'a'), (2, 'b')",
+  gaps: "(zip, city, padding) AS SELECT CASE WHEN i % 10 = 0 THEN i / 10 % 20 END, i / 10 % 20 % 7, repeat('x', 100) FROM generate_series(0, 39999) AS i",
   large:
     "(zip, city, dirty, noise, padding) AS SELECT i % 3000, i % 3000 % 97, CASE WHEN i % 499 = 0 THEN -1 ELSE i % 3000 % 97 END, i * 7919 % 1009, repeat('x', 100) FROM generate_series(0, 119999) AS i",
   medium:
@@ -441,6 +442,21 @@ describe(PostgresqlNormalizationDependenciesService, () => {
         ).resolves.toStrictEqual(tested);
       },
     );
+
+    it("says how many rows a sample held, those with an empty determinant too", async () => {
+      expect.hasAssertions();
+
+      const { findings } = await runTest(
+        [dependency("gaps", ["zip"], ["city"])],
+        { maximumRows: 20_000 },
+      );
+      const [{ redundantCells = 0, rows = 0, sampledRows = 0 } = {}] = findings;
+
+      // A tenth of the 40,000 rows have a zip.
+      expect(sampledRows).toBeGreaterThan(rows * 8);
+      expect((redundantCells * 40_000) / sampledRows).toBeGreaterThan(3000);
+      expect((redundantCells * 40_000) / sampledRows).toBeLessThan(5000);
+    });
 
     it("keeps a near dependency whose dirt fills a small sample's groups", async () => {
       expect.hasAssertions();

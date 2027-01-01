@@ -208,24 +208,46 @@ describe(PostgresqlNormalizationReportService, () => {
       ).toMatchObject([{ normalForm: "BCNF", redundantCells: 25 }]);
     });
 
-    it("scales a sample's count to the table, at most once per row", () => {
+    it("scales a sample's count by the rows sampled, not by those tested", () => {
       const large = { ...fingerings, estimatedRows: 10_000 };
+      const sampled = { grade: "sampled" as const, sampledRows: 200 };
       const findings = [
-        dependency("finger_id", "planet_id", { grade: "sampled" }),
-        dependency("finger_id", "planet_name", {
-          grade: "sampled",
+        // Nine in ten rows of the sample have no finger.
+        dependency("finger_id", "planet_id", {
+          ...sampled,
+          redundantCells: 19,
+          rows: 20,
+        }),
+        dependency("planet_id", "planet_name", {
+          ...sampled,
           redundantCells: 199,
-          rows: 190,
         }),
       ];
-      const report = build([large], findings);
 
-      expect(report.tables).toMatchObject([
+      expect(build([large], findings).tables).toMatchObject([
         {
-          findings: [{ redundantCells: 9500 }, { redundantCells: 10_000 }],
-          redundantCells: 19_500,
+          findings: [{ redundantCells: 950 }, { redundantCells: 9950 }],
+          redundantCells: 10_900,
         },
       ]);
+    });
+
+    it("counts no column that a shortcut's path starts from", () => {
+      const key = { ...KEY, columns: ["planet_id", "finger_id"] };
+      const composite = find(
+        {
+          columns: ["finger_id", "planet_name"],
+          kind: "shortcut-foreign-key",
+          path: [key, KEY],
+          shortcut: { ...KEY, columns: ["finger_id", "planet_name"] },
+          table: NAME,
+        },
+        { redundantCells: 200 },
+      );
+
+      expect(
+        sumUp([fingerings], [composite, copy("planet_name", 150)]),
+      ).toMatchObject([{ redundantCells: 200 }]);
     });
 
     it.each([
@@ -415,6 +437,29 @@ describe(PostgresqlNormalizationReportService, () => {
             { redundantCells: 12_000, rows: 12_000, score: 0.99, support: 14 },
             { score: 0.29 },
           ],
+        },
+      ]);
+    });
+
+    it("writes no fraction of a cell or a row", () => {
+      const report = build(
+        [{ ...fingerings, estimatedRows: 10 }],
+        [
+          dependency("finger_id", "planet_id", {
+            grade: "sampled",
+            redundantCells: 2,
+            rows: 3,
+            sampledRows: 3,
+          }),
+        ],
+      );
+
+      expect(
+        service.parseJson(service.renderJson(report)).tables,
+      ).toMatchObject([
+        {
+          findings: [{ redundantCells: 7, rows: 3, sampledRows: 3 }],
+          redundantCells: 7,
         },
       ]);
     });

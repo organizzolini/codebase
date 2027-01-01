@@ -105,6 +105,40 @@ describe(PostgresqlNormalizationRenderService, () => {
     );
   });
 
+  it.each([
+    [1_200_000, "about 1,200,000 (24%)"],
+    [1200, "about 1,200 (under 1%)"],
+  ])("marks a count judged by a sample: %d", (redundantCells, repeats) => {
+    const column = "price";
+    const foreignKey = {
+      columns: ["product_id"],
+      referencedColumns: ["id"],
+      referencedTable: "sample.products",
+    };
+
+    expect(
+      renderRow(
+        table({
+          cells: 4_900_000,
+          findings: [
+            group("total", "declared"),
+            {
+              candidate: {
+                column,
+                foreignKey,
+                kind: "copied-parent-column",
+                table: "sample.notes",
+              },
+              grade: "sampled",
+              redundantCells,
+            },
+          ],
+          redundantCells,
+        }),
+      ),
+    ).toContain(`| ${repeats} |`);
+  });
+
   it("aligns the summary as oxfmt does", () => {
     expect(
       service.renderMarkdown({

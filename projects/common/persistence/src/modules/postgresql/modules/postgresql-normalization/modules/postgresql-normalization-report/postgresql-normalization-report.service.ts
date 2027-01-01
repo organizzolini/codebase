@@ -77,7 +77,7 @@ export class PostgresqlNormalizationReportService {
     const counts = new Map<string, number>();
     for (const { candidate, grade, redundantCells = 0 } of findings) {
       if (POSTGRES_NORMALIZATION_CONFIRMED_GRADES.has(grade)) {
-        const columns = this.listColumns(candidate);
+        const columns = this.listRepeated(candidate);
         for (const column of columns) {
           counts.set(
             column,
@@ -105,7 +105,7 @@ export class PostgresqlNormalizationReportService {
       : joined;
   }
 
-  /** The columns whose cells a finding may repeat. */
+  /** The columns a finding is about, without what determines them. */
   private listColumns(candidate: PostgresNormalizationCandidate): string[] {
     if ("dependents" in candidate) {
       return candidate.dependents;
@@ -115,6 +115,15 @@ export class PostgresqlNormalizationReportService {
     }
 
     return "columns" in candidate ? candidate.columns : [candidate.column];
+  }
+
+  /** The columns a finding repeats. Those that a shortcut's path starts from determine the others. */
+  private listRepeated(candidate: PostgresNormalizationCandidate): string[] {
+    return candidate.kind === "shortcut-foreign-key"
+      ? candidate.columns.filter(
+          (column) => !candidate.path[0]?.columns.includes(column),
+        )
+      : this.listColumns(candidate);
   }
 
   /** Where a finding stands: by certainty, then kind, then columns. */
@@ -141,7 +150,14 @@ export class PostgresqlNormalizationReportService {
         ...this.roundCounts(table, ["cells", "redundantCells"]),
         findings: table.findings.map((finding) => ({
           ...finding,
-          ...this.roundCounts(finding, ["redundantCells", "rows", "support"]),
+          ...this.roundCounts(finding, [
+            "redundantCells",
+            "rows",
+            "sampledRows",
+          ]),
+          ...(finding.support === undefined
+            ? {}
+            : { support: Number(finding.support.toPrecision(2)) }),
           ...(finding.score === undefined
             ? {}
             : { score: this.roundScore(finding.score) }),
@@ -150,7 +166,7 @@ export class PostgresqlNormalizationReportService {
     };
   }
 
-  /** Rounds those counts that are there to two significant digits. */
+  /** Rounds those counts that are there to whole numbers of two significant digits. */
   private roundCounts<Name extends string>(
     counts: Readonly<Partial<Record<Name, number>>>,
     names: readonly Name[],
@@ -159,7 +175,7 @@ export class PostgresqlNormalizationReportService {
     for (const name of names) {
       const count = counts[name];
       if (count !== undefined) {
-        rounded[name] = Number(count.toPrecision(2));
+        rounded[name] = Number(Math.round(count).toPrecision(2));
       }
     }
 
@@ -177,17 +193,14 @@ export class PostgresqlNormalizationReportService {
     finding: PostgresNormalizationFinding,
     { estimatedRows }: PostgresNormalizationTable,
   ): PostgresNormalizationFinding {
-    const { candidate, grade, redundantCells, rows } = finding;
-    if (grade !== "sampled" || redundantCells === undefined || !rows) {
+    const { redundantCells, sampledRows } = finding;
+    if (redundantCells === undefined || sampledRows === undefined) {
       return finding;
     }
 
     return {
       ...finding,
-      redundantCells: Math.min(
-        (redundantCells * estimatedRows) / rows,
-        estimatedRows * this.listColumns(candidate).length,
-      ),
+      redundantCells: (redundantCells * estimatedRows) / sampledRows,
     };
   }
 
