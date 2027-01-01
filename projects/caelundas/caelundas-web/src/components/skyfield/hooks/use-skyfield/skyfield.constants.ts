@@ -74,6 +74,9 @@ export const MAXIMUM_STANDARD_PARALLEL_DEGREES = 80;
 /** Multiplier applied per zoom button step. */
 export const ZOOM_STEP_FACTOR = 0.88;
 
+/** What `skyfield.altBottom` takes: every altitude a polar map can center. */
+export const ALTITUDE_RANGE = { maximum: 225, minimum: -135 } as const;
+
 /** Altitude step fraction of current field of view. */
 export const ALTITUDE_STEP_FRACTION = 0.08;
 

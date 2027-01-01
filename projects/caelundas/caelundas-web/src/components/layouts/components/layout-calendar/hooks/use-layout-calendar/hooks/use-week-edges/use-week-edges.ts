@@ -6,12 +6,10 @@ import {
   toLastInstant,
 } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { useCalendarDays } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days";
+import { MINUTE_MILLISECONDS } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-event-format/calendar-format.constants";
 
 import { useEdgeSpans } from "./hooks/use-edge-spans/use-edge-spans";
-import {
-  EDGE_ID_PREFIX,
-  MINUTE_MILLISECONDS,
-} from "./use-week-edges.constants";
+import { EDGE_ID_PREFIX } from "./use-week-edges.constants";
 
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 import type {

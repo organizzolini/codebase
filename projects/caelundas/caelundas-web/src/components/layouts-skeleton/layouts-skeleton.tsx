@@ -22,6 +22,10 @@ import type { ReactNode } from "react";
 export interface LayoutsSkeletonProperties {
   className?: string;
   /**
+   * Whether the link floats the query bar at the bottom, so no toolbar is above.
+   */
+  isCompact?: boolean;
+  /**
    * The layout it stands in for; the default layout when absent.
    */
   layout?: LayoutName | undefined;
@@ -39,7 +43,7 @@ export interface LayoutsSkeletonProperties {
 export function LayoutsSkeleton(
   properties: Readonly<LayoutsSkeletonProperties>,
 ): ReactNode {
-  const { className, layout, rules } = properties;
+  const { className, isCompact = false, layout, rules } = properties;
 
   // 🪝 Hooks
   const { isWideViewport, subscribeToViewport } = useWideViewport();
@@ -56,6 +60,7 @@ export function LayoutsSkeleton(
 
   const { getDefaultLayout } = useLayoutNames();
 
+  const hasToolbar = !(isHydrated && isCompact);
   const shown = (isHydrated ? layout : undefined) ?? getDefaultLayout(isWide);
   // The build's day is not the reader's, so dates wait for the shell too.
   const days = useSkeletonDays({ isHydrated, layout: shown, rules });
@@ -78,12 +83,13 @@ export function LayoutsSkeleton(
         aria-busy="true"
         aria-label="Loading events"
         className={`flex h-dvh flex-col overflow-hidden ${REDUCED_MOTION}`}
+        data-contained={hasToolbar ? "" : undefined}
         data-layout={LAYOUTS[shown]}
         data-view={shown}
         role="status"
       >
         <span className="sr-only">Loading events</span>
-        <SkeletonToolbar layout={shown} />
+        {hasToolbar ? <SkeletonToolbar layout={shown} /> : null}
         <SkeletonBody
           days={days}
           layout={shown}

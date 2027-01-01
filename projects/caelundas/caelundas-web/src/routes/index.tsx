@@ -20,6 +20,7 @@ import {
   readCalendarSearch,
   validateCalendarSearch,
 } from "../components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { readDisplay } from "../components/query-bar/query-string.utilities";
 
 import type { ErrorComponentProps } from "@tanstack/react-router";
 import type { ReactNode } from "react";
@@ -155,6 +156,8 @@ function IndexPage(): ReactNode {
   });
 
   // 🏗 Setup
+  // Under a floating query bar, the page scrolls.
+  const isFixed = isWide && !readDisplay(search.display).compact;
 
   // 💪 Handlers
 
@@ -176,7 +179,7 @@ function IndexPage(): ReactNode {
   return (
     <section
       aria-busy={isFetching}
-      className={`relative flex flex-col ${isWide ? "h-dvh" : "min-h-dvh"}`}
+      className={`relative flex flex-col ${isFixed ? "h-dvh" : "min-h-dvh"}`}
     >
       <h1 className="sr-only">Caelundas</h1>
       {/* Above the page, whose own hooks tell metrics from attributes by it. */}
@@ -198,10 +201,11 @@ function IndexPage(): ReactNode {
  * Renders the skeleton of the layout the link names while the page's own code loads.
  */
 function IndexPending(): ReactNode {
-  const { filtering, layout } = Route.useSearch();
+  const { display, filtering, layout } = Route.useSearch();
 
   return (
     <LayoutsSkeleton
+      isCompact={readDisplay(display).compact}
       layout={layout}
       rules={filtering?.rules}
     />

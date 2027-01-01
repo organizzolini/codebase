@@ -62,12 +62,14 @@ export function readDisplay(
   display: readonly DisplaySlug[] = defaultDisplay(),
 ): {
   colors: boolean;
+  compact: boolean;
   compare: boolean;
   icons: boolean;
   symbols: CalendarSymbols;
 } {
   return {
     colors: display.includes("colors"),
+    compact: display.includes("compact"),
     compare: display.includes("compare"),
     icons: display.includes("icons"),
     symbols: display.includes("emojis") ? "emojis" : "glyphs",

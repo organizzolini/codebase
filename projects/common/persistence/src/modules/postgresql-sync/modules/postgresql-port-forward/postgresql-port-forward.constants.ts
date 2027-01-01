@@ -52,6 +52,10 @@ export class PostgresPortForwardError extends Error {
 export const forwardExitedMessage = (detail: string): string =>
   `kubectl port-forward stopped before it was ready: ${detail}`;
 
+/** Log: `kubectl` stopped while the forward was still in use. */
+export const forwardLostMessage = (detail: string): string =>
+  `🔌 Lost the forward to the cluster: ${detail}`;
+
 /** Message: the forward was not ready in time. */
 export const forwardTimeoutMessage = (seconds: number): string =>
   `kubectl port-forward was not ready after ${String(seconds)} seconds: check that your kubeconfig points at the cluster`;

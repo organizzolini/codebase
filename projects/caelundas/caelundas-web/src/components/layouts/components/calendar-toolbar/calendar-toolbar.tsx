@@ -11,6 +11,10 @@ export interface CalendarToolbarProperties {
    * Drawn on one line: the query bar, whose Filter strip holds the date range.
    */
   filters?: ReactNode;
+  /**
+   * Whether it follows the layout, by order alone: drawn elsewhere, it would lose the focus.
+   */
+  isLast?: boolean | undefined;
 }
 
 // 🧩 Component
@@ -19,7 +23,8 @@ export interface CalendarToolbarProperties {
 export function CalendarToolbar(
   properties: Readonly<CalendarToolbarProperties>,
 ): ReactNode {
-  const { className, filters } = properties;
+  const { filters, isLast = false } = properties;
+  const { className = isLast ? "order-last" : undefined } = properties;
 
   // 🪝 Hooks
 
@@ -41,7 +46,7 @@ export function CalendarToolbar(
       data-testid="calendar-toolbar"
     >
       <div
-        className="flex min-w-0 flex-wrap items-start gap-2 px-2 py-2 [&_[data-slot=button]]:active:translate-y-0!"
+        className={`flex min-w-0 flex-wrap items-start gap-2 [&_[data-slot=button]]:active:translate-y-0! ${isLast ? "" : "p-2"}`}
         data-testid="calendar-toolbar-row"
       >
         {filters}

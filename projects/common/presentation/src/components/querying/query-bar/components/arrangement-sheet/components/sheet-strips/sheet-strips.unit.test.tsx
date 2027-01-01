@@ -32,7 +32,7 @@ describe(SheetStrips, () => {
         onChange={vi.fn<(next: QueryState) => void>()}
         renderValuePanel={renderSampleValuePanel}
         value={QUERY}
-        variant="bottom"
+        isPhone
       />,
     );
 

@@ -12,9 +12,7 @@ export interface SheetButtonsProperties {
   className?: string | undefined;
   /** The name of the tab shown, or of the button that opened the sheet. */
   current: string | undefined;
-  /** Fits a phone's bar: an icon in place of its name, its count on the corner. */
-  isFitted?: boolean | undefined;
-  /** Tabs of an open sheet, else buttons that open it. */
+  /** Tabs of an open sheet, else buttons that open it, an icon in place of each name. */
   isTabs?: boolean | undefined;
   onPick: (row: QuerySheetRow, button: HTMLElement) => void;
   rows: readonly QuerySheetRow[];
@@ -28,7 +26,7 @@ export interface SheetButtonsProperties {
 export function SheetButtons(
   properties: Readonly<SheetButtonsProperties>,
 ): ReactNode {
-  const { className = "contents", current, isFitted, isTabs } = properties;
+  const { className = "contents", current, isTabs } = properties;
   const { onPick, rows } = properties;
 
   // 🪝 Hooks
@@ -54,10 +52,12 @@ export function SheetButtons(
           aria-haspopup={isTabs ? undefined : "dialog"}
           aria-pressed={isTabs ? current === row.name : undefined}
           className={cn(
-            "min-h-11 gap-1.5 px-2",
-            (isFitted ?? isTabs) && "relative min-w-0 flex-1 px-0",
-            // Four names fit the narrowest phones only without their icons.
-            isTabs && "flex-auto max-[22.5rem]:[&_svg]:hidden",
+            "relative min-h-11 min-w-0 gap-1.5 px-0",
+            isTabs
+              ? // Four names fit the narrowest phones only without their icons.
+                "flex-auto max-[22.5rem]:[&_svg]:hidden"
+              : // A phone's share its width; a wide screen's need not.
+                "flex-1 md:min-w-11 md:flex-none md:px-2",
             current === row.name && "bg-accent",
           )}
           onClick={(event: MouseEvent<HTMLButtonElement>) => {
@@ -66,8 +66,7 @@ export function SheetButtons(
           variant="ghost"
         >
           <ButtonContent
-            isCornered={isFitted ?? isTabs}
-            isFitted={isFitted}
+            isTabs={isTabs}
             row={row}
           />
         </Button>
@@ -80,13 +79,10 @@ export function SheetButtons(
 
 /** A strip's icon, name and count. */
 function ButtonContent({
-  isCornered,
-  isFitted,
+  isTabs,
   row: { count, icon: Icon, name },
 }: Readonly<{
-  /** Counts on the corner, where the width is short. */
-  isCornered: boolean | undefined;
-  isFitted: boolean | undefined;
+  isTabs: boolean | undefined;
   row: QuerySheetRow;
 }>): ReactNode {
   return (
@@ -94,18 +90,12 @@ function ButtonContent({
       {Icon ? (
         <Icon
           aria-hidden="true"
-          className={isFitted ? "size-5" : undefined}
+          className={isTabs ? undefined : "size-5"}
         />
       ) : null}
-      <span className={isFitted && Icon ? "sr-only" : undefined}>{name}</span>
+      <span className={Icon && !isTabs ? "sr-only" : undefined}>{name}</span>
       {count === 0 ? null : (
-        <span
-          className={cn(
-            "bg-primary text-primary-foreground min-w-5 rounded px-1 text-xs tabular-nums",
-            isCornered &&
-              "absolute -top-0.5 right-0 min-w-4 rounded-full text-[0.625rem]/4",
-          )}
-        >
+        <span className="bg-primary text-primary-foreground absolute -top-0.5 right-0 min-w-4 rounded-full px-1 text-[0.625rem]/4 tabular-nums">
           {count}
         </span>
       )}

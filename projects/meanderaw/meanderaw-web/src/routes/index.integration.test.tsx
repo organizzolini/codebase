@@ -359,9 +359,7 @@ describe("index", () => {
     await waitFor(() => {
       expect(router.state.location.search.display).toStrictEqual(["compact"]);
     });
-    fireEvent.click(await screen.findByRole("button", { name: "All options" }));
-    const rest = await screen.findByTestId("sheet-list");
-    fireEvent.click(within(rest).getByText("Display"));
+    fireEvent.click(await screen.findByRole("button", { name: "Display" }));
     fireEvent.keyDown(await screen.findByRole("slider", { hidden: true }), {
       key: "ArrowRight",
     });

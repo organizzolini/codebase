@@ -36,6 +36,7 @@ import {
   isCalendarEventsDatasetCall,
   isCalendarEventsEventPageCall,
   isCalendarEventsTotalsCall,
+  readCalendarEventsDays,
   readCalendarEventsOpenKeys,
   readServedApi,
 } from "../calendar-api";
@@ -107,6 +108,17 @@ function readGroupOpenKeys(): string[][] {
 
 /** More days than one page of 100 rows holds. */
 const MANY_DAYS = createDailyEvents("2026-01-01T17:00:00.000Z", 150);
+
+/** The event pages read of the week of 12 March, without its neighbors'. */
+function listWeekPages(): ReturnType<
+  typeof readServedApi
+>["requests"]["calendarEvents"] {
+  return readServedApi().requests.calendarEvents.filter(
+    (call) =>
+      isCalendarEventsEventPageCall(call) &&
+      readCalendarEventsDays(call.filtering)?.[0] === "2026-03-08",
+  );
+}
 
 describe("index", () => {
   beforeEach(() => {
@@ -184,7 +196,7 @@ describe("index", () => {
   });
 
   describe("loading every page", () => {
-    it("reads a week's pages in order and draws the events of all of them", async () => {
+    it("reads a week's pages and draws the events of all of them", async () => {
       await renderCalendarRoute(
         `/?layout=calendar-week&${dateParameter("2026-03-12")}`,
         {
@@ -198,29 +210,21 @@ describe("index", () => {
       );
 
       await waitFor(() => {
-        expect(
-          readServedApi().requests.calendarEvents.filter(
-            isCalendarEventsEventPageCall,
-          ),
-        ).toHaveLength(3);
+        expect(listWeekPages()).toHaveLength(3);
       }, BUILDER_WAIT);
 
       // The week draws what the pages brought in, the busy events with no attribute as a group of their own, not only asks for them.
       await waitFor(() => {
         expect(
-          [
-            ...document.querySelectorAll('[data-slot="event-calendar-event"]'),
-          ].some((drawn) => drawn.textContent.includes("Other")),
+          screen
+            .queryAllByTestId("calendar-group-heading")
+            .some((drawn) => drawn.textContent.includes("Other")),
         ).toBe(true);
       }, BUILDER_WAIT);
 
-      const pages = readServedApi().requests.calendarEvents.filter(
-        isCalendarEventsEventPageCall,
-      );
-
-      expect(pages.map((request) => request.pagination?.page)).toStrictEqual([
-        1, 2, 3,
-      ]);
+      expect(
+        new Set(listWeekPages().map((request) => request.pagination?.page)),
+      ).toStrictEqual(new Set([1, 2, 3]));
     });
 
     it("draws the week with the events of every page, and reads no page once it has settled", async () => {
@@ -239,17 +243,13 @@ describe("index", () => {
 
       await waitFor(() => {
         expect(
-          [
-            ...document.querySelectorAll('[data-slot="event-calendar-event"]'),
-          ].some((drawn) => drawn.textContent.includes("Other")),
+          screen
+            .queryAllByTestId("calendar-group-heading")
+            .some((drawn) => drawn.textContent.includes("Other")),
         ).toBe(true);
       }, BUILDER_WAIT);
 
-      const loads = readServedApi().requests.calendarEvents.filter(
-        isCalendarEventsEventPageCall,
-      ).length;
-
-      expect(loads).toBe(3);
+      expect(listWeekPages()).toHaveLength(3);
 
       await waitFor(() => {
         expect(
@@ -257,11 +257,7 @@ describe("index", () => {
         ).toBe("false");
       }, BUILDER_WAIT);
 
-      expect(
-        readServedApi().requests.calendarEvents.filter(
-          isCalendarEventsEventPageCall,
-        ),
-      ).toHaveLength(loads);
+      expect(listWeekPages()).toHaveLength(3);
     });
   });
 

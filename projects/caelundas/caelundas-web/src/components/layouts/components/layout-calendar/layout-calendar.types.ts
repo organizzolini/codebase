@@ -1,3 +1,4 @@
+import type { SortingFacetInput } from "../../../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
   EventSpan,
@@ -11,7 +12,10 @@ import type {
   GridLayoutName,
   TimelineScale,
 } from "../../../query-bar/hooks/use-layout-parameters/layout-names.types";
-import type { DateRangeNavigation } from "@codebase/presentation";
+import type {
+  DateRangeNavigation,
+  QueryFilterRule,
+} from "@codebase/presentation";
 
 // 🏷️ Types
 
@@ -81,9 +85,13 @@ export interface CalendarLayoutProperties {
   colorOf?: ((event: CalendarEventRecord) => null | string) | undefined;
   compact: boolean;
   /**
-   * The events the week and day draw in their hour grid, every timed event of the days shown; the month reads none.
+   * The events of the week or day shown; the month reads none.
    */
   events: readonly CalendarEventRecord[];
+  /**
+   * What the weeks around the period are read under; none when absent.
+   */
+  filter?: readonly QueryFilterRule[] | undefined;
   groupColors?: ReadonlyMap<string, string> | undefined;
   /**
    * The facets the groups nest by, whose first colors the hour grid's blocks.
@@ -93,13 +101,33 @@ export interface CalendarLayoutProperties {
    * Whether closed cards show as icons; as names when absent.
    */
   icons?: boolean | undefined;
+  /**
+   * Whether the groups divide each day of the week and day; they do not when absent.
+   */
+  isDivided?: boolean | undefined;
+  /**
+   * Whether the page scrolls the week and day, its filters floating over them.
+   */
+  isPageScrolling?: boolean | undefined;
+  /**
+   * Whether the events are still those of the link before.
+   */
+  isStale?: boolean | undefined;
   layout: GridLayoutName;
   onDateChange: (date: Date) => void;
+  /**
+   * Called with the day, as `YYYY-MM-DD`, that scrolling past the period stops on.
+   */
+  onDayScroll?: ((day: string) => void) | undefined;
   onNavigationChange: (navigation: DateRangeNavigation) => void;
   /**
    * Opens a day in another layout, from any button's menu.
    */
   onOpenDay?: DayOpener | undefined;
+  /**
+   * How the link orders the groups; by name when absent.
+   */
+  sort?: readonly SortingFacetInput[] | undefined;
   timeZone: string;
   /**
    * The groups the load read for the grouped calendar; none before it lands.
@@ -133,15 +161,6 @@ export interface DayGroupsView extends Pick<
  * Opens a day, as `YYYY-MM-DD`, in a layout of that span.
  */
 export type DayOpener = (level: TimelineScale, day: string) => void;
-
-/**
- * A scale's layout: the vendored calendar's class names, page-or-content scrolling.
- */
-export interface LayoutCalendarGeometry {
-  classNames: Record<string, string>;
-  contentClassName: string | undefined;
-  scrollMode: "contained" | "page";
-}
 
 /**
  * What a button's menu opens in the other layouts.

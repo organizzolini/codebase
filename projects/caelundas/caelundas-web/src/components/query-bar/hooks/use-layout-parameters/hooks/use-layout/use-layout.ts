@@ -32,6 +32,10 @@ export function useLayout(timeZone: string): UseLayoutResult {
           : { day, layout: `calendar-${level}` },
       );
     },
+    // Scrolling makes no history entry, and keeps the page where it is.
+    handleDayScroll: (day) => {
+      write({ day }, true);
+    },
     handleLayoutChange: (layout) => {
       write({ layout });
     },

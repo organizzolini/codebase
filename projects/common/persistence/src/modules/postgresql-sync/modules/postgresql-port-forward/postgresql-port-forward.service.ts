@@ -3,9 +3,12 @@ import net from "node:net";
 
 import { Injectable } from "@nestjs/common";
 
+import { LoggerService } from "@codebase/observability";
+
 import {
   accessNotOpenedMessage,
   forwardExitedMessage,
+  forwardLostMessage,
   forwardTimeoutMessage,
   POSTGRES_CLUSTER_NAMESPACE,
   POSTGRES_CLUSTER_PORT,
@@ -38,13 +41,20 @@ import type { ChildProcess } from "node:child_process";
 export class PostgresqlPortForwardService {
   // 🏗 Dependency Injection
 
-  constructor() {}
+  constructor(private readonly logger: LoggerService) {
+    this.logger.setContext(PostgresqlPortForwardService.name);
+  }
 
   // 🔐 Private Fields
 
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** What `kubectl` printed before it closed, else its exit code. */
+  private closedDetail(code: null | number, stderr: string): string {
+    return stderr.trim() || `exit code ${String(code)}`;
+  }
 
   /** A local port nothing is listening on. */
   private async freePort(): Promise<number> {
@@ -137,7 +147,7 @@ export class PostgresqlPortForwardService {
   }
 
   /**
-   * Starts `kubectl port-forward`, resolving once the port is ready.
+   * Starts the forward, resolving once ready; logs why if it later stops.
    * @throws PostgresPortForwardError when it exits, errors, or times out.
    */
   private async start(port: number): Promise<ChildProcess> {
@@ -185,6 +195,11 @@ export class PostgresqlPortForwardService {
         this.forwardFailureMessage(outcome, stderr),
       );
     }
+    child.once("close", (code) => {
+      // Stopping it with a signal leaves no exit code.
+      if (code === null) return;
+      this.logger.error(forwardLostMessage(this.closedDetail(code, stderr)));
+    });
     return child;
   }
 
@@ -212,11 +227,7 @@ export class PostgresqlPortForwardService {
       );
     }
     if (outcome.kind === "error") return forwardExitedMessage(outcome.detail);
-    return forwardExitedMessage(
-      stderr.trim() === ""
-        ? `exit code ${String(outcome.code)}`
-        : stderr.trim(),
-    );
+    return forwardExitedMessage(this.closedDetail(outcome.code, stderr));
   }
 
   /**
@@ -255,6 +266,9 @@ export class PostgresqlPortForwardService {
           database: `${project}_${environment}`,
           host: POSTGRES_FORWARD_ADDRESS,
           port,
+          // Postgres resets a closing TLS connection, which ends the whole
+          // forward. kubectl already encrypts it.
+          sslMode: "disable",
         };
       },
     };

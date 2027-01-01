@@ -62,10 +62,10 @@ export class MarkdownReportService {
     previewCount: number;
     reports: readonly CallableBreadthReport[];
   }): string {
-    const tableCell = (value: string): string =>
-      value.replaceAll(/\s+/gu, " ").replaceAll("|", String.raw`\|`);
+    const toCell = (text: string): string =>
+      this.reportService.renderCodeCell(text);
     const toRow = (report: CallableBreadthReport): string =>
-      `| \`${tableCell(report.displayName)}\` | ${String(report.breadth)} | ${report.callees.map((callee) => `\`${tableCell(callee.displayName)}\``).join(", ")} | \`${tableCell(report.location.filePath)}:${String(report.location.line)}\` |`;
+      `| ${toCell(report.displayName)} | ${String(report.breadth)} | ${report.callees.map((callee) => toCell(callee.displayName)).join(", ")} | ${toCell(`${report.location.filePath}:${String(report.location.line)}`)} |`;
     const preview = args.reports.slice(0, args.previewCount);
     const remaining = args.reports.slice(args.previewCount);
     const previewTable = this.renderTable({
@@ -201,7 +201,7 @@ export class MarkdownReportService {
       : String(stack.depth);
 
     return [
-      `**${String(args.index + 1)}. \`${entry}\`** — depth ${depth} · ${stack.entryPointKind}`,
+      `**${String(args.index + 1)}. ${this.reportService.renderCodeSpan(entry)}** — depth ${depth} · ${stack.entryPointKind}`,
       "",
       "```text",
       this.reportService.renderStackTree(stack),
@@ -247,7 +247,7 @@ export class MarkdownReportService {
     return findings
       .map(
         (finding) =>
-          `- \`${finding.displayName}\` — ${String(finding.breadth)} direct callees, limit ${String(finding.limit)} (${finding.location.filePath})`,
+          `- ${this.reportService.renderCodeSpan(finding.displayName)} — ${String(finding.breadth)} direct callees, limit ${String(finding.limit)} (${finding.location.filePath})`,
       )
       .join("\n");
   }

@@ -3,11 +3,6 @@
 // 🔑 Public Constants
 
 /**
- * The all-day section's classes, unless it is handed its own.
- */
-export const ALL_DAY_CLASS_NAME = "flex max-h-[40vh] min-w-0 flex-1 flex-col";
-
-/**
  * The cell before each row, as wide as the hour labels.
  */
 export const ALL_DAY_GUTTER_CLASS_NAME =

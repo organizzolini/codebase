@@ -198,8 +198,6 @@ export interface EventSpan {
  */
 export interface EventsReadQuery {
   days: readonly [string, string];
-  /** Only the events starting or ending on one of `days`. */
-  edgesOnly?: boolean | undefined;
   filter?: null | QueryFilterNode | undefined;
   grouping?: FacetsGrouping | undefined;
   select?: EventSelectionInput | null | undefined;

@@ -14,6 +14,7 @@ import type { CalendarData } from "./calendar-loader.types";
 const HANDLERS: UseLayoutParametersResult = {
   handleDateChange: () => {},
   handleDayOpen: () => {},
+  handleDayScroll: () => {},
   handleLayoutChange: () => {},
   handleRangeChange: () => {},
   params: {},
@@ -28,6 +29,7 @@ const LOADED: CalendarData = {
   filter: undefined,
   grouping: { facets: [] },
   groups: null,
+  isDivided: true,
   layout: "calendar-month",
   metrics: null,
   page: null,
@@ -107,6 +109,26 @@ describe(IndexCalendar, () => {
         dateRule("2026-03-01"),
       ]);
     });
+  });
+
+  it("moves the query bar below the calendar when the link says compact", async () => {
+    serveCalendarApi();
+    const parameters = { display: ["compact" as const] };
+    const { wrapper } = await createSearchWrapper(parameters);
+
+    render(
+      <IndexCalendar
+        layout="calendar-month"
+        layoutHandlers={{ ...HANDLERS, params: parameters }}
+        loaded={LOADED}
+        shown={{ groups: null, metrics: null }}
+        timeZone="America/New_York"
+        isWide
+      />,
+      { wrapper },
+    );
+
+    expect(screen.getByTestId("calendar-toolbar").className).toBe("order-last");
   });
 
   it("passes selected columns through on the table layout", async () => {

@@ -45,7 +45,7 @@ describe(MeandersPage, () => {
     );
   });
 
-  it("draws its results after the bar, where a phone's bar follows them", () => {
+  it("draws its results after the bar, where the floating bar follows them", () => {
     render(
       <MeandersPage query={readQuery()}>
         <p>Results</p>

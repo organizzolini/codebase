@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { createQueryWrapper } from "../../../testing/api/query-client";
+import { createRouterQueryWrapper } from "../../../testing/api/query-client";
 import {
   readServedApi,
   serveCalendarApi,
@@ -9,9 +9,27 @@ import {
 import { readMetricTree } from "../../../testing/calendar/calendar-api/calendar-group-tree";
 import { createEventRecord } from "../../../testing/calendar/calendar-records";
 import { createLoadedMetrics } from "../../../testing/metrics/loaded-metrics";
-import { renderWithCatalog } from "../../../testing/metrics/metric-catalog";
+import { MetricCatalogFixture } from "../../../testing/metrics/metric-catalog";
 
+import { STICKY_HEADINGS_CLASS_NAME } from "./components/layout-calendar/components/calendar-hour-grid/calendar-hour-grid.constants";
 import { Layouts } from "./layouts";
+import { PAGE_SCROLLING_CLASS_NAME } from "./layouts.constants";
+
+import type { RenderResult } from "@testing-library/react";
+import type { ReactNode } from "react";
+
+/** The layouts over the loaded catalog, in a router, whose links the hour grid follows. */
+function renderLayouts(ui: ReactNode): RenderResult {
+  const RouterWrapper = createRouterQueryWrapper();
+
+  return render(ui, {
+    wrapper: ({ children }) => (
+      <RouterWrapper>
+        <MetricCatalogFixture>{children}</MetricCatalogFixture>
+      </RouterWrapper>
+    ),
+  });
+}
 
 describe(Layouts, () => {
   it("applies its class name", () => {
@@ -28,7 +46,7 @@ describe(Layouts, () => {
         tree={null}
         valuedAttributes={[]}
       />,
-      { wrapper: createQueryWrapper() },
+      { wrapper: createRouterQueryWrapper() },
     );
 
     expect(screen.getByTestId("layouts").className).toBe("layouts");
@@ -46,7 +64,7 @@ describe(Layouts, () => {
       tree: null,
       valuedAttributes: [],
     };
-    const { rerender } = renderWithCatalog(
+    const { rerender } = renderLayouts(
       <Layouts
         {...properties}
         layout="calendar-month"
@@ -75,6 +93,114 @@ describe(Layouts, () => {
     );
 
     expect(screen.getByTestId("calendar-toolbar")).toBe(toolbar);
+
+    rerender(
+      <Layouts
+        {...properties}
+        layout="calendar-week"
+        filtersBelow
+      />,
+    );
+
+    // Floated at the bottom, it is the same toolbar after the layout.
+    expect(toolbar.className).toBe("order-last");
+    expect(document.activeElement).toBe(selector);
+  });
+
+  it("keeps a card's width through a load and another layout", () => {
+    const properties = {
+      anchor: new Date("2026-03-01T12:00:00.000Z"),
+      events: [createEventRecord()],
+      grouping: { facets: [] },
+      loadedMetrics: null,
+      onDateChange: () => {},
+      timeZone: "America/New_York",
+      tree: null,
+      valuedAttributes: [],
+    };
+    const { rerender } = renderLayouts(
+      <Layouts
+        {...properties}
+        layout="grid"
+      />,
+    );
+    const handle = screen.getByLabelText("Width of card 1");
+    // What the packing says of a grid of three columns.
+    handle.setAttribute("aria-valuemax", "3");
+    handle.setAttribute("aria-valuenow", "1");
+    fireEvent.keyDown(handle, { key: "ArrowRight" });
+
+    rerender(
+      <Layouts
+        {...properties}
+        layout="grid"
+        isLoading
+      />,
+    );
+    rerender(
+      <Layouts
+        {...properties}
+        layout="table"
+      />,
+    );
+
+    expect(screen.queryByTestId("layout-database-cards")).toBeNull();
+
+    rerender(
+      <Layouts
+        {...properties}
+        layout="grid"
+      />,
+    );
+
+    expect(
+      screen.getByLabelText("Width of card 1").parentElement?.dataset["width"],
+    ).toBe("2");
+  });
+
+  it.each(["calendar-month", "calendar-week", "table"] as const)(
+    "scrolls the page, not the %s, behind floating filters",
+    (layout) => {
+      renderLayouts(
+        <Layouts
+          anchor={new Date("2026-03-01T12:00:00.000Z")}
+          events={[]}
+          grouping={{ facets: [] }}
+          layout={layout}
+          loadedMetrics={null}
+          onDateChange={() => {}}
+          timeZone="America/New_York"
+          tree={null}
+          valuedAttributes={[]}
+          filtersBelow
+        />,
+      );
+
+      expect(
+        screen.getByTestId("calendar-toolbar").nextElementSibling?.className,
+      ).toContain(PAGE_SCROLLING_CLASS_NAME);
+    },
+  );
+
+  it("holds a wide week's day headers solid while the page scrolls", () => {
+    renderLayouts(
+      <Layouts
+        anchor={new Date("2026-03-01T12:00:00.000Z")}
+        events={[]}
+        grouping={{ facets: [] }}
+        layout="calendar-week"
+        loadedMetrics={null}
+        onDateChange={() => {}}
+        timeZone="America/New_York"
+        tree={null}
+        valuedAttributes={[]}
+        filtersBelow
+      />,
+    );
+
+    expect(screen.getByTestId("calendar-grid-headings").className).toBe(
+      STICKY_HEADINGS_CLASS_NAME,
+    );
   });
 
   it.each([
@@ -93,7 +219,7 @@ describe(Layouts, () => {
         loadedMetrics,
       });
 
-      renderWithCatalog(
+      renderLayouts(
         <Layouts
           anchor={new Date("2026-03-01T12:00:00.000Z")}
           events={[]}
@@ -140,7 +266,7 @@ describe(Layouts, () => {
     (layout) => {
       const onDateChange = vi.fn<(date: Date) => void>();
 
-      renderWithCatalog(
+      renderLayouts(
         <Layouts
           anchor={new Date("2026-03-15T12:00:00.000Z")}
           events={[]}
@@ -193,7 +319,7 @@ describe(Layouts, () => {
     });
 
     function renderWeek(colors: boolean): void {
-      renderWithCatalog(
+      renderLayouts(
         <Layouts
           anchor={new Date("2026-03-20T12:00:00.000Z")}
           colors={colors}

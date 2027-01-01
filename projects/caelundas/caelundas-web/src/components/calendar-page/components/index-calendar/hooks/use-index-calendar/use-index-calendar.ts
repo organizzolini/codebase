@@ -63,10 +63,14 @@ export function useIndexCalendar(
   // 🏗 Setup
   const firstPosition = page ? (page.page - 1) * page.size + 1 : undefined;
   // As the reads take it: each root written out.
-  const sort = expandSort(value.sorting, attributes, {
-    columns: value.selecting?.attributes,
-    layout: opening,
-  });
+  const sort = useMemo(
+    () =>
+      expandSort(value.sorting, attributes, {
+        columns: value.selecting?.attributes,
+        layout: opening,
+      }),
+    [attributes, opening, value.selecting?.attributes, value.sorting],
+  );
 
   // 💪 Handlers
   // The event menu and headers write through the strips' writer, from the link's own facets.

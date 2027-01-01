@@ -133,7 +133,12 @@ path, which are its query key.
 headings and lines its results up in rows; a `grid` packs either into as many
 columns as fit. `useMasonry` packs it: every card stays in the document's order,
 so Tab follows the sort, and is only pushed down below the cards above it in its
-column, so an open heading moves nothing beside it. What follows the cards, such
+column, so an open heading moves nothing beside it. `useCardWidths` makes the gap
+beside each card a handle that widens it by whole columns, and the cards after it
+are packed around it. The widths are kept in the page's memory by path, never in
+the link, so `ResultCards` draws handles only when it is given `widths`. A
+card's columns are written to its `data-width`, not React state, so a drag draws
+no card again. What follows the cards, such
 as a pager, is `ResultCards`' children or its sibling, never a card. A phone is
 too narrow for columns, so there `useSheetCatalog` leaves a catalog's `grid`
 layout out and `usePhoneLayout` replaces a link to it with `list`.
@@ -161,7 +166,8 @@ left, with scroll anchoring off while a read is pending.
 A heading draws the `properties` the API answers with, named and worded by the
 catalog's `attributes`; one with no value is left out. `renderName` and
 `renderProperties` replace the drawing of either, as text inside the heading's
-button. A metric's digits are grouped (`formatMeasure`), as the count's are; an
+button. `renderIcon` leads its name, and `renderLead`, asked only while it is open,
+leads what it holds: in a table, as a row of its own. A metric's digits are grouped (`formatMeasure`), as the count's are; an
 attribute's value, such as a year, is not (`formatValue`). `useShownColumns` takes away
 the column of a property that a grouping facet fixes, as
 `QueryPropertiesService.facetOf` finds it, so draw `renderCells` and `renderCard`
@@ -192,8 +198,9 @@ menu and its search stay.
 Group, Sort, Filter and Page. Give the page's results as its `children`. A phone,
 or the display `compact` (which the bar lists under Display and `toQueryInput`
 never sends), draws `QuerySheet` in the strips' place; only the search box stays.
-Compact's buttons are where the strips were, and a phone's bar follows the
-results. Turning Compact on or off moves the focus to what took the control's
+The buttons float at the bottom, and are drawn after the results with room beneath
+them, so a page that gives the bar no `children` has to put it after its content.
+Turning Compact on or off moves the focus to what took the control's
 place. Pass `timeZone` for date inputs and `total` for the last page and the
 sheet's closing button, which calls groups and rows alike "results". The sheet sets no
 height: `Drawer` fits every bottom sheet to its content, so give none a height of its own.
@@ -347,20 +354,23 @@ asks the caller to open `AttributeMenu` with that `either`, on that attribute; a
 it closes, run `useFacetEdits`' `tidyFilters`, which makes an `either` of one part
 plain.
 
-**Query sheet.** `QuerySheet`'s `variant` is `bottom` for a phone and `side` for
-Compact; the caller measures the screen. The bottom bar floats and leaves room
-where it is mounted, so mount it after the page's content. Escape closes the
+**Query sheet.** `QuerySheet` is a phone's layout at every width; the caller measures
+the screen and says `isPhone`. The bar floats and leaves room
+where it is mounted, so mount it after the page's content. A phone's sheet covers the
+page. A wider screen's pops up from the bar and leaves the page in use: a press in the
+page, or Tab into it, closes it, and one on the bar turns it. Escape closes the
 innermost thing first, and leaving an "or" runs `tidyFilters`. Editing an "or"
 ends once no rule carries it, and a drawer keeps the Escapes of its page.
 `AttributeState` works out what `AttributeMenu` and the sheet draw from, and
 writes their ticks.
 
-**The sheet's order.** `STRIP_ORDER` is a desktop's order and a phone reverses it,
-in the bar and in the list alike (`useSheetRows`), so Filter and Sort come first
-there. The ellipsis lists every strip, those with a button included. A phone's
-buttons show an icon in place of the name, or the name with `icons={false}`, and
-share the width; Select and Page are listed alone (`isListedOnly`), as the bar has
-no room for more. Compact's buttons do include Select. An entry with `keepsPage` leaves the page in view and in use
+**The sheet's order.** `STRIP_ORDER` is the strips' order and the sheet reverses it,
+in the bar and in the list alike (`useSheetRows`), so Filter and Sort come before the
+rest. The buttons show an icon in place of the name, or the name with `icons={false}`.
+A phone's share the width; Select and Page are listed alone there (`isListedOnly`),
+behind an ellipsis that lists every strip, as the bar has
+no room for more. A wider screen has a button for each strip, so neither an ellipsis
+nor a way back to its list. An entry with `keepsPage` leaves the page in view and in use
 beside it, with a Close button in its corner.
 
 **A sheet's spacing.** A site's own sheet content matches the shared ones: rows

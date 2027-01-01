@@ -901,7 +901,8 @@ describe(useSkyfieldExplorer, () => {
     const point = { button: 0, clientX: 50, clientY: 50, pointerId: 1 };
 
     surface.setPointerCapture = vi.fn<() => void>();
-    fireEvent.wheel(surface, { deltaX: 300, deltaY: 200 });
+    // The surface has no height here, so a pixel is a whole field of view.
+    fireEvent.wheel(surface, { deltaX: 0, deltaY: 1 });
 
     expect(marsOffCenter()).toBeGreaterThan(100);
 

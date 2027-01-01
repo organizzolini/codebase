@@ -24,7 +24,7 @@ runs a child process goes through `ExecutionService` from
 | `helm-lint`        | `src/modules/helm-releases/modules/helm-lint`                        | The `helm-lint` target of this project                                 |
 | `helm-render`      | `src/modules/helm-releases/modules/helm-render`                      | The `helm-render` target of this project, with `--directory`           |
 
-`src/modules/helm-releases/modules/cluster-jobs` renders a project's Job from the `kubernetes-job` chart, removes the finished one by its uid, and creates it; [Ingest and Copy Data in the Cluster](../infrastructure/README.md#ingest-and-copy-data-in-the-cluster) shows how to use it.
+`src/modules/helm-releases/modules/cluster-jobs` renders a project's Job from the `kubernetes-job` chart, refuses while any project's Job runs, removes the project's finished one by its uid, and creates it; [Ingest and Copy Data in the Cluster](../infrastructure/README.md#ingest-and-copy-data-in-the-cluster) shows how to use it.
 
 `src/modules/helm-releases` holds the discovery of every Helm release that both helm commands share, and
 Child processes run through `@codebase/processes`: `execute` captures the output,

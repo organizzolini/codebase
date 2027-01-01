@@ -149,7 +149,7 @@ export const STRIP_MENUS = {
   },
 } as const satisfies Record<string, QueryMenuOptions>;
 
-/** Every strip in a desktop's order, which a phone's bar reverses. */
+/** Every strip in the bar's order, which the sheet reverses. */
 export const STRIP_ORDER: readonly (keyof typeof STRIP_ICONS)[] = [
   "layout",
   "display",

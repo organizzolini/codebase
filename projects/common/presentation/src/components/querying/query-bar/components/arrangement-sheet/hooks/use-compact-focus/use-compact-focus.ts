@@ -33,7 +33,8 @@ export function useCompactFocus(value: QueryState): UseCompactFocusResult {
     if (turned.current !== compact) return;
 
     turned.current = null;
-    bar.current
+    // Compact's buttons follow the results, beside the bar.
+    bar.current?.parentElement
       ?.querySelector<HTMLElement>(
         compact
           ? '[data-testid="query-sheet-bar"] button'

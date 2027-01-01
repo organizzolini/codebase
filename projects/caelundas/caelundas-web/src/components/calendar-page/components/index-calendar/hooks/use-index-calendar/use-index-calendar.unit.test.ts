@@ -76,6 +76,7 @@ describe(useIndexCalendar, () => {
     expect(result.current).toStrictEqual({
       anchor: expect.any(Date),
       colors: true,
+      compact: false,
       compare: false,
       fields: [],
       firstPosition: undefined,

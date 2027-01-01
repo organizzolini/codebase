@@ -92,12 +92,13 @@ async function openDisplayMenu(): Promise<HTMLElement> {
 
 /** Opens the list of the rest, and one of its entries. */
 async function openEntry(label: string): Promise<HTMLElement> {
-  fireEvent.click(screen.getByRole("button", { name: "All options" }));
-  const list = await screen.findByTestId("sheet-list");
-  const entry = list.querySelector<HTMLElement>(`[data-entry="${label}"]`);
-  fireEvent.click(entry ?? list);
+  fireEvent.click(
+    within(screen.getByTestId("query-sheet-bar")).getByRole("button", {
+      name: label,
+    }),
+  );
 
-  return screen.getByTestId("sheet-list");
+  return screen.findByTestId("sheet-list");
 }
 
 /** Opens a facet's menu and returns its tree. */
@@ -993,20 +994,15 @@ describe(QueryBar, () => {
         expect(screen.queryByText("Zoom")).toBeNull();
         expect(screen.queryByRole("button", { name: /^Sort/ })).toBeNull();
 
-        fireEvent.click(
-          screen.getByRole("button", {
-            name: "All options",
-          }),
-        );
-        fireEvent.click(await screen.findByRole("button", { name: /^Sky/ }));
+        fireEvent.click(screen.getByRole("button", { name: "Sky" }));
 
-        expect(screen.getByText("Every star")).toBeDefined();
+        await expect(screen.findByText("Every star")).resolves.toBeDefined();
       });
     });
 
-    it("draws a phone's buttons with the strips' icons, or none", () => {
+    it("draws a button for every strip with its icon, or none", () => {
       const { rerender } = render(<Page initial={compact} />);
-      expect(countIcons()).toBe(4);
+      expect(countIcons()).toBe(8);
 
       rerender(
         <Page
@@ -1031,22 +1027,13 @@ describe(QueryBar, () => {
       expect(screen.queryByTestId("query-strip")).toBeNull();
       expect(screen.queryByTestId("query-pager")).toBeNull();
       expect(screen.getByRole("searchbox")).toBeDefined();
-      expect(screen.queryByTestId("query-sheet-room")).toBeNull();
-      // The results stay mounted, and the buttons are where the strips were.
+      expect(screen.getByTestId("query-sheet-room")).toBeDefined();
+      // The results stay mounted, and the buttons end the page.
       expect(screen.getByTestId("results")).toBe(results);
 
-      const bar = screen.getByTestId("query-bar");
-      const sheet = within(bar).getByTestId("query-sheet");
-
-      expect(screen.getByRole("searchbox").compareDocumentPosition(sheet)).toBe(
-        Node.DOCUMENT_POSITION_FOLLOWING,
-      );
-      expect(sheet.compareDocumentPosition(results)).toBe(
-        Node.DOCUMENT_POSITION_FOLLOWING,
-      );
       expect(
-        within(sheet).getByTestId("query-sheet-bar").className,
-      ).not.toContain("sticky");
+        results.compareDocumentPosition(screen.getByTestId("query-sheet")),
+      ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
 
       const entry = await openEntry("Display");
       fireEvent.click(within(entry).getByRole("treeitem", { name: COMPACT }));
@@ -1064,7 +1051,7 @@ describe(QueryBar, () => {
 
       await waitFor(() => {
         expect(document.activeElement).toBe(
-          screen.getByRole("button", { name: /^Select/ }),
+          screen.getByRole("button", { name: /^Page/ }),
         );
       });
     });

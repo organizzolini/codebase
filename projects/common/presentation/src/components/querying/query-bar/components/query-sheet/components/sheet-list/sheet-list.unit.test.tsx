@@ -40,6 +40,7 @@ function Harness({
       onClose={onClose}
       onView={setView}
       rows={ROWS}
+      hasList
     />
   );
 }
@@ -76,6 +77,20 @@ describe(SheetList, () => {
     fireEvent.click(screen.getByRole("button", { name: "All options" }));
 
     expect(document.activeElement?.textContent).toBe("View");
+  });
+
+  it("draws an entry alone where no button opens the list", () => {
+    render(
+      <SheetList
+        entry={ENTRIES[0]}
+        onClose={vi.fn<() => void>()}
+        onView={vi.fn<() => void>()}
+        rows={ROWS}
+      />,
+    );
+
+    expect(screen.getByText("Every view")).toBeDefined();
+    expect(screen.queryByRole("button")).toBeNull();
   });
 
   it("closes from beside an entry that keeps the page in use", () => {

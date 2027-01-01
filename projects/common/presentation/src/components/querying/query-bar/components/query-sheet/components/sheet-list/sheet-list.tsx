@@ -18,6 +18,8 @@ export interface SheetListProperties {
   className?: string | undefined;
   /** The entry drawn; none lists every strip. */
   entry: QuerySheetEntry | undefined;
+  /** Whether an entry can go back to the list. */
+  hasList?: boolean | undefined;
   /** The row just left, which takes the focus. */
   left?: string | undefined;
   /** Closes the sheet, from beside an entry that keeps the page in use. */
@@ -34,8 +36,8 @@ export interface SheetListProperties {
 export function SheetList(
   properties: Readonly<SheetListProperties>,
 ): ReactNode {
-  const { className = "flex flex-col", entry, left, onClose } = properties;
-  const { onView, rows } = properties;
+  const { className = "flex flex-col", entry, hasList, left } = properties;
+  const { onClose, onView, rows } = properties;
 
   // 🪝 Hooks
   const list = useReference<HTMLDivElement>(null);
@@ -67,7 +69,7 @@ export function SheetList(
       data-testid="sheet-list"
       onKeyDown={(event) => {
         // The list is one step out, so it comes before closing.
-        if (event.key === "Escape" && !isListed) {
+        if (event.key === "Escape" && hasList && !isListed) {
           event.stopPropagation();
           goBack();
         }
@@ -85,15 +87,19 @@ export function SheetList(
       ) : (
         <>
           <div className="flex items-center justify-between">
-            <SheetBack
-              className="min-h-11"
-              onBack={goBack}
-            />
+            {hasList ? (
+              <SheetBack
+                className="min-h-11"
+                onBack={goBack}
+              />
+            ) : null}
             {entry.keepsPage ? (
               <Button
                 aria-label="Close"
-                className="min-h-11 min-w-11"
-                onClick={onClose}
+                className="ml-auto min-h-11 min-w-11"
+                onClick={() => {
+                  onClose();
+                }}
                 variant="ghost"
               >
                 <X aria-hidden="true" />

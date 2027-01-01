@@ -174,7 +174,6 @@ describe("calendar search schemas", () => {
 
     it.each([
       { grouping: [["type"]] },
-      { grouping: { facets: [] } },
       { grouping: { facets: [1] } },
       { grouping: { facets: "type" } },
       { grouping: { facets: ["type"], lists: [] } },
@@ -185,6 +184,12 @@ describe("calendar search schemas", () => {
       },
     ])("refuses the grouping $grouping", (search) => {
       expect(calendarSearchSchema.safeParse(search).success).toBe(false);
+    });
+
+    it("reads no facets, which leave a day whole", () => {
+      const grouping = { facets: [] };
+
+      expect(read({ grouping })["grouping"]).toStrictEqual(grouping);
     });
 
     it("reads one slug a facet, sixteen facets at most", () => {

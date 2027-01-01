@@ -19,6 +19,7 @@ export function useLayoutToolbar(
 ): UseLayoutToolbarResult {
   const {
     compact = false,
+    filtersBelow = false,
     layout = "calendar-month",
     scale = DEFAULT_TIMELINE_SCALE,
   } = properties;
@@ -39,7 +40,8 @@ export function useLayoutToolbar(
   });
 
   // 🏗 Setup
-  const layoutClassName = getLayoutClassName(compact);
+  const isPageScrolling = compact || filtersBelow;
+  const layoutClassName = getLayoutClassName(isPageScrolling);
 
   // 💪 Handlers
 
@@ -48,6 +50,7 @@ export function useLayoutToolbar(
   // 🎁 Result
   return {
     handleNavigationChange,
+    isPageScrolling,
     layoutClassName,
     toolbarFilters,
   };

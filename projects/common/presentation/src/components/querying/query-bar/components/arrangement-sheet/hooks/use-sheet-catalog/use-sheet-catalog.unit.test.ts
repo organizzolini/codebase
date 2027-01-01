@@ -32,14 +32,14 @@ describe(useSheetCatalog, () => {
     vi.unstubAllGlobals();
   });
 
-  it("offers Compact on a desktop, and draws the side sheet once picked", () => {
+  it("offers Compact on a desktop, and draws the sheet once picked", () => {
     expect(at(1200, SHARED).sheet).toBeUndefined();
     expect(at(1200, SHARED).offered.displays).toHaveLength(1);
-    expect(at(1200, SHARED, ["compact"]).sheet?.variant).toBe("side");
+    expect(at(1200, SHARED, ["compact"]).sheet?.isPhone).toBe(false);
   });
 
   it("draws a phone's bar, where Compact is not offered", () => {
-    expect(at(390, SHARED).sheet?.variant).toBe("bottom");
+    expect(at(390, SHARED).sheet?.isPhone).toBe(true);
     expect(at(390, SHARED).offered.displays).toStrictEqual([]);
   });
 

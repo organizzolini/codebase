@@ -105,6 +105,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **dipole**: A pattern with two opposite ends, as in CMB Dipole Apex, the way we move against that glow, and Dipole Repeller.
 - **disc**:
 - **discrete**: Picked from a set of separate values, as opposed to compared or matched as text. `DISCRETE_OPERATORS` in `event-filters.constants.ts` holds `is_any_of` and `is_none_of`.
+- **divide**: To split each day of the week and day layouts into a column per group, with a heading row per facet; `isDivided` says whether the link's groups do.
 - **dividend**: The number a slider's value divides to give the link's, for a control that
   reads the other way round: Zoom doubles as the degrees of sky halve. A field of
   `SkySliderControl` in `skyfield-controls.types.ts`.
@@ -342,7 +343,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **station**: The moment a planet stands still before it turns, drawn as an S ahead of the direction it turns to.
 - **stellium**: Three or more bodies all in conjunction with one another, named by its count and given a glyph icon.
 - **stereographic**: The default sky map, drawn about a pole and keeping the shape of small figures; bodies always ease across it. Its radius is in `POLAR_PROJECTIONS`.
-- **stretch**: A crowded part of one day in the hour grid: every event touching a time with more than the crowding limit side by side, where events merge into blocks by group. Found by `useFindStretches` in `use-find-stretches.ts`.
+- **stretch**: How much wider a day's columns are drawn than they need, to fill the day's share of the page. See `useGridGeometry`.
 - **subdivision**: A decan or half-sign tick within a zodiac sign, served to the web as `signSubdivisions` in the skyfield `sky` data.
 - **subtotal**:
 - **summer**: Names the June solstice in the Yearly cycle values, the Sun's northernmost point.
@@ -353,7 +354,6 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **superior**: Describes the conjunction where Mercury or Venus passes behind the Sun, the full phase of its synodic cycle.
 - **synodic**:
 - **tall**: A viewport higher than it is wide, where the width limits how far a fitted target zooms.
-- **tally**: The record of a merge in the hour grid: the group of each stand-in block and the events behind it, by block id (`MergeTally`, `use-merge-runs.types.ts`).
 - **tap**: One touch of a finger on a screen, which a browser sends as a click; an event's card and a locked facet's tooltip open and close on it, since touch has no hover (`useTapTooltip`).
 - **taurus**: Zodiac sign of the bull, whose glyph maps to its own SVG icon, and a constellation in the sky menu.
 - **taxonomy**: The roots, attributes and values `caelundas-cli` declares; a site test reads its listing to check the keys the site writes.

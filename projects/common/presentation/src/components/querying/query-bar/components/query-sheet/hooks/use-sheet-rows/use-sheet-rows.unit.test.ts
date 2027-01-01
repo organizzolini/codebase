@@ -15,7 +15,6 @@ const OPTIONS: Parameters<typeof toRows>[0] = {
     { label: "View", render: () => null, strip: "view" },
   ],
   icons: NO_ICONS,
-  isReversed: false,
   query: {
     display: [],
     grouping: { facets: ["color", "shape"] },
@@ -23,17 +22,10 @@ const OPTIONS: Parameters<typeof toRows>[0] = {
   },
   strips: ["filter", "group", "sort"],
 };
-const DESKTOP = ["Layout", "View", "Group", "Sort", "Filter", "Page", "Sky"];
 
 describe(useSheetRows, () => {
-  it("puts the strips in a desktop's order, a page's own last", () => {
-    expect(toRows(OPTIONS).map(({ name }) => name)).toStrictEqual(DESKTOP);
-  });
-
-  it("reverses that order for a phone", () => {
-    expect(
-      toRows({ ...OPTIONS, isReversed: true }).map(({ name }) => name),
-    ).toStrictEqual([
+  it("puts a page's own first, then the strips' order reversed", () => {
+    expect(toRows(OPTIONS).map(({ name }) => name)).toStrictEqual([
       "Sky",
       "Page",
       "Filter",
@@ -48,9 +40,9 @@ describe(useSheetRows, () => {
     const rows = toRows({ ...OPTIONS, entries: [] });
 
     expect(rows.map(({ count, value }) => [count, value])).toStrictEqual([
+      [0, "None"],
+      [0, "None"],
       [2, "2 picked"],
-      [0, "None"],
-      [0, "None"],
     ]);
   });
 });

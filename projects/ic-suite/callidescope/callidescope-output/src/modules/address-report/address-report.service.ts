@@ -125,7 +125,7 @@ export class AddressReportService {
 
     const rows = args.references.map(
       (reference) =>
-        `| \`${reference.displayName}\` | \`${reference.location.filePath}:${String(reference.location.line)}\` |`,
+        `| ${this.reportService.renderCodeCell(reference.displayName)} | ${this.reportService.renderCodeCell(`${reference.location.filePath}:${String(reference.location.line)}`)} |`,
     );
 
     return [

@@ -116,10 +116,15 @@ function frameTarget(
   }
 
   const { plane, points } = located;
-  const center = {
-    x: middle(points.map((point) => point.x)),
-    y: middle(points.map((point) => point.y)),
-  };
+  const family = SKYFIELD_PROJECTION_FAMILIES[plane.projection];
+  // A polar plane is aimed at the target's middle already.
+  const center =
+    family === "polar"
+      ? plane.origin
+      : {
+          x: middle(points.map((point) => point.x)),
+          y: middle(points.map((point) => point.y)),
+        };
   const middlePoint = projection.unprojectScreenPoint(plane, center);
 
   if (middlePoint === undefined) {
@@ -134,12 +139,10 @@ function frameTarget(
     context.siderealDegrees;
 
   const { maximum, minimum } = SKYFIELD_ALTITUDES[plane.projection];
-  const isAboutSouth =
-    SKYFIELD_PROJECTION_FAMILIES[plane.projection] === "polar" &&
-    plane.pole === "south";
+  const isAboutSouth = family === "polar" && plane.pole === "south";
 
   return {
-    // Counted up to the pole in the middle of the map, if there is one.
+    // Counted up to the pole a polar map has up.
     altitudeDegrees: projection.clampNumber(
       isAboutSouth ? -declinationDegrees : declinationDegrees,
       minimum,
@@ -149,10 +152,7 @@ function frameTarget(
     longitudeDegrees: ((((longitude + 180) % 360) + 360) % 360) - 180,
     zoom: zoomFor(target, {
       // An ellipse keeps its equator across the middle.
-      center:
-        SKYFIELD_PROJECTION_FAMILIES[plane.projection] === "ellipse"
-          ? { ...center, y: plane.origin.y }
-          : center,
+      center: family === "ellipse" ? { ...center, y: plane.origin.y } : center,
       plane,
       points,
       projection,
@@ -241,10 +241,11 @@ function locateTarget(
           ],
         );
   const points: SkyfieldBodyPoint[] = [];
-  // Its first point in the middle, so no target lies across a map's side edges.
-  const plane = sky[0]
-    ? projection.centerPlaneFrame(context.plane, sky[0])
-    : context.plane;
+  // In the middle, so no target lies across a map's side edges.
+  const plane =
+    sky.length > 0
+      ? projection.centerPlaneFrame(context.plane, sky)
+      : context.plane;
 
   for (const place of sky) {
     const point = projection.projectSkyPoint(plane, place);

@@ -63,6 +63,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
   `postgresql-erd.utilities.ts`.
 - **oak**: A link value of the query SQL fixture that implies `wood`, in `query-sql.fixtures.ts`.
 - **pause**: Deactivating a pg_cron job, which cancels its current run, before a test runs the job's command; `pauseCronJob` does it.
+- **pgsslmode**: The variable naming whether a Postgres client tool connects over TLS; `disable` through the forward, whose tunnel `kubectl` already encrypts. Set by `postgresProcessEnvironment` in `postgresql-credentials.service.ts`.
 - **predicate**: A `--filter` once its column is resolved, the comparison of one column with one value that becomes one WHERE term.
 - **provenance**:
 - **psql**:

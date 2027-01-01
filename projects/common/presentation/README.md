@@ -225,10 +225,11 @@ list, and a sheet lists every branch in one tree.
 
 `QuerySheet`, in `querying/query-bar/components/query-sheet/`, is what the bar
 draws on a phone, and with the Compact query controls display. Its
-buttons open a sheet, and an ellipsis lists every strip. Select, Group, Sort and Filter
+buttons open a sheet, and a phone's ellipsis lists every strip. Select, Group, Sort and Filter
 show what is picked, then every attribute under its root's heading, with values as chips.
-`variant="bottom"` is a phone's floating bar and a sheet as tall as its content;
-`"side"` is the attribute strips' named buttons and a drawer the page stays usable beside. The `date` range is
+The buttons float at the bottom of the page at every width. On a phone (`isPhone`) the
+sheet covers the page; on a wider screen it pops up from the bar, which has a button for every strip and so no
+ellipsis. The `date` range is
 the first row of Filter, and `entries` draw the rest.
 
 ### Reading
@@ -250,8 +251,10 @@ when it is grouped. A heading says its name, its properties, its metrics and its
 count. An application may draw the name (`renderName`) or the properties
 (`renderProperties`) its own way, such as with a search in bold: both are given the
 heading and its level, 0 the outermost, and give only text, since a heading is a
-button. Counts and metrics have their digits grouped, as in 21,102; an attribute's
-value, such as the year 1999, never does.
+button. It may also lead the name with a picture (`renderIcon`, given the heading and
+its path) and say something before what an open heading holds (`renderLead`). Counts and metrics have their digits grouped, as in 21,102; an attribute's
+value, such as the year 1999, never does. A heading's `note`, which the API may
+answer with, is drawn only through `renderProperties`, as Meanderaw does.
 
 ## Adding Components
 

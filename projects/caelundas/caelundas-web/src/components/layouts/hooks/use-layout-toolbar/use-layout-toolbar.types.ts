@@ -18,6 +18,7 @@ export interface UseLayoutToolbarProperties {
   anchor: Date;
   compact?: boolean;
   filters?: ((date: FilterDateRange) => ReactNode) | undefined;
+  filtersBelow?: boolean;
   lastDay?: string | undefined;
   layout?: LayoutName;
   onRangeChange?: ((range: DateRangeValue) => void) | undefined;
@@ -30,6 +31,8 @@ export interface UseLayoutToolbarProperties {
  */
 export interface UseLayoutToolbarResult {
   handleNavigationChange: (reported: DateRangeNavigation) => void;
+  /** Whether the page scrolls behind a floating query bar. */
+  isPageScrolling: boolean;
   layoutClassName: string;
   toolbarFilters: ReactNode;
 }

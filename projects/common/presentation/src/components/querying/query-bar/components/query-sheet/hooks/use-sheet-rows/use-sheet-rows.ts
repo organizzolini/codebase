@@ -11,7 +11,7 @@ import type {
 // 🧩 Hook
 
 /**
- * Puts the attribute strips and the entries in one order, a desktop's or its reverse.
+ * Puts the attribute strips and the entries in one order, the reverse of the strips'.
  */
 export function useSheetRows(): UseSheetRowsResult {
   // 🪝 Hooks
@@ -19,7 +19,7 @@ export function useSheetRows(): UseSheetRowsResult {
 
   // 🏗 Setup
   const toRows = (options: Readonly<SheetRowsOptions>): QuerySheetRow[] => {
-    const { entries, icons, isReversed, query, strips } = options;
+    const { entries, icons, query, strips } = options;
     const counts = countPicked(query);
     // With no selection, a page shows what it does by default.
     const isDefault = query.selecting === undefined;
@@ -51,12 +51,9 @@ export function useSheetRows(): UseSheetRowsResult {
     ];
     const ordered: QuerySheetRow[] = [];
 
-    // A page's own strips name none, so they come last on a desktop.
+    // A page's own strips name none, so they come first.
     for (const strip of [...STRIP_ORDER, undefined]) {
-      const placed = rows.filter((row) => row.strip === strip);
-
-      if (isReversed) ordered.unshift(...placed);
-      else ordered.push(...placed);
+      ordered.unshift(...rows.filter((row) => row.strip === strip));
     }
 
     return ordered;

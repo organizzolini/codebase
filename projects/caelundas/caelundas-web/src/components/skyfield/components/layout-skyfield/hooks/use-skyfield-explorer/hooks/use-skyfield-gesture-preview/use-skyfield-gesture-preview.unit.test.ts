@@ -82,6 +82,52 @@ describe(useSkyfieldGesturePreview, () => {
     expect(pan("south", 0).longitudeDegrees).toBe(1);
   });
 
+  // The equator is 100 pixels from the pole, and the view 600 tall.
+  it.each([
+    ["the pole above the middle", "north", 60, 300, 1],
+    ["the pole above the middle, past it", "north", 60, 0, -1],
+    ["the south pole above the middle", "south", 60, 300, -1],
+    ["the pole below the middle", "north", -60, 300, -1],
+    ["the pole below the middle, past it", "north", -60, 600, 1],
+    ["the far pole in the middle, above it", "north", 180, 290, 0.4],
+    ["a pole under the pointer", "north", 0, 300, 0],
+  ] as const)(
+    "turns the sky with the pointer: %s",
+    (_case, pole, aimDegrees, clientY, turned) => {
+      const { result } = renderHook(() =>
+        useSkyfieldGesturePreview(
+          vi.fn<() => SkyfieldCameraPose>(),
+          "stereographic",
+        ),
+      );
+      const { publishSkyfieldProjection } = renderHook(() => useSkyfieldStore())
+        .result.current;
+
+      publishSkyfieldProjection({
+        canvas: document.createElement("canvas"),
+        view: createSkyfieldView(
+          createSkyfieldScene(),
+          createSkyfieldFrame({ aimDegrees, pole, rotationDegrees: 75 }),
+        ),
+        wheelShapes: [],
+      });
+
+      expect(
+        result.current.preview.computePanPosition(
+          {
+            bottomAltitudeDegrees: 0,
+            longitudeDegrees: 0,
+            verticalFieldOfViewDegrees: 80,
+          },
+          { clientY, deltaX: 10, deltaY: 0 },
+          null,
+        ).longitudeDegrees,
+      ).toBeCloseTo(turned, 1);
+
+      publishSkyfieldProjection();
+    },
+  );
+
   it("turns a cylindrical map with the pointer, wherever it is held", () => {
     const { result } = renderHook(() =>
       useSkyfieldGesturePreview(
@@ -204,9 +250,9 @@ describe(useSkyfieldGesturePreview, () => {
   });
 
   it.each([
-    ["stereographic", -90, 90],
-    ["orthographic", -45, 90],
-    ["gnomonic", -40, 90],
+    ["stereographic", -135, 225],
+    ["orthographic", -135, 225],
+    ["gnomonic", -135, 225],
     ["mercator", -90, 90],
     ["mollweide", 0, 0],
   ] as const)(
@@ -243,7 +289,7 @@ describe(useSkyfieldGesturePreview, () => {
       };
 
       expect([stop(-9999), stop(9999)]).toStrictEqual([lowest, highest]);
-      expect([start(-200), start(200)]).toStrictEqual([lowest, highest]);
+      expect([start(-400), start(400)]).toStrictEqual([lowest, highest]);
 
       publishSkyfieldCameraPose();
     },

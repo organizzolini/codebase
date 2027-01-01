@@ -15,7 +15,6 @@ import {
 import type {
   CalendarEventRecord,
   DateSpan,
-  EventSpan,
 } from "../../../../../calendar-frame/events-api.types";
 import type { MonthGrid } from "../../../../../layouts/components/layout-calendar/components/layout-calendar-frame/components/layout-calendar-month/layout-calendar-month.types";
 import type {
@@ -291,32 +290,6 @@ export function getVisibleDays(layout: GridLayoutName, anchor: Date): DateSpan {
 }
 
 /**
- * The spans whose events fill each day, the day before to the day after; then, for several days, the span filling all.
- */
-export function listThroughSpans([first, last]: readonly [
-  string,
-  string,
-]): EventSpan[] {
-  const spans: EventSpan[] = [];
-
-  for (let day = first; day <= last; day = addCalendarDays(day, 1)) {
-    spans.push({
-      first: addCalendarDays(day, -1),
-      last: addCalendarDays(day, 1),
-    });
-  }
-
-  if (first !== last) {
-    spans.push({
-      first: addCalendarDays(first, -1),
-      last: addCalendarDays(last, 1),
-    });
-  }
-
-  return spans;
-}
-
-/**
  * Reads a `YYYY-MM-DD` search parameter as the day the calendar shows,
  * defaulting to today's date where the page is open.
  */
@@ -383,6 +356,13 @@ export function toRangeDates(
     first: start.toISOString().slice(0, DAY_LENGTH),
     last: shiftDays(end, -1).toISOString().slice(0, DAY_LENGTH),
   };
+}
+
+/**
+ * The Sunday a `YYYY-MM-DD` day's week starts on.
+ */
+export function toSunday(day: string): string {
+  return addCalendarDays(day, -new Date(day).getUTCDay());
 }
 
 // 🔏 Private Functions

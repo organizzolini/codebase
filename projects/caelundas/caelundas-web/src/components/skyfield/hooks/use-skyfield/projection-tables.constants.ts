@@ -18,27 +18,23 @@ const ZOOM_ONE_FIELD_OF_VIEW = DEFAULT_OPTIONS.verticalFieldOfViewDegrees;
 /** A gnomonic map's farthest polar distance: at 90° its radius is endless. */
 export const GNOMONIC_OUTER_DEGREES = 85;
 
-/** The camera altitudes each map can show, and the one `skyfield.altBottom=0` centers. */
+/** The altitudes each map can center, and the one `skyfield.altBottom=0` does. */
 export const SKYFIELD_ALTITUDES: Readonly<
   Record<
     SkyfieldProjectionName,
     Readonly<{ maximum: number; minimum: number; offset: number }>
   >
 > = {
-  azimuthalEquidistant: { maximum: 135, minimum: -45, offset: 45 },
+  azimuthalEquidistant: { maximum: 270, minimum: -90, offset: 45 },
   equirectangular: { maximum: 90, minimum: -90, offset: 0 },
-  gnomonic: {
-    maximum: 135,
-    minimum: 90 - GNOMONIC_OUTER_DEGREES,
-    offset: 45,
-  },
+  gnomonic: { maximum: 270, minimum: -90, offset: 45 },
   // An ellipse holds the whole sky, so it has no altitude to choose.
   hammer: { maximum: 0, minimum: 0, offset: 0 },
-  lambertEqualArea: { maximum: 135, minimum: -45, offset: 45 },
+  lambertEqualArea: { maximum: 270, minimum: -90, offset: 45 },
   mercator: { maximum: 90, minimum: -90, offset: 0 },
   mollweide: { maximum: 0, minimum: 0, offset: 0 },
-  orthographic: { maximum: 135, minimum: 0, offset: 45 },
-  stereographic: { maximum: 135, minimum: -45, offset: 45 },
+  orthographic: { maximum: 270, minimum: -90, offset: 45 },
+  stereographic: { maximum: 270, minimum: -90, offset: 45 },
 };
 
 /** Each map's shape. */
@@ -55,6 +51,12 @@ export const SKYFIELD_PROJECTION_FAMILIES: Readonly<
   orthographic: "polar",
   stereographic: "polar",
 };
+
+/** The polar maps that hold half the sky or less. */
+export const SKYFIELD_HALF_MAPS: readonly SkyfieldProjectionName[] = [
+  "gnomonic",
+  "orthographic",
+];
 
 /** The maps centered on the pole behind a layout, as wheels. */
 export const SKYFIELD_WHEELS: readonly SkyfieldProjectionName[] = [

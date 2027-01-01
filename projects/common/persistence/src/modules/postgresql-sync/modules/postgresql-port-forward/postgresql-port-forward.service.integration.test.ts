@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
+import { createMock } from "@golevelup/ts-vitest";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 
 import {
@@ -11,6 +12,8 @@ import {
 
 import { PostgresPortForwardError } from "./postgresql-port-forward.constants";
 import { PostgresqlPortForwardService } from "./postgresql-port-forward.service";
+
+import type { LoggerService } from "@codebase/observability";
 
 // FAKE_KUBECTL_MODE makes the secret read or the forward fail.
 /** A fake `kubectl` answering secrets and forwards. */
@@ -47,6 +50,10 @@ if [ "$FAKE_KUBECTL_MODE" = "noisy" ]; then
   sleep 0.3
 fi
 echo "Forwarding from 127.0.0.1:$port -> 5432"
+if [ "$FAKE_KUBECTL_MODE" = "lost" ]; then
+  echo 'error: lost connection to pod' >&2
+  exit 1
+fi
 exec sleep 300
 `;
 
@@ -95,7 +102,9 @@ describe(PostgresqlPortForwardService, () => {
 
     const directory = useFakeKubectl();
 
-    const forward = await new PostgresqlPortForwardService().open(writeAccess);
+    const forward = await new PostgresqlPortForwardService(
+      createMock<LoggerService>(),
+    ).open(writeAccess);
     onTestFinished(forward.close);
     const staging = forward.connect("staging", "write");
 
@@ -104,6 +113,7 @@ describe(PostgresqlPortForwardService, () => {
       host: "127.0.0.1",
       password: "hunter2-secret",
       port: staging.port,
+      sslMode: "disable",
       username: "fixture_username",
     });
     expect(forward.connect("production", "write")).toStrictEqual({
@@ -131,7 +141,9 @@ describe(PostgresqlPortForwardService, () => {
 
       const directory = useFakeKubectl();
 
-      const forward = await new PostgresqlPortForwardService().open({
+      const forward = await new PostgresqlPortForwardService(
+        createMock<LoggerService>(),
+      ).open({
         access,
         project: "fixture",
       });
@@ -146,7 +158,9 @@ describe(PostgresqlPortForwardService, () => {
 
     useFakeKubectl();
 
-    const forward = await new PostgresqlPortForwardService().open({
+    const forward = await new PostgresqlPortForwardService(
+      createMock<LoggerService>(),
+    ).open({
       access: ["read", "write"],
       project: "fixture",
     });
@@ -165,7 +179,9 @@ describe(PostgresqlPortForwardService, () => {
 
     useFakeKubectl();
 
-    const forward = await new PostgresqlPortForwardService().open({
+    const forward = await new PostgresqlPortForwardService(
+      createMock<LoggerService>(),
+    ).open({
       access: ["read"],
       project: "fixture",
     });
@@ -181,7 +197,9 @@ describe(PostgresqlPortForwardService, () => {
 
     const directory = useFakeKubectl("reader-only");
 
-    const failure = new PostgresqlPortForwardService().open({
+    const failure = new PostgresqlPortForwardService(
+      createMock<LoggerService>(),
+    ).open({
       access: ["read", "write"],
       project: "fixture",
     });
@@ -196,7 +214,9 @@ describe(PostgresqlPortForwardService, () => {
 
     const directory = useFakeKubectl();
 
-    const forward = await new PostgresqlPortForwardService().open(writeAccess);
+    const forward = await new PostgresqlPortForwardService(
+      createMock<LoggerService>(),
+    ).open(writeAccess);
 
     expect(isRunning(forwardPid(directory))).toBe(true);
 
@@ -205,11 +225,44 @@ describe(PostgresqlPortForwardService, () => {
     expect(isRunning(forwardPid(directory))).toBe(false);
   });
 
+  it("logs kubectl's reason when the forward stops before it is closed", async () => {
+    expect.hasAssertions();
+
+    useFakeKubectl("lost");
+    const logger = createMock<LoggerService>();
+    const forward = await new PostgresqlPortForwardService(logger).open(
+      writeAccess,
+    );
+    onTestFinished(forward.close);
+
+    await vi.waitFor(() => {
+      expect(logger.error).toHaveBeenCalledExactlyOnceWith(
+        "🔌 Lost the forward to the cluster: error: lost connection to pod",
+      );
+    });
+  });
+
+  it("logs nothing when the forward is closed", async () => {
+    expect.hasAssertions();
+
+    useFakeKubectl();
+    const logger = createMock<LoggerService>();
+    const forward = await new PostgresqlPortForwardService(logger).open(
+      writeAccess,
+    );
+
+    await forward.close();
+
+    expect(logger.error).not.toHaveBeenCalled();
+  });
+
   it("closes a forward that is already closed without failing", async () => {
     expect.hasAssertions();
 
     useFakeKubectl();
-    const forward = await new PostgresqlPortForwardService().open(writeAccess);
+    const forward = await new PostgresqlPortForwardService(
+      createMock<LoggerService>(),
+    ).open(writeAccess);
 
     await forward.close();
 
@@ -222,7 +275,9 @@ describe(PostgresqlPortForwardService, () => {
     const directory = useFakeKubectl("no-secret");
 
     await expect(
-      new PostgresqlPortForwardService().open(writeAccess),
+      new PostgresqlPortForwardService(createMock<LoggerService>()).open(
+        writeAccess,
+      ),
     ).rejects.toThrow(/fixture-postgres.*not found/su);
 
     expect(fs.existsSync(path.join(directory, "forward.pid"))).toBe(false);
@@ -234,7 +289,9 @@ describe(PostgresqlPortForwardService, () => {
     useFakeKubectl("forward-fails");
 
     await expect(
-      new PostgresqlPortForwardService().open(writeAccess),
+      new PostgresqlPortForwardService(createMock<LoggerService>()).open(
+        writeAccess,
+      ),
     ).rejects.toThrow(PostgresPortForwardError);
   });
 
@@ -243,7 +300,9 @@ describe(PostgresqlPortForwardService, () => {
 
     useFakeKubectl("noisy");
 
-    const forward = await new PostgresqlPortForwardService().open(writeAccess);
+    const forward = await new PostgresqlPortForwardService(
+      createMock<LoggerService>(),
+    ).open(writeAccess);
     onTestFinished(forward.close);
 
     expect(forward.connect("production", "write").port).toBeGreaterThan(0);
@@ -255,7 +314,9 @@ describe(PostgresqlPortForwardService, () => {
     useFakeKubectl("bad-secret");
 
     await expect(
-      new PostgresqlPortForwardService().open(writeAccess),
+      new PostgresqlPortForwardService(createMock<LoggerService>()).open(
+        writeAccess,
+      ),
     ).rejects.toThrow(/fixture-postgres.*no username and password/su);
   });
 
@@ -267,7 +328,9 @@ describe(PostgresqlPortForwardService, () => {
     });
 
     await expect(
-      new PostgresqlPortForwardService().open(writeAccess),
+      new PostgresqlPortForwardService(createMock<LoggerService>()).open(
+        writeAccess,
+      ),
     ).rejects.toThrow(/Could not read the fixture-postgres Secret.*ENOENT/su);
   });
 
@@ -277,7 +340,9 @@ describe(PostgresqlPortForwardService, () => {
     mockProcessExit();
     const directory = useFakeKubectl();
     const before = process.listeners("SIGINT");
-    const forward = await new PostgresqlPortForwardService().open(writeAccess);
+    const forward = await new PostgresqlPortForwardService(
+      createMock<LoggerService>(),
+    ).open(writeAccess);
     onTestFinished(forward.close);
     const handler = process
       .listeners("SIGINT")
@@ -297,7 +362,9 @@ describe(PostgresqlPortForwardService, () => {
     mockProcessExit();
     const directory = useFakeKubectl();
     const before = process.listeners("SIGTERM");
-    const forward = await new PostgresqlPortForwardService().open(writeAccess);
+    const forward = await new PostgresqlPortForwardService(
+      createMock<LoggerService>(),
+    ).open(writeAccess);
     onTestFinished(forward.close);
     const handler = process
       .listeners("SIGTERM")
@@ -316,7 +383,9 @@ describe(PostgresqlPortForwardService, () => {
 
     useFakeKubectl();
     const before = process.listeners("SIGTERM");
-    const forward = await new PostgresqlPortForwardService().open(writeAccess);
+    const forward = await new PostgresqlPortForwardService(
+      createMock<LoggerService>(),
+    ).open(writeAccess);
 
     await forward.close();
 

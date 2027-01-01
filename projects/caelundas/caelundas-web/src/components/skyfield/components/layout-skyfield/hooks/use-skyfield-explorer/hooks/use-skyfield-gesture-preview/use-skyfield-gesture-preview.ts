@@ -11,6 +11,8 @@ import {
   DEFAULT_OPTIONS,
   MINIMUM_FIELD_OF_VIEW_DEGREES,
 } from "../../../../../../hooks/use-skyfield/skyfield.constants";
+import { useSkyfieldProjection } from "../../../../../skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection";
+import { RADIANS_PER_DEGREE } from "../../../../../skyfield-canvas/skyfield-canvas.constants";
 import {
   EXPLORER_COMMIT_MILLISECONDS,
   POLE_FLIP_BLEND_PIXELS,
@@ -47,6 +49,7 @@ export function useSkyfieldGesturePreview(
     getSkyfieldProjection,
     publishLiveSkyfieldCamera,
   } = useSkyfieldStore();
+  const { unprojectScreenPoint } = useSkyfieldProjection();
   const preview: SkyfieldGesturePreview = useMemo(() => {
     const camera = {
       clampNumber,
@@ -56,6 +59,7 @@ export function useSkyfieldGesturePreview(
       publishLiveSkyfieldCamera,
       roundAngle,
       toCameraPose,
+      unprojectScreenPoint,
       wrapLongitude,
     };
 
@@ -89,6 +93,7 @@ export function useSkyfieldGesturePreview(
     publishLiveSkyfieldCamera,
     roundAngle,
     toCameraPose,
+    unprojectScreenPoint,
     wrapLongitude,
   ]);
 
@@ -148,37 +153,19 @@ function hasPendingPan(state: Readonly<SkyfieldExplorerState>): boolean {
   return state.commitTimer !== undefined && state.panned;
 }
 
-/** Computes a panned camera position from pixel deltas, reversing rotation beyond a polar map's pole and about the south one. */
+/** Computes a panned camera position from pixel deltas, turning a polar map the way the sky under the pointer runs. */
 function panPosition(
-  {
-    clampNumber,
-    getSkyfieldProjection,
-    projection,
-    roundAngle,
-    wrapLongitude,
-  }: Readonly<PreviewCamera>,
+  camera: Readonly<PreviewCamera>,
   current: Readonly<SkyfieldViewPosition>,
   {
     delta,
     surface,
   }: Readonly<{ delta: Readonly<PanDelta>; surface: HTMLDivElement | null }>,
 ): SkyfieldViewPosition {
+  const { clampNumber, projection, roundAngle, wrapLongitude } = camera;
   const height = Math.max(1, surface?.clientHeight ?? 800);
   const degreesPerPixel = current.verticalFieldOfViewDegrees / height;
   const { maximum, minimum, offset } = SKYFIELD_ALTITUDES[projection];
-  const drawn =
-    SKYFIELD_PROJECTION_FAMILIES[projection] === "polar"
-      ? getSkyfieldProjection()
-      : undefined;
-  const poleY =
-    drawn &&
-    drawn.canvas.getBoundingClientRect().top + drawn.view.frame.origin.y;
-  const poleSign = drawn?.view.frame.pole === "south" ? -1 : 1;
-  const horizontalDirection =
-    poleY === undefined
-      ? 1
-      : poleSign *
-        clampNumber((delta.clientY - poleY) / POLE_FLIP_BLEND_PIXELS, -1, 1);
 
   return {
     bottomAltitudeDegrees: clampNumber(
@@ -190,7 +177,7 @@ function panPosition(
     ),
     longitudeDegrees: wrapLongitude(
       current.longitudeDegrees +
-        delta.deltaX * degreesPerPixel * horizontalDirection,
+        delta.deltaX * degreesPerPixel * turnDirection(camera, delta.clientY),
     ),
     verticalFieldOfViewDegrees: current.verticalFieldOfViewDegrees,
   };
@@ -227,6 +214,49 @@ function startPreview(
     state.commitTimer = undefined;
     writeViewPosition(state.pending, state.panned);
   }, EXPLORER_COMMIT_MILLISECONDS);
+}
+
+/** How a drag to the right turns the sky under the pointer: 1, or -1 past a pole, through 0 at it. */
+function turnDirection(
+  {
+    clampNumber,
+    getSkyfieldProjection,
+    projection,
+    unprojectScreenPoint,
+  }: Readonly<PreviewCamera>,
+  clientY: number,
+): number {
+  const drawn =
+    SKYFIELD_PROJECTION_FAMILIES[projection] === "polar"
+      ? getSkyfieldProjection()
+      : undefined;
+
+  if (drawn === undefined) {
+    return 1;
+  }
+
+  const { frame, mapEdge } = drawn.view;
+  const { origin, pole, rotationDegrees, scale } = frame;
+  const top = drawn.canvas.getBoundingClientRect().top;
+  // Off the map, as at its edge.
+  const [hours, degrees] = unprojectScreenPoint(frame, {
+    x: origin.x,
+    y: clampNumber(
+      clientY - top,
+      origin.y - mapEdge.halfHeight,
+      origin.y + mapEdge.halfHeight,
+    ),
+  }) ?? [0, 90];
+  // About how many pixels from a pole, negative on its far side.
+  const beyond =
+    (scale / 2) *
+    Math.cos(degrees * RADIANS_PER_DEGREE) *
+    Math.cos((hours * 15 - 180 + rotationDegrees) * RADIANS_PER_DEGREE);
+
+  return (
+    (pole === "south" ? -1 : 1) *
+    clampNumber(beyond / POLE_FLIP_BLEND_PIXELS, -1, 1)
+  );
 }
 
 /** Previews a zoom about the center, which keeps the focus. */

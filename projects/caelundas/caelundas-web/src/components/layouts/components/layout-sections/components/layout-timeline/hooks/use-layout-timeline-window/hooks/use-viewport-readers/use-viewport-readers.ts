@@ -36,16 +36,21 @@ export function useViewportReaders(): UseViewportReadersResult {
   );
 
   /**
-   * The body's scroll above the viewport top, and the viewport height.
+   * The rows' scroll above the body's visible part, and its height.
    */
   const readViewport = useCallback(
     (viewport: HTMLElement): { scrollTop: number; viewportHeight: number } => {
       const firstRow = viewport.querySelector<HTMLElement>("[data-gantt-row]");
-      const top = viewport.getBoundingClientRect().top;
+      const bodyTop = viewport.getBoundingClientRect().top;
+      const top = Math.max(bodyTop, 0);
+      const bottom = Math.min(
+        bodyTop + viewport.clientHeight,
+        globalThis.innerHeight,
+      );
 
       return {
         scrollTop: top - (firstRow?.getBoundingClientRect().top ?? top),
-        viewportHeight: viewport.clientHeight,
+        viewportHeight: bottom - top,
       };
     },
     [],
