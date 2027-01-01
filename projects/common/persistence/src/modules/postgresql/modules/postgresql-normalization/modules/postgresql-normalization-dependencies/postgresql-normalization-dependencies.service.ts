@@ -285,7 +285,7 @@ export class PostgresqlNormalizationDependenciesService {
       } catch (error) {
         if (!(
           error instanceof PostgresNormalizationUntestedError &&
-          error.isLate &&
+          error.message === POSTGRES_NORMALIZATION_LATE_REASON &&
           tests !== determinants[0]
         )) {
           throw error;

@@ -11,7 +11,7 @@ const result = await executionService.executeAsync(
 
 - `execute`, `executeAsync`: return `{ status, stdout, stderr, timedOut, failure? }`. A command that never started or died to a signal reports status 1 with `failure`.
 - `executeOrThrow`, `executeAsyncOrThrow`: throw `❌ <command> exited <status>: <stderr>` unless the command exits 0.
-- Options: `cwd`, `env` (extends this process's environment, or replaces it with `replaceEnvironment`), `input`, `timeout`, `maxBuffer` (64 MiB by default), `group` (a process group of its own, which ends when this process exits, `executeAsync` only), and `output` of `capture`, `inherit`, `tee` (capture and also relay to this process as it prints; `executeAsync` only, `execute` reports status 1), or `{ file }`.
+- Options: `cwd`, `env` (extends this process's environment, or replaces it with `replaceEnvironment`), `input`, `timeout`, `maxBuffer` (64 MiB by default), and `output` of `capture`, `inherit`, `tee` (capture and also relay to this process as it prints; `executeAsync` only, `execute` reports status 1), or `{ file }`.
 
 `SnapshotsService` writes both sides of a branch into temporary folders, never touching the repository's index or files. `base` defaults to `origin/HEAD`, origin's default branch, else `main`, else `origin/main`; a branch only origin has needs no `origin/`. A local branch of that name wins, even one behind origin's: `origin/main`, given as `--base` or as `defaultBase` in `nx.json`, avoids a stale `main`. Without `head`, the after side is the working tree.
 
