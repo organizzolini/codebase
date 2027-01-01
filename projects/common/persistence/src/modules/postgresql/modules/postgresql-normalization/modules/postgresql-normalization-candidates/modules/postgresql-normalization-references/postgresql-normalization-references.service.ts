@@ -2,8 +2,8 @@ import { Injectable } from "@nestjs/common";
 import pluralize from "pluralize";
 
 import {
-  POSTGRES_NORMALIZATION_ID_COLUMN,
   POSTGRES_NORMALIZATION_MAXIMUM_STEPS,
+  POSTGRES_NORMALIZATION_OWN_COLUMNS,
   POSTGRES_NORMALIZATION_TOTAL_PATTERN,
   POSTGRES_NORMALIZATION_TOTAL_TYPE_PATTERN,
 } from "./postgresql-normalization-references.constants";
@@ -119,7 +119,7 @@ export class PostgresqlNormalizationReferencesService {
         .filter(
           ({ generated, name, type }) =>
             !generated &&
-            name !== POSTGRES_NORMALIZATION_ID_COLUMN &&
+            !POSTGRES_NORMALIZATION_OWN_COLUMNS.has(name) &&
             !foreignKey.columns.includes(name) &&
             parentColumns.some(
               (parent) => parent.name === name && parent.type === type,

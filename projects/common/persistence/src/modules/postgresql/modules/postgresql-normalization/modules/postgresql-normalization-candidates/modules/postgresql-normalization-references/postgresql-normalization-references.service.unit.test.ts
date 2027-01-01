@@ -268,6 +268,18 @@ describe(PostgresqlNormalizationReferencesService, () => {
       ]);
     });
 
+    it("takes no rank for a copy, since it is a place in its own table", () => {
+      expect(
+        listKind(
+          "copied-parent-column",
+          table("sins", ["id", "name", "rank", "virtue_id"], {
+            foreignKeys: [keyTo("virtues", "virtue_id")],
+          }),
+          table("virtues", ["id", "name", "rank"]),
+        ).map(({ column: name }) => name),
+      ).toStrictEqual(["name"]);
+    });
+
     it("does not compare a table with itself", () => {
       expect(
         listKind(

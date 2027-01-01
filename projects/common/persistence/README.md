@@ -1132,6 +1132,8 @@ such as `json` and `point`. Beyond that:
   `boolean` columns are tried only beside a column of another type, and then not
   as deciding another `boolean`: flags set from one default agree without a rule.
 - **Audit columns** of the shared base entities, such as `created_at`, are ignored.
+- **`id` and `rank`** are never copies of a parent's: each names or places a row
+  in its own table, so equal ones repeat nothing.
 - **TypeORM's own tables**, `migrations` and `typeorm_metadata`, appear nowhere in
   the report, not even here.
 - **Schemas with a dot in their name:** tables are named `schema.table`, so
