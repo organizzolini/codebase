@@ -184,6 +184,8 @@ erDiagram
     string link "not nullable"
     string moments "not nullable"
     string publicKey "not nullable"
+    string summaryTime "nullable"
+    string summaryZone "nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }

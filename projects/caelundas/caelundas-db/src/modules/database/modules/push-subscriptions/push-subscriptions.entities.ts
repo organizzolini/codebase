@@ -15,7 +15,11 @@ import { PostgresqlUpdatableEntity } from "@codebase/persistence";
 )
 @Check(
   "push_subscriptions_moments",
-  `"moments" <> '{}' and "moments" <@ array['end', 'happen', 'start']`,
+  `"moments" <@ array['end', 'happen', 'start'] and ("moments" <> '{}' or "summary_time" is not null)`,
+)
+@Check(
+  "push_subscriptions_summary",
+  `("summary_time" is null) = ("summary_zone" is null) and "summary_time" ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'`,
 )
 @Entity({ schema: "caelundas_private" })
 @Index("push_subscriptions_checked_until", ["checkedUntil"])
@@ -60,4 +64,12 @@ export class PushSubscription extends PostgresqlUpdatableEntity {
   /** The public key the browser made to encrypt what it is sent. */
   @Column("text")
   publicKey!: string;
+
+  /** When to sum up the ongoing events daily, as `HH:mm`. */
+  @Column("text", { nullable: true })
+  summaryTime!: null | string;
+
+  /** The zone of that time, such as `America/New_York`. */
+  @Column("text", { nullable: true })
+  summaryZone!: null | string;
 }

@@ -20,9 +20,14 @@ create table caelundas_private.push_subscriptions (
     link text not null,
     moments text array not null,
     public_key text not null,
+    summary_time text,
+    summary_zone text,
     constraint push_subscriptions_days check (first_day is null or last_day is null or first_day <= last_day),
     constraint push_subscriptions_moments check (
-        moments <> '{}' and moments <@ array['end', 'happen', 'start']
+        moments <@ array['end', 'happen', 'start'] and (moments <> '{}' or summary_time is not null)
+    ),
+    constraint push_subscriptions_summary check (
+        (summary_time is null) = (summary_zone is null) and summary_time ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'
     ),
     constraint "PK_757fc8f00c34f66832668dc2e53" primary key (id)
 );

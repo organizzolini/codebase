@@ -79,8 +79,19 @@ describe(PushSubscription, () => {
         firstDay: "2026-03-01",
         lastDay: "2026-03-31",
         moments: ["start", "end"],
+        summaryTime: null,
       },
     ]);
+  });
+
+  it("holds a daily summary with no moment", async () => {
+    expect.hasAssertions();
+
+    const summary = { summaryTime: "08:30", summaryZone: "Asia/Tokyo" };
+
+    await subscriptions.save(subscribed({ ...summary, moments: [] }));
+
+    await expect(subscriptions.find()).resolves.toMatchObject([summary]);
   });
 
   it("holds one query for each browser", async () => {
@@ -108,6 +119,16 @@ describe(PushSubscription, () => {
       constraint: "push_subscriptions_moments",
       overrides: { moments: ["middle"] },
       title: "a moment it does not know",
+    },
+    {
+      constraint: "push_subscriptions_summary",
+      overrides: { summaryTime: "08:30" },
+      title: "a daily summary in no zone",
+    },
+    {
+      constraint: "push_subscriptions_summary",
+      overrides: { summaryTime: "24:00", summaryZone: "Asia/Tokyo" },
+      title: "a daily summary at no time of day",
     },
   ])("refuses $title", async ({ constraint, overrides }) => {
     expect.hasAssertions();
