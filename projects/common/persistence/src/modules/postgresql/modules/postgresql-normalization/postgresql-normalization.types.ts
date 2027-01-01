@@ -150,6 +150,12 @@ export interface PostgresNormalizationLimits {
   readonly minimumSupport: number;
 }
 
+/** Two lists around a determinant. */
+export type PostgresNormalizationLists = Extract<
+  PostgresNormalizationCandidate,
+  { readonly kind: "independent-lists" }
+>;
+
 /** What a run reads, and whether it may show rows. */
 export interface PostgresNormalizationOptions extends PostgresNormalizationLimits {
   /** Whether to read example rows of near dependencies. */
@@ -225,7 +231,7 @@ export interface PostgresNormalizationSkip {
 export interface PostgresNormalizationTable {
   readonly columns: PostgresNormalizationColumn[];
 
-  /** The planner's count, zero before the first analyze. */
+  /** The planner's count, replaced by a real one when rows are read. */
   readonly estimatedRows: number;
 
   readonly foreignKeys: PostgresNormalizationForeignKey[];

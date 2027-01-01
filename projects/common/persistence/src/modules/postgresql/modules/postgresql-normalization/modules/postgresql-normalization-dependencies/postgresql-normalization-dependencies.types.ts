@@ -2,6 +2,7 @@ import type { PostgresQuery } from "../../../../../postgresql-utilities/postgres
 import type {
   PostgresNormalizationCandidate,
   PostgresNormalizationLimits,
+  PostgresNormalizationLists,
   PostgresNormalizationTested,
 } from "../../postgresql-normalization.types";
 import type { PostgresNormalizationSource } from "../postgresql-normalization-query/postgresql-normalization-query.types";
@@ -31,12 +32,6 @@ export interface PostgresNormalizationKnown {
   readonly determinant: readonly string[];
   readonly exact: boolean;
 }
-
-/** Two lists around a determinant. */
-export type PostgresNormalizationLists = Extract<
-  PostgresNormalizationCandidate,
-  { readonly kind: "independent-lists" }
->;
 
 /** What grouping by a determinant shows of one dependent. */
 export interface PostgresNormalizationMeasure extends PostgresNormalizationDependency {

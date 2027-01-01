@@ -2,6 +2,8 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { PostgresqlNormalizationReferencesService } from "../../../postgresql-normalization-candidates/modules/postgresql-normalization-references/postgresql-normalization-references.service";
+
 import { FindingSentencesService } from "./modules/finding-sentences/finding-sentences.service";
 import { PostgresqlNormalizationRenderService } from "./postgresql-normalization-render.service";
 
@@ -55,14 +57,24 @@ describe(PostgresqlNormalizationRenderService, () => {
   beforeAll(async () => {
     ({ instance: service } = await buildTestingModule(
       PostgresqlNormalizationRenderService,
-      { providers: [FindingSentencesService] },
+      {
+        providers: [
+          FindingSentencesService,
+          PostgresqlNormalizationReferencesService,
+        ],
+      },
     ));
   });
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(
       PostgresqlNormalizationRenderService,
-      { providers: [FindingSentencesService] },
+      {
+        providers: [
+          FindingSentencesService,
+          PostgresqlNormalizationReferencesService,
+        ],
+      },
     );
 
     expect(instance).toBeInstanceOf(PostgresqlNormalizationRenderService);

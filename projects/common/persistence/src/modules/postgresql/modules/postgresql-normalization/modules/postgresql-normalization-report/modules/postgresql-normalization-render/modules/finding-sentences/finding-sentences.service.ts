@@ -1,11 +1,15 @@
 import { Injectable } from "@nestjs/common";
 
-import type { PostgresNormalizationFinding } from "../../../../../../postgresql-normalization.types";
+import { PostgresqlNormalizationReferencesService } from "../../../../../postgresql-normalization-candidates/modules/postgresql-normalization-references/postgresql-normalization-references.service";
+
+import type {
+  PostgresNormalizationFinding,
+  PostgresNormalizationLists,
+} from "../../../../../../postgresql-normalization.types";
 import type {
   PostgresNormalizationDependencies,
   PostgresNormalizationDependent,
   PostgresNormalizationLinked,
-  PostgresNormalizationLists,
   PostgresNormalizationOther,
 } from "./finding-sentences.types";
 
@@ -16,7 +20,9 @@ import type {
 export class FindingSentencesService {
   // 🏗 Dependency Injection
 
-  constructor() {}
+  constructor(
+    private readonly references: PostgresqlNormalizationReferencesService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -29,15 +35,9 @@ export class FindingSentencesService {
     { redundantCells }: PostgresNormalizationFinding,
     candidate: PostgresNormalizationLinked,
   ): PostgresNormalizationDependent[] {
-    const columns =
-      "columns" in candidate ? candidate.columns : [candidate.column];
-    const determinant =
-      candidate.kind === "shortcut-foreign-key"
-        ? candidate.path.slice(0, 1).flatMap((key) => key.columns)
-        : [];
-    const repeated = columns.filter((column) => !determinant.includes(column));
+    const repeated = this.references.listRepeated(candidate);
 
-    return columns.map((name) => ({
+    return this.references.listColumns(candidate).map((name) => ({
       name,
       ...(redundantCells !== undefined && repeated.includes(name)
         ? { redundantCells: redundantCells / repeated.length }

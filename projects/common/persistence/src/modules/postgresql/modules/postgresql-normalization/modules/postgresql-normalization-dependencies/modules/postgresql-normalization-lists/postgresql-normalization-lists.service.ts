@@ -4,11 +4,11 @@ import { PostgresqlNormalizationQueryService } from "../../../postgresql-normali
 
 import { POSTGRES_NORMALIZATION_LISTS_SCHEMA } from "./postgresql-normalization-lists.constants";
 
-import type { PostgresNormalizationFinding } from "../../../../postgresql-normalization.types";
 import type {
+  PostgresNormalizationFinding,
   PostgresNormalizationLists,
-  PostgresNormalizationTableRun,
-} from "../../postgresql-normalization-dependencies.types";
+} from "../../../../postgresql-normalization.types";
+import type { PostgresNormalizationTableRun } from "../../postgresql-normalization-dependencies.types";
 
 /**
  * Tests whether two lists are independent: every value of the determinant has every pairing of them.

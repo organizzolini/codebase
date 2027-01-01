@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { POSTGRES_NORMALIZATION_CERTAINTIES } from "../../../../postgresql-normalization.constants";
+import { POSTGRES_NORMALIZATION_CERTAINTIES } from "../../postgresql-normalization-report.constants";
 
 import { FindingSentencesService } from "./modules/finding-sentences/finding-sentences.service";
 import {

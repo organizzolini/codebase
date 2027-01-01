@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { connectDataSource } from "../../../../../../../testing/fixtures/fixture-persistence";
 import { startPostgresContainer } from "../../../../../../../testing/postgres-container/postgres-container.utilities";
 import { PostgresqlTablesService } from "../../../../../postgresql-utilities/modules/postgresql-tables/postgresql-tables.service";
+import { PostgresqlNormalizationReferencesService } from "../postgresql-normalization-candidates/modules/postgresql-normalization-references/postgresql-normalization-references.service";
 import { PostgresqlNormalizationQueryService } from "../postgresql-normalization-query/postgresql-normalization-query.service";
 
 import { PostgresqlNormalizationLinksService } from "./postgresql-normalization-links.service";
@@ -81,6 +82,7 @@ describe(PostgresqlNormalizationLinksService, () => {
   const tables = new PostgresqlTablesService();
   const service = new PostgresqlNormalizationLinksService(
     new PostgresqlNormalizationQueryService(tables),
+    new PostgresqlNormalizationReferencesService(),
     tables,
   );
   let container: StartedPostgresContainer;

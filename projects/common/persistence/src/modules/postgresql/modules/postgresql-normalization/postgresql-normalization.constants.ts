@@ -1,30 +1,8 @@
 import { z } from "zod";
 
-import type { PostgresNormalizationGrade } from "./postgresql-normalization.types";
-
 // 🔐 Private Constants
 
 // 🔑 Public Constants
-
-/** Grades of findings that hold in every row read. */
-export const POSTGRES_NORMALIZATION_CONFIRMED_GRADES: ReadonlySet<PostgresNormalizationGrade> =
-  new Set<PostgresNormalizationGrade>(["declared", "observed", "sampled"]);
-
-/** The parts of a report, in order, by the grades in each. */
-export const POSTGRES_NORMALIZATION_CERTAINTIES: readonly {
-  readonly grades: ReadonlySet<PostgresNormalizationGrade>;
-  readonly title: string;
-}[] = [
-  { grades: POSTGRES_NORMALIZATION_CONFIRMED_GRADES, title: "Confirmed" },
-  {
-    grades: new Set<PostgresNormalizationGrade>(["near"]),
-    title: "Almost true",
-  },
-  {
-    grades: new Set<PostgresNormalizationGrade>(["suspected"]),
-    title: "Suspected",
-  },
-];
 
 /** Opens a transaction that cannot write and sees one moment. */
 export const POSTGRES_NORMALIZATION_BEGIN_SQL: readonly string[] = [
@@ -38,6 +16,9 @@ export const POSTGRES_NORMALIZATION_BEGIN_SQL: readonly string[] = [
 export const POSTGRES_NORMALIZATION_ERRORS_SCHEMA = z.object({
   errors: z.array(z.unknown()),
 });
+
+/** The most likely that luck alone may make what was read look like a rule. */
+export const POSTGRES_NORMALIZATION_MAXIMUM_LUCK = 0.001;
 
 /** How often a run says how far it is. */
 export const POSTGRES_NORMALIZATION_PROGRESS_MILLISECONDS = 10_000;

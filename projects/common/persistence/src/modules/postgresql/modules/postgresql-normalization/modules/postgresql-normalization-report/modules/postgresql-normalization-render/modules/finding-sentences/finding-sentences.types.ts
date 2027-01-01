@@ -28,12 +28,6 @@ export type PostgresNormalizationLinked = Extract<
   }
 >;
 
-/** A candidate of two lists that pair in full. */
-export type PostgresNormalizationLists = Extract<
-  PostgresNormalizationCandidate,
-  { kind: "independent-lists" }
->;
-
 /** Any candidate but a dependency, described on its own. */
 export type PostgresNormalizationOther = Exclude<
   PostgresNormalizationCandidate,

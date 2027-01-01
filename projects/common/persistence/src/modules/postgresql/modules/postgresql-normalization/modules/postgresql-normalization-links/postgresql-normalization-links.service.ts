@@ -1,12 +1,13 @@
 import { Injectable } from "@nestjs/common";
 
 import { PostgresqlTablesService } from "../../../../../postgresql-utilities/modules/postgresql-tables/postgresql-tables.service";
+import { POSTGRES_NORMALIZATION_MAXIMUM_LUCK } from "../../postgresql-normalization.constants";
+import { PostgresqlNormalizationReferencesService } from "../postgresql-normalization-candidates/modules/postgresql-normalization-references/postgresql-normalization-references.service";
 import { PostgresNormalizationUntestedError } from "../postgresql-normalization-query/postgresql-normalization-query.constants";
 import { PostgresqlNormalizationQueryService } from "../postgresql-normalization-query/postgresql-normalization-query.service";
 
 import {
   POSTGRES_NORMALIZATION_LINK_SCHEMA,
-  POSTGRES_NORMALIZATION_MAXIMUM_LUCK,
   POSTGRES_NORMALIZATION_NEAR_SHARE,
 } from "./postgresql-normalization-links.constants";
 
@@ -38,6 +39,7 @@ export class PostgresqlNormalizationLinksService {
 
   constructor(
     private readonly queries: PostgresqlNormalizationQueryService,
+    private readonly references: PostgresqlNormalizationReferencesService,
     private readonly tables: PostgresqlTablesService,
   ) {}
 
@@ -126,15 +128,6 @@ LEFT JOIN (
     };
   }
 
-  /** How many columns a link repeats. Those that a shortcut's path starts from determine the others. */
-  private countRepeated(candidate: PostgresNormalizationLink): number {
-    return candidate.kind === "shortcut-foreign-key"
-      ? candidate.columns.filter(
-          (column) => !candidate.path[0]?.columns.includes(column),
-        ).length
-      : 1;
-  }
-
   /** Joins the table a foreign key references, on every column of the key. */
   private join({ from, key, to }: PostgresNormalizationJoin): string {
     return `JOIN ${this.tables.quotePostgresTable(key.referencedTable)} AS ${to} ON ROW(${this.qualify(to, key.referencedColumns)}) = ROW(${this.qualify(from, key.columns)})`;
@@ -154,7 +147,7 @@ LEFT JOIN (
     const score = agreeing / rows;
     const tested = {
       candidate,
-      redundantCells: filled * this.countRepeated(candidate),
+      redundantCells: filled * this.references.listRepeated(candidate).length,
       rows,
       ...(source.sampledRows === undefined
         ? {}

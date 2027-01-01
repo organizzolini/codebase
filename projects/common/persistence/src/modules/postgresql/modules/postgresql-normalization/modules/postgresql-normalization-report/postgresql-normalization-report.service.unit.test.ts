@@ -2,6 +2,8 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { PostgresqlNormalizationReferencesService } from "../postgresql-normalization-candidates/modules/postgresql-normalization-references/postgresql-normalization-references.service";
+
 import { PostgresqlNormalizationFormService } from "./modules/postgresql-normalization-form/postgresql-normalization-form.service";
 import { FindingSentencesService } from "./modules/postgresql-normalization-render/modules/finding-sentences/finding-sentences.service";
 import { PostgresqlNormalizationRenderService } from "./modules/postgresql-normalization-render/postgresql-normalization-render.service";
@@ -133,6 +135,7 @@ describe(PostgresqlNormalizationReportService, () => {
           PostgresqlNormalizationFormService,
           PostgresqlNormalizationRenderService,
           FindingSentencesService,
+          PostgresqlNormalizationReferencesService,
         ],
       },
     ));
@@ -146,6 +149,7 @@ describe(PostgresqlNormalizationReportService, () => {
           PostgresqlNormalizationFormService,
           PostgresqlNormalizationRenderService,
           FindingSentencesService,
+          PostgresqlNormalizationReferencesService,
         ],
       },
     );

@@ -16,7 +16,7 @@ import type {
 import type { PostgresNormalizationRoute } from "./postgresql-normalization-references.types";
 
 /**
- * Lists what a table may repeat of the tables its foreign keys link it to.
+ * Lists what a table may repeat of the tables its foreign keys link it to, and which columns any candidate repeats.
  */
 @Injectable()
 export class PostgresqlNormalizationReferencesService {
@@ -197,5 +197,26 @@ export class PostgresqlNormalizationReferencesService {
       ...this.listCopiedColumns(table, tables),
       ...this.listStoredTotals(table, tables),
     ];
+  }
+
+  /** The columns a candidate is about, without what determines them. */
+  listColumns(candidate: PostgresNormalizationCandidate): string[] {
+    if ("dependents" in candidate) {
+      return candidate.dependents;
+    }
+    if ("lists" in candidate) {
+      return candidate.lists.flat();
+    }
+
+    return "columns" in candidate ? candidate.columns : [candidate.column];
+  }
+
+  /** The columns a candidate repeats. Those that a shortcut's path starts from determine the others. */
+  listRepeated(candidate: PostgresNormalizationCandidate): string[] {
+    const columns = this.listColumns(candidate);
+
+    return candidate.kind === "shortcut-foreign-key"
+      ? columns.filter((column) => !candidate.path[0]?.columns.includes(column))
+      : columns;
   }
 }

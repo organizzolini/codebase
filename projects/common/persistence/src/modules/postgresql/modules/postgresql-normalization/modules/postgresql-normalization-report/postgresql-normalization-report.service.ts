@@ -1,13 +1,12 @@
 import { Injectable } from "@nestjs/common";
 
-import {
-  POSTGRES_NORMALIZATION_CERTAINTIES,
-  POSTGRES_NORMALIZATION_CONFIRMED_GRADES,
-} from "../../postgresql-normalization.constants";
+import { PostgresqlNormalizationReferencesService } from "../postgresql-normalization-candidates/modules/postgresql-normalization-references/postgresql-normalization-references.service";
 
 import { PostgresqlNormalizationFormService } from "./modules/postgresql-normalization-form/postgresql-normalization-form.service";
 import { PostgresqlNormalizationRenderService } from "./modules/postgresql-normalization-render/postgresql-normalization-render.service";
 import {
+  POSTGRES_NORMALIZATION_CERTAINTIES,
+  POSTGRES_NORMALIZATION_CONFIRMED_GRADES,
   POSTGRES_NORMALIZATION_KINDS,
   POSTGRES_NORMALIZATION_LINE_WIDTH,
   POSTGRES_NORMALIZATION_REPORT_SCHEMA,
@@ -15,7 +14,6 @@ import {
 } from "./postgresql-normalization-report.constants";
 
 import type {
-  PostgresNormalizationCandidate,
   PostgresNormalizationCatalog,
   PostgresNormalizationFinding,
   PostgresNormalizationReport,
@@ -34,6 +32,7 @@ export class PostgresqlNormalizationReportService {
 
   constructor(
     private readonly forms: PostgresqlNormalizationFormService,
+    private readonly references: PostgresqlNormalizationReferencesService,
     private readonly renderer: PostgresqlNormalizationRenderService,
   ) {}
 
@@ -77,7 +76,7 @@ export class PostgresqlNormalizationReportService {
     const counts = new Map<string, number>();
     for (const { candidate, grade, redundantCells = 0 } of findings) {
       if (POSTGRES_NORMALIZATION_CONFIRMED_GRADES.has(grade)) {
-        const columns = this.listRepeated(candidate);
+        const columns = this.references.listRepeated(candidate);
         for (const column of columns) {
           counts.set(
             column,
@@ -105,27 +104,6 @@ export class PostgresqlNormalizationReportService {
       : joined;
   }
 
-  /** The columns a finding is about, without what determines them. */
-  private listColumns(candidate: PostgresNormalizationCandidate): string[] {
-    if ("dependents" in candidate) {
-      return candidate.dependents;
-    }
-    if ("lists" in candidate) {
-      return candidate.lists.flat();
-    }
-
-    return "columns" in candidate ? candidate.columns : [candidate.column];
-  }
-
-  /** The columns a finding repeats. Those that a shortcut's path starts from determine the others. */
-  private listRepeated(candidate: PostgresNormalizationCandidate): string[] {
-    return candidate.kind === "shortcut-foreign-key"
-      ? candidate.columns.filter(
-          (column) => !candidate.path[0]?.columns.includes(column),
-        )
-      : this.listColumns(candidate);
-  }
-
   /** Where a finding stands: by certainty, then kind, then columns. */
   private rank({ candidate, grade }: PostgresNormalizationFinding): string {
     return [
@@ -134,7 +112,7 @@ export class PostgresqlNormalizationReportService {
       ),
       POSTGRES_NORMALIZATION_KINDS.indexOf(candidate.kind),
       ...("determinant" in candidate ? candidate.determinant : []),
-      ...this.listColumns(candidate),
+      ...this.references.listColumns(candidate),
       JSON.stringify(candidate),
     ].join(" ");
   }

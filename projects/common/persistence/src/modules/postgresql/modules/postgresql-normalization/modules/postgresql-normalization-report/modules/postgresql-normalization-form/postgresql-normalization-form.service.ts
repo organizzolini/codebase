@@ -1,10 +1,10 @@
 import { Injectable } from "@nestjs/common";
 
-import { POSTGRES_NORMALIZATION_CONFIRMED_GRADES } from "../../../../postgresql-normalization.constants";
 import {
   POSTGRES_NORMALIZATION_AUDIT_COLUMNS,
   POSTGRES_NORMALIZATION_LIST_KEY_MINIMUM,
 } from "../../../postgresql-normalization-candidates/postgresql-normalization-candidates.constants";
+import { POSTGRES_NORMALIZATION_CONFIRMED_GRADES } from "../../postgresql-normalization-report.constants";
 
 import { POSTGRES_NORMALIZATION_BROKEN_FORMS } from "./postgresql-normalization-form.constants";
 
