@@ -1649,8 +1649,8 @@ None.
     └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:213]
       └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:85]
         └─> component <PresentationStrips> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:68]
-          └─> component <DisplayStrip> [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/presentation-strips.tsx:75]
-            └─> component <QueryStrip> [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/components/display-strip/display-strip.tsx:58]
+          └─> component <SettingsStrip> [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/presentation-strips.tsx:75]
+            └─> component <QueryStrip> [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/components/settings-strip/settings-strip.tsx:58]
               └─> dom-element <div> [projects/common/presentation/src/components/querying/query-strip/query-strip.tsx:108]
                 └─> component <StripMenuContext> [projects/common/presentation/src/components/querying/query-strip/query-strip.tsx:115]
 ```
@@ -3173,8 +3173,8 @@ None.
         └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:213]
           └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:85]
             └─> component <PresentationStrips> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:68]
-              └─> component <DisplayStrip> [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/presentation-strips.tsx:75]
-                └─> component <QueryStrip> [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/components/display-strip/display-strip.tsx:58]
+              └─> component <SettingsStrip> [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/presentation-strips.tsx:75]
+                └─> component <QueryStrip> [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/components/settings-strip/settings-strip.tsx:58]
                   └─> dom-element <div> [projects/common/presentation/src/components/querying/query-strip/query-strip.tsx:108]
                     └─> component <StripMenuContext> [projects/common/presentation/src/components/querying/query-strip/query-strip.tsx:115]
 ```
