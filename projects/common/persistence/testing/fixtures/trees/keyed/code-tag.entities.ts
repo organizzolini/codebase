@@ -7,8 +7,6 @@ import {
   TreeParent,
 } from "typeorm";
 
-// 🧬 Entities
-
 /**
  * An adjacency-list tree with no `name` column, keyed by a text code in its
  * own schema: the label falls back to the key, and the schema is named.

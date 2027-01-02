@@ -8,8 +8,6 @@ import {
   GraphWeight,
 } from "../../../src/modules/render/modules/render-entities/render-entities.utilities";
 
-// 🧬 Entities
-
 /** A directed acyclic graph of tasks: each row says its source task blocks its target task. */
 @DirectedAcyclicGraph()
 @Entity({ name: "task_links" })

@@ -9,8 +9,6 @@ import type {
   QuerySqlType,
 } from "./query-sql.types";
 
-// 🧬 Entities
-
 // 🔏 Private Classes
 
 /** What a statement reads of one link table, all of it in one pass. */

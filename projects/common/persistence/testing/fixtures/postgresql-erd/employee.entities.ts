@@ -4,8 +4,6 @@ import { PostgresqlIdentifiableEntity } from "../../../src/modules/postgresql/mo
 
 import { ErdDepartment } from "./department.entities";
 
-// 🧬 Entities
-
 /** An employee table with a department relation. */
 @Entity()
 export class ErdEmployee extends PostgresqlIdentifiableEntity {

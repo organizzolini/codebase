@@ -4,8 +4,6 @@ import { PostgresqlIdentifiableEntity } from "../../../../src/modules/postgresql
 
 import { ErdExternalOrganization } from "./external-organization.entities";
 
-// 🧬 Entities
-
 /** An entity whose organization target is outside the selected glob. */
 @Entity()
 export class ErdExternalOwner extends PostgresqlIdentifiableEntity {

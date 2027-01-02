@@ -4,8 +4,6 @@ import { PostgresqlIdentifiableEntity } from "../../../src/modules/postgresql/mo
 
 import { ErdCategory } from "./category.entities";
 
-// 🧬 Entities
-
 /** An article in many categories, whose `erd_articles_categories` join table TypeORM generates. */
 @Entity({ name: "erd_articles" })
 export class ErdArticle extends PostgresqlIdentifiableEntity {

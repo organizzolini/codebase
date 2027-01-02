@@ -8,8 +8,6 @@ import {
   GraphWeight,
 } from "../../../src/modules/render/modules/render-entities/render-entities.utilities";
 
-// 🧬 Entities
-
 /** A directed graph of routes: each row says its source stop leads to its target stop. */
 @Entity({ name: "route_links" })
 @Graph()

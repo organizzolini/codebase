@@ -7,8 +7,6 @@ import {
   TreeParent,
 } from "typeorm";
 
-// 🧬 Entities
-
 /** A tree in the nested-set storage, whose bounds place each row among its ancestors. */
 @Entity({ name: "set_tags" })
 @Tree("nested-set")

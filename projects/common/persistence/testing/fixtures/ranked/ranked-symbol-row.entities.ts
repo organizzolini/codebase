@@ -10,8 +10,6 @@ import {
   Symbolizable,
 } from "../../../src/modules/postgresql/modules/shared-columns/shared-columns.entities";
 
-// 🧬 Entities
-
 /** Every shared column, with the emoji required and the default lengths. */
 @Entity({ name: "ranked_symbol_rows" })
 export class RankedSymbolRow extends Sortable(

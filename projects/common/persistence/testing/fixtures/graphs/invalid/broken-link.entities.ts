@@ -6,8 +6,6 @@ import {
   GraphTarget,
 } from "../../../../src/modules/render/modules/render-entities/render-entities.utilities";
 
-// 🧬 Entities
-
 /** A directed acyclic graph whose source is a property no column backs, which the read rejects. */
 @DirectedAcyclicGraph()
 @Entity({ name: "broken_links" })

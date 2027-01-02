@@ -2,8 +2,6 @@ import { Column, Entity } from "typeorm";
 
 import { PostgresqlIdentifiableEntity } from "../../src/modules/postgresql/modules/base-entities/base-entities.entities";
 
-// 🧬 Entities
-
 /**
  * A table no migration creates, with one generated column: what the
  * integration suite has `migration:generate`'s schema builder plan, to see
