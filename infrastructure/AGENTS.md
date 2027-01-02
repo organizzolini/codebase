@@ -121,7 +121,7 @@ Each CLI owns its values the same way, in `projects/<domain>/<project>-cli/infra
 
 ### postgres Chart
 
-**Purpose**: The shared PostgreSQL cluster, owned by the persistence project at `projects/common/persistence/infrastructure/helm/postgres`, in the `organizzolini` namespace, as CloudNativePG resources: a `Cluster` (`postgres`, PostgreSQL 18 pinned to an exact minor), a managed role and `Database` per project database, a `Pooler` (`postgres-pooler-rw`, PgBouncer in transaction mode), and Barman Cloud backups (`ObjectStore` `postgres-backups` with 30-day retention, and a daily `ScheduledBackup` at 03:00 UTC).
+**Purpose**: The shared PostgreSQL cluster, owned by the persistence project at `projects/common/persistence/infrastructure/helm/postgres`, in the `organizzolini` namespace, as CloudNativePG resources: a `Cluster` (`postgres`, PostgreSQL 19 pinned to an exact minor), a managed role and `Database` per project database, a `Pooler` (`postgres-pooler-rw`, PgBouncer in transaction mode), and Barman Cloud backups (`ObjectStore` `postgres-backups` with 30-day retention, and a daily `ScheduledBackup` at 03:00 UTC).
 
 - `projects` lists each project with its `databases`. Each project gets role `<name>_username` (password from the `<name>-postgres` Secret), the read-only role `<name>_reader` (password from `<name>-postgres-reader`), and each database a `Database` resource whose PostgreSQL name is `<name>_<database>`, owned by that role, with schema `<name>`. Every project's databases get DuckLake (pg_duckdb, pg_ducklake, and the `ducklake_superuser` grant), in the cluster and locally, so `sync --mode replace` or an import that drops and recreates tables fails for a table the target lacks: migrate the target first. Every project's role may schedule pg_cron jobs as itself (the `cron_scheduler` grant). Adding a project is adding a list entry, as with `POSTGRES_PROJECTS` in the local Compose file.
 - The direct service is `postgres-rw`; the app and jobs address the pooler, `postgres-pooler-rw`.
@@ -198,7 +198,33 @@ A project whose data must not be merged says so in its CLI's `AGENTS.md`, and is
 
 Merge such a change away from the daily backup at 03:00 UTC, and say in the pull request's rollout steps how many restarts to expect.
 
-**Rehearse a restore**: bootstrap a throwaway `Cluster` from `postgres-backups` with a `recoveryTarget` and the live cluster's preload list, extension image, parameters, and `ghcr-pull` pull secret, check the row counts against the live cluster, then delete it. Never restore over `postgres`.
+**Upgrade the PostgreSQL major version**: CloudNativePG runs `pg_upgrade` in place when the server image's major changes, which every project's database is down for. `pg_upgrade` cannot carry DuckLake tables, so [`upgrade-postgres-major.sh`](../projects/common/persistence/scripts/upgrade-postgres-major.sh) drops them first and builds them again after. They are copies, so nothing is lost, but every page that reads them fails from `prepare` until the ingest after `finish`.
+
+Pick a time away from the daily backup at 03:00 UTC, with no sync or Job running. Stop Argo CD **before** the pull request merges: it would apply the new server image at once and the matching extension image only after the release, and the two must change together.
+
+```bash
+kubectl scale statefulset argocd-application-controller -n argocd --replicas=0
+```
+
+Merge, wait for the release commit that writes the new `image.tag`, and pull `main`. Then, from the repository root:
+
+```bash
+projects/common/persistence/scripts/upgrade-postgres-major.sh prepare
+projects/common/persistence/scripts/upgrade-postgres-major.sh switch
+kubectl scale statefulset argocd-application-controller -n argocd --replicas=1
+projects/common/persistence/scripts/upgrade-postgres-major.sh finish
+```
+
+- `prepare` takes a backup, pauses the pg_cron jobs, and drops the DuckLake tables, keeping the statements that rebuild them in each database's `major_upgrade` schema.
+- `switch` upgrades the server with the DuckDB libraries unloaded. Starting Argo CD loads them again, which is a second restart; `finish` refuses to run before it.
+- `finish` rebuilds the tables, restarts the jobs, gathers statistics, and takes the new major's first backup. The next minute's ingest fills the tables.
+- When `pg_upgrade` warns about an index, reindex it after `finish`. For 18 to 19 that is `reindex index concurrently lexico.translations_data_trigram_index` in `lexico_production` and `lexico_staging`.
+
+**Going back**: after `prepare`, `finish` alone restores everything. When `switch` fails, run `rollback`, then `finish`, and revert the pull request on `main` before starting Argo CD. Once `switch` succeeds there is only the backup `prepare` took, without any later write: restore it into a new `Cluster` whose `serverName` is the old one.
+
+Each major keeps its backups in its own folder of the bucket, `backup.serverName`, since a restore cannot cross majors. The retention policy no longer reaches the old folder, so delete that by hand once 30 days have passed.
+
+**Rehearse a restore**: bootstrap a throwaway `Cluster` from `postgres-backups`, under the chart's `backup.serverName`, with a `recoveryTarget` and the live cluster's preload list, extension image, parameters, and `ghcr-pull` pull secret, check the row counts against the live cluster, then delete it. Never restore over `postgres`.
 
 ### argocd Chart
 
