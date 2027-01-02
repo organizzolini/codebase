@@ -191,7 +191,7 @@ Never skip the wait for the detachment: a volume that stays attached keeps showi
 
 A project whose data must not be merged says so in its CLI's `AGENTS.md`, and is filled by running its Job there instead.
 
-**Expect a restart**: the cluster has one instance, so a restart takes every project's database down for about three minutes. Most of that is the shutdown waiting for open connections to close, up to CloudNativePG's default `smartShutdownTimeout` of 180 seconds. Two changes cause one, and a pull request with both restarts Postgres twice:
+**Expect a restart**: the cluster has one instance, so a restart takes every project's database down for about three minutes. Most of that is the shutdown waiting for open connections to close, up to the cluster's `smartShutdownTimeout` of 180 seconds, the default it was created with (CloudNativePG 1.31 gives a new cluster 0). Two changes cause one, and a pull request with both restarts Postgres twice:
 
 - A setting whose `context` in `pg_settings` is `postmaster`, such as the preload list or `cron.use_background_workers`. Argo CD applies it when the pull request merges, before the release builds any image. Other settings only reload.
 - A new `image.tag`, which the release commit writes only when what goes into the extension image changed: the `inputs` of persistence's `docker` target (its Dockerfile, `trust-ca-bundle.sh`, `cron-scheduler`, and the Compose file that builds it). Other persistence releases leave the tag, so Postgres keeps running.
