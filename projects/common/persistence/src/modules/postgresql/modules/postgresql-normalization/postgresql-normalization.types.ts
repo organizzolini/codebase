@@ -65,8 +65,6 @@ export interface PostgresNormalizationColumn {
 
   readonly name: string;
 
-  readonly nullable: boolean;
-
   /** The type as `format_type` spells it. */
   readonly type: string;
 }
@@ -166,7 +164,7 @@ export interface PostgresNormalizationSkip {
 export interface PostgresNormalizationTable {
   readonly columns: PostgresNormalizationColumn[];
 
-  /** The planner's count, replaced by a real one when rows are read. */
+  /** 0 until the rows are counted. */
   readonly estimatedRows: number;
 
   readonly foreignKeys: PostgresNormalizationForeignKey[];

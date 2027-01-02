@@ -21,6 +21,12 @@ export interface PostgresNormalizationProgress {
   readonly total: number;
 }
 
+/** What came of one table, read or not. */
+export type PostgresNormalizationTableOutcome = Pick<
+  PostgresNormalizationTableTest,
+  "findings" | "refuted" | "skipped" | "table"
+> & { readonly source: Pick<PostgresNormalizationSource, "tableRows"> };
+
 /** One table under test, its rows counted. */
 export interface PostgresNormalizationTableTest {
   /** This table's alone. */

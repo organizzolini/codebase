@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import { POSTGRES_NORMALIZATION_AUDIT_COLUMNS } from "../../../postgresql-normalization-candidates/postgresql-normalization-candidates.constants";
 import { POSTGRES_NORMALIZATION_EMPTY_REASON } from "../../../postgresql-normalization-tables/modules/postgresql-normalization-query/postgresql-normalization-query.constants";
-import { POSTGRES_NORMALIZATION_CONFIRMED_GRADES } from "../../postgresql-normalization-report.constants";
+import { PostgresqlNormalizationFactsService } from "../postgresql-normalization-facts/postgresql-normalization-facts.service";
 
 import { POSTGRES_NORMALIZATION_FORMS } from "./postgresql-normalization-form.constants";
 
@@ -24,7 +24,7 @@ import type {
 export class PostgresqlNormalizationFormService {
   // 🏗 Dependency Injection
 
-  constructor() {}
+  constructor(private readonly facts: PostgresqlNormalizationFactsService) {}
 
   // 🔐 Private Fields
 
@@ -100,9 +100,7 @@ export class PostgresqlNormalizationFormService {
   }: PostgresNormalizationEvidence): PostgresNormalizationForm | undefined {
     const broken = new Set(
       findings
-        .filter(({ grade }) =>
-          POSTGRES_NORMALIZATION_CONFIRMED_GRADES.has(grade),
-        )
+        .filter((finding) => this.facts.isConfirmed(finding))
         .flatMap(({ candidate }) => this.breakForms(table, candidate)),
     );
 

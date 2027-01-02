@@ -6,11 +6,10 @@ import { PostgresqlNormalizationCatalogService } from "./postgresql-normalizatio
 
 import type { PostgresQuery } from "../../../../../../../postgresql-utilities/postgresql-utilities.types";
 
-const ID = { generated: false, name: "id", nullable: false, type: "integer" };
+const ID = { generated: false, name: "id", type: "integer" };
 
 const ROW = {
   columns: [ID],
-  estimated_rows: 3,
   foreign_keys: [],
   name: "sample.parents",
   primary_key: ["id"],
@@ -51,7 +50,7 @@ describe(PostgresqlNormalizationCatalogService, () => {
       tables: [
         {
           columns: [ID],
-          estimatedRows: 3,
+          estimatedRows: 0,
           foreignKeys: [],
           name: "sample.parents",
           primaryKey: ["id"],
@@ -59,7 +58,7 @@ describe(PostgresqlNormalizationCatalogService, () => {
         },
         {
           columns: [ID],
-          estimatedRows: 3,
+          estimatedRows: 0,
           foreignKeys: [],
           name: "sample.keyless",
           uniqueKeys: [],
@@ -88,6 +87,6 @@ describe(PostgresqlNormalizationCatalogService, () => {
 
     const query = vi.fn<PostgresQuery>().mockResolvedValue([{ name: 1 }]);
 
-    await expect(service.read(query)).rejects.toThrow(/estimated_rows/u);
+    await expect(service.read(query)).rejects.toThrow(/foreign_keys/u);
   });
 });

@@ -33,7 +33,6 @@ const table = (
   columns: columns.map((name) => ({
     generated: false,
     name,
-    nullable: false,
     type: "text",
   })),
   estimatedRows: 200,

@@ -35,7 +35,6 @@ const table = (
   columns: columns.map((column) => ({
     generated: false,
     name: column,
-    nullable: true,
     type: "text",
   })),
   estimatedRows: 0,

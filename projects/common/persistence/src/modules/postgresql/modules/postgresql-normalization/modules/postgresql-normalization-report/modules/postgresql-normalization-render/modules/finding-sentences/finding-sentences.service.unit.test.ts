@@ -111,7 +111,7 @@ describe(FindingSentencesService, () => {
       ).toStrictEqual([["`planet_id` follows from `finger_id`", "once"]]);
     });
 
-    it("puts the columns of one determinant in one row, each with its count", () => {
+    it("gives each column of one determinant a row, the most repeated first", () => {
       expect(
         service.list([
           dependency("planet_sign", { redundantCells: 1 }),
@@ -119,10 +119,9 @@ describe(FindingSentencesService, () => {
           dependency("planet_id"),
         ]),
       ).toStrictEqual([
-        [
-          "`planet_id`, `planet_name` and `planet_sign` follow from `finger_id`",
-          "`planet_id` 190 times, `planet_name` 1,900 times, `planet_sign` once",
-        ],
+        ["`planet_name` follows from `finger_id`", "1,900 times"],
+        ["`planet_id` follows from `finger_id`", "190 times"],
+        ["`planet_sign` follows from `finger_id`", "once"],
       ]);
     });
 
@@ -154,7 +153,7 @@ describe(FindingSentencesService, () => {
       ]);
     });
 
-    it("puts first what repeats most, all of its columns together", () => {
+    it("puts first what repeats most", () => {
       expect(
         service
           .list([
@@ -165,8 +164,9 @@ describe(FindingSentencesService, () => {
           ])
           .map(([fact]) => fact),
       ).toStrictEqual([
-        "`planet_id` and `planet_name` follow from `finger_id`",
         "`other` follows from `hand`",
+        "`planet_id` follows from `finger_id`",
+        "`planet_name` follows from `finger_id`",
         "`price` follows from `product_id` through `price` of `sample.products`",
       ]);
     });
@@ -198,10 +198,8 @@ describe(FindingSentencesService, () => {
           dependency("planet_name", { grade: "sampled", redundantCells: 1 }),
         ]),
       ).toStrictEqual([
-        [
-          "`planet_id` and `planet_name` follow from `finger_id`",
-          "`planet_id` an estimated 190 times, `planet_name` an estimated 1 time",
-        ],
+        ["`planet_id` follows from `finger_id`", "an estimated 190 times"],
+        ["`planet_name` follows from `finger_id`", "an estimated 1 time"],
       ]);
       expect(service.list([{ candidate, grade: "sampled" }])).toStrictEqual([
         ["`planet_id` follows from `finger_id`", "not counted"],
@@ -215,11 +213,6 @@ describe(FindingSentencesService, () => {
         shortcut(["country_id"]),
         "`country_id` follows from `city_id` through `country_id` of `sample.cities`",
         "200 times",
-      ],
-      [
-        shortcut(["country_id", "region_id"]),
-        "`country_id` and `region_id` follow from `city_id` through `country_id` of `sample.cities`",
-        "`country_id` 100 times, `region_id` 100 times",
       ],
       [
         shortcut(["city_id", "country_id"]),
@@ -238,6 +231,18 @@ describe(FindingSentencesService, () => {
       ],
     ])("describes a confirmed one: %#", (finding, fact, howMuch) => {
       expect(service.list([finding])).toStrictEqual([[fact, howMuch]]);
+    });
+
+    it("shares the count of one over its columns, a row for each", () => {
+      const route =
+        "follows from `city_id` through `country_id` of `sample.cities`";
+
+      expect(
+        service.list([shortcut(["country_id", "region_id"])]),
+      ).toStrictEqual([
+        [`\`country_id\` ${route}`, "100 times"],
+        [`\`region_id\` ${route}`, "100 times"],
+      ]);
     });
 
     it("names the column each step of a longer route takes", () => {

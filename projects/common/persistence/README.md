@@ -1024,10 +1024,9 @@ more or less rarely change a recorded report.
 | Derived column        | "is a maintained copy", or "its comment says"        | A generated column, a closure table, or a column whose comment says "derived"                   | None                                        |
 | Repeated group        | "may hold several values in one cell", or "one list" | An array or JSON column, or numbered columns such as `phone_1` and `phone_2`. Listed for review | First Normal Form, when it is one           |
 
-Columns that follow from the same source share a row, and a column that follows
-from several names each of them, since it is one fact. "(and the other way
-around)" means that either column gives the other, so only one is needed, and only
-one is counted. Tables and facts come in the order of how many cells repeat, the
+Each row is one column and names everything it follows from, since that is one
+fact. "(and the other way around)" means that either column gives the other, so
+only one is needed, and only one is counted. Tables and facts come in the order of how many cells repeat, the
 most first.
 
 A table lists its facts in up to three parts, the surest first:

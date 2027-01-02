@@ -6,23 +6,18 @@ import type { PostgresNormalizationNeed } from "../../../postgresql-normalizatio
 
 // 🏷️ Types
 
-/** Columns that one table repeats, and all that they follow from. */
+/** A column that one table repeats, and all that it follows from. */
 export interface PostgresNormalizationFact {
-  /** In a fixed order, as the sources are. */
-  readonly columns: PostgresNormalizationFactColumn[];
-
-  readonly sources: PostgresNormalizationFactSource[];
-}
-
-/** One repeated column. */
-export interface PostgresNormalizationFactColumn {
   readonly name: string;
 
   /** Cells repeating another one, by the source that repeats most. None when only suspected. */
   readonly redundantCells?: number;
+
+  /** In a fixed order. */
+  readonly sources: PostgresNormalizationFactSource[];
 }
 
-/** A finding whose determinant gives each column of a fact. */
+/** A finding whose determinant gives the column of a fact. */
 export interface PostgresNormalizationFactSource {
   readonly determinant: readonly string[];
   readonly finding: PostgresNormalizationFinding;

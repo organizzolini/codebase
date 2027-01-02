@@ -78,17 +78,19 @@ export class PostgresqlNormalizationCandidatesService {
   private listClosures(
     tables: readonly PostgresNormalizationTable[],
   ): PostgresNormalizationCandidate[] {
-    return this.sortBy(
-      tables.filter((table) => this.isClosureTable(table)),
-      ({ name }) => name,
-    ).flatMap(({ name, primaryKey = [] }) =>
-      primaryKey.slice(0, 1).map((column) => ({
-        column,
-        kind: "derived-column",
-        maintained: true,
-        table: name,
-      })),
-    );
+    return this.references
+      .sortBy(
+        tables.filter((table) => this.isClosureTable(table)),
+        ({ name }) => name,
+      )
+      .flatMap(({ name, primaryKey = [] }) =>
+        primaryKey.slice(0, 1).map((column) => ({
+          column,
+          kind: "derived-column",
+          maintained: true,
+          table: name,
+        })),
+      );
   }
 
   /** Every other column may follow from a determinant. */
@@ -135,7 +137,7 @@ export class PostgresqlNormalizationCandidatesService {
       ),
     );
 
-    return this.sortBy(
+    return this.references.sortBy(
       [...determinants.values()].filter(
         (determinant) =>
           !table.uniqueKeys.some((key) =>
@@ -303,7 +305,7 @@ export class PostgresqlNormalizationCandidatesService {
         subset.length < size ? [subset, [...subset, column]] : [subset],
       );
     }
-    return this.sortBy(subsets, (subset) =>
+    return this.references.sortBy(subsets, (subset) =>
       [subset.length, ...subset].join(" "),
     );
   }
@@ -326,7 +328,7 @@ export class PostgresqlNormalizationCandidatesService {
   private prepareTables(
     tables: readonly PostgresNormalizationTable[],
   ): PostgresNormalizationTable[] {
-    const plain = this.sortBy(
+    const plain = this.references.sortBy(
       tables.filter((table) => !this.isClosureTable(table)),
       ({ name }) => name,
     );
@@ -334,13 +336,13 @@ export class PostgresqlNormalizationCandidatesService {
 
     return plain.map((table) => ({
       ...table,
-      columns: this.sortBy(
+      columns: this.references.sortBy(
         table.columns.filter(
           ({ name }) => !POSTGRES_NORMALIZATION_AUDIT_COLUMNS.has(name),
         ),
         ({ name }) => name,
       ),
-      foreignKeys: this.sortBy(
+      foreignKeys: this.references.sortBy(
         table.foreignKeys.filter(
           ({ columns, referencedTable }) =>
             names.has(referencedTable) &&
@@ -351,24 +353,10 @@ export class PostgresqlNormalizationCandidatesService {
         ({ columns, referencedTable }) =>
           [...columns, referencedTable].join(" "),
       ),
-      uniqueKeys: this.sortBy(table.uniqueKeys, (key) => key.join(" ")),
+      uniqueKeys: this.references.sortBy(table.uniqueKeys, (key) =>
+        key.join(" "),
+      ),
     }));
-  }
-
-  /** In a fixed locale, so that every machine sorts alike. */
-  private sortBy<Item>(
-    items: readonly Item[],
-    name: (item: Item) => string,
-  ): Item[] {
-    return items.toSorted((left, right) => {
-      const [first, second] = [name(left), name(right)];
-
-      // `a1` and `a01` are equal as numbers.
-      return (
-        first.localeCompare(second, "en", { numeric: true }) ||
-        Number(first > second) - Number(first < second)
-      );
-    });
   }
 
   // 🌎 Public Methods

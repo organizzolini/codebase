@@ -230,17 +230,24 @@ describe(PostgresqlNormalizationTablesService, () => {
     },
   );
 
-  it("leaves out a table that cannot be read, and reads the next", async () => {
+  it("only suspects links of a table that cannot be read, and reads the next", async () => {
+    const suspected = {
+      candidate: group("sample.a"),
+      grade: "suspected" as const,
+    };
+    links.suspect.mockReturnValue([suspected]);
     queries.readSource.mockRejectedValueOnce(
       new PostgresNormalizationUntestedError("locked"),
     );
 
-    const { counted } = await run("sample.a", "sample.b");
+    const { counted, findings, skipped } = await run("sample.a", "sample.b");
 
-    expect(counted.skipped).toStrictEqual([
-      { reason: "locked", table: "sample.a" },
+    expect(findings).toStrictEqual([suspected]);
+    expect(skipped).toStrictEqual([{ reason: "locked", table: "sample.a" }]);
+    expect(counted.tables).toMatchObject([
+      { estimatedRows: 0, name: "sample.a" },
+      { estimatedRows: 1, name: "sample.b" },
     ]);
-    expect(counted.tables.map(({ name }) => name)).toStrictEqual(["sample.b"]);
   });
 
   it("does not trust what contradicted a table that changed meanwhile", async () => {

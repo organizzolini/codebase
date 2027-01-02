@@ -13,7 +13,6 @@ attnotnull
 attrdef
 atttypmod
 atttypid
-BCNF
 bitnami
 borchero
 buildcache
@@ -150,7 +149,6 @@ relkind
 reloptions
 relowner
 regtype
-relid
 relispartition
 reltuples
 resolv
