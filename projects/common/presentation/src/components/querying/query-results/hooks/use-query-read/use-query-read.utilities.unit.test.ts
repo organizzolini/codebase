@@ -6,7 +6,7 @@ import {
   toRowsOptions,
 } from "../../query-results.fixtures";
 
-import type { QueryState } from "../../../query-bar/query-bar.types";
+import type { QueryState } from "../../../query-link/components/query-language/query-language.types";
 import type { Item } from "../../query-results.fixtures";
 import type { QueryResultsShared } from "../../query-results.types";
 

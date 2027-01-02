@@ -67,8 +67,8 @@ describe("index", () => {
       within(toolbar).getByRole("group", { name: "Layout" }).textContent,
     ).toBe("LayoutMonth");
     expect(
-      within(toolbar).getByRole("group", { name: "Display" }).textContent,
-    ).toBe("DisplayGlyphs");
+      within(toolbar).getByRole("group", { name: "Settings" }).textContent,
+    ).toBe("SettingsGlyphs");
   });
 
   it("fills the window under the toolbar on a wide screen, the month included, so no blank band shows below", async () => {

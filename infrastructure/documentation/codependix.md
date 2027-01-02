@@ -7,6 +7,7 @@ Dependency graphs exported by [codependix](https://github.com/Organizzolini/code
 <!-- codependix:start name="codependix-nx-projects" -->
 ```mermaid
 graph LR
+  caelundas_api["caelundas-api"]
   caelundas_db["caelundas-db"]
   caelundas_web["caelundas-web"]
   configuration["configuration"]
@@ -18,6 +19,7 @@ graph LR
   meanderaw_db["meanderaw-db"]
   meanderaw_web["meanderaw-web"]
   persistence["persistence"]
+  infrastructure -.-> caelundas_api
   infrastructure -.-> caelundas_db
   infrastructure -.-> caelundas_web
   infrastructure --> configuration

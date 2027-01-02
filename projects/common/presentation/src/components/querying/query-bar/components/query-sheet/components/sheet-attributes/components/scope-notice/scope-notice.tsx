@@ -3,7 +3,7 @@ import { useAttributeIndex } from "../../../../../attribute-menu/components/attr
 import { useValueComparisons } from "../../../../../attribute-menu/components/value-panel/hooks/use-value-comparisons/use-value-comparisons";
 import { useFacetName } from "../../../../../facet-actions/components/facet-name/hooks/use-facet-name/use-facet-name";
 
-import type { QueryState } from "../../../../../../query-bar.types";
+import type { QueryState } from "../../../../../../../query-link/components/query-language/query-language.types";
 import type { AttributeIndex } from "../../../../../attribute-menu/attribute-menu.types";
 import type { ReactNode } from "react";
 

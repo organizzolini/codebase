@@ -6,11 +6,11 @@ import { useAttributePicks } from "../../../../../attribute-menu/hooks/use-attri
 import { DateRow } from "./components/date-row/date-row";
 import { PickedFacet } from "./components/picked-facet/picked-facet";
 
+import type { QueryState } from "../../../../../../../query-link/components/query-language/query-language.types";
 import type {
   QueryFacetModel,
   QueryJoinWord,
 } from "../../../../../../../query-strip/query-strip.types";
-import type { QueryState } from "../../../../../../query-bar.types";
 import type {
   AttributeIndex,
   AttributeStrip,

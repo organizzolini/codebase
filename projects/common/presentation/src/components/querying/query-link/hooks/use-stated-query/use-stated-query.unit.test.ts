@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { useStatedQuery } from "./use-stated-query";
 
-import type { QueryFilterRule } from "../../../query-bar/query-bar.types";
+import type { QueryFilterRule } from "../../components/query-language/query-language.types";
 import type { StatedQueryDefaults } from "./use-stated-query.types";
 
 const RULE: QueryFilterRule = {

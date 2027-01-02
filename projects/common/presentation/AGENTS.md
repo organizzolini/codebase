@@ -111,7 +111,11 @@ rows, and `COUNT_FORMAT` writes its counts. Past 100 pages its menu lists them i
 `readQuery` reads it, dropping each invalid part, and `toQueryInput` sends what
 it keeps. An `ANY` rule with no values is finished: a rule is unfinished only
 when its operator is not in `VALUE_OPTIONAL_OPERATORS`
-(`querying/query-bar/`) and its values are blank.
+(`querying/query-link/components/query-language/`) and its values are blank.
+That folder holds the query's types and operators, and `readLinkFiltering`, which
+reads a whole query string's filter as an API takes it. An API that stores links
+imports it from `@codebase/presentation/query-language`, so nothing it reaches
+may import React, nor a type that does.
 `useQuerySlices` gives `findUnknownSlug`, which checks it against the catalog,
 and `toChosen`, which leaves out defaults, and its hooks take `value` and
 `onChange`, which the page wires to its router.
@@ -194,9 +198,9 @@ is loading, the search box holds its text, and `QueryResults` reads nothing and
 draws skeletons. Keep the page mounted when the catalog lands, so that an open
 menu and its search stay.
 
-**The bar.** `QueryBar` draws the search box, then Layout, Display, View, Select,
+**The bar.** `QueryBar` draws the search box, then Settings, Layout, View, Select,
 Group, Sort, Filter and Page. Give the page's results as its `children`. A phone,
-or the display `compact` (which the bar lists under Display and `toQueryInput`
+or the display `compact` (which the bar lists under Settings and `toQueryInput`
 never sends), draws `QuerySheet` in the strips' place; only the search box stays.
 The buttons float at the bottom, and are drawn after the results with room beneath
 them, so a page that gives the bar no `children` has to put it after its content.
@@ -206,7 +210,7 @@ sheet's closing button, which calls groups and rows alike "results". The sheet s
 height: `Drawer` fits every bottom sheet to its content, so give none a height of its own.
 
 A page adds to the bar rather than building its own: `date` (the days shown,
-first in Filter), `displayRows` (its own rows and facets of Display), `locked`
+first in Filter), `settingsRows` (its own rows and facets of Settings), `locked`
 facets and a `hint` in Group, `toHref` for the views' links, `hidden` strips, and
 `ownStrips` after the last, whose place in a sheet its `entries` take. `STRIP_ICONS`
 and `STRIP_MENUS` hold every strip's icon and menu search, the same on every site
@@ -276,13 +280,17 @@ with `toRelativeRange(word, new Date())`; `isRelativePeriod` and
 **Your own strips.** `QueryBar` alone is exported, never its strips. A strip only one site
 has is a `QueryStrip` or `QueryMenuTree` of its own, given as `ownStrips`. Group takes a `hint`, its
 opener's tooltip, `locked` facets, and `canCollapse` and `canExpand`; Filter leads with `date`.
-Display takes `displayRows`: `facets.before` and `facets.after`, and `items`, rows appended to
+Settings takes `settingsRows`: `facets.before` and `facets.after`, and `items`, rows appended to
 its opener's menu; only the catalog's picks reach the query. It
 ticks the rows in `picked` and hands `onPick` every one a menu change toggles. A
 strip of your own does the same by giving `QueryStrip` those three as `caller`.
-The display strip ticks its picks in its menu alone, with no facet of its own.
+The settings strip ticks its picks in its menu alone, with no facet of its own. Beside
+a page's `items` the catalog's displays are a section named Display, so give `items` as sections too,
+each a branch; without `items` they are plain rows. Keep to three columns: a branch in a section holds leaves.
+With `isOpen` its menu, or the sheet at Settings, opens from outside until `onClose`,
+as for a link that leads there; a row's `defaultOpen` then says which branch.
 
-The layout, display and view strips take `menus`, over `STRIP_MENUS`: a search `placeholder`,
+The layout, settings and view strips take `menus`, over `STRIP_MENUS`: a search `placeholder`,
 `revealPicks` (open the branches leading to a pick), `noteBranches` (tell apart
 matches sharing a name) and `pickOnEnter`. A `QueryMenuTree` also takes
 `focusSearch` for its search box where nothing else focuses it, and `listClassName`
@@ -290,11 +298,13 @@ for its rows, which scroll by themselves unless what holds them does, as the she
 
 With `columns`, a `QueryMenuTree` draws an open branch's rows in a column beside it,
 as the attribute menu does. At most one branch is open in each column: those
-leading to the pick at first, else the first with rows, whatever `defaultOpen` and
-`revealPicks` say. Until something is typed, Down goes from the search box into the
+leading to the one pick at first, else one with `defaultOpen`, else the first with rows,
+whatever `revealPicks` says. Until something is typed, Down goes from the search box into the
 open row, where the arrows move between rows and columns; a search lists its matches
 in one list, with the keys below. The Layout strip sets it when a layout has `children`,
-in its opener's menu and its facet's; the sheet, one column wide, never does.
+in its opener's menu and its facet's, and the Settings strip when any of its rows does;
+the sheet, one column wide, never does, and opens a branch's rows beneath it. A popover is as wide
+as the columns open, up to three, which share its width where the window is narrower, so it never scrolls sideways.
 
 Neighbors sharing a `header` (a `QueryMenuNode`'s or an option's) are listed under it, drawn by
 `QueryMenuHeading` as in the attribute menu: text and no row, so the arrows pass over it and a
@@ -307,9 +317,11 @@ a box included, and opens any other branch. Right opens with the caret at the
 end, and Left closes while nothing is typed; else they move the caret. Tab
 enters the tree. `pickOnEnter` highlights the first match as it is typed.
 
-**Menu rows** (`QueryMenuNode`) may hold an `input` (buttons, color or slider), an
+**Menu rows** (`QueryMenuNode`) may hold an `input` (buttons, color, slider or `content` of the caller's), an
 `icon`, `trailing` text, a `render` element (a router's link), `radio`,
-`disabled`, `defaultOpen`, and may sit under several branches. A `checkable`
+`disabled`, `defaultOpen`, and may sit under several branches. A leaf with `onPress`
+is an action: a press runs it, and it has no box, is never picked and counts toward
+no branch. A `checkable`
 branch picks itself, or with `"leaves"` every leaf beneath. A branch's
 `picked/total` counts the leaves and picked-by-itself branches beneath, each value
 once. A `QueryMenuLimit` is asked about every value a change would add at once.

@@ -1,4 +1,4 @@
-import type { QueryInputShape } from "../query-bar/query-bar.types";
+import type { QueryInputShape } from "../query-link/components/query-language/query-language.types";
 
 // 🌎 Public Functions
 

@@ -1,11 +1,10 @@
 import {
   useOpenPaths,
-  useQueryCatalog,
   useQuerySlices,
   useResults,
 } from "@codebase/presentation";
 
-import { useNumbersShape } from "../../components/numbers-query-bar/hooks/use-numbers-shape/use-numbers-shape";
+import { useNumbersShape } from "../use-numbers-shape/use-numbers-shape";
 
 import type { NumbersCatalog } from "../../numbers-page.types";
 import type { UseNumbersQueryResult } from "./use-numbers-query.types";
@@ -25,10 +24,9 @@ export function useNumbersQuery(
   onChange: (next: QueryState, options?: QueryNavigationOptions) => void,
 ): UseNumbersQueryResult {
   // 🪝 Hooks
-  const { nameOf } = useQueryCatalog();
-  const { findUnknownSlug, toChosen } = useQuerySlices();
-  const { toShown, toUnknownError } = useNumbersShape();
-  const { columns, defaults, headers, shown } = toShown(catalog, value, nameOf);
+  const { toChosen } = useQuerySlices();
+  const { toLinked, toShown, toUnknownError, toViewed } = useNumbersShape();
+  const { columns, depth, headers, shown } = toShown(catalog, value);
   const { onTotal, results, total } = useResults("numbers", shown);
   const { changeQuery, collapseAll, expandAll, notice } = useOpenPaths({
     drawn: results.drawn,
@@ -37,7 +35,7 @@ export function useNumbersQuery(
   });
 
   // 🏗 Setup
-  const unknownError = toUnknownError(catalog, value, findUnknownSlug);
+  const unknownError = toUnknownError(catalog, value);
 
   // 💪 Handlers
   // Changes come back with the defaults in them, which the reader never chose.
@@ -45,9 +43,14 @@ export function useNumbersQuery(
     next: QueryState,
     options?: QueryNavigationOptions,
   ): void => {
-    const read = catalog.isLoading === true ? undefined : defaults;
+    const defaults =
+      catalog.isLoading === true
+        ? undefined
+        : { selecting: catalog.defaultSelecting };
 
-    changeQuery(toChosen(next, value, read), options);
+    const previous = toLinked(catalog, toViewed(catalog.views, value));
+
+    changeQuery(toChosen(toLinked(catalog, next), previous, defaults), options);
   };
 
   // ♻️ Lifecycle
@@ -56,7 +59,7 @@ export function useNumbersQuery(
   return {
     collapseAll,
     columns,
-    depth: defaults.depth,
+    depth,
     expandAll,
     handleChange,
     headers,

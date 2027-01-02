@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import { ChevronRight } from "lucide-react";
-import { useId, useRef, useState } from "react";
+import { useId, useRef as useReference, useState } from "react";
 
 import { TableCell, TableRow } from "../../../../../../../../ui/table";
 import { toPathKey } from "../../../../../../../query-link/query-link.utilities";
@@ -43,7 +43,7 @@ export function ResultsRow<TRow>(
   // The memory outlasts the row, which skeletons replace while a page is read.
   const [isToggled, setIsToggled] = useState(() => results.opened.has(openKey));
   // Whether the last single press toggled, which a double-click's second undoes.
-  const hasToggled = useRef(false);
+  const hasToggled = useReference(false);
 
   // 🏗 Setup
   const content = detail?.render(row);

@@ -1,9 +1,6 @@
+import type { QueryState } from "../../../query-link/components/query-language/query-language.types";
 import type { QueryStripAdditions } from "../../../query-strip/query-strip.types";
-import type {
-  QueryBarIcons,
-  QueryCatalogLimits,
-  QueryState,
-} from "../../query-bar.types";
+import type { QueryBarIcons, QueryCatalogLimits } from "../../query-bar.types";
 import type {
   Attribute,
   AttributeRowActions,
@@ -63,6 +60,14 @@ export interface QuerySheetEntry {
   /** The strip it draws, for its place among them; a page's own come last. */
   strip?: keyof QueryBarIcons | undefined;
   value?: ReactNode;
+}
+
+/** An entry drawn because something outside the bar asked for it. */
+export interface QuerySheetOpened {
+  /** The entry's label. */
+  entry: string;
+  /** Told as the sheet turns from it or closes. */
+  onClose: (() => void) | undefined;
 }
 
 /** One strip, as the bar's button and the list's row draw it. */

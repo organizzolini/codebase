@@ -1,6 +1,6 @@
 import { createElement, useMemo } from "react";
 
-import { expandGrouping } from "@codebase/presentation";
+import { expandGrouping, useLoadingCatalog } from "@codebase/presentation";
 
 import { NAME_SEPARATOR } from "../../../../../calendar-frame/events-api.constants";
 import { AttributeIcon } from "../../../../../calendar-page/components/index-calendar/components/attribute-icon/attribute-icon";
@@ -54,16 +54,16 @@ export function useCalendarCatalog(
 ): UseCalendarCatalogResult {
   const {
     attributes,
-    grouping,
     isUnread = false,
     layout,
-    selecting,
-    sorting,
+    query = {},
     valuedAttributes,
   } = properties;
+  const { grouping, selecting, sorting } = query;
 
   // 🪝 Hooks
   const { catalog: metricCatalog } = useMetricCatalog();
+  const { toLoadingCatalog } = useLoadingCatalog();
   const { standing, views } = useMemo(() => {
     const fields = createEventGroupFields(valuedAttributes);
 
@@ -91,7 +91,7 @@ export function useCalendarCatalog(
       layout,
       metricCatalog,
       selected: selecting?.metrics,
-      sorting,
+      sorting: sorting?.facets,
       standing,
       views,
     });
@@ -113,7 +113,7 @@ export function useCalendarCatalog(
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { catalog };
+  return { catalog: isUnread ? toLoadingCatalog(catalog, query) : catalog };
 }
 
 // 🔏 Private Functions

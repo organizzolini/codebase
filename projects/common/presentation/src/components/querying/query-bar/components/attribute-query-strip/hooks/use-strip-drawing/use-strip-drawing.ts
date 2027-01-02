@@ -5,7 +5,8 @@ import { useFacetName } from "../../../facet-actions/components/facet-name/hooks
 import { useAttributeStrip } from "../use-attribute-strip/use-attribute-strip";
 import { useMenuAttributes } from "../use-menu-attributes/use-menu-attributes";
 
-import type { QueryCatalog, QueryState } from "../../../../query-bar.types";
+import type { QueryState } from "../../../../../query-link/components/query-language/query-language.types";
+import type { QueryCatalog } from "../../../../query-bar.types";
 import type { AttributeStrip } from "../../../attribute-menu/attribute-menu.types";
 import type {
   StripDrawing,

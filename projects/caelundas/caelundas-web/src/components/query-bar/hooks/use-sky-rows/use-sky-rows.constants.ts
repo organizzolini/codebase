@@ -10,18 +10,20 @@ import {
   STAR_SLIDERS,
 } from "./hooks/use-display-sky/hooks/use-skyfield-controls/skyfield-controls.constants";
 
+import type { ConstellationRegion } from "../../../skyfield/hooks/use-skyfield/skyfield.types";
 import type { SkyOption } from "./use-sky-rows.types";
 
 // 🔐 Private Constants
 
 // 🔑 Public Constants
 
-/** What only the sky behind a layout sets. */
-export const BACKDROP_OPTIONS: readonly SkyOption[] = [
-  { kind: "checkbox", label: "Show the skyfield", value: "sky:visible" },
-  { kind: "checkbox", label: "Default skyfield", value: "sky:reset" },
-  ...BACKDROP_SLIDERS.map((control) => ({ control, kind: "slider" as const })),
-];
+/** What only the sky behind a layout sets, beneath Backdrop. */
+export const BACKDROP_OPTIONS: readonly SkyOption[] = BACKDROP_SLIDERS.map(
+  (control) => ({
+    control,
+    kind: "slider" as const,
+  }),
+);
 
 /** The gradient's rows, beneath Sky colors. */
 export const BACKGROUND_OPTIONS: readonly SkyOption[] = BACKGROUND_COLORS.map(
@@ -31,16 +33,8 @@ export const BACKGROUND_OPTIONS: readonly SkyOption[] = BACKGROUND_COLORS.map(
   }),
 );
 
-/** The lines rows, then the boundaries rows, beneath Constellations. */
-export const CONSTELLATION_OPTIONS: readonly SkyOption[] = [
-  { kind: "checkbox", label: "Show constellation lines", value: "sky:lines" },
-  { control: LINE_COLOR, kind: "color" },
-  ...LINE_SLIDERS.map((control) => ({ control, kind: "slider" as const })),
-  {
-    kind: "checkbox",
-    label: "Show constellation boundaries",
-    value: "sky:boundaries",
-  },
+/** The borders' rows, beneath Boundaries. */
+export const BOUNDARY_OPTIONS: readonly SkyOption[] = [
   { control: BOUNDARY_COLOR, kind: "color" },
   ...BOUNDARY_SLIDERS.map((control) => ({
     control,
@@ -48,11 +42,56 @@ export const CONSTELLATION_OPTIONS: readonly SkyOption[] = [
   })),
 ];
 
+/** The regions the constellations are listed by, in menu order. */
+export const CONSTELLATION_REGIONS: readonly Readonly<{
+  label: string;
+  note: string;
+  region: ConstellationRegion;
+}>[] = [
+  {
+    label: "Zodiac",
+    note: "The twelve zodiac constellations along the ecliptic.",
+    region: "zodiac",
+  },
+  {
+    label: "Northern sky",
+    note: "Constellations north of +20° declination.",
+    region: "northern",
+  },
+  {
+    label: "Equatorial sky",
+    note: "Constellations along the celestial equator.",
+    region: "equatorial",
+  },
+  {
+    label: "Southern sky",
+    note: "Mid-southern constellations (-20° to -45°).",
+    region: "southern",
+  },
+  {
+    label: "South polar",
+    note: "Deep southern constellations below -45°.",
+    region: "south-polar",
+  },
+];
+
 /** The line's rows, beneath Ecliptic. */
 export const ECLIPTIC_OPTIONS: readonly SkyOption[] = [
   { control: ECLIPTIC_COLOR, kind: "color" },
   ...ECLIPTIC_SLIDERS.map((control) => ({ control, kind: "slider" as const })),
 ];
+
+/** Starts a constellation's row value, before its name. */
+export const FIGURE_PREFIX = "constellation:";
+
+/** The figures' rows, beneath Lines. */
+export const LINE_OPTIONS: readonly SkyOption[] = [
+  { control: LINE_COLOR, kind: "color" },
+  ...LINE_SLIDERS.map((control) => ({ control, kind: "slider" as const })),
+];
+
+/** Starts a region's row value, before its name. */
+export const REGION_PREFIX = "branch:constellations-";
 
 /** The rows beneath Stars. */
 export const STAR_OPTIONS: readonly SkyOption[] = STAR_SLIDERS.map(
@@ -67,7 +106,7 @@ export const STAR_OPTIONS: readonly SkyOption[] = STAR_SLIDERS.map(
  */
 export const SKY_DESCRIPTIONS: Readonly<Record<string, string>> = {
   "branch:pole": "Which pole is up, or in the middle behind a layout.",
-  "branch:sky": "The skyfield drawn behind the layout.",
+  "branch:sky": "How the sky is drawn.",
   "pole:north":
     "North is up; behind a layout, the sky around the ecliptic's north pole.",
   "pole:south":

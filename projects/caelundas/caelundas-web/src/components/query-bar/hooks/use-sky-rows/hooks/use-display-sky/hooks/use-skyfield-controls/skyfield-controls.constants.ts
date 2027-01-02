@@ -291,7 +291,7 @@ export const SKY_DEFAULTS: Readonly<
 };
 
 /**
- * Keys the Default button removes; `skyfield.debug` stays.
+ * Keys the Default skyfield row removes; `skyfield.debug` stays.
  */
 export const RESET_SKY_KEYS: readonly SkyParameterKey[] = [
   "skyfield",

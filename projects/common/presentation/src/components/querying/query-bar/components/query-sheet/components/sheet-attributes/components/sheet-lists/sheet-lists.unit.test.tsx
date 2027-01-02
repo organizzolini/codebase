@@ -15,7 +15,7 @@ import { useAttributeIndex } from "../../../../../attribute-menu/components/attr
 
 import { SheetLists } from "./sheet-lists";
 
-import type { QueryState } from "../../../../../../query-bar.types";
+import type { QueryState } from "../../../../../../../query-link/components/query-language/query-language.types";
 import type { ComponentProps } from "react";
 
 const { indexAttributes } = renderHook(() => useAttributeIndex()).result

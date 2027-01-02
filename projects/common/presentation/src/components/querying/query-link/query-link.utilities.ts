@@ -5,7 +5,7 @@ import {
   searchSchema,
 } from "./query-link.constants";
 
-import type { QueryState } from "../query-bar/query-bar.types";
+import type { QueryState } from "./components/query-language/query-language.types";
 import type { QueryFacetPage, QueryReadOptions } from "./query-link.types";
 
 // 🌎 Public Functions

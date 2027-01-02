@@ -5,10 +5,8 @@ import { useAttributePaths } from "../../../attribute-tree/hooks/use-attribute-p
 import { OptionGroup } from "./components/option-group/option-group";
 import { useOptionGroups } from "./hooks/use-option-groups/use-option-groups";
 
-import type {
-  QueryCatalogLimits,
-  QueryState,
-} from "../../../../../../query-bar.types";
+import type { QueryState } from "../../../../../../../query-link/components/query-language/query-language.types";
+import type { QueryCatalogLimits } from "../../../../../../query-bar.types";
 import type {
   Attribute,
   AttributeIndex,

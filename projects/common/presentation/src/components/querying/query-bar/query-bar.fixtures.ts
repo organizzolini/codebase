@@ -1,11 +1,11 @@
 import { BARE_ATTRIBUTE } from "./query-bar.constants";
 
-import type { Attribute } from "./components/attribute-menu/attribute-menu.types";
 import type {
-  QueryCatalog,
   QueryFilterRule,
   QueryState,
-} from "./query-bar.types";
+} from "../query-link/components/query-language/query-language.types";
+import type { Attribute } from "./components/attribute-menu/attribute-menu.types";
+import type { QueryCatalog } from "./query-bar.types";
 
 // 🔐 Private Functions
 

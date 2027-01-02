@@ -78,7 +78,7 @@ Part of the answer:
   "attributes": [
     {
       "slug": "abundance",
-      "name": "Abundance",
+      "name": "Abundance class",
       "valueType": "CATEGORY",
       "operators": ["IS", "ALL_OF", "ANY"],
       "implies": null,

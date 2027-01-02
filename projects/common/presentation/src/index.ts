@@ -30,10 +30,7 @@ export * from "./components/querying/query-bar/components/presentation-strips/co
 export type * from "./components/querying/query-bar/components/presentation-strips/components/view-strip/hooks/use-shown-view/use-shown-view.types";
 export type { QuerySheetEntry } from "./components/querying/query-bar/components/query-sheet/query-sheet.types";
 export * from "./components/querying/query-bar/query-bar";
-export {
-  DEFAULT_PAGE_SIZE,
-  SEARCH_EITHER,
-} from "./components/querying/query-bar/query-bar.constants";
+export { SEARCH_EITHER } from "./components/querying/query-bar/query-bar.constants";
 export type {
   QueryBarIcons,
   QueryBarInputStripProperties,
@@ -41,13 +38,8 @@ export type {
   QueryCatalog,
   QueryCatalogLink,
   QueryCatalogOption,
-  QueryFilterNode,
-  QueryFilterRule,
-  QueryInputShape,
   QueryNavigationOptions,
-  QueryOperator,
   QuerySearchWay,
-  QueryState,
 } from "./components/querying/query-bar/query-bar.types";
 export { toQueryInput } from "./components/querying/query-bar/query-bar.utilities";
 export { ApiError } from "./components/querying/query-client/query-client.constants";
@@ -60,6 +52,16 @@ export {
   createQueryClient,
   isPassingFailure,
 } from "./components/querying/query-client/query-client.utilities";
+export { DEFAULT_PAGE_SIZE } from "./components/querying/query-link/components/query-language/query-language.constants";
+export { DATE_FIELD } from "./components/querying/query-link/components/query-language/query-language.constants";
+export type {
+  QueryFilterNode,
+  QueryFilterRule,
+  QueryInputShape,
+  QueryOperator,
+  QueryState,
+} from "./components/querying/query-link/components/query-language/query-language.types";
+export { readLinkFiltering } from "./components/querying/query-link/components/query-language/query-language.utilities";
 export * from "./components/querying/query-link/hooks/use-catalog-query/use-catalog-query";
 export type * from "./components/querying/query-link/hooks/use-catalog-query/use-catalog-query.types";
 export * from "./components/querying/query-link/hooks/use-date-rules/use-date-rules";
@@ -74,7 +76,6 @@ export * from "./components/querying/query-link/hooks/use-query-slices/use-query
 export type * from "./components/querying/query-link/hooks/use-query-slices/use-query-slices.types";
 export * from "./components/querying/query-link/hooks/use-stated-query/use-stated-query";
 export type * from "./components/querying/query-link/hooks/use-stated-query/use-stated-query.types";
-export { DATE_FIELD } from "./components/querying/query-link/query-link.constants";
 export type * from "./components/querying/query-link/query-link.types";
 export {
   readQuery,

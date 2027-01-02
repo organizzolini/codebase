@@ -1,6 +1,7 @@
 {
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "implicitDependencies": [
+    "caelundas-api",
     "caelundas-db",
     "caelundas-web",
     "enumerrans-db",

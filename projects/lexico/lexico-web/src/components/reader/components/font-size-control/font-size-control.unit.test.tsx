@@ -38,7 +38,7 @@ describe(FontSizeControl, () => {
         size="medium"
       />,
     );
-    fireEvent.click(screen.getByRole("button", { name: "Display" }));
+    fireEvent.click(screen.getByRole("button", { name: "Settings" }));
     fireEvent.click(
       await screen.findByRole("menuitem", { name: "Larger text" }),
     );

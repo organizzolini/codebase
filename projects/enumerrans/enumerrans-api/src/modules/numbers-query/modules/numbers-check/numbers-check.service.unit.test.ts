@@ -157,7 +157,7 @@ describe(NumbersCheckService, () => {
     ["another operator", leaf("abundant-type", CONTAINS, "weird"), "CONTAINS"],
     ["text that is no number", leaf("divisor-count", IS, "six"), "six"],
     ["a start off its step", leaf("divisor-count-by-10", IS, "5"), "5"],
-    ["a start off its power", leaf("aliquot-sum-by-magnitude", IS, "10"), "10"],
+    ["a start off its power", leaf("aliquot-sum-by-magnitude", IS, "11"), "11"],
   ])("refuses %s", async (_, root, named) => {
     expect.hasAssertions();
 
@@ -169,7 +169,7 @@ describe(NumbersCheckService, () => {
 
   it.each([
     leaf("primality", IS, "prime"),
-    leaf("magnitude", IS, "magnitude-1-10"),
+    leaf("magnitude", IS, "magnitude-1-9"),
     leaf("near-miss-type", IS, "quasi-perfect"),
     leaf("abundancy-by-1", IS, "2"),
     leaf("abundance", IS, "deficient", "other"),

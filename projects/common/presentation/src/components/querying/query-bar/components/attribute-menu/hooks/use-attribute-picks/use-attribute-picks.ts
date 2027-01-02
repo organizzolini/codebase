@@ -1,13 +1,11 @@
-import {
-  PICKING_OPERATORS,
-  VALUE_OPTIONAL_OPERATORS,
-} from "../../../../query-bar.constants";
+import { VALUE_OPTIONAL_OPERATORS } from "../../../../../query-link/components/query-language/query-language.constants";
+import { PICKING_OPERATORS } from "../../../../query-bar.constants";
 
 import type {
   QueryFilterRule,
   QuerySortFacet,
   QueryState,
-} from "../../../../query-bar.types";
+} from "../../../../../query-link/components/query-language/query-language.types";
 import type {
   AttributeChange,
   AttributeIndex,

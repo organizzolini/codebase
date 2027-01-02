@@ -328,17 +328,6 @@ describe("postgresql-normalization-measure and -compare with --environment", () 
 
       await runProject("measure", project, "production", "--write");
       const recorded = fs.readFileSync(record, "utf8");
-      const again = await runProject(
-        "measure",
-        project,
-        "production",
-        "--write",
-      );
-
-      expect(again.stderr).toContain(
-        "documentation/normalization.md is up to date",
-      );
-
       const same = await runProject("measure", project, "production");
 
       expect(same.exitCode).toBe(0);

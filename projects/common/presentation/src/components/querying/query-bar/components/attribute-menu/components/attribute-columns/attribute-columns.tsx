@@ -5,7 +5,7 @@ import { useAttributeRows } from "../attribute-row/hooks/use-attribute-rows/use-
 import { AttributeTree } from "../attribute-tree/attribute-tree";
 import { useAttributePaths } from "../attribute-tree/hooks/use-attribute-paths/use-attribute-paths";
 
-import type { QueryState } from "../../../../query-bar.types";
+import type { QueryState } from "../../../../../query-link/components/query-language/query-language.types";
 import type {
   Attribute,
   AttributeRowActions,

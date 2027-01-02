@@ -14,7 +14,8 @@ import {
 
 import { ArrangementSheet } from "./arrangement-sheet";
 
-import type { QueryCatalog, QueryState } from "../../query-bar.types";
+import type { QueryState } from "../../../query-link/components/query-language/query-language.types";
+import type { QueryCatalog } from "../../query-bar.types";
 import type { ArrangementSheetProperties } from "./arrangement-sheet";
 
 const EMPTY: QueryState = { display: [], layout: "table" };
@@ -113,22 +114,36 @@ describe(ArrangementSheet, () => {
     await expect(openRest()).resolves.toStrictEqual([
       "Sky",
       "Filter",
-      "Display",
       "Layout",
+      "Settings",
     ]);
   });
 
-  it("adds a page's own rows to Display alone", async () => {
+  it("opens at Settings from outside, which turning to the list ends", async () => {
+    const onClose = vi.fn<() => void>();
+
+    draw({ settingsRows: { isOpen: true, onClose } });
+
+    await expect(
+      screen.findByRole("treeitem", { name: "Notes" }),
+    ).resolves.toBeDefined();
+
+    fireEvent.click(screen.getByRole("button", { name: "All options" }));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("adds a page's own rows to Settings alone", async () => {
     const onPick = vi.fn<(slugs: readonly string[]) => void>();
     draw({
-      displayRows: {
+      settingsRows: {
         items: [{ label: "Stars", value: "stars" }],
         onPick,
         picked: [],
       },
     });
     await openRest();
-    fireEvent.click(screen.getByRole("button", { name: /^Display/u }));
+    fireEvent.click(screen.getByRole("button", { name: /^Settings/u }));
     const row = await screen.findByRole("treeitem", { name: /Stars/u });
     fireEvent.click(row);
 

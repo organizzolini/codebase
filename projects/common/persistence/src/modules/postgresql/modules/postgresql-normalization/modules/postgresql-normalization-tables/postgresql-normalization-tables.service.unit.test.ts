@@ -3,7 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { captureOutput } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { PostgresqlNormalizationDependenciesService } from "./modules/postgresql-normalization-dependencies/postgresql-normalization-dependencies.service";
 import { PostgresqlNormalizationJoinsService } from "./modules/postgresql-normalization-joins/postgresql-normalization-joins.service";
 import { PostgresqlNormalizationLinksService } from "./modules/postgresql-normalization-links/postgresql-normalization-links.service";
 import {
@@ -11,6 +10,7 @@ import {
   PostgresNormalizationUntestedError,
 } from "./modules/postgresql-normalization-query/postgresql-normalization-query.constants";
 import { PostgresqlNormalizationQueryService } from "./modules/postgresql-normalization-query/postgresql-normalization-query.service";
+import { TableDependenciesService } from "./modules/table-dependencies/table-dependencies.service";
 import { PostgresqlNormalizationTablesService } from "./postgresql-normalization-tables.service";
 
 import type { PostgresQuery } from "../../../../../postgresql-utilities/postgresql-utilities.types";
@@ -22,7 +22,7 @@ import type {
 import type { PostgresNormalizationTableTest } from "./postgresql-normalization-tables.types";
 
 const MOCKS = [
-  PostgresqlNormalizationDependenciesService,
+  TableDependenciesService,
   PostgresqlNormalizationJoinsService,
   PostgresqlNormalizationLinksService,
   PostgresqlNormalizationQueryService,
@@ -52,9 +52,7 @@ const group = (name: string): PostgresNormalizationCandidate => ({
 
 describe(PostgresqlNormalizationTablesService, () => {
   const query = vi.fn<PostgresQuery>();
-  let dependencies: ReturnType<
-    typeof vi.mocked<PostgresqlNormalizationDependenciesService>
-  >;
+  let dependencies: ReturnType<typeof vi.mocked<TableDependenciesService>>;
   let links: ReturnType<typeof vi.mocked<PostgresqlNormalizationLinksService>>;
   let output: ReturnType<typeof captureOutput>;
   let queries: ReturnType<
@@ -100,9 +98,7 @@ describe(PostgresqlNormalizationTablesService, () => {
       },
     );
     service = instance;
-    dependencies = vi.mocked(
-      module.get(PostgresqlNormalizationDependenciesService),
-    );
+    dependencies = vi.mocked(module.get(TableDependenciesService));
     links = vi.mocked(module.get(PostgresqlNormalizationLinksService));
     queries = vi.mocked(module.get(PostgresqlNormalizationQueryService));
     dependencies.test.mockResolvedValue();
