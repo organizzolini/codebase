@@ -5,6 +5,7 @@ import { Injectable } from "@nestjs/common";
 import { InstanceDiscoveryService } from "../instance-discovery/instance-discovery.service";
 import { LanguagesService } from "../languages/languages.service";
 import { DEFAULT_PYTHON_COMMAND } from "../languages/modules/python/python.constants";
+import { TemplateDiscoveryService } from "../template-discovery/template-discovery.service";
 
 import { FilesService } from "./modules/files/files.service";
 import { RunnerService } from "./modules/runner/runner.service";
@@ -43,6 +44,7 @@ export class ValidationService {
     private readonly filesService: FilesService,
     private readonly languagesService: LanguagesService,
     private readonly runnerService: RunnerService,
+    private readonly templateDiscoveryService: TemplateDiscoveryService,
     private readonly validationDeduplicationService: ValidationDeduplicationService,
     private readonly validationFindingsService: ValidationFindingsService,
     private readonly validationScoringService: ValidationScoringService,
@@ -137,7 +139,7 @@ export class ValidationService {
   /**
    * Fills each placeholder nothing supplied from the instance itself.
    *
-   * Captures the instance text aligned with each stand-in; unrevealed placeholders are kept as `missing`.
+   * One that renders yet captures no text is kept as `missing`.
    */
   private inferPlaceholders(args: {
     instance: MatchedInstance;
@@ -175,7 +177,16 @@ export class ValidationService {
         substitutions: { ...args.instance.substitutions, ...inferred },
       },
       missing: Object.fromEntries(
-        placeholderValues.filter(([name]) => !Object.hasOwn(inferred, name)),
+        placeholderValues.filter(([name, value]) => {
+          return (
+            !Object.hasOwn(inferred, name) &&
+            this.templateDiscoveryService.rendersText({
+              substitutions: args.instance.substitutions,
+              template: args.instance.template,
+              text: value,
+            })
+          );
+        }),
       ),
     };
   }

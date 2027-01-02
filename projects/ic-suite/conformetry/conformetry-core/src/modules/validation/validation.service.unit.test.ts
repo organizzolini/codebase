@@ -287,6 +287,48 @@ describe(ValidationService, () => {
       expect(messages.join("\n")).not.toMatch(/conformetry[0-9a-f]{32}/);
     });
 
+    it("asks nothing of a placeholder in a section the instance leaves out", async () => {
+      const { module } = await buildTestingModule(ValidationService, {
+        imports: [ValidationModule],
+      });
+      const discovery = await module.resolve(TemplateDiscoveryService);
+      const validateTemplate = (template: string): string[] => {
+        const templatePath = createFileTree(
+          { "{{nameKebabCase}}.ts": template },
+          { label: "validate-section-template" },
+        );
+        const result = service.validate({
+          instances: [
+            {
+              name: "word",
+              path: createFileTree(
+                { "word.ts": "export const word = 1;\n" },
+                { label: "validate-section" },
+              ),
+            },
+          ],
+          templates: [
+            discovery.collectTemplate({ name: "section", templatePath }),
+          ],
+        });
+
+        return result.fileResults.flatMap(({ differences }) =>
+          differences.map(({ message }) => message),
+        );
+      };
+
+      expect(
+        validateTemplate(
+          '{{#project}}\nexport const table = "{{table}}";\n{{/project}}\nexport const word = 1;\n',
+        ),
+      ).toStrictEqual([]);
+      expect(
+        validateTemplate(
+          '{{^project}}\nexport const table = "{{table}}";\n{{/project}}\nexport const word = 1;\n',
+        ).join("\n"),
+      ).toContain("Could not infer {{table}}");
+    });
+
     it("tolerates a discovery service that records or prepares nothing", async () => {
       const instancePath = createRouteInstance({
         assertedPath: "/word/$id",

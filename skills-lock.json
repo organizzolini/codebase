@@ -48,7 +48,7 @@
       "sourceType": "local"
     },
     "conformetry-generate": {
-      "computedHash": "5ae2f588ddf0284a450804a58919b12311c0de88538c86a9ab953d055985765f",
+      "computedHash": "1e377d5d1d6250e14e698e6b0a3c2f1813163c8c4f6f52dc3525bfbd117e1d60",
       "source": "./projects/ic-suite/conformetry/conformetry-agents/skills/conformetry-generate",
       "sourceType": "local"
     },

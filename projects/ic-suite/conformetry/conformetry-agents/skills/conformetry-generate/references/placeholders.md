@@ -40,7 +40,9 @@ same change. Two things stay permissive, as a way to ask for something optional:
 
 - **Section tags**: `{{#owner}}Owner: {{owner}}{{/owner}}` and
   `{{^owner}}Unowned.{{/owner}}` render nothing when `owner` is absent.
-  Interpolate inside the section, never outside.
+  Interpolate inside the section, never outside. A section on another name that
+  validation never supplies, such as `{{#project}}`, holds text only generation
+  writes: nothing in it is compared, and its placeholders need no value.
 - **A supplied empty value**: `substitutions: { owner: "" }` is an answer; only an
   absent key is a hole.
 
