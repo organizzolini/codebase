@@ -713,7 +713,9 @@ describe("entity integration schema", { timeout: 60_000 }, () => {
         String.raw`select pg_get_indexdef(i.indexrelid) || coalesce(' as ' || k.contype::text, '') as definition from pg_index i left join pg_constraint k on k.conindid = i.indexrelid and k.contype = 'u' where i.indrelid::regclass::text in ('forms', 'inflections', 'lines', 'principal_parts', 'pronunciations', 'tokens', 'translations', 'word_forms', 'word_lexemes') and i.indisunique and not i.indisprimary order by 1`,
       );
       return rows.map(({ definition }) =>
-        definition.replaceAll(/^CREATE UNIQUE INDEX | USING btree/gu, ""),
+        definition
+          .replace("CREATE UNIQUE INDEX ", "")
+          .replace(" USING btree", ""),
       );
     };
     const constraints = [
