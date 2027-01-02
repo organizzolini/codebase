@@ -17,7 +17,7 @@ const CLASS_NAME_INPUT = z
   .regex(/^[A-Z][A-Za-z0-9]*$/u)
   .describe("Entity class name in PascalCase, such as CalendarEvent");
 
-/** Folders whose entities file declares an abstract base, which has no table to check. */
+/** Folders whose entities file declares an abstract base, left unchecked. */
 const ABSTRACT_ENTITY_FOLDERS = [
   "projects/affirmancy/affirmancy-db/src/modules/subject/modules/lookup-base",
   "projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject",
