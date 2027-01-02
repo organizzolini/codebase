@@ -2,6 +2,12 @@ import { createMock } from "@golevelup/ts-vitest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { ZodError } from "zod";
 
+import { postgresDataSourceOptions } from "@codebase/persistence";
+import {
+  DataSource,
+  SEMPIENTOR_DATABASE_MIGRATIONS,
+} from "@codebase/sempientor-db";
+
 import {
   clearSenses,
   placeSense,
@@ -47,6 +53,9 @@ const SQUARE_CELLS = [
   "first:1/4 | second:2/4",
   "first:4/4 | second:1/4",
 ];
+
+/** The migration that labelled the cells recorded before the column. */
+const LABEL_MIGRATION = "Migration1798860879807";
 
 /** The labels of the cells a sense falls in. */
 const OCCUPIED_CELLS = new Set([
@@ -112,19 +121,14 @@ describe(SurveySemanticService, () => {
     await placeSense(database, ids[7], at(0.3, -0.3));
   }
 
-  /** A survey's gap cells, labelled as the survey ranked them, best cell first. */
+  /** The labels of a survey's gaps, best cell first. */
   async function formsOf(surveyId: string): Promise<string[]> {
-    const rows = await database.dataSource.query<
-      { cell: { bounds: { axis: string; bin: number; bins: number }[] } }[]
-    >(`select cell from semantic_gaps where survey_id = $1 order by rank`, [
-      surveyId,
-    ]);
-
-    return rows.map(({ cell }) =>
-      cell.bounds
-        .map(({ axis, bin, bins }) => `${axis}:${bin}/${bins}`)
-        .join(" | "),
+    const rows = await database.dataSource.query<{ form: string }[]>(
+      `select form from semantic_gaps where survey_id = $1 order by rank`,
+      [surveyId],
     );
+
+    return rows.map(({ form }) => form);
   }
 
   /** How many rows each survey table holds. */
@@ -251,6 +255,38 @@ describe(SurveySemanticService, () => {
       ids[7],
       expect.any(String) as string,
     ]);
+  });
+
+  it("labels a cell as the migration that filled older rows did", async () => {
+    expect.hasAssertions();
+
+    const { surveyId } = await survey.surveySemantic(input());
+    const written = await formsOf(surveyId);
+    const migrated = await new DataSource(
+      postgresDataSourceOptions(database.container.connection, {
+        entities: [],
+        migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
+      }),
+    ).initialize();
+    const runner = migrated.createQueryRunner();
+
+    try {
+      const label = migrated.migrations.find(
+        ({ name }) => name === LABEL_MIGRATION,
+      );
+
+      await runner.startTransaction();
+      await label?.down(runner);
+      await label?.up(runner);
+      await runner.commitTransaction();
+
+      expect(label).toBeDefined();
+      await expect(formsOf(surveyId)).resolves.toStrictEqual(written);
+      expect(written).toStrictEqual(SQUARE_CELLS);
+    } finally {
+      await runner.release();
+      await migrated.destroy();
+    }
   });
 
   it("keeps the best cells under a cap and says the rest were left out", async () => {

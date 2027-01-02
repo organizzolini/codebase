@@ -73,7 +73,7 @@ export const SEGMENTS_UPSERT_SQL = `
     select * from unnest(
            $1::syllable_slot[], $2::smallint[], $3::text[], $4::bigint[],
            $5::float8[])
-    on conflict on constraint phonotactic_segments_slot_index_segment
+    on conflict (slot, slot_index, segment)
     do update set occurrences = excluded.occurrences,
                   probability = excluded.probability, updated_at = now()
      where (phonotactic_segments.occurrences, phonotactic_segments.probability)
@@ -102,7 +102,7 @@ export const BIPHONES_UPSERT_SQL = `
     insert into phonotactic_biphones
            (preceding, following, occurrences, probability)
     select * from unnest($1::text[], $2::text[], $3::bigint[], $4::float8[])
-    on conflict on constraint phonotactic_biphones_preceding_following
+    on conflict (preceding, following)
     do update set occurrences = excluded.occurrences,
                   probability = excluded.probability, updated_at = now()
      where (phonotactic_biphones.occurrences, phonotactic_biphones.probability)

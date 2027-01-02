@@ -1,7 +1,17 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+} from "vitest";
 
 import { Migration1797504000123 } from "../../../migrations/1797504000123-migration";
 import { Migration1797961727298 } from "../../../migrations/1797961727298-migration";
+import { Migration1798859282740 } from "../../../migrations/1798859282740-migration";
+import { Migration1798860879807 } from "../../../migrations/1798860879807-migration";
 import {
   SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS,
   startSempientorDatabase,
@@ -34,7 +44,12 @@ let database: DatabaseTestingModule;
 
 /** The contract migration and every later one, oldest first; a later migration joins this list. */
 function contractAndLater(): MigrationInterface[] {
-  return [new Migration1797504000123(), new Migration1797961727298()];
+  return [
+    new Migration1797504000123(),
+    new Migration1797961727298(),
+    new Migration1798859282740(),
+    new Migration1798860879807(),
+  ];
 }
 
 /** Runs `work` in one transaction, as the migration runner would. */
@@ -79,6 +94,26 @@ async function revert(): Promise<void> {
       await migration.down(runner);
     }
   });
+}
+
+/** Stores a survey's gap in the cell of each pair of bins, as rows stood before the label column. */
+async function storeCells(bins: readonly [number, number][]): Promise<void> {
+  const cells = bins.map(([size, age]) =>
+    JSON.stringify({
+      bounds: [
+        { axis: "size", bin: size, bins: 5 },
+        { axis: "age", bin: age, bins: 10 },
+      ],
+    }),
+  );
+
+  await database.dataSource.query(
+    `with s as (
+       insert into surveys (kind, parameters) values ('morphological', '{}') returning id)
+     insert into semantic_gaps (survey_id, cell, rank, occupied_neighbors)
+     select s.id, c::jsonb, 1, 0 from s, unnest($1::text[]) as c`,
+    [cells],
+  );
 }
 
 /** The names of the tables the schema holds, the bookkeeping table left out. */
@@ -164,5 +199,56 @@ describe(DatabaseService, () => {
       );
 
     expect(counts).toStrictEqual([{ members: "0", senses: "0" }]);
+  });
+
+  describe("the semantic gap label", () => {
+    const label = new Migration1798860879807();
+
+    beforeEach(async () => {
+      await inTransaction(async (runner) => label.down(runner));
+    });
+
+    afterEach(async () => {
+      await database.dataSource.query("truncate table surveys cascade");
+    });
+
+    it("fills the label of a stored cell in axis order and leaves nothing to change", async () => {
+      await storeCells([
+        [2, 10],
+        [10, 2],
+      ]);
+      await inTransaction(async (runner) => label.up(runner));
+
+      await expect(
+        database.dataSource.query<{ form: string }[]>(
+          "select form from semantic_gaps order by form",
+        ),
+      ).resolves.toStrictEqual([
+        { form: "size:10/5 | age:2/10" },
+        { form: "size:2/5 | age:10/10" },
+      ]);
+      await expect(pendingQueries()).resolves.toStrictEqual([]);
+    });
+
+    it("refuses two rows of one cell and keeps both", async () => {
+      await storeCells([
+        [2, 5],
+        [2, 5],
+      ]);
+
+      await expect(
+        inTransaction(async (runner) => label.up(runner)),
+      ).rejects.toThrow(/semantic_gaps_natural_key/u);
+      await expect(
+        database.dataSource.query<{ count: number }[]>(
+          "select count(*)::int as count from semantic_gaps",
+        ),
+      ).resolves.toStrictEqual([{ count: 2 }]);
+
+      await database.dataSource.query("truncate table surveys cascade");
+      await inTransaction(async (runner) => label.up(runner));
+
+      await expect(pendingQueries()).resolves.toStrictEqual([]);
+    });
   });
 });

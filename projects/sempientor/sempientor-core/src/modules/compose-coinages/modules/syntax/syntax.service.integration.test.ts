@@ -273,7 +273,7 @@ describe(SyntaxService, () => {
 
     const [survey] = await database.dataSource.query<{ id: string }[]>(
       `insert into surveys (kind, parameters) values ('morphological', '{}')
-       on conflict on constraint surveys_kind_parameters do update set kind = excluded.kind
+       on conflict (kind, parameters) do update set kind = excluded.kind
        returning id`,
     );
 

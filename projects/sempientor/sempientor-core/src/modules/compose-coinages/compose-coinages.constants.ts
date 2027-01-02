@@ -14,7 +14,7 @@ export const READING_BATCH_SIZE = 1000;
 export const SURVEY_SQL = `
   insert into surveys (kind, parameters)
   values ('morphological', $1::jsonb)
-  on conflict on constraint surveys_kind_parameters
+  on conflict (kind, parameters)
   do update set updated_at = now()
   returning id`;
 
@@ -119,7 +119,7 @@ export const READINGS_SQL = `
          r.last_sense_id
     from unnest($3::text[], $4::text[], $5::boolean[], $6::boolean[], $7::uuid[])
       as r(form, parts_key, breaks, matches, last_sense_id)
-  on conflict on constraint coinages_survey_form_parts_key do update
+  on conflict (survey_id, form, parts_key) do update
     set breaks_spelling = excluded.breaks_spelling,
         part_of_speech_matches = excluded.part_of_speech_matches,
         word_id = excluded.word_id, last_sense_id = excluded.last_sense_id,
@@ -138,7 +138,7 @@ export const READING_PARTS_SQL = `
       as t(form, parts_key, position, morpheme_id, sense_id)
     join coinages c
       on c.survey_id = $1 and c.form = t.form and c.parts_key = t.parts_key
-  on conflict on constraint coinage_parts_coinage_position do update
+  on conflict (coinage_id, position) do update
     set morpheme_id = excluded.morpheme_id, sense_id = excluded.sense_id,
         updated_at = now()
   where (coinage_parts.morpheme_id, coinage_parts.sense_id)

@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 
+import { expectNaturalKeys } from "@codebase/persistence/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { DATABASE_ENTITIES } from "./data-source.constants";
 import { DatabaseService } from "./database.service";
 
 describe(DatabaseService, () => {
@@ -9,5 +11,13 @@ describe(DatabaseService, () => {
     const { instance } = await buildTestingModule(DatabaseService);
 
     expect(instance).toBeInstanceOf(DatabaseService);
+  });
+
+  describe("entities", () => {
+    it("gives every entity a natural key", () => {
+      expect(() => {
+        expectNaturalKeys(DATABASE_ENTITIES);
+      }).not.toThrow();
+    });
   });
 });

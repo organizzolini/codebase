@@ -11,7 +11,6 @@ import {
   GAP_BATCH_SIZE,
   GAP_COUNT_SQL,
   NEIGHBOR_COUNT,
-  RECORDED_CELLS_SQL,
   SEMANTIC_GAPS_SQL,
   SEMANTIC_SURVEY_MARKER,
   surveySemanticInputSchema,
@@ -27,7 +26,6 @@ import type {
   CellBound,
   CellNeighbor,
   CellRanking,
-  CellRecord,
   RankedCell,
   SurveySemanticInput,
   SurveySemanticSummary,
@@ -71,15 +69,6 @@ export class SurveySemanticService {
         to: bin === bins - 1 ? maximum : minimum + (bin + 1) * width,
       };
     });
-  }
-
-  /** The cell's identity: each axis with its one-based bin out of the axis's bins. */
-  private cellKey(
-    bounds: readonly Pick<CellBound, "axis" | "bin" | "bins">[],
-  ): string {
-    return bounds
-      .map(({ axis, bin, bins }) => `${axis}:${bin}/${bins}`)
-      .join(" | ");
   }
 
   /** How many occupied cells touch each unoccupied cell the grid holds, corners included. */
@@ -161,25 +150,25 @@ export class SurveySemanticService {
     surveyId: string,
     cells: readonly RankedCell[],
   ): Promise<number> {
-    const rows = await manager.query<{ cell: CellRecord }[]>(
-      RECORDED_CELLS_SQL,
-      [surveyId],
-    );
-    const recorded = new Set(rows.map(({ cell }) => this.cellKey(cell.bounds)));
-    const missing = cells.filter(({ form }) => !recorded.has(form));
+    let created = 0;
 
-    for (let start = 0; start < missing.length; start += GAP_BATCH_SIZE) {
-      const batch = missing.slice(start, start + GAP_BATCH_SIZE);
+    for (let start = 0; start < cells.length; start += GAP_BATCH_SIZE) {
+      const batch = cells.slice(start, start + GAP_BATCH_SIZE);
+      const inserted = await manager.query<{ id: string }[]>(
+        SEMANTIC_GAPS_SQL,
+        [
+          surveyId,
+          batch.map(({ form }) => form),
+          batch.map(({ cell }) => JSON.stringify(cell)),
+          batch.map(({ rank }) => rank),
+          batch.map(({ occupiedNeighbors }) => occupiedNeighbors),
+        ],
+      );
 
-      await manager.query(SEMANTIC_GAPS_SQL, [
-        surveyId,
-        batch.map(({ cell }) => JSON.stringify(cell)),
-        batch.map(({ rank }) => rank),
-        batch.map(({ occupiedNeighbors }) => occupiedNeighbors),
-      ]);
+      created += inserted.length;
     }
 
-    return missing.length;
+    return created;
   }
 
   /** The domain senses nearest the cell's centre, nearest first, ties by sense id. */
@@ -296,7 +285,9 @@ export class SurveySemanticService {
 
   /** The label of a cell: each axis with its one-based bin out of the axis's bins. */
   cellLabel(axes: readonly BinnedAxis[], indices: readonly number[]): string {
-    return this.cellKey(this.boundsOf(axes, indices));
+    return this.boundsOf(axes, indices)
+      .map(({ axis, bin, bins }) => `${axis}:${bin}/${bins}`)
+      .join(" | ");
   }
 
   /** The one row a statement must return, or an error naming what was missing. */

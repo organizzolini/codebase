@@ -33,7 +33,7 @@ export const surveyPhonotacticInputSchema = z.strictObject({
 export const PHONOTACTIC_SURVEY_SQL = `
   insert into surveys (kind, parameters)
   values ($1::survey_kind, $2::jsonb)
-  on conflict on constraint surveys_kind_parameters
+  on conflict (kind, parameters)
   do update set updated_at = now()
   returning id`;
 
@@ -69,7 +69,7 @@ export const PHONOTACTIC_GAPS_SQL = `
   select $1, x.form, x.score, x.word_id
     from unnest($2::text[], $3::double precision[], $4::uuid[])
       as x (form, score, word_id)
-  on conflict on constraint phonotactic_gaps_survey_form do update
+  on conflict (survey_id, form) do update
     set word_id = excluded.word_id, score = excluded.score
   where (phonotactic_gaps.word_id, phonotactic_gaps.score)
         is distinct from (excluded.word_id, excluded.score)

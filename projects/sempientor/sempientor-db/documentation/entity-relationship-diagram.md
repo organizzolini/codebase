@@ -142,6 +142,7 @@ erDiagram
     json cell "not nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
+    string form "not nullable"
     int occupiedNeighbors "not nullable"
     int rank "not nullable"
     string surveyId "not nullable"
