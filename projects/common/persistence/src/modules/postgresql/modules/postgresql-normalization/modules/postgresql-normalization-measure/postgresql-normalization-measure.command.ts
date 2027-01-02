@@ -8,14 +8,19 @@ import { LoggerService } from "@codebase/observability";
 
 import { PostgresqlNormalizationOptionsError } from "../../postgresql-normalization.constants";
 import { PostgresqlNormalizationAnalysisService } from "../postgresql-normalization-analysis/postgresql-normalization-analysis.service";
+import { POSTGRES_NORMALIZATION_NOTHING_CHANGED } from "../postgresql-normalization-comparison/postgresql-normalization-comparison.constants";
+import { PostgresqlNormalizationComparisonService } from "../postgresql-normalization-comparison/postgresql-normalization-comparison.service";
 import { PostgresqlNormalizationReportService } from "../postgresql-normalization-report/postgresql-normalization-report.service";
 
-import { POSTGRESQL_NORMALIZATION_MEASURE_SCHEMA } from "./postgresql-normalization-measure.constants";
+import {
+  POSTGRES_NORMALIZATION_RECORD,
+  POSTGRESQL_NORMALIZATION_MEASURE_SCHEMA,
+} from "./postgresql-normalization-measure.constants";
 
 import type { PostgresqlNormalizationMeasureOptions } from "./postgresql-normalization-measure.types";
 
 /**
- * Reports where the tables of a database repeat facts. Findings never fail it; only an error does.
+ * Reports where the tables of a database repeat facts: what is new or gone since the recorded report, or all of it. Findings never fail it; only an error does.
  */
 @Command({
   description:
@@ -28,6 +33,7 @@ export class PostgresqlNormalizationMeasureCommand extends CommandRunner {
 
   constructor(
     private readonly analysis: PostgresqlNormalizationAnalysisService,
+    private readonly comparisons: PostgresqlNormalizationComparisonService,
     private readonly reports: PostgresqlNormalizationReportService,
     private readonly logger: LoggerService,
   ) {
@@ -40,6 +46,23 @@ export class PostgresqlNormalizationMeasureCommand extends CommandRunner {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** The facts that are new or gone since the recorded report. */
+  private compareRecord(after: string, project: string | undefined): string {
+    const target = path.resolve(POSTGRES_NORMALIZATION_RECORD);
+    const isRecorded = fs.existsSync(target);
+    if (!isRecorded) {
+      process.stderr.write(
+        `🔍 No report is recorded in ${POSTGRES_NORMALIZATION_RECORD} yet, so every fact is new\n`,
+      );
+    }
+
+    return this.comparisons.compare({
+      after,
+      before: isRecorded ? fs.readFileSync(target, "utf8") : "",
+      project,
+    });
+  }
 
   /**
    * Checks the options before anything connects.
@@ -55,13 +78,13 @@ export class PostgresqlNormalizationMeasureCommand extends CommandRunner {
         error.issues.map(({ message }) => message).join("; "),
       );
     }
-    const { output } = data;
+    const file = data.write ? POSTGRES_NORMALIZATION_RECORD : data.output;
     if (
-      output !== undefined &&
-      !fs.existsSync(path.resolve(path.dirname(output)))
+      file !== undefined &&
+      !fs.existsSync(path.resolve(path.dirname(file)))
     ) {
       throw new PostgresqlNormalizationOptionsError(
-        `cannot write ${output}: there is no folder ${path.dirname(output)}`,
+        `cannot write ${file}: there is no folder ${path.dirname(file)}`,
       );
     }
 
@@ -81,51 +104,108 @@ export class PostgresqlNormalizationMeasureCommand extends CommandRunner {
 
   // 🌎 Public Methods
 
-  /** Parses `--format`, which the report is given in. */
+  /** Parses the boolean `--check` flag. */
   @Option({
-    description: "Give the report as markdown, the default, or json",
+    description:
+      "Print the facts that are new or gone since documentation/normalization.md was recorded, and succeed whatever they are. The default",
+    flags: "--check",
+  })
+  parseCheck(): boolean {
+    return true;
+  }
+
+  /** Parses `--environment`, whose rows the project's schema is tested on. */
+  @Option({
+    description:
+      "Test the project's schema on the rows of its production or staging database in the cluster, through the read-only login. Needs kubectl",
+    flags: "--environment <environment>",
+  })
+  parseEnvironment(value: string): string {
+    return value;
+  }
+
+  /** Parses `--format`, which the whole report is given in. */
+  @Option({
+    description:
+      "Give the whole report instead, as markdown or json; markdown by default",
     flags: "--format <format>",
   })
   parseFormat(value: string): string {
     return value;
   }
 
-  /** Parses `--output`, the file of the report. */
+  /** Parses `--output`, the file of the whole report. */
   @Option({
-    description: "Write the report to this file, and not to standard output",
+    description:
+      "Give the whole report instead, in this file and not on standard output",
     flags: "--output <path>",
   })
   parseOutput(value: string): string {
     return value;
   }
 
-  /** Parses `--source-uri`, the database to read. */
+  /** Parses `--seed-command`, which fills the project's container. */
   @Option({
     description:
-      "The running database to read, e.g. postgresql://user:password@host:5432/database",
+      "A shell command that fills the project's container with rows to test. It gets the container's <PROJECT>_POSTGRES_* variables",
+    flags: "--seed-command <command>",
+  })
+  parseSeedCommand(value: string): string {
+    return value;
+  }
+
+  /** Parses `--source-uri`, a database to read instead of a project. */
+  @Option({
+    description:
+      "Give the whole report of a running database instead, e.g. postgresql://user:password@host:5432/database. Without it, the migrations of the working directory are read from a throwaway container, which needs Docker",
     flags: "--source-uri <uri>",
-    required: true,
   })
   parseSourceUri(value: string): string {
     return value;
   }
 
+  /** Parses the boolean `--write` flag. */
+  @Option({
+    description:
+      "Record the report in documentation/normalization.md, for --check to compare with",
+    flags: "--write",
+  })
+  parseWrite(): boolean {
+    return true;
+  }
+
   /**
-   * Reads the database, then gives its report.
+   * Reads the database, then compares, records, or gives its report.
    * @throws When an option or the database cannot be used, the password masked.
    */
   async run(
     _passedParameters: string[],
     options: PostgresqlNormalizationMeasureOptions,
   ): Promise<void> {
-    const { format, output, ...plan } = this.parse(options);
-    const report = this.reports.build(await this.analysis.analyze(plan));
-    const contents =
-      format === "json"
+    const { format, output, write, ...plan } = this.parse(options);
+    const { outcomes, project } = await this.analysis.analyze(plan);
+    const [outcome] = outcomes;
+    if (outcome === undefined) {
+      return;
+    }
+    const report = this.reports.build(outcome);
+
+    const isWhole =
+      format !== undefined ||
+      output !== undefined ||
+      plan.sourceUri !== undefined;
+    const markdown = this.reports.renderMarkdown(report);
+    if (write) {
+      this.writeFile(POSTGRES_NORMALIZATION_RECORD, markdown);
+      return;
+    }
+    const contents = isWhole
+      ? format === "json"
         ? `${JSON.stringify(report, null, 2)}\n`
-        : this.reports.renderMarkdown(report);
+        : markdown
+      : this.compareRecord(markdown, project);
     if (output === undefined) {
-      process.stdout.write(contents);
+      process.stdout.write(contents || POSTGRES_NORMALIZATION_NOTHING_CHANGED);
     } else {
       this.writeFile(output, contents);
     }

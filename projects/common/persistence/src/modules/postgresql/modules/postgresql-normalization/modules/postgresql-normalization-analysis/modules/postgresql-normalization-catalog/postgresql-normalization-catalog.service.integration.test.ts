@@ -5,8 +5,8 @@ import { startPostgresContainer } from "../../../../../postgresql-container/post
 
 import { PostgresqlNormalizationCatalogService } from "./postgresql-normalization-catalog.service";
 
-import type { StartedPostgresContainer } from "../../../../../postgresql-container/postgresql-container.types";
 import type { PostgresQuery } from "../../../../../../../postgresql-utilities/postgresql-utilities.types";
+import type { StartedPostgresContainer } from "../../../../../postgresql-container/postgresql-container.types";
 import type {
   PostgresNormalizationCatalog,
   PostgresNormalizationTable,

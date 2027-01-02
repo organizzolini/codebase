@@ -14,6 +14,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **cert**: Certificate, as in `SSL_CERT_FILE`: the file of certificate authorities a build trusts behind a gateway that re-signs TLS.
 - **certainty**: A part of the normalization report: fully, partially, or possibly denormalized, as `POSTGRES_NORMALIZATION_CERTAINTIES` lists them.
 - **city**: A place that sites belong to in the normalization links test, and the value a `zip` determines in the dependencies test.
+- **closer**: A function that closes what a normalization run opened, such as a container or a port forward. They run in reverse order.
 - **cloth**: A link value of the query SQL fixture that no record holds, in `query-sql.fixtures.ts`.
 - **clover**:
 - **collation**: The `collate "C"` clause `compileFacet` puts on a text column's heading order, so Postgres sorts by bytes as DuckDB does.

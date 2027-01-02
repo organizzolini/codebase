@@ -5,6 +5,7 @@ import {
   POSTGRES_NORMALIZATION_MAXIMUM_ROWS,
   POSTGRES_NORMALIZATION_ROWS_SCHEMA,
 } from "../../postgresql-normalization.constants";
+import { PostgresqlNormalizationDeploymentService } from "../postgresql-normalization-candidates/modules/postgresql-normalization-deployment/postgresql-normalization-deployment.service";
 import { PostgresqlNormalizationCandidatesService } from "../postgresql-normalization-candidates/postgresql-normalization-candidates.service";
 import { PostgresqlNormalizationSourcesService } from "../postgresql-normalization-sources/postgresql-normalization-sources.service";
 import { PostgresqlNormalizationTablesService } from "../postgresql-normalization-tables/postgresql-normalization-tables.service";
@@ -15,9 +16,13 @@ import type { PostgresQuery } from "../../../../../postgresql-utilities/postgres
 import type {
   PostgresNormalizationCandidate,
   PostgresNormalizationFinding,
+  PostgresNormalizationScope,
+  PostgresNormalizationTested,
 } from "../../postgresql-normalization.types";
+import type { PostgresNormalizationDeployment } from "../postgresql-normalization-candidates/modules/postgresql-normalization-deployment/postgresql-normalization-deployment.types";
 import type { PostgresNormalizationOutcome } from "../postgresql-normalization-report/postgresql-normalization-report.types";
 import type { PostgresNormalizationSourcePlan } from "../postgresql-normalization-sources/postgresql-normalization-sources.types";
+import type { PostgresNormalizationAnalysis } from "./postgresql-normalization-analysis.types";
 import type { DataSource } from "typeorm";
 
 /**
@@ -30,6 +35,7 @@ export class PostgresqlNormalizationAnalysisService {
   constructor(
     private readonly candidates: PostgresqlNormalizationCandidatesService,
     private readonly catalogs: PostgresqlNormalizationCatalogService,
+    private readonly deployments: PostgresqlNormalizationDeploymentService,
     private readonly sources: PostgresqlNormalizationSourcesService,
     private readonly tables: PostgresqlNormalizationTablesService,
   ) {}
@@ -40,13 +46,56 @@ export class PostgresqlNormalizationAnalysisService {
 
   // 🔏 Private Methods
 
-  /** What the schema alone hints at, which no rows can test. */
+  /** What the rows showed of a schema, with what it alone hints at. */
+  private joinOutcome(
+    { tested, untested }: PostgresNormalizationDeployment,
+    { counted, findings, refuted, skipped }: PostgresNormalizationTested,
+  ): PostgresNormalizationOutcome {
+    return {
+      candidates: tested.candidates,
+      counted: {
+        skipped: counted.skipped,
+        tables: [...counted.tables, ...untested.catalog.tables],
+      },
+      findings: [
+        ...this.listUntested(tested.candidates, true),
+        ...this.listUntested(untested.candidates, false),
+        ...findings,
+      ],
+      refuted,
+      schemaOnly: false,
+      skipped: [...tested.skipped, ...untested.skipped, ...skipped],
+    };
+  }
+
+  /** What tells a table from the same one in another schema: all that was read of it but its rows. */
+  private keyTable(
+    { candidates, catalog, skipped }: PostgresNormalizationScope,
+    name: string,
+  ): string {
+    return JSON.stringify([
+      catalog.tables
+        .filter((table) => table.name === name)
+        .map((table) => ({ ...table, estimatedRows: 0 })),
+      [...candidates, ...catalog.skipped, ...skipped].filter(
+        ({ table }) => table === name,
+      ),
+    ]);
+  }
+
+  /** What the schema alone hints at: of every candidate, or only of those that no rows can test. Only rows show dependencies. */
   private listUntested(
     candidates: readonly PostgresNormalizationCandidate[],
+    isDeployed: boolean,
   ): PostgresNormalizationFinding[] {
     return candidates
       .filter(
-        ({ kind }) => kind === "derived-column" || kind === "repeated-group",
+        ({ kind }) =>
+          kind === "derived-column" ||
+          kind === "repeated-group" ||
+          (!isDeployed &&
+            (kind === "copied-parent-column" ||
+              kind === "shortcut-foreign-key")),
       )
       .map((candidate) => ({
         candidate,
@@ -83,27 +132,93 @@ export class PostgresqlNormalizationAnalysisService {
     }
   }
 
+  /** What to report and test of one schema. */
+  private async readScope(
+    schema: DataSource,
+    names: readonly string[] | undefined,
+  ): Promise<PostgresNormalizationScope> {
+    const catalog = await this.readOnly(schema, async (query) =>
+      this.catalogs.read(query, names),
+    );
+
+    return { ...this.candidates.list(catalog), catalog };
+  }
+
+  /** Each scope without the tables that are the same in all of them. */
+  private selectChanged(
+    scopes: readonly PostgresNormalizationScope[],
+  ): PostgresNormalizationScope[] {
+    const names = new Set(
+      scopes.flatMap(({ catalog }) => [
+        ...catalog.tables.map(({ name }) => name),
+        ...catalog.skipped.map(({ table }) => table),
+      ]),
+    );
+    const changed = new Set(
+      [...names].filter(
+        (name) =>
+          new Set(scopes.map((scope) => this.keyTable(scope, name))).size > 1,
+      ),
+    );
+
+    return scopes.map(({ candidates, catalog, skipped }) => ({
+      candidates: candidates.filter(({ table }) => changed.has(table)),
+      catalog: {
+        skipped: catalog.skipped.filter(({ table }) => changed.has(table)),
+        tables: catalog.tables.filter(({ name }) => changed.has(name)),
+      },
+      skipped: skipped.filter(({ table }) => changed.has(table)),
+    }));
+  }
+
   // 🌎 Public Methods
 
-  /** Finds how far every schema of the plan's database is normalized, changing nothing. */
+  /** Finds how far each schema is normalized, changing nothing. Of several, only the tables that differ, all tested on the same rows. */
   async analyze(
     plan: PostgresNormalizationSourcePlan,
-  ): Promise<PostgresNormalizationOutcome> {
-    return this.sources.read(plan, async ({ rows, schema }) => {
-      const catalog = await this.readOnly(schema, async (query) =>
-        this.catalogs.read(query),
-      );
-      const scope = { ...this.candidates.list(catalog), catalog };
-      const tested = await this.readOnly(rows, async (query) =>
-        this.tables.test(query, scope, POSTGRES_NORMALIZATION_MAXIMUM_ROWS),
-      );
+  ): Promise<PostgresNormalizationAnalysis> {
+    return this.sources.read(plan, async ({ project, rows, schemas }) => {
+      // A project's report covers its own schema, not what its container adds.
+      const names = project === undefined ? undefined : [project];
+      const read: PostgresNormalizationScope[] = [];
+      for (const schema of schemas) {
+        read.push(await this.readScope(schema, names));
+      }
+      const scopes = read.length > 1 ? this.selectChanged(read) : read;
+      if (rows === undefined) {
+        const outcomes = scopes.map(({ candidates, catalog, skipped }) => ({
+          candidates,
+          counted: catalog,
+          findings: this.listUntested(candidates, false),
+          refuted: new Map(),
+          schemaOnly: true,
+          skipped,
+        }));
+
+        return { outcomes, project };
+      }
 
       return {
-        ...tested,
-        candidates: scope.candidates,
-        findings: [...this.listUntested(scope.candidates), ...tested.findings],
-        schemaOnly: false,
-        skipped: [...scope.skipped, ...tested.skipped],
+        outcomes: await this.readOnly(rows, async (query) => {
+          const deployed = await this.catalogs.read(query, names);
+          const outcomes: PostgresNormalizationOutcome[] = [];
+          for (const scope of scopes) {
+            const parts = this.deployments.split(scope, deployed);
+            outcomes.push(
+              this.joinOutcome(
+                parts,
+                await this.tables.test(
+                  query,
+                  parts.tested,
+                  POSTGRES_NORMALIZATION_MAXIMUM_ROWS,
+                ),
+              ),
+            );
+          }
+
+          return outcomes;
+        }),
+        project,
       };
     });
   }
