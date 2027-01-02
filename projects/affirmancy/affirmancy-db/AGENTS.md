@@ -70,7 +70,9 @@ is the same in two databases, so it never names the random `id`:
 - `element_compositions`: the element. A link unique on its own is a
   `@ManyToOne` with `@Unique`, since `@OneToOne` adds a second, unnamed one.
 - `guidonian_hand_position_syllables`: the position and the hexachord.
-- `affirmations`: the thread, the grammar and the `rank`.
+- `affirmations`: the thread, the grammar and the `rank`. Never merge this table
+  between databases seeded apart: `subject_id` has no foreign key, so a merge
+  copies it untranslated.
 
 ## Entity relationship diagram
 
@@ -111,7 +113,8 @@ them.
 The migrations are one fresh initial migration, generated from the entities. When
 the schema changes before anything has shipped, regenerate it (delete the files, then run `affirmancy-db:migration:generate`
 against a scratch database, never `affirmancy_development`) and re-apply the hand edits
-above. The generate target also runs `eslint --fix` over the project; format the migration
+above. A database that ran the old one can neither migrate nor revert: recreate it with
+`nx run affirmancy-db:recreate`, which erases its affirmations. The generate target also runs `eslint --fix` over the project; format the migration
 by hand instead, then run `sqlfluff-format:write` for the extracted SQL. Setting
 `AFFIRMANCY_POSTGRES_DATABASE` points the command at the scratch database. `database.service.integration.test.ts` runs it up and down and fails when
 the entities would change anything.
