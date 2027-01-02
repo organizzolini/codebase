@@ -63,9 +63,23 @@ Defaults are left out of it.
 
 ## Views
 
-A view is a link with a query already built: Perfect family and Aliquot fates, kept in
-`numbers-page.constants.ts`. The link names the view (`viewing`), and the app asks the API for
-the grouping and sort the view sets, never for the view, under anything the link names itself.
+A view is a query already built: what it filters, groups, selects and sorts by, kept in
+`numbers-page.constants.ts`. The eight between them use every attribute:
+
+| View                  | Shows                                                                  |
+| --------------------- | ---------------------------------------------------------------------- |
+| Census                | The primes and composites in each order of magnitude, with their means |
+| Perfect family        | The perfect numbers and their relatives                                |
+| Divisor-rich numbers  | Records for divisor count or abundancy, and breaks of Robin's bound    |
+| Friendly and solitary | The numbers that share their abundancy, cannot, or are unknown         |
+| Aliquot fates         | Where each aliquot sequence ends, and how long it takes                |
+| Loops and pairs       | The numbers whose aliquot or quasi-aliquot sequence returns to them    |
+| Quasi-aliquot fates   | Where each quasi-aliquot sequence ends, and how long it takes          |
+| Untouchable numbers   | The numbers that are no number's aliquot sum                           |
+
+The link names the view alone (`viewing`), and the app fills in what the view sets, under
+anything the link names itself. Changing any of it makes the query the reader's own: the link
+then names every part and no view, and the strip says Custom. The API is never told the view.
 A link naming an unknown view shows "Not found" and reads nothing.
 
 ## Menus
@@ -110,7 +124,7 @@ that are not attributes: `count`, which orders headings, and `value`, which orde
 numbers. Numbers are ordered by one of them, so picking another replaces it. The menu
 names `value` "Number", and the strip shows it ascending, the API's own order, until
 another sort of the numbers replaces it: it can be reversed, never removed. A view's own
-sort is shown too, and removing it is kept in the link as no facets.
+sort is shown too.
 
 A link naming a group, field or value the API lacks shows "Not found", with the way
 back to the defaults.

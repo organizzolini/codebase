@@ -69,14 +69,20 @@ describe("numbers-page utilities", () => {
   describe("the real views", () => {
     it.each(VIEWS.map((view) => [view.slug, view] as const))(
       "%s names only attributes the API offers for that use",
-      (_slug, view) => {
+      (_slug, { query }) => {
         const uses = [
-          ...view.grouping.map((slug) => [slug, "group"] as const),
-          ...(view.selecting?.attributes ?? []).map(
+          ...(query?.filtering?.rules ?? []).flatMap(({ field, values }) => [
+            [field, "filter"] as const,
+            ...values.map((slug) => [slug, "filter"] as const),
+          ]),
+          ...(query?.grouping?.facets ?? []).map(
+            (slug) => [slug, "group"] as const,
+          ),
+          ...(query?.selecting?.attributes ?? []).map(
             (slug) => [slug, "select"] as const,
           ),
           // `count` sorts headings by their size, and is no attribute.
-          ...(view.sorting?.facets ?? [])
+          ...(query?.sorting?.facets ?? [])
             .filter(({ field }) => field !== "count")
             .map(({ field }) => [field, "sort"] as const),
         ];
@@ -257,7 +263,7 @@ describe("numbers-page utilities", () => {
 
       expect(search.filtering).toStrictEqual({ rules: [rule] });
       await expect(
-        readApiQuery([], search).then((sent) => sent.filtering),
+        readApiQuery(search).then((sent) => sent.filtering),
       ).resolves.toStrictEqual({
         root: { and: [{ not: { condition } }] },
       });
