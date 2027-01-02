@@ -70,8 +70,8 @@ A view is a query already built: what it filters, groups, selects and sorts by, 
 | --------------------- | ---------------------------------------------------------------------- |
 | Census                | The primes and composites in each order of magnitude, with their means |
 | Perfect family        | The perfect numbers and their relatives                                |
-| Divisor-rich numbers  | The numbers with record counts or sums of divisors                     |
-| Friendly and solitary | The numbers that share their abundancy, and those that do not          |
+| Divisor-rich numbers  | Records for divisor count or abundancy, and breaks of Robin's bound    |
+| Friendly and solitary | The numbers that share their abundancy, cannot, or are unknown         |
 | Aliquot fates         | Where each aliquot sequence ends, and how long it takes                |
 | Loops and pairs       | The numbers whose aliquot or quasi-aliquot sequence returns to them    |
 | Quasi-aliquot fates   | Where each quasi-aliquot sequence ends, and how long it takes          |
@@ -124,7 +124,7 @@ that are not attributes: `count`, which orders headings, and `value`, which orde
 numbers. Numbers are ordered by one of them, so picking another replaces it. The menu
 names `value` "Number", and the strip shows it ascending, the API's own order, until
 another sort of the numbers replaces it: it can be reversed, never removed. A view's own
-sort is shown too, and removing it is kept in the link as no facets.
+sort is shown too.
 
 A link naming a group, field or value the API lacks shows "Not found", with the way
 back to the defaults.

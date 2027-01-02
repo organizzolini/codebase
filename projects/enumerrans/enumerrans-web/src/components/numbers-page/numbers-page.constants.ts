@@ -53,7 +53,6 @@ export const VIEWS: readonly QueryCatalogOption[] = [
         attributes: ["divisor-count", "divisor-sum", "mersenne-prime"],
         metrics: ["mean-divisor-sum", "mean-aliquot-sum"],
       },
-      sorting: { facets: [{ field: "magnitude", order: "ASCENDING" }] },
     },
     slug: "census",
   },
@@ -64,9 +63,20 @@ export const VIEWS: readonly QueryCatalogOption[] = [
       filtering: {
         rules: [
           {
+            either: "family",
             field: "perfection-type",
             operator: "IS",
             values: ["exact-ratio", "near-misses", "divisor-averages"],
+          },
+          {
+            either: "family",
+            field: "chosen-divisor-type",
+            operator: "IS",
+            values: [
+              "unitary-perfect",
+              "bi-unitary-perfect",
+              "infinitary-perfect",
+            ],
           },
         ],
       },
@@ -95,7 +105,7 @@ export const VIEWS: readonly QueryCatalogOption[] = [
   },
   {
     name: "Divisor-rich numbers",
-    note: "The record holders for how many divisors, or how large a sum.",
+    note: "Records for divisors or abundancy, or past Robin's bound.",
     query: {
       filtering: {
         rules: [{ field: "divisor-rich", operator: "ANY", values: [] }],
@@ -122,7 +132,7 @@ export const VIEWS: readonly QueryCatalogOption[] = [
   },
   {
     name: "Friendly and solitary",
-    note: "Which numbers share their abundancy, and which stand alone.",
+    note: "Whether another number shares each one's abundancy, if known.",
     query: {
       grouping: { facets: ["friendliness", "abundancy-by-0-5"] },
       selecting: {
@@ -138,7 +148,7 @@ export const VIEWS: readonly QueryCatalogOption[] = [
   },
   {
     name: "Aliquot fates",
-    note: "Where each aliquot sequence ends up, longest first.",
+    note: "Where each aliquot sequence ends up, and how long it takes.",
     query: {
       grouping: {
         facets: ["abundance", "aliquot-fate", "aliquot-length-by-10"],

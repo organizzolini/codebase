@@ -6,7 +6,7 @@ import {
   useShownView,
 } from "@codebase/presentation";
 
-import type { Columns, NumbersCatalog } from "../../../../numbers-page.types";
+import type { Columns, NumbersCatalog } from "../../numbers-page.types";
 import type { UseNumbersShapeResult } from "./use-numbers-shape.types";
 import type {
   QueryCatalogOption,
@@ -36,7 +36,7 @@ export function useNumbersShape(): UseNumbersShapeResult {
     const { required } = findRequired(next.filtering?.rules ?? [], catalog);
     const view = toShownView(catalog.views, next, { findOption, required });
 
-    return toLinked(catalog.views, next, view);
+    return keepViewOrQuery(catalog.views, next, view);
   };
 
   // ♻️ Lifecycle
@@ -53,25 +53,8 @@ export function useNumbersShape(): UseNumbersShapeResult {
 
 // 🔏 Private Functions
 
-/** The selection's columns, its fields apart from its tags. */
-function toColumns(
-  catalog: NumbersCatalog,
-  selecting: QueryState["selecting"],
-): Columns {
-  const columns: { fields: string[]; tags: string[] } = {
-    fields: [],
-    tags: [],
-  };
-
-  for (const slug of selecting?.attributes ?? []) {
-    columns[catalog.tags.includes(slug) ? "tags" : "fields"].push(slug);
-  }
-
-  return columns;
-}
-
 /** A changed query as the link keeps it: its view alone while it shows all the view sets, else no view. */
-function toLinked(
+function keepViewOrQuery(
   views: NumbersCatalog["views"],
   next: QueryState,
   shownView: string | undefined,
@@ -93,6 +76,23 @@ function toLinked(
   if (query.selecting !== undefined) delete linked.selecting;
 
   return linked;
+}
+
+/** The selection's columns, its fields apart from its tags. */
+function toColumns(
+  catalog: NumbersCatalog,
+  selecting: QueryState["selecting"],
+): Columns {
+  const columns: { fields: string[]; tags: string[] } = {
+    fields: [],
+    tags: [],
+  };
+
+  for (const slug of selecting?.attributes ?? []) {
+    columns[catalog.tags.includes(slug) ? "tags" : "fields"].push(slug);
+  }
+
+  return columns;
 }
 
 /** The query drawn and read, its defaults filled in, and its columns. */

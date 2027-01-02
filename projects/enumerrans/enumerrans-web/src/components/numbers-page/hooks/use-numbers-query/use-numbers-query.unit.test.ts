@@ -57,4 +57,24 @@ describe(useNumbersQuery, () => {
       layout: "list",
     });
   });
+
+  it("keeps a view the link spells out when changed before the catalog is read", () => {
+    const onChange = vi.fn<(next: QueryState) => void>();
+    const view = CATALOG.views.find(({ slug }) => slug === "by-parity");
+    const value = { ...VALUE, ...view?.query, viewing: { view: "by-parity" } };
+    const { result } = renderHook(
+      () => useNumbersQuery({ ...CATALOG, isLoading: true }, value, onChange),
+      { wrapper: RouterWrapper },
+    );
+
+    act(() => {
+      result.current.handleChange({ ...result.current.shown, layout: "list" });
+    });
+
+    expect(onChange.mock.lastCall?.[0]).toMatchObject({
+      layout: "list",
+      viewing: { view: "by-parity" },
+    });
+    expect(onChange.mock.lastCall?.[0]).not.toHaveProperty("grouping");
+  });
 });

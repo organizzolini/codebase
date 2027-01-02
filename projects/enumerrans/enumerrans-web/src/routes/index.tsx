@@ -5,7 +5,7 @@ import {
 
 import { useCatalogQuery } from "@codebase/presentation";
 
-import { useNumbersShape } from "../components/numbers-page/components/numbers-query-bar/hooks/use-numbers-shape/use-numbers-shape";
+import { useNumbersShape } from "../components/numbers-page/hooks/use-numbers-shape/use-numbers-shape";
 import { NumbersPage } from "../components/numbers-page/numbers-page";
 import {
   DEFAULT_LAYOUT,

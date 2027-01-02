@@ -1,4 +1,4 @@
-import type { Columns, NumbersCatalog } from "../../../../numbers-page.types";
+import type { Columns, NumbersCatalog } from "../../numbers-page.types";
 import type {
   ApiError,
   QueryCatalogOption,

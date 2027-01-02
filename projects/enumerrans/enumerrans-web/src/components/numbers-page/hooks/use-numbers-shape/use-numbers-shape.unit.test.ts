@@ -3,12 +3,12 @@ import { describe, expect, it } from "vitest";
 
 import { ApiError } from "@codebase/presentation";
 
-import { toRow } from "../../../../../../../testing/api/tag-graph";
-import { CATALOG } from "../../../../../../../testing/numbers-catalog";
+import { toRow } from "../../../../../testing/api/tag-graph";
+import { CATALOG } from "../../../../../testing/numbers-catalog";
 
 import { useNumbersShape } from "./use-numbers-shape";
 
-import type { NumbersCatalog } from "../../../../numbers-page.types";
+import type { NumbersCatalog } from "../../numbers-page.types";
 import type { QueryState } from "@codebase/presentation";
 
 const { toLinked, toShown, toUnknownError, toViewed } = renderHook(() =>

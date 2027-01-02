@@ -4,7 +4,7 @@ import {
   useResults,
 } from "@codebase/presentation";
 
-import { useNumbersShape } from "../../components/numbers-query-bar/hooks/use-numbers-shape/use-numbers-shape";
+import { useNumbersShape } from "../use-numbers-shape/use-numbers-shape";
 
 import type { NumbersCatalog } from "../../numbers-page.types";
 import type { UseNumbersQueryResult } from "./use-numbers-query.types";
@@ -25,7 +25,7 @@ export function useNumbersQuery(
 ): UseNumbersQueryResult {
   // 🪝 Hooks
   const { toChosen } = useQuerySlices();
-  const { toLinked, toShown, toUnknownError } = useNumbersShape();
+  const { toLinked, toShown, toUnknownError, toViewed } = useNumbersShape();
   const { columns, depth, headers, shown } = toShown(catalog, value);
   const { onTotal, results, total } = useResults("numbers", shown);
   const { changeQuery, collapseAll, expandAll, notice } = useOpenPaths({
@@ -48,7 +48,9 @@ export function useNumbersQuery(
         ? undefined
         : { selecting: catalog.defaultSelecting };
 
-    changeQuery(toChosen(toLinked(catalog, next), value, defaults), options);
+    const previous = toLinked(catalog, toViewed(catalog.views, value));
+
+    changeQuery(toChosen(toLinked(catalog, next), previous, defaults), options);
   };
 
   // ♻️ Lifecycle
