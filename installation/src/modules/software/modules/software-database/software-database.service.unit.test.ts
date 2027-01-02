@@ -78,25 +78,25 @@ describe(SoftwareDatabaseService, () => {
   });
 
   describe("on a Mac", () => {
-    it("installs and links PostgreSQL 18 through Homebrew", async () => {
+    it("installs and links PostgreSQL 19 through Homebrew", async () => {
       const { commands, service: installer } = await build({
         platform: "darwin",
       });
 
       await installer.installPostgres();
 
-      expect(commands).toContain("brew install postgresql@18");
-      expect(commands).toContain("brew link --force --overwrite postgresql@18");
+      expect(commands).toContain("brew install postgresql@19");
+      expect(commands).toContain("brew link --force --overwrite postgresql@19");
     });
   });
 
   describe("on Linux", () => {
-    it("leaves PostgreSQL alone when pg_dump is already 18", async () => {
+    it("leaves PostgreSQL alone when pg_dump is already 19", async () => {
       const { commands, service: installer } = await build({
         installed: ["pg_dump"],
         platform: "linux",
         responses: {
-          "pg_dump --version": { stdout: "pg_dump (PostgreSQL) 18.6\n" },
+          "pg_dump --version": { stdout: "pg_dump (PostgreSQL) 19.6\n" },
         },
       });
 
@@ -108,7 +108,7 @@ describe(SoftwareDatabaseService, () => {
       ]);
     });
 
-    it("adds the PostgreSQL apt repository, installs 18, and links its tools", async () => {
+    it("adds the PostgreSQL apt repository, installs 19, and links its tools", async () => {
       const { commands, service: installer } = await build({
         installed: ["apt-get"],
         platform: "linux",
@@ -128,14 +128,14 @@ describe(SoftwareDatabaseService, () => {
       expect(commands).toContain(
         `curl -fsSL --retry 5 --retry-all-errors --retry-delay 2 -o ${APT_KEY_SCRATCH} https://www.postgresql.org/media/keys/ACCC4CF8.asc`,
       );
-      expect(commands).toContain("apt-get install -y -qq postgresql-client-18");
+      expect(commands).toContain("apt-get install -y -qq postgresql-client-19");
       expect(commands.some((line) => line.startsWith("sudo "))).toBe(false);
       expect(commands).toContain(`mkdir -p ${BINARY_DIRECTORY}`);
       expect(commands).toContain(
-        `ln -sf /usr/lib/postgresql/18/bin/pg_dump ${BINARY_DIRECTORY}/pg_dump`,
+        `ln -sf /usr/lib/postgresql/19/bin/pg_dump ${BINARY_DIRECTORY}/pg_dump`,
       );
       expect(commands).toContain(
-        `ln -sf /usr/lib/postgresql/18/bin/pg_restore ${BINARY_DIRECTORY}/pg_restore`,
+        `ln -sf /usr/lib/postgresql/19/bin/pg_restore ${BINARY_DIRECTORY}/pg_restore`,
       );
     });
 
@@ -154,10 +154,10 @@ describe(SoftwareDatabaseService, () => {
       );
       expect(commands).toContain("sudo apt-get update -qq");
       expect(commands).toContain(
-        "sudo apt-get install -y -qq postgresql-client-18",
+        "sudo apt-get install -y -qq postgresql-client-19",
       );
       expect(commands).toContain(
-        `ln -sf /usr/lib/postgresql/18/bin/pg_dump ${BINARY_DIRECTORY}/pg_dump`,
+        `ln -sf /usr/lib/postgresql/19/bin/pg_dump ${BINARY_DIRECTORY}/pg_dump`,
       );
     });
 
@@ -226,7 +226,7 @@ describe(SoftwareDatabaseService, () => {
     await installer.installDatabaseTools();
 
     expect(commands.indexOf("pnpm add -g squawk-cli")).toBeLessThan(
-      commands.indexOf("brew install postgresql@18"),
+      commands.indexOf("brew install postgresql@19"),
     );
   });
 });

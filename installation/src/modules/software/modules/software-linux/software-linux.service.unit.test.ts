@@ -183,7 +183,7 @@ describe(SoftwareLinuxService, () => {
       expect.stringContaining("squawk was not installed (Error: pnpm failed)"),
     );
     expect(steps.info).toHaveBeenCalledWith(
-      expect.stringContaining("PostgreSQL 18 was not installed"),
+      expect.stringContaining("PostgreSQL 19 was not installed"),
     );
   });
 });

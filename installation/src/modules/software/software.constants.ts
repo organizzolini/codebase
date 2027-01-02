@@ -10,7 +10,7 @@ import type { GoTool, HelmPlugin, InfrastructureTool } from "./software.types";
 export const PYTHON_VERSION_CHECK =
   "import sys; assert sys.version_info >= (3, 14)";
 
-/** Where the PostgreSQL project publishes 18 for Ubuntu and Debian. */
+/** Where the PostgreSQL project publishes 19 for Ubuntu and Debian. */
 export const PGDG_REPOSITORY_URL = "http://apt.postgresql.org/pub/repos/apt";
 
 /** The key that signs that repository. */
@@ -23,13 +23,13 @@ export const PGDG_APT_SOURCE_FILE = "/etc/apt/sources.list.d/pgdg.list";
 /** Where apt finds the key, converted to the format apt reads. */
 export const PGDG_KEY_FILE = "/etc/apt/trusted.gpg.d/postgresql.gpg";
 
-/** The apt package holding `pg_dump` and `pg_restore` 18. */
-export const POSTGRES_APT_PACKAGE = "postgresql-client-18";
+/** The apt package holding `pg_dump` and `pg_restore` 19. */
+export const POSTGRES_APT_PACKAGE = "postgresql-client-19";
 
-/** Where that package puts its 18 tools; `pg_dump` picks by cluster. */
-export const POSTGRES_APT_BIN_DIRECTORY = "/usr/lib/postgresql/18/bin";
+/** Where that package puts its 19 tools; `pg_dump` picks by cluster. */
+export const POSTGRES_APT_BIN_DIRECTORY = "/usr/lib/postgresql/19/bin";
 
-/** The 18 tools linked ahead of that wrapper, as Homebrew does. */
+/** The 19 tools linked ahead of that wrapper, as Homebrew does. */
 export const POSTGRES_LINKED_TOOLS = ["pg_dump", "pg_restore"];
 
 /** The model the ReAct agent uses by default. */
@@ -126,7 +126,7 @@ export const GO_TOOL_NAMES: ReadonlySet<string> = new Set(
   GO_TOOLS.map(({ name }) => name),
 );
 
-/** The name that asks for PostgreSQL 18's `pg_dump` and `pg_restore`. */
+/** The name that asks for PostgreSQL 19's `pg_dump` and `pg_restore`. */
 export const POSTGRES_CLIENT_NAME = "postgres-client";
 
 /** The tools installed from a release archive, which only Linux uses. */
@@ -151,10 +151,10 @@ export const NAMED_SOFTWARE: readonly string[] = [
 ];
 
 /** What `pg_dump --version` prints for the PostgreSQL release the database tests need. */
-export const POSTGRES_VERSION_MARKER = "18.";
+export const POSTGRES_VERSION_MARKER = "19.";
 
 export const POSTGRES_NOT_18_MESSAGE =
-  "pg_dump is not PostgreSQL 18 after the install; the database tests need 18's client tools";
+  "pg_dump is not PostgreSQL 19 after the install; the database tests need 19's client tools";
 
 /** Reports names that `software` cannot install by name. */
 export const unknownNamesMessage = (names: readonly string[]): string =>

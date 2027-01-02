@@ -70,7 +70,7 @@ const HEALTHY_MACHINE: FakeMachine = {
       stdout: "sec   rsa4096/AAAA1111BBBB2222 2024-01-01 [SC]\n",
     },
     "gpg --version": { stdout: "gpg (GnuPG) 2.4.5\n" },
-    "pg_dump --version": { stdout: "pg_dump (PostgreSQL) 18.1\n" },
+    "pg_dump --version": { stdout: "pg_dump (PostgreSQL) 19.1\n" },
     "python3 --version": { stdout: "Python 3.14.0\n" },
     "uv --version": { stdout: "uv 0.9.0\n" },
   },
@@ -160,7 +160,7 @@ describe(SoftwareCommand, () => {
       ).toStrictEqual([]);
       expect(report).toContain("👍 uv is already installed, version: uv 0.9.0");
       expect(report).toContain("👍 Python is already installed: Python 3.14.0");
-      expect(report).toContain("👍 PostgreSQL 18 tools are already installed.");
+      expect(report).toContain("👍 PostgreSQL 19 tools are already installed.");
       expect(report).toContain("   Key ID: AAAA1111BBBB2222");
       expect(report).toContain("📋 Installed tool versions:");
     });
@@ -226,8 +226,8 @@ describe(SoftwareCommand, () => {
         "brew install go",
         "brew install hadolint",
         "pnpm add -g squawk-cli",
-        "brew install postgresql@18",
-        "brew link --force --overwrite postgresql@18",
+        "brew install postgresql@19",
+        "brew link --force --overwrite postgresql@19",
       ]);
     });
 

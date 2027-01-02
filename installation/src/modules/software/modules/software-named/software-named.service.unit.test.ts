@@ -154,7 +154,7 @@ describe(SoftwareNamedService, () => {
       {
         platform: "darwin",
         responses: {
-          "pg_dump --version": { stdout: "pg_dump (PostgreSQL) 18.6\n" },
+          "pg_dump --version": { stdout: "pg_dump (PostgreSQL) 19.6\n" },
         },
       },
     );
@@ -213,7 +213,7 @@ describe(SoftwareNamedService, () => {
       {},
       {
         responses: {
-          "pg_dump --version": { stdout: "pg_dump (PostgreSQL) 18.6\n" },
+          "pg_dump --version": { stdout: "pg_dump (PostgreSQL) 19.6\n" },
         },
       },
     );
@@ -233,14 +233,14 @@ describe(SoftwareNamedService, () => {
     expect(installedNames()).toStrictEqual(["gitleaks"]);
   });
 
-  it("installs PostgreSQL 18 and checks that 18's pg_dump is the one found", async () => {
+  it("installs PostgreSQL 19 and checks that 19's pg_dump is the one found", async () => {
     expect.hasAssertions();
 
     const subject = await build(
       {},
       {
         responses: {
-          "pg_dump --version": { stdout: "pg_dump (PostgreSQL) 18.6\n" },
+          "pg_dump --version": { stdout: "pg_dump (PostgreSQL) 19.6\n" },
         },
       },
     );
@@ -251,7 +251,7 @@ describe(SoftwareNamedService, () => {
     expect(install).not.toHaveBeenCalled();
   });
 
-  it("fails when the pg_dump found first is not 18", async () => {
+  it("fails when the pg_dump found first is not 19", async () => {
     expect.hasAssertions();
 
     const subject = await build(
@@ -264,7 +264,7 @@ describe(SoftwareNamedService, () => {
     );
 
     await expect(subject.install(["postgres-client"])).rejects.toThrow(
-      "pg_dump is not PostgreSQL 18",
+      "pg_dump is not PostgreSQL 19",
     );
   });
 

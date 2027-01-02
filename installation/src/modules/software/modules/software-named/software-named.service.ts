@@ -67,7 +67,7 @@ export class SoftwareNamedService {
     ];
   }
 
-  /** Installs PostgreSQL 18's client and checks that it is the one found first. */
+  /** Installs PostgreSQL 19's client and checks that it is the one found first. */
   private async installPostgresClient(): Promise<void> {
     await this.softwareDatabaseService.installPostgres();
 

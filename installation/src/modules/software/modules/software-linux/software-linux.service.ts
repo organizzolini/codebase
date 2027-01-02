@@ -107,7 +107,7 @@ export class SoftwareLinuxService {
       this.attempt("squawk", async () => {
         await this.softwareDatabaseService.installSquawk();
       }),
-      this.attempt("PostgreSQL 18", async () => {
+      this.attempt("PostgreSQL 19", async () => {
         await this.softwareDatabaseService.installPostgres();
       }),
     ]);
