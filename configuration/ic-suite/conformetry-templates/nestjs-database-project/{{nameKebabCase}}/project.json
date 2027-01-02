@@ -22,6 +22,8 @@
     "knip": {},
     "lint-code": {},
     "markdown-lint": {},
+    "normalization-compare": {},
+    "normalization-measure": {},
     "oxfmt": {},
     "oxlint": {},
     "prettier": {},

@@ -30,6 +30,16 @@
         "module": "src/modules/database"
       }
     },
+    "normalization-compare": {
+      "options": {
+        "args": ["--seed-command 'pnpm exec nx run affirmancy-cli:start:seed'"]
+      }
+    },
+    "normalization-measure": {
+      "options": {
+        "args": ["--seed-command 'pnpm exec nx run affirmancy-cli:start:seed'"]
+      }
+    },
     "oxfmt": {},
     "oxlint": {},
     "prettier": {},

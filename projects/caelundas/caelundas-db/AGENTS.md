@@ -113,12 +113,12 @@ migrations/                              # The migrations, each with its .sql pa
   `generatedType: "STORED"`, `asExpression`, `insert: false` and `update: false`, so no insert, upsert or
   update ever writes them (the CLI's upsert names its columns). `start_local_day` is indexed. The weekday is
   `extract(dow from start_local_day)`; duration minutes and temporality are computed inline (see
-  [documentation/analytical-tables.md](documentation/analytical-tables.md)). TypeORM keeps each generated column's
+  [documentation/tables/analytical-tables.md](documentation/tables/analytical-tables.md)). TypeORM keeps each generated column's
   expression in `typeorm_metadata`, which the migration fills with `current_database()` so the rows match
   whatever database it runs in. There are no `tag_nodes` or `calendar_event_tag_nodes` tables: read an attribute's
   depth, root, path and rank from `attributes`, `attribute_edges` and `attribute_trees`; an attribute with several parents has
   a path for each, and a depth means the shortest.
-- **The metrics facts are gone.** `calendar_event_facts`, `filters`, `groups`, `group_dimensions`, `dimensions`, `dimension_edges` and the `calendar_event_tag_sets` view were dropped in `1798200000000`. The functions `window_events`, `expand_keys` and `expand_tags` were dropped with them. The API reads events and their attributes, and the analytical copies in `caelundas_analytical` hold the rest. [documentation/analytical-tables.md](documentation/analytical-tables.md) describes what remains.
+- **The metrics facts are gone.** `calendar_event_facts`, `filters`, `groups`, `group_dimensions`, `dimensions`, `dimension_edges` and the `calendar_event_tag_sets` view were dropped in `1798200000000`. The functions `window_events`, `expand_keys` and `expand_tags` were dropped with them. The API reads events and their attributes, and the analytical copies in `caelundas_analytical` hold the rest. [documentation/tables/analytical-tables.md](documentation/tables/analytical-tables.md) describes what remains.
 - **`measures`, `metrics` and `metric_expressions` are seeded reference data.** `measures` and
   `metrics` are catalogs (`slug`, `name`, `icon`, `note`, `unit`), a metric's `expression_id`
   roots its closure-table expression tree (no owner column, a `metric` node reads another metric

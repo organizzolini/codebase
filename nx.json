@@ -914,6 +914,32 @@
         }
       }
     ],
+    "normalization-compare": {
+      "cache": false,
+      "command": "SWC_NODE_PROJECT=../../../projects/common/persistence/configuration/tsconfig.json node --import @swc-node/register/esm-register ../../../projects/common/persistence/src/persistence.main.ts postgresql-normalization-compare",
+      "description": "Report the repeated facts that a branch adds to a database project's tables and those it removes. It builds the schema of both sides from their migrations, so Docker must be running, and tests the tables that differ on the same rows; a branch without a changed migration starts nothing. Findings never fail it. The ref the branch left is `--base`; `--head` and `--output` are optional. `options.args` says where the rows come from, as for `normalization-measure`. Never cached: it reads a live database.",
+      "options": {
+        "cwd": "{projectRoot}"
+      }
+    },
+    "normalization-measure": {
+      "cache": false,
+      "configurations": {
+        "check": {
+          "command": "SWC_NODE_PROJECT=../../../projects/common/persistence/configuration/tsconfig.json node --import @swc-node/register/esm-register ../../../projects/common/persistence/src/persistence.main.ts postgresql-normalization-measure --check"
+        },
+        "write": {
+          "command": "SWC_NODE_PROJECT=../../../projects/common/persistence/configuration/tsconfig.json node --import @swc-node/register/esm-register ../../../projects/common/persistence/src/persistence.main.ts postgresql-normalization-measure --write"
+        }
+      },
+      "defaultConfiguration": "check",
+      "description": "Print the repeated facts of a database project's tables that its recorded report does not have yet, or that are gone, or record them all with `write`. Neither configuration fails on a finding. The schema comes from a throwaway container with the project's migrations, so Docker must be running. A project says in `options.args` where the rows to test come from: `--environment production` for a deployed project, `--seed-command` for one that is not, or neither to read the schema alone. Never cached: it reads a live database.",
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "{projectRoot}"
+      },
+      "outputs": ["{projectRoot}/documentation/normalization.md"]
+    },
     "oxfmt": [
       {
         "cache": true,

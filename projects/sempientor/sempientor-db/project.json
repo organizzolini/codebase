@@ -31,6 +31,8 @@
         "module": "src/modules/database"
       }
     },
+    "normalization-compare": {},
+    "normalization-measure": {},
     "oxfmt": {},
     "oxlint": {},
     "prettier": {},

@@ -12,7 +12,7 @@ facts: the event rows, their local time, the attribute trees, and the DuckLake c
 - `start_local_day`, `date`: `(start at time zone timezone)::date`
 - `end_local_day`, `date`: `(end at time zone timezone)::date`
 - `start_local_hour`, `smallint`: `extract(hour from start at time zone timezone)`, null for an
-  [open start](../AGENTS.md#open-edges)
+  [open start](../../AGENTS.md#open-edges)
 
 `start_local_day` is indexed. The weekday is `extract(dow from start_local_day)`.
 Duration minutes and temporality are computed inline by the API's SQL, not stored.

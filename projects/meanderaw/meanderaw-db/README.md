@@ -38,6 +38,22 @@ nx run meanderaw-db:erd:check
 
 See [documentation/entity-relationship-diagram.md](documentation/entity-relationship-diagram.md) for the generated diagram.
 
+### Repeated facts
+
+`nx run meanderaw-db:normalization-measure:write` records which tables repeat a fact, and
+`nx run meanderaw-db:normalization-measure` prints what is new or gone since.
+`nx run meanderaw-db:normalization-compare --base=origin/main` prints what a branch's
+migrations add and remove. They need Docker, for a throwaway container with the
+migrations. The `normalization-measure` and `normalization-compare` options in
+[project.json](project.json) say where the rows to test come from. Without any, a
+report lists only what the schema hints at, and no normal form. See the
+[persistence README](../../common/persistence/README.md#what-each-finding-means)
+for what each finding means.
+
+They need the `cluster-reader` kubeconfig too, since the rows come from production
+through the read-only `meanderaw_reader` login. See
+[documentation/normalization.md](documentation/normalization.md) for the report.
+
 ## Key Files
 
 - [project.json](project.json): Nx targets and project tags
@@ -45,6 +61,7 @@ See [documentation/entity-relationship-diagram.md](documentation/entity-relation
 - [src/modules/database/database.module.ts](src/modules/database/database.module.ts): NestJS database module
 - [src/modules/database/database.service.ts](src/modules/database/database.service.ts): Database service
 - [documentation/entity-relationship-diagram.md](documentation/entity-relationship-diagram.md): Generated entity relationship diagram
+- [documentation/normalization.md](documentation/normalization.md): Generated report of repeated facts
 - [documentation/timings.md](documentation/timings.md): API timings at the full draw's size, and how to repeat them
 
 ## Conformetry

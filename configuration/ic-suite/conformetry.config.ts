@@ -167,6 +167,11 @@ const generators: ConformetryNxConfiguration["generators"] = [
         .describe(
           "Parent directory of the database project, relative to the workspace root",
         ),
+      workspaceRelativePrefix: z
+        .string()
+        .describe(
+          "Relative climb from the project root back to the workspace root, e.g. ../../../ three directories down",
+        ),
     }),
     instances: [
       {
