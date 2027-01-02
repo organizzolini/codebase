@@ -5,10 +5,6 @@ import path from "node:path";
 import { createDataSource } from "@codebase/persistence";
 
 import { DATABASE_PROJECT } from "./database.constants";
-import { OeisSequence } from "./modules/tag/oeis-sequence.entities";
-import { TagOeisSequence } from "./modules/tag/tag-oeis-sequence.entities";
-import { TagTree } from "./modules/tag/tag-tree.entities";
-import { Tag } from "./modules/tag/tag.entities";
 import { Measure } from "./modules/measure/measure.entities";
 import { MetricExpression } from "./modules/metric/metric-expression.entities";
 import { Metric } from "./modules/metric/metric.entities";
@@ -16,6 +12,10 @@ import { AliquotEdge } from "./modules/number-entity/aliquot-edge.entities";
 import { DivisorEdge } from "./modules/number-entity/divisor-edge.entities";
 import { NumberEntity } from "./modules/number-entity/number-entity.entities";
 import { NumberTag } from "./modules/number-entity/number-tag.entities";
+import { OeisSequence } from "./modules/tag/oeis-sequence.entities";
+import { TagOeisSequence } from "./modules/tag/tag-oeis-sequence.entities";
+import { TagTree } from "./modules/tag/tag-tree.entities";
+import { Tag } from "./modules/tag/tag.entities";
 
 // 🔐 Private Constants
 

@@ -19,9 +19,9 @@ import {
   ENUMERRANS_DATABASE_MIGRATIONS,
 } from "./data-source.constants";
 import { DatabaseModule } from "./database.module";
-import { Tag } from "./modules/tag/tag.entities";
 import { AliquotEdge } from "./modules/number-entity/aliquot-edge.entities";
 import { NumberEntity } from "./modules/number-entity/number-entity.entities";
+import { Tag } from "./modules/tag/tag.entities";
 
 import type {
   DatabaseTestingModule,
