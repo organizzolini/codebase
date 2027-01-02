@@ -15,6 +15,7 @@ import type { Relation } from "typeorm";
     "An astrology sign decan subject: a third of a zodiac sign and the planet that rules it",
   name: "astrology_sign_decans",
 })
+@Unique("astrology_sign_decans_natural_key", ["slug"])
 @Unique("astrology_sign_decan_sign_astrology_decan", ["sign", "astrologyDecan"])
 export class AstrologySignDecan extends Subject {
   static readonly subjectType = "astrology-sign-decan";

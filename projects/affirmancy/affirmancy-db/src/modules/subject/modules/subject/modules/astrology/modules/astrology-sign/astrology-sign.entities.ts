@@ -1,4 +1,4 @@
-import { Entity, JoinColumn, ManyToOne } from "typeorm";
+import { Entity, JoinColumn, ManyToOne, Unique } from "typeorm";
 
 import { Subject } from "../../../../subject.entities";
 
@@ -18,6 +18,7 @@ import type { Relation } from "typeorm";
   comment: "An astrology sign subject",
   name: "astrology_signs",
 })
+@Unique("astrology_signs_natural_key", ["slug"])
 export class AstrologySign extends Subject {
   static readonly subjectType = "astrology-sign";
 

@@ -1,4 +1,4 @@
-import { Column, Entity, JoinColumn, ManyToOne } from "typeorm";
+import { Column, Entity, JoinColumn, ManyToOne, Unique } from "typeorm";
 
 import { Subject } from "../../../../subject.entities";
 
@@ -12,6 +12,7 @@ import type { Relation } from "typeorm";
   comment: "An angelic choir subject",
   name: "angelic_choirs",
 })
+@Unique("angelic_choirs_natural_key", ["slug"])
 export class AngelicChoir extends Subject {
   static readonly subjectType = "angelic-choir";
 

@@ -1,4 +1,4 @@
-import { Entity } from "typeorm";
+import { Entity, Unique } from "typeorm";
 
 import { LookupBase } from "../../../../../lookup-base/lookup-base.entities";
 
@@ -6,4 +6,5 @@ import { LookupBase } from "../../../../../lookup-base/lookup-base.entities";
 
 /** A compass direction that an element holds. */
 @Entity({ comment: "A compass direction", name: "directions" })
+@Unique("directions_natural_key", ["slug"])
 export class Direction extends LookupBase {}

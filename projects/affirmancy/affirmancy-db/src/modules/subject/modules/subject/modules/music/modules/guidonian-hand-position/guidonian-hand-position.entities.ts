@@ -1,4 +1,4 @@
-import { Check, Column, Entity, JoinColumn, ManyToOne } from "typeorm";
+import { Check, Column, Entity, JoinColumn, ManyToOne, Unique } from "typeorm";
 
 import { BIGINT_NUMBER_TRANSFORMER } from "../../../../../../../database/database.constants";
 import { Subject } from "../../../../subject.entities";
@@ -23,6 +23,7 @@ import type { Relation } from "typeorm";
   comment: "A Guidonian hand position subject",
   name: "guidonian_hand_positions",
 })
+@Unique("guidonian_hand_positions_natural_key", ["slug"])
 export class GuidonianHandPosition extends Subject {
   static readonly subjectType = "guidonian-hand-position";
 

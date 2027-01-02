@@ -16,4 +16,5 @@ import { SymbolicEntity } from "../symbolic/symbolic.entities";
 @Unique(["emoji"], { deferrable: "INITIALLY DEFERRED" })
 export abstract class Subject extends Sluggable(
   Sortable(Nameable(Emotable(SymbolicEntity, { required: true }))),
+  { unique: false },
 ) {}

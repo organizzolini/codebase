@@ -1,4 +1,4 @@
-import { Entity } from "typeorm";
+import { Entity, Unique } from "typeorm";
 
 import { Subject } from "../../../../subject.entities";
 
@@ -9,6 +9,7 @@ import { Subject } from "../../../../subject.entities";
   comment: "An astrology asteroid subject",
   name: "astrology_asteroids",
 })
+@Unique("astrology_asteroids_natural_key", ["slug"])
 export class AstrologyAsteroid extends Subject {
   static readonly subjectType = "astrology-asteroid";
 }

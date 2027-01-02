@@ -14,17 +14,15 @@ export type { AddAffirmationsInput } from "./modules/grammar/modules/generation/
 export { Affirmation } from "./modules/grammar/modules/generation/modules/affirmation/affirmation.entities";
 export { GrammarExample } from "./modules/grammar/modules/grammar/grammar-example.entities";
 export { Grammar } from "./modules/grammar/modules/grammar/grammar.entities";
-export {
-  GrammaticalAspect,
-  GrammaticalDeixis,
-  GrammaticalForm,
-  GrammaticalMood,
-  GrammaticalNumber,
-  GrammaticalPerson,
-  GrammaticalPolarity,
-  GrammaticalTense,
-  GrammaticalVoice,
-} from "./modules/grammar/modules/grammatical-axis/grammatical-axis.entities";
+export { GrammaticalAspect } from "./modules/grammar/modules/grammatical-axis/modules/grammatical-aspect/grammatical-aspect.entities";
+export { GrammaticalDeixis } from "./modules/grammar/modules/grammatical-axis/modules/grammatical-deixis/grammatical-deixis.entities";
+export { GrammaticalForm } from "./modules/grammar/modules/grammatical-axis/modules/grammatical-form/grammatical-form.entities";
+export { GrammaticalMood } from "./modules/grammar/modules/grammatical-axis/modules/grammatical-form/modules/grammatical-mood/grammatical-mood.entities";
+export { GrammaticalNumber } from "./modules/grammar/modules/grammatical-axis/modules/grammatical-number/grammatical-number.entities";
+export { GrammaticalPerson } from "./modules/grammar/modules/grammatical-axis/modules/grammatical-person/grammatical-person.entities";
+export { GrammaticalPolarity } from "./modules/grammar/modules/grammatical-axis/modules/grammatical-polarity/grammatical-polarity.entities";
+export { GrammaticalTense } from "./modules/grammar/modules/grammatical-axis/modules/grammatical-tense/grammatical-tense.entities";
+export { GrammaticalVoice } from "./modules/grammar/modules/grammatical-axis/modules/grammatical-voice/grammatical-voice.entities";
 export { LookupBase } from "./modules/subject/modules/lookup-base/lookup-base.entities";
 export { AstrologyModule } from "./modules/subject/modules/subject/modules/astrology/astrology.module";
 export { AstrologyService } from "./modules/subject/modules/subject/modules/astrology/astrology.service";

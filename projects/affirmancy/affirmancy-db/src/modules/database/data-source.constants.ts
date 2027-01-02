@@ -3,31 +3,28 @@ import "reflect-metadata";
 import { createDataSource } from "@codebase/persistence";
 
 import { Migration1796320189463 } from "../../../migrations/1796320189463-migration";
+import { Migration1798863600000 } from "../../../migrations/1798863600000-migration";
 import { Affirmation } from "../grammar/modules/generation/modules/affirmation/affirmation.entities";
 import { GrammarExample } from "../grammar/modules/grammar/grammar-example.entities";
 import { Grammar } from "../grammar/modules/grammar/grammar.entities";
-import {
-  GrammaticalAspect,
-  GrammaticalDeixis,
-  GrammaticalForm,
-  GrammaticalMood,
-  GrammaticalNumber,
-  GrammaticalPerson,
-  GrammaticalPolarity,
-  GrammaticalTense,
-  GrammaticalVoice,
-} from "../grammar/modules/grammatical-axis/grammatical-axis.entities";
-import {
-  GrammaticalAspectExample,
-  GrammaticalDeixisExample,
-  GrammaticalFormExample,
-  GrammaticalMoodExample,
-  GrammaticalNumberExample,
-  GrammaticalPersonExample,
-  GrammaticalPolarityExample,
-  GrammaticalTenseExample,
-  GrammaticalVoiceExample,
-} from "../grammar/modules/grammatical-axis/grammatical-example.entities";
+import { GrammaticalAspectExample } from "../grammar/modules/grammatical-axis/modules/grammatical-aspect/grammatical-aspect-example.entities";
+import { GrammaticalAspect } from "../grammar/modules/grammatical-axis/modules/grammatical-aspect/grammatical-aspect.entities";
+import { GrammaticalDeixisExample } from "../grammar/modules/grammatical-axis/modules/grammatical-deixis/grammatical-deixis-example.entities";
+import { GrammaticalDeixis } from "../grammar/modules/grammatical-axis/modules/grammatical-deixis/grammatical-deixis.entities";
+import { GrammaticalFormExample } from "../grammar/modules/grammatical-axis/modules/grammatical-form/grammatical-form-example.entities";
+import { GrammaticalForm } from "../grammar/modules/grammatical-axis/modules/grammatical-form/grammatical-form.entities";
+import { GrammaticalMoodExample } from "../grammar/modules/grammatical-axis/modules/grammatical-form/modules/grammatical-mood/grammatical-mood-example.entities";
+import { GrammaticalMood } from "../grammar/modules/grammatical-axis/modules/grammatical-form/modules/grammatical-mood/grammatical-mood.entities";
+import { GrammaticalNumberExample } from "../grammar/modules/grammatical-axis/modules/grammatical-number/grammatical-number-example.entities";
+import { GrammaticalNumber } from "../grammar/modules/grammatical-axis/modules/grammatical-number/grammatical-number.entities";
+import { GrammaticalPersonExample } from "../grammar/modules/grammatical-axis/modules/grammatical-person/grammatical-person-example.entities";
+import { GrammaticalPerson } from "../grammar/modules/grammatical-axis/modules/grammatical-person/grammatical-person.entities";
+import { GrammaticalPolarityExample } from "../grammar/modules/grammatical-axis/modules/grammatical-polarity/grammatical-polarity-example.entities";
+import { GrammaticalPolarity } from "../grammar/modules/grammatical-axis/modules/grammatical-polarity/grammatical-polarity.entities";
+import { GrammaticalTenseExample } from "../grammar/modules/grammatical-axis/modules/grammatical-tense/grammatical-tense-example.entities";
+import { GrammaticalTense } from "../grammar/modules/grammatical-axis/modules/grammatical-tense/grammatical-tense.entities";
+import { GrammaticalVoiceExample } from "../grammar/modules/grammatical-axis/modules/grammatical-voice/grammatical-voice-example.entities";
+import { GrammaticalVoice } from "../grammar/modules/grammatical-axis/modules/grammatical-voice/grammatical-voice.entities";
 import { AstrologyAspect } from "../subject/modules/subject/modules/astrology/modules/astrology-aspect/astrology-aspect.entities";
 import { AspectClass } from "../subject/modules/subject/modules/astrology/modules/astrology-aspect/modules/aspect-class/aspect-class.entities";
 import { AstrologyAsteroid } from "../subject/modules/subject/modules/astrology/modules/astrology-asteroid/astrology-asteroid.entities";
@@ -158,7 +155,10 @@ export const DATABASE_ENTITIES = [
 ] as const;
 
 /** Every migration, for the test harness; the runtime runs none. */
-export const AFFIRMANCY_DATABASE_MIGRATIONS = [Migration1796320189463] as const;
+export const AFFIRMANCY_DATABASE_MIGRATIONS = [
+  Migration1796320189463,
+  Migration1798863600000,
+] as const;
 
 export const databaseDataSource = createDataSource({
   entities: [...DATABASE_ENTITIES],

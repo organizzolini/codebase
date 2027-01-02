@@ -1,4 +1,4 @@
-import { Column, Entity } from "typeorm";
+import { Column, Entity, Unique } from "typeorm";
 
 import { Subject } from "../../../../../../subject.entities";
 
@@ -6,6 +6,7 @@ import { Subject } from "../../../../../../subject.entities";
 
 /** The modality subjects, each with its alchemical element. */
 @Entity({ comment: "A modality subject", name: "modalities" })
+@Unique("modalities_natural_key", ["slug"])
 export class Modality extends Subject {
   static readonly subjectType = "modality";
 

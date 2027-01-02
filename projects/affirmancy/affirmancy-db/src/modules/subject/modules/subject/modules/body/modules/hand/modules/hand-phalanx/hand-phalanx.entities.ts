@@ -21,6 +21,7 @@ import type { Relation } from "typeorm";
   comment: "A hand phalanx subject",
   name: "hand_phalanxes",
 })
+@Unique("hand_phalanxes_natural_key", ["slug"])
 @Unique("hand_phalanx_finger_position", ["finger", "position"])
 export class HandPhalanx extends Subject {
   static readonly subjectType = "hand-phalanx";

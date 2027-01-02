@@ -18,7 +18,7 @@ import type { Relation } from "typeorm";
   comment: "The syllable a Guidonian hand position takes in one hexachord",
   name: "guidonian_hand_position_syllables",
 })
-@Unique("guidonian_hand_position_syllable_position_hexachord", [
+@Unique("guidonian_hand_position_syllables_natural_key", [
   "guidonianHandPosition",
   "hexachord",
 ])

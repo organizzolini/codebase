@@ -18,6 +18,7 @@ import type { Relation } from "typeorm";
   comment: "A hand region subject",
   name: "hand_regions",
 })
+@Unique("hand_regions_natural_key", ["slug"])
 @Unique("hand_region_finger", ["finger"])
 @Unique("hand_region_planet", ["planet"])
 export class HandRegion extends Subject {

@@ -1,4 +1,4 @@
-import { Entity } from "typeorm";
+import { Entity, Unique } from "typeorm";
 
 import { Subject } from "../../../../subject.entities";
 
@@ -9,6 +9,7 @@ import { Subject } from "../../../../subject.entities";
   comment: "A Kabbalah world subject",
   name: "kabbalah_worlds",
 })
+@Unique("kabbalah_worlds_natural_key", ["slug"])
 export class KabbalahWorld extends Subject {
   static readonly subjectType = "kabbalah-world";
 }

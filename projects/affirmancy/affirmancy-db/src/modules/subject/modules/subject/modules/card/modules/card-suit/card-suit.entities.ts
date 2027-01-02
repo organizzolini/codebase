@@ -1,4 +1,4 @@
-import { Column, Entity, JoinColumn, ManyToOne } from "typeorm";
+import { Column, Entity, JoinColumn, ManyToOne, Unique } from "typeorm";
 
 import { LookupBase } from "../../../../../lookup-base/lookup-base.entities";
 
@@ -12,6 +12,7 @@ import type { Relation } from "typeorm";
   comment: "A tarot suit or the major arcana, with its element",
   name: "card_suits",
 })
+@Unique("card_suits_natural_key", ["slug"])
 export class CardSuit extends LookupBase {
   @JoinColumn({ name: "element_id" })
   @ManyToOne("Element", { nullable: true, onDelete: "RESTRICT" })

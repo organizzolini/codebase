@@ -4,6 +4,9 @@ import type { GrammarSeed } from "../../grammar.types";
 
 // 🔑 Public Constants
 
+/** The width of a grammar emoji, in characters. */
+export const GRAMMAR_EMOJI_LENGTH = 16;
+
 /** The 16 affirmation grammars, exported from `grammars.py`, in their original order. */
 export const GRAMMAR_SEEDS: readonly GrammarSeed[] = [
   {

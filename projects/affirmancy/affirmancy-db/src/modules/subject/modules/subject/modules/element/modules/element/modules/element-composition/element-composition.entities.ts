@@ -1,4 +1,4 @@
-import { Entity, JoinColumn, ManyToOne, OneToOne } from "typeorm";
+import { Entity, JoinColumn, ManyToOne, Unique } from "typeorm";
 
 import { PostgresqlUpdatableEntity } from "@codebase/persistence";
 
@@ -14,9 +14,10 @@ import type { Relation } from "typeorm";
     "The two primary elements and the operator a compound element is made of",
   name: "element_compositions",
 })
+@Unique("element_compositions_natural_key", ["element"])
 export class ElementComposition extends PostgresqlUpdatableEntity {
   @JoinColumn({ name: "element_id" })
-  @OneToOne("Element", { nullable: false, onDelete: "CASCADE" })
+  @ManyToOne("Element", { nullable: false, onDelete: "CASCADE" })
   element!: Relation<Element>;
 
   @JoinColumn({ name: "first_element_id" })

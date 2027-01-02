@@ -1,4 +1,4 @@
-import { Check, Column, Entity } from "typeorm";
+import { Check, Column, Entity, Unique } from "typeorm";
 
 import { EMOJI_CHECK_PATTERN } from "@codebase/persistence";
 
@@ -23,6 +23,7 @@ import { Subject } from "../../../../subject.entities";
   comment: "A Solfeggio subject, which is a tone",
   name: "solfeggios",
 })
+@Unique("solfeggios_natural_key", ["slug"])
 export class Solfeggio extends Subject {
   static readonly subjectType = "solfeggio";
 

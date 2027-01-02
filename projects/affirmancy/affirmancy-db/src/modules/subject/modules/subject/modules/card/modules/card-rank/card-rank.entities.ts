@@ -1,4 +1,4 @@
-import { Column, Entity, JoinColumn, ManyToOne } from "typeorm";
+import { Column, Entity, JoinColumn, ManyToOne, Unique } from "typeorm";
 
 import { LookupBase } from "../../../../../lookup-base/lookup-base.entities";
 
@@ -12,6 +12,7 @@ import type { Relation } from "typeorm";
   comment: "A card rank, with its Latin name, numeral and Sefirah",
   name: "card_ranks",
 })
+@Unique("card_ranks_natural_key", ["slug"])
 export class CardRank extends LookupBase {
   @Column("varchar", {
     comment: "The Latin name of the rank (e.g. 'Duo')",

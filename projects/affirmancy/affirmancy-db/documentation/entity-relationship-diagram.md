@@ -329,9 +329,9 @@ erDiagram
   elements }o--|| directions : direction
   elements }o--|| element_operators : operator
   elements }o--|| seasons : season
-  elements }o--|| time_of_day : timeOfDay
+  elements }o--|| time_of_days : timeOfDay
   elements }o--|| kabbalah_worlds : world
-  element_compositions ||--|| elements : element
+  element_compositions }o--|| elements : element
   element_compositions }o--|| elements : firstElement
   element_compositions }o--|| element_operators : operator
   element_compositions }o--|| elements : secondElement
@@ -849,7 +849,7 @@ erDiagram
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
-  time_of_day {
+  time_of_days {
     string id PK "not nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
