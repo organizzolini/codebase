@@ -30,3 +30,5 @@ alter table semantic_gaps validate constraint "semantic_gaps_form_not_null";
 create unique index semantic_gaps_natural_key on semantic_gaps (survey_id, form);
 
 alter table semantic_gaps add constraint semantic_gaps_natural_key unique using index semantic_gaps_natural_key;
+
+drop index semantic_gaps_survey_id;
