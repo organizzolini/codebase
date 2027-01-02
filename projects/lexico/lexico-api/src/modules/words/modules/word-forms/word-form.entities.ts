@@ -10,8 +10,6 @@ import type {
 import type { GraphQLObjectOf, Related } from "@codebase/interface";
 import type { WordForm } from "@codebase/lexico-db";
 
-// 🧬 Entities
-
 /** Links a written word to one morphological form it can surface as. */
 @ObjectType("WordForm")
 export class WordFormType

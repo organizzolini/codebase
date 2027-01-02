@@ -10,8 +10,6 @@ import type {
 import type { GraphQLObjectOf, Related } from "@codebase/interface";
 import type { WordLexeme } from "@codebase/lexico-db";
 
-// 🧬 Entities
-
 /** Links a written word to one lexeme it can represent. */
 @ObjectType("WordLexeme")
 export class WordLexemeType

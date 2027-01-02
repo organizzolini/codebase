@@ -1,3 +1,5 @@
+// 🧬 Entities
+
 import { Field, ObjectType } from "@nestjs/graphql";
 
 import { DeletableType } from "../../../../deletable.entities";
@@ -14,8 +16,6 @@ import type {
   PronunciationVariant,
   Translation,
 } from "@codebase/lexico-db";
-
-// 🧬 Entities
 
 /** A named principal part a lexeme is cited by, such as its infinitive. */
 @ObjectType("PrincipalPart")

@@ -1,3 +1,5 @@
+// 🧬 Entities
+
 import {
   ArgsType as ArgumentsType,
   Field,
@@ -22,8 +24,6 @@ import type {
 } from "../../../../literature.types";
 import type { GraphQLObjectOf, Related } from "@codebase/interface";
 import type { Text, TextCollection } from "@codebase/lexico-db";
-
-// 🧬 Entities
 
 /** The GraphQL members of a text's collection, each naming the stored value. */
 export const TEXT_COLLECTION_MEMBERS = {

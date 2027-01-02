@@ -1,6 +1,6 @@
-import { registerEnumType } from "@nestjs/graphql";
-
 // 🧬 Entities
+
+import { registerEnumType } from "@nestjs/graphql";
 
 /* cspell:words FULLTEXT */
 

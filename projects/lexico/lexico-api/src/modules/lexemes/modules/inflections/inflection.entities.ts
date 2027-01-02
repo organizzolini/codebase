@@ -20,8 +20,6 @@ import type {
   VerbInflection,
 } from "@codebase/lexico-db";
 
-// 🧬 Entities
-
 /**
  * How a lexeme inflects. Each part of speech's inflection is its own object
  * type implementing this interface, resolved by which class it is mapped to.
