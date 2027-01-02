@@ -36,10 +36,12 @@ See [documentation/entity-relationship-diagram.md](documentation/entity-relation
 
 ### Repeated facts
 
-`nx run {{nameKebabCase}}:normalization:write` records which tables repeat a fact, and
-`nx run {{nameKebabCase}}:normalization:check` prints what is new or gone since. Both need
-Docker: they migrate a throwaway container. The `normalization` options in
-[project.json](project.json) say where the rows to test come from. Without any, the
+`nx run {{nameKebabCase}}:normalization-measure:write` records which tables repeat a fact, and
+`nx run {{nameKebabCase}}:normalization-measure` prints what is new or gone since.
+`nx run {{nameKebabCase}}:normalization-compare --base=origin/main` prints what a branch's
+migrations add and remove. They need Docker, for a throwaway container with the
+migrations. The `normalization-measure` and `normalization-compare` options in
+[project.json](project.json) say where the rows to test come from. Without any, a
 report lists only what the schema hints at, and no normal form. See the
 [persistence README](../../common/persistence/README.md#what-each-finding-means)
 for what each finding means.

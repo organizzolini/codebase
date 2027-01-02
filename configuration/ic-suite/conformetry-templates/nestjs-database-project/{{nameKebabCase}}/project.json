@@ -22,11 +22,8 @@
     "knip": {},
     "lint-code": {},
     "markdown-lint": {},
-    "normalization": {
-      "options": {
-        "args": ["--project {{databaseProject}}"]
-      }
-    },
+    "normalization-compare": {},
+    "normalization-measure": {},
     "oxfmt": {},
     "oxlint": {},
     "prettier": {},
