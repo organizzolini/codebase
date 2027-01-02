@@ -8,7 +8,7 @@
       "sourceType": "github"
     },
     "callidescope-measure": {
-      "computedHash": "63ec55b71885799e33d0bdf1c910a1dfaea58a828b6030d284c3b6e4c3b37832",
+      "computedHash": "984106adc28675a096421ec44ad4a43ebb879e46a09d0cac9e137847c792b6e8",
       "source": "./projects/ic-suite/callidescope/callidescope-agents/skills/callidescope-measure",
       "sourceType": "local"
     },
@@ -18,7 +18,7 @@
       "sourceType": "local"
     },
     "codependix-measure": {
-      "computedHash": "b28c662c9bcc3f89c2b98a598a2f8ced078ae37502273600a0c4f1f0d8eb5810",
+      "computedHash": "f7eb8c07992ab7d24cea15671d0e17df61ab2c9381a9a779d17c998e7e3c6546",
       "source": "./projects/ic-suite/codependix/codependix-agents/skills/codependix-measure",
       "sourceType": "local"
     },
@@ -28,17 +28,17 @@
       "sourceType": "local"
     },
     "codometer-measure": {
-      "computedHash": "6b2de394b1dfd7ad26925e30ce994bbc8d68aa90e1b112275af5a2db26b0251a",
+      "computedHash": "469857da06773691bbe030210adab6ea71256974679eacb29a8545df496067a8",
       "source": "./projects/ic-suite/codometer/codometer-agents/skills/codometer-measure",
       "sourceType": "local"
     },
     "codometer-review": {
-      "computedHash": "f41495c12a8e982aac9f718e5f3b2dd021b5bfca1a6d3ae22a665c8cf46f34d9",
+      "computedHash": "2c042ebf85538c2ba65be003ac576600a0b1c21cf5cb45a4bee424ace210d4c6",
       "source": "./projects/ic-suite/codometer/codometer-agents/skills/codometer-review",
       "sourceType": "local"
     },
     "coinagerie-define": {
-      "computedHash": "2f87e6ce2d83130fef2ba92644db72f40f4065ae419bb3bd3c5762e0b941ede0",
+      "computedHash": "f85ec9569407a400627656104c8c6fb53f0518864d722e28f2a458e3121c0aa1",
       "source": "./projects/ic-suite/coinagerie/coinagerie-agents/skills/coinagerie-define",
       "sourceType": "local"
     },
@@ -48,7 +48,7 @@
       "sourceType": "local"
     },
     "conformetry-generate": {
-      "computedHash": "5ae2f588ddf0284a450804a58919b12311c0de88538c86a9ab953d055985765f",
+      "computedHash": "429341fcd57562268f9d87eac82616970fd78aa6009d11ff46166a3c02b313e0",
       "source": "./projects/ic-suite/conformetry/conformetry-agents/skills/conformetry-generate",
       "sourceType": "local"
     },
@@ -58,7 +58,7 @@
       "sourceType": "local"
     },
     "conformetry-validate": {
-      "computedHash": "7d2869634421bcedf28f25995ed2f855b930c18b848e01db6dd9477cc2300764",
+      "computedHash": "78b67106bfd4f3520843448933a0f49372c1e5fb7a24e94c8ba92d28493d1c70",
       "source": "./projects/ic-suite/conformetry/conformetry-agents/skills/conformetry-validate",
       "sourceType": "local"
     },
@@ -77,7 +77,7 @@
       "sourceType": "github"
     },
     "getting-started": {
-      "commit": "1c9b27536fba1a39c809392a47a0554dbcabbf9e",
+      "commit": "fd32d8eaf8140fc2c1eba45fa923d50c171a0cf4",
       "computedHash": "68a006e5d30fb3ba23ce51400db44de163753cb5fdeddade7ffda057a94bcb17",
       "installMode": "copy",
       "ref": "main",
@@ -219,7 +219,7 @@
       "sourceType": "github"
     },
     "reui": {
-      "computedHash": "90a63b5e44bf1407ed8a2879c7698f52d329304d41a65ae15045c1b316aeb481",
+      "computedHash": "d3a5a40f21480a89dce5d02625fdd18f86500c4006119d326b747991111c6bed",
       "source": "./.agents/skills/reui",
       "sourceType": "local"
     },
@@ -245,7 +245,7 @@
       "sourceType": "github"
     },
     "table-state": {
-      "commit": "1c9b27536fba1a39c809392a47a0554dbcabbf9e",
+      "commit": "fd32d8eaf8140fc2c1eba45fa923d50c171a0cf4",
       "computedHash": "d2990d8586e6a80780ef5c3bcf6ff601949b766c69703f5c58ffc62ba08d22dd",
       "installMode": "copy",
       "ref": "main",
