@@ -40,7 +40,7 @@ export function SettingsStrip(
   const { toNodes } = useMenuNodes();
 
   // 🏗 Setup
-  const items = toItems(toNodes(catalog.displays), added);
+  const items = toDisplayRows(toNodes(catalog.displays), added);
 
   // 💪 Handlers
   const handleChange = (display: readonly string[]): void => {
@@ -90,7 +90,7 @@ export function SettingsStrip(
 // 🔏 Private Functions
 
 /** The displays as rows, or in a section of their own beside a page's rows. */
-function toItems(
+function toDisplayRows(
   displays: readonly QueryMenuNode[],
   added: readonly QueryMenuNode[],
 ): readonly QueryMenuNode[] {
