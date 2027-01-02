@@ -4,6 +4,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { PostgresqlNormalizationReferencesService } from "../postgresql-normalization-candidates/modules/postgresql-normalization-references/postgresql-normalization-references.service";
 
+import { PostgresqlNormalizationFactsService } from "./modules/postgresql-normalization-facts/postgresql-normalization-facts.service";
 import { PostgresqlNormalizationFormService } from "./modules/postgresql-normalization-form/postgresql-normalization-form.service";
 import { FindingSentencesService } from "./modules/postgresql-normalization-render/modules/finding-sentences/finding-sentences.service";
 import { PostgresqlNormalizationRenderService } from "./modules/postgresql-normalization-render/postgresql-normalization-render.service";
@@ -60,13 +61,12 @@ const dependency = (
 ): PostgresNormalizationFinding =>
   find(
     {
-      breaks: "3NF/BCNF",
       dependents: [dependent],
       determinant: [determinant],
       kind: "dependency",
       table: NAME,
     },
-    { redundantCells: 190, rows: 200, score: 1, support: 20, ...overrides },
+    { redundantCells: 190, rows: 200, score: 1, ...overrides },
   );
 
 const copy = (
@@ -111,11 +111,17 @@ describe(PostgresqlNormalizationReportService, () => {
       skipped = [],
     }: { schemaOnly?: boolean; skipped?: PostgresNormalizationSkip[] } = {},
   ): PostgresNormalizationReport =>
-    service.build(
-      { skipped: [], tables },
-      { findings, skipped },
-      { schemaOnly },
-    );
+    service.build({
+      candidates: [],
+      counted: { skipped: [], tables },
+      findings,
+      // Enough to decide that each table breaks no rule that was not found.
+      refuted: new Map(
+        tables.map(({ name }) => [name, new Set(["dependency" as const])]),
+      ),
+      schemaOnly,
+      skipped,
+    });
 
   /** Each table of a report, without its findings. */
   const sumUp = (
@@ -132,6 +138,7 @@ describe(PostgresqlNormalizationReportService, () => {
       PostgresqlNormalizationReportService,
       {
         providers: [
+          PostgresqlNormalizationFactsService,
           PostgresqlNormalizationFormService,
           PostgresqlNormalizationRenderService,
           FindingSentencesService,
@@ -146,6 +153,7 @@ describe(PostgresqlNormalizationReportService, () => {
       PostgresqlNormalizationReportService,
       {
         providers: [
+          PostgresqlNormalizationFactsService,
           PostgresqlNormalizationFormService,
           PostgresqlNormalizationRenderService,
           FindingSentencesService,
@@ -160,7 +168,12 @@ describe(PostgresqlNormalizationReportService, () => {
   describe("cells", () => {
     it("counts none in a clean table", () => {
       expect(sumUp([fingerings])).toStrictEqual([
-        { cells: 800, name: NAME, normalForm: "4NF", redundantCells: 0 },
+        {
+          cells: 800,
+          name: NAME,
+          normalForm: "Fifth Normal Form",
+          redundantCells: 0,
+        },
       ]);
     });
 
@@ -174,7 +187,12 @@ describe(PostgresqlNormalizationReportService, () => {
 
       for (const order of [findings, findings.toReversed()]) {
         expect(sumUp([fingerings], order)).toStrictEqual([
-          { cells: 800, name: NAME, normalForm: "2NF", redundantCells: 245 },
+          {
+            cells: 800,
+            name: NAME,
+            normalForm: "Second Normal Form",
+            redundantCells: 250,
+          },
         ]);
       }
     });
@@ -189,27 +207,36 @@ describe(PostgresqlNormalizationReportService, () => {
           ],
         ),
       ).toStrictEqual([
-        { cells: 800, name: NAME, normalForm: "4NF", redundantCells: 0 },
+        {
+          cells: 800,
+          name: NAME,
+          normalForm: "Fifth Normal Form",
+          redundantCells: 0,
+        },
       ]);
     });
 
-    it("spreads the count of independent lists over their columns", () => {
-      const lists = find(
+    it("spreads the count of a join over its columns", () => {
+      const join = find(
         {
-          determinant: ["a"],
-          kind: "independent-lists",
-          lists: [["b"], ["c"]],
+          components: [
+            ["a", "b"],
+            ["a", "c"],
+          ],
+          kind: "join-dependency",
           table: NAME,
         },
-        { redundantCells: 20 },
+        { redundantCells: 30 },
       );
 
       expect(
         sumUp(
           [table(["a", "b", "c"], { uniqueKeys: [["a", "b", "c"]] })],
-          [lists, copy("b", 15)],
+          [join, copy("b", 15)],
         ),
-      ).toMatchObject([{ normalForm: "BCNF", redundantCells: 25 }]);
+      ).toMatchObject([
+        { normalForm: "Boyce-Codd Normal Form", redundantCells: 30 },
+      ]);
     });
 
     it("scales a sample's count by the rows sampled, not by those tested", () => {
@@ -230,8 +257,8 @@ describe(PostgresqlNormalizationReportService, () => {
 
       expect(build([large], findings).tables).toMatchObject([
         {
-          findings: [{ redundantCells: 950 }, { redundantCells: 9950 }],
-          redundantCells: 10_900,
+          findings: [{ redundantCells: 950 }, { redundantCells: 10_000 }],
+          redundantCells: 11_000,
         },
       ]);
     });
@@ -281,7 +308,12 @@ describe(PostgresqlNormalizationReportService, () => {
           skipped: [{ reason: "a reason", table: NAME }],
         }),
       ).toStrictEqual([
-        { cells: 800, name: NAME, normalForm: "2NF", redundantCells: 190 },
+        {
+          cells: 800,
+          name: NAME,
+          normalForm: "Second Normal Form",
+          redundantCells: 190,
+        },
       ]);
     });
 
@@ -330,11 +362,14 @@ describe(PostgresqlNormalizationReportService, () => {
         { ...fingerings, name: "sample.b" },
         { ...fingerings, name: "sample.a" },
       ];
-      const report = service.build(
-        { skipped, tables },
-        { findings: [], skipped },
-        { schemaOnly: false },
-      );
+      const report = service.build({
+        candidates: [],
+        counted: { skipped, tables },
+        findings: [],
+        refuted: new Map(),
+        schemaOnly: false,
+        skipped,
+      });
 
       expect(report.skipped).toStrictEqual([
         { reason: "a reason", table: "sample.a" },
@@ -349,71 +384,7 @@ describe(PostgresqlNormalizationReportService, () => {
     });
   });
 
-  describe("recorded formats", () => {
-    const findings = [
-      dependency("finger_id", "planet_id"),
-      dependency("finger_id", "planet_name", { grade: "near", score: 0.997 }),
-      shortcut,
-      maintained,
-      copy("planet_name", 50),
-      group("phones"),
-      find(
-        {
-          childKey: KEY,
-          childTable: "sample.notes",
-          column: "note_count",
-          kind: "stored-total",
-          table: NAME,
-        },
-        { grade: "near", possibleSnapshot: true },
-      ),
-      find(
-        {
-          determinant: ["a"],
-          kind: "independent-lists",
-          lists: [["b"], ["c"]],
-          table: NAME,
-        },
-        { redundantCells: 20 },
-      ),
-    ];
-    const skipped = [{ columns: ["a", "b"], reason: "a reason", table: NAME }];
-
-    /** The same rules over a few rows more or less. */
-    const grow = (rows: number): PostgresNormalizationReport =>
-      build(
-        [{ ...fingerings, estimatedRows: rows }],
-        [
-          dependency("finger_id", "planet_id", {
-            redundantCells: rows - 10,
-            rows,
-            support: rows / 10,
-          }),
-        ],
-      );
-
-    it("reads back what it wrote, its counts rounded", () => {
-      const report = build([fingerings], findings, { skipped });
-      const json = service.renderJson(report);
-      const read = service.parseJson(json);
-
-      expect(read.skipped).toStrictEqual(report.skipped);
-      expect(
-        read.tables.flatMap((one) =>
-          one.findings.map(({ candidate }) => candidate),
-        ),
-      ).toStrictEqual(
-        report.tables.flatMap((one) =>
-          one.findings.map(({ candidate }) => candidate),
-        ),
-      );
-      expect(read.tables).toMatchObject([
-        { cells: 800, normalForm: "2NF", redundantCells: 270 },
-      ]);
-      expect(service.renderJson(read)).toBe(json);
-      expect(json.endsWith("}\n")).toBe(true);
-    });
-
+  describe("rounding", () => {
     it("rounds counts to two digits, and scores down to two decimals", () => {
       const report = build(
         [{ ...fingerings, estimatedRows: 12_345 }],
@@ -423,7 +394,6 @@ describe(PostgresqlNormalizationReportService, () => {
             redundantCells: 12_345,
             rows: 12_351,
             score: 0.997,
-            support: 14.49,
           }),
           dependency("finger_id", "planet_name", {
             grade: "near",
@@ -432,20 +402,18 @@ describe(PostgresqlNormalizationReportService, () => {
         ],
       );
 
-      expect(
-        service.parseJson(service.renderJson(report)).tables,
-      ).toMatchObject([
+      expect(report.tables).toMatchObject([
         {
           cells: 49_000,
           findings: [
-            { redundantCells: 12_000, rows: 12_000, score: 0.99, support: 14 },
+            { redundantCells: 12_000, rows: 12_000, score: 0.99 },
             { score: 0.29 },
           ],
         },
       ]);
     });
 
-    it("writes no fraction of a cell or a row", () => {
+    it("leaves no fraction of a cell or a row", () => {
       const report = build(
         [{ ...fingerings, estimatedRows: 10 }],
         [
@@ -458,9 +426,7 @@ describe(PostgresqlNormalizationReportService, () => {
         ],
       );
 
-      expect(
-        service.parseJson(service.renderJson(report)).tables,
-      ).toMatchObject([
+      expect(report.tables).toMatchObject([
         {
           findings: [{ redundantCells: 7, rows: 3, sampledRows: 3 }],
           redundantCells: 7,
@@ -469,86 +435,32 @@ describe(PostgresqlNormalizationReportService, () => {
     });
 
     it("does not change with a few rows", () => {
-      const [before, after] = [grow(10_010), grow(10_030)];
-
-      expect(service.renderJson(after)).toBe(service.renderJson(before));
-      expect(service.renderMarkdown(after)).toBe(
-        service.renderMarkdown(before),
-      );
-      expect(service.renderText(after)).toBe(service.renderText(before));
-    });
-
-    it("writes JSON as oxfmt does, a short array on one line", () => {
-      const long = Array.from({ length: 9 }, (_, index) => `column_${index}`);
-      const json = service.renderJson(
-        build([], [], {
-          skipped: [
-            { columns: ["a", 'b"], ['], reason: "a reason", table: NAME },
-            { columns: long, reason: "another", table: NAME },
+      const [before, after] = [10_010, 10_030].map((rows) =>
+        build(
+          [{ ...fingerings, estimatedRows: rows }],
+          [
+            dependency("finger_id", "planet_id", {
+              redundantCells: rows - 10,
+              rows,
+            }),
           ],
-        }),
+        ),
       );
 
-      expect(json).toBe(String.raw`{
-  "skipped": [
-    {
-      "columns": ["a", "b\"], ["],
-      "reason": "a reason",
-      "table": "sample.fingerings"
-    },
-    {
-      "columns": [
-${long.map((column) => `        "${column}"`).join(",\n")}
-      ],
-      "reason": "another",
-      "table": "sample.fingerings"
-    }
-  ],
-  "tables": []
-}
-`);
+      expect(after).toStrictEqual(before);
     });
+  });
 
-    it("writes a pair of lists as oxfmt does", () => {
-      const write = (left: string[], right: string[]): string =>
-        service.renderJson(
-          build(
-            [fingerings],
-            [
-              find({
-                determinant: ["a"],
-                kind: "independent-lists",
-                lists: [left, right],
-                table: NAME,
-              }),
-            ],
-          ),
-        );
+  it("renders the form, the repeats, and each fact in Markdown", () => {
+    const markdown = service.renderMarkdown(
+      build([fingerings], [shortcut, copy("planet_name", 50)]),
+    );
 
-      expect(write(["b"], ["c", "d"])).toContain(
-        '"lists": [["b"], ["c", "d"]]',
-      );
-      expect(write(["b", "c"], ["d", "e"])).toContain(`"lists": [
-              ["b", "c"],
-              ["d", "e"]
-            ]`);
-    });
-
-    it("refuses what is no report", () => {
-      expect(() => service.parseJson('{"tables": [{"name": 1}]}')).toThrow(
-        "expected string",
-      );
-    });
-
-    it("names the form and the repeats in Markdown and text", () => {
-      const report = build([fingerings], findings, { skipped });
-
-      expect(service.renderMarkdown(report)).toContain(
-        "| `sample.fingerings` | no violation found up to 2NF | 270 (34%)      |",
-      );
-      expect(service.renderText(report)).toContain(
-        "`planet_id` follows from `finger_id`, so it repeats 190 times.",
-      );
-    });
+    expect(markdown).toMatch(
+      /\| `sample\.fingerings` \| no violation found up to Second Normal Form \| 250 \(31%\) *\| 2 fully/u,
+    );
+    expect(markdown).toMatch(
+      /\| `planet_id` follows from `finger_id` through `planet_id` of `sample\.fingers` *\| 200 times \|/u,
+    );
   });
 });

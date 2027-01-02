@@ -5,9 +5,9 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { createTemporaryDirectory } from "@codebase/testing";
 
-import { PostgresqlNormalizationCatalogService } from "../../../../src/modules/postgresql/modules/postgresql-normalization/modules/postgresql-normalization-catalog/postgresql-normalization-catalog.service";
-import { PostgresqlNormalizationQueryService } from "../../../../src/modules/postgresql/modules/postgresql-normalization/modules/postgresql-normalization-query/postgresql-normalization-query.service";
-import { PostgresqlNormalizationReportService } from "../../../../src/modules/postgresql/modules/postgresql-normalization/modules/postgresql-normalization-report/postgresql-normalization-report.service";
+import { PostgresqlNormalizationCatalogService } from "../../../../src/modules/postgresql/modules/postgresql-normalization/modules/postgresql-normalization-analysis/modules/postgresql-normalization-catalog/postgresql-normalization-catalog.service";
+import { PostgresqlNormalizationQueryService } from "../../../../src/modules/postgresql/modules/postgresql-normalization/modules/postgresql-normalization-tables/modules/postgresql-normalization-query/postgresql-normalization-query.service";
+import { PostgresqlNormalizationTablesService } from "../../../../src/modules/postgresql/modules/postgresql-normalization/modules/postgresql-normalization-tables/postgresql-normalization-tables.service";
 import { runCliCommandLine } from "../../../command-line-runner";
 import {
   connectDataSource,
@@ -23,6 +23,7 @@ import {
 } from "./normalization-fixtures.constants";
 
 import type { PostgresQuery } from "../../../../src/modules/postgresql-utilities/postgresql-utilities.types";
+import type { PostgresNormalizationReport } from "../../../../src/modules/postgresql/modules/postgresql-normalization/postgresql-normalization.types";
 import type { StartedPostgresContainer } from "../../../postgres-container/postgres-container.types";
 import type { DataSource } from "typeorm";
 
@@ -40,45 +41,43 @@ const FINDINGS = {
     "repeated-group phone_1+phone_2 suspected",
     "repeated-group settings suspected",
   ],
-  "shop.courses": ["independent-lists teacher observed"],
+  "shop.courses": ["join-dependency course+teacher, book+teacher observed"],
   "shop.deliveries": ["dependency zip -> town near"],
   "shop.invoices": ["copied-parent-column currency observed"],
   "shop.keyless": ["dependency zip -> city observed"],
+  "shop.offers": [
+    "join-dependency company+product, agent+product, agent+company observed",
+  ],
   "shop.order_lines": ["dependency product -> product_name observed"],
   "shop.people": ["shortcut-foreign-key home_country_id observed"],
-  "shop.posts": ["stored-total comment_count observed"],
   "shop.sales": ["copied-parent-column price near"],
   "shop.tags_closure": ["derived-column id_ancestor declared"],
 };
 
-describe("postgresql-normalization", () => {
-  const reports = vi.spyOn(
-    PostgresqlNormalizationReportService.prototype,
-    "renderText",
-  );
+describe("postgresql-normalization-measure --source-uri", () => {
   let container: StartedPostgresContainer;
   let owner: DataSource;
   let readerUri: string;
 
-  /** Runs the command on `shop` as a login that only reads. */
+  /** Runs the command as a login that only reads. */
   const runNormalization = async (
     ...argv: readonly string[]
   ): ReturnType<typeof runCliCommandLine> =>
     runCliCommandLine({
       argv: [
-        "postgresql-normalization",
+        "postgresql-normalization-measure",
         "--source-uri",
         readerUri,
-        "--schema",
-        "shop",
         ...argv,
       ],
     });
 
-  /** The findings of the last report, by table. */
-  const summarize = (): Record<string, string[]> =>
-    Object.fromEntries(
-      (reports.mock.lastCall?.[0].tables ?? [])
+  /** The findings of a report in JSON, by table. */
+  const summarize = (report: string): Record<string, string[]> => {
+    const { tables } = JSON.parse(report) as PostgresNormalizationReport;
+
+    return Object.fromEntries(
+      tables
         .filter(({ findings }) => findings.length > 0)
         .map(({ findings, name }) => [
           name,
@@ -86,8 +85,8 @@ describe("postgresql-normalization", () => {
             if (candidate.kind === "dependency") {
               return `dependency ${candidate.determinant.join("+")} -> ${candidate.dependents.join("+")} ${grade}`;
             }
-            if (candidate.kind === "independent-lists") {
-              return `independent-lists ${candidate.determinant.join("+")} ${grade}`;
+            if (candidate.kind === "join-dependency") {
+              return `join-dependency ${candidate.components.map((part) => part.join("+")).join(", ")} ${grade}`;
             }
             const columns =
               "columns" in candidate ? candidate.columns : [candidate.column];
@@ -95,6 +94,7 @@ describe("postgresql-normalization", () => {
           }),
         ]),
     );
+  };
 
   beforeAll(async () => {
     container = await startPostgresContainer({
@@ -132,58 +132,54 @@ describe("postgresql-normalization", () => {
     async () => {
       expect.hasAssertions();
 
-      const { exitCode, stdout } = await runNormalization();
+      const { exitCode, stdout } = await runNormalization("--format=json");
 
       expect(exitCode).toBe(0);
-      expect(summarize()).toStrictEqual(FINDINGS);
-      expect(stdout).toContain(
-        "`shop.cities`: no violation found up to 4NF. Repeated cells: none.",
-      );
-      expect(stdout).toContain(
-        "`shop.order_lines`: no violation found up to 1NF.",
-      );
-      expect(stdout).toContain(
-        "`shop.empties`: not judged, it holds no rows. Repeated cells: not tested.",
-      );
-      expect(stdout).toContain(
-        "`shop.keyless`: not judged, it has no unique key.",
-      );
-      expect(stdout.split("Not tested\n")[1])
-        .toBe(`- a materialized view: \`shop.city_counts\`
-- a type that Postgres cannot compare: \`shop.places\` (\`spot\`)
-- a view: \`shop.city_names\`
-- it holds no rows: \`shop.empties\`
-- the login may not read all of it: \`shop.salaries\`
-`);
+      expect(summarize(stdout)).toStrictEqual(FINDINGS);
     },
     INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   );
 
   it(
-    "writes both files, and keeps rows and the password out of all output",
+    "writes a page that keeps rows and the password out of all output",
     async () => {
       expect.hasAssertions();
 
-      const directory = createTemporaryDirectory("fixture-normalization");
-      const json = path.join(directory, "normalization.json");
-      const markdown = path.join(directory, "normalization.md");
-
-      const { exitCode, logs, stderr, stdout } = await runNormalization(
-        "--output-json",
-        json,
-        "--output-markdown",
-        markdown,
+      const file = path.join(
+        createTemporaryDirectory("fixture-normalization"),
+        "report.md",
       );
-      const output = [
-        stdout,
-        stderr,
-        ...logs,
-        fs.readFileSync(json, "utf8"),
-        fs.readFileSync(markdown, "utf8"),
-      ].join("\n");
+      const { exitCode, logs, stderr, stdout } = await runNormalization(
+        "--output",
+        file,
+      );
+      const report = fs.readFileSync(file, "utf8");
+      const output = [stdout, stderr, ...logs, report].join("\n");
+      const rows = report
+        .split("\n")
+        .map((line) => line.replaceAll(/ +/gu, " "))
+        .filter((line) =>
+          /^\| `shop\.(?:cities|courses|empties|keyless|order_lines)`/u.test(
+            line,
+          ),
+        );
 
       expect(exitCode).toBe(0);
-      expect(output).toContain("# Normalization");
+      expect(stdout).toBe("");
+      expect(rows).toStrictEqual([
+        "| `shop.order_lines` | no violation found up to First Normal Form | 290 (24%) | 1 fully |",
+        "| `shop.courses` | no violation found up to Boyce-Codd Normal Form | 130 (59%) | 1 fully |",
+        "| `shop.keyless` | not judged, it has no unique key | 30 (38%) | 1 fully |",
+        "| `shop.cities` | no violation found up to Fifth Normal Form | none | none |",
+        "| `shop.empties` | not judged, it holds no rows | not tested | none |",
+      ]);
+      expect(report.split("## Not tested\n\n")[1])
+        .toBe(`- a materialized view: \`shop.city_counts\`
+- a type that Postgres cannot compare: \`shop.places\` (\`spot\`)
+- a view: \`shop.city_names\`
+- it holds no rows: \`other.widgets\`, \`shop.empties\`
+- the login may not read all of it: \`shop.salaries\`
+`);
       expect(output).not.toContain(FIXTURE_VALUE);
       expect(output).not.toContain(READER_PASSWORD);
       expect(output).not.toContain(encodeURIComponent(READER_PASSWORD));
@@ -192,63 +188,45 @@ describe("postgresql-normalization", () => {
   );
 
   it(
-    "prints rows of near dependencies with --examples, and writes none to a file",
+    "names no form of a table of which no dependency was decided",
     async () => {
       expect.hasAssertions();
 
-      const file = path.join(
-        createTemporaryDirectory("fixture-normalization"),
-        "normalization.json",
+      // Too few rows, a type that cannot be compared, no type to try, and a single column beside the key.
+      await owner.query(
+        `CREATE TABLE shop.few (id integer PRIMARY KEY, zip integer, city integer);
+         INSERT INTO shop.few VALUES (1, 1, 1), (2, 1, 1), (3, 2, 2), (4, 2, 2);
+         CREATE TABLE shop.few_json (id integer PRIMARY KEY, label integer, body json);
+         INSERT INTO shop.few_json SELECT i, i, '{}' FROM generate_series(1, 300) AS i;
+         CREATE TABLE shop.few_reals (id integer PRIMARY KEY, width real, height real);
+         INSERT INTO shop.few_reals SELECT i, i % 9, i % 9 FROM generate_series(1, 300) AS i;
+         CREATE TABLE shop.few_real (id integer PRIMARY KEY, width real);
+         INSERT INTO shop.few_real SELECT i, i % 9 FROM generate_series(1, 300) AS i;
+         GRANT SELECT ON shop.few, shop.few_json, shop.few_reals, shop.few_real TO fixture_reader`,
       );
-
-      const { stderr, stdout } = await runNormalization(
-        "--examples",
-        "--output-json",
-        file,
-      );
-
-      expect(stdout.split("\nExamples\n")[1])
-        .toBe(`- shop.deliveries: zip → town
-  "zqx zip 7" → "zqx town 7" (18 rows), "zqx misspelled" (1 row), null (1 row)
-`);
-      expect(stderr).not.toContain(FIXTURE_VALUE);
-      expect(fs.readFileSync(file, "utf8")).not.toContain(FIXTURE_VALUE);
-    },
-    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
-  );
-
-  it(
-    "reads no table with --schema-only, not even a locked one",
-    async () => {
-      expect.hasAssertions();
-
-      const runner = owner.createQueryRunner();
       try {
-        await runner.startTransaction();
-        for (const table of [...Object.keys(FINDINGS), "shop.events_low"]) {
-          await runner.query(`LOCK TABLE ${table} IN ACCESS EXCLUSIVE MODE`);
-        }
-        const { exitCode, stdout } = await runNormalization("--schema-only");
+        const { stdout } = await runNormalization("--format=markdown");
 
-        expect(exitCode).toBe(0);
-        expect(stdout).not.toContain("no violation found");
-        expect(stdout).not.toContain("locked");
+        expect(
+          stdout
+            .split("\n")
+            .filter((line) => line.startsWith("| `shop.few"))
+            .map((line) => line.replaceAll(/ +/gu, " "))
+            .toSorted(),
+        ).toStrictEqual([
+          "| `shop.few_json` | not judged, no dependency was decided | none confirmed | 1 possibly |",
+          "| `shop.few_real` | no violation found up to Fifth Normal Form | none | none |",
+          "| `shop.few_reals` | not judged, no dependency was decided | none confirmed | none |",
+          "| `shop.few` | not judged, no dependency was decided | none confirmed | none |",
+        ]);
+        expect(stdout).toContain(
+          "- a type that Postgres cannot compare: `shop.few_json` (`body`), `shop.places` (`spot`)",
+        );
       } finally {
-        await runner.rollbackTransaction();
-        await runner.release();
+        await owner.query(
+          "DROP TABLE shop.few, shop.few_json, shop.few_reals, shop.few_real",
+        );
       }
-      const found = Object.entries(summarize());
-
-      expect(found.map(([table]) => table)).toStrictEqual(
-        expect.arrayContaining(Object.keys(FINDINGS)),
-      );
-      expect(
-        found.flatMap(([, findings]) =>
-          findings.filter(
-            (finding) => !/ (?:declared|suspected)$/u.test(finding),
-          ),
-        ),
-      ).toStrictEqual([]);
     },
     INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   );
@@ -264,50 +242,25 @@ describe("postgresql-normalization", () => {
         await runner.query(
           "LOCK TABLE shop.addresses, shop.events_low IN ACCESS EXCLUSIVE MODE",
         );
-        const { exitCode, stdout } = await runNormalization(
-          "--table",
-          "addresses",
-          "--table",
-          "events",
-          "--table",
-          "shop.posts",
-        );
+        const { exitCode, stdout } = await runNormalization("--format=json");
+        const { "shop.addresses": _, ...others } = FINDINGS;
 
         expect(exitCode).toBe(0);
-        expect(stdout).toContain(
-          "- another session kept it locked: `shop.addresses`, `shop.events`",
+        expect(summarize(stdout)).toStrictEqual(others);
+        expect(
+          (JSON.parse(stdout) as PostgresNormalizationReport).skipped,
+        ).toStrictEqual(
+          expect.arrayContaining(
+            ["shop.addresses", "shop.events"].map((table) => ({
+              reason: "another session kept it locked",
+              table,
+            })),
+          ),
         );
       } finally {
         await runner.rollbackTransaction();
         await runner.release();
       }
-
-      expect(summarize()).toStrictEqual({
-        "shop.posts": FINDINGS["shop.posts"],
-      });
-    },
-    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
-  );
-
-  it(
-    "counts the rows of a table never analyzed before it samples it",
-    async () => {
-      expect.hasAssertions();
-
-      const { stdout } = await runNormalization(
-        "--table",
-        "order_lines",
-        "--maximum-rows",
-        "299",
-      );
-
-      expect(stdout).not.toContain("not judged, it holds no rows");
-      expect(reports.mock.lastCall?.[0].tables).toStrictEqual([
-        expect.objectContaining({ name: "shop.order_lines" }),
-      ]);
-      expect(
-        reports.mock.lastCall?.[0].tables[0]?.cells,
-      ).toBeGreaterThanOrEqual(300 * 4);
     },
     INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   );
@@ -320,6 +273,7 @@ describe("postgresql-normalization", () => {
       await owner.query(
         `CREATE TABLE shop.dropped (id integer PRIMARY KEY, label text);
          CREATE TABLE shop.renamed (id integer PRIMARY KEY, label text, zone text);
+         INSERT INTO shop.renamed SELECT i, 'zqx ' || i % 20, 'zqx ' || i % 20 % 9 FROM generate_series(1, 300) AS i;
          GRANT SELECT ON shop.dropped, shop.renamed TO fixture_reader`,
       );
       const { read } = PostgresqlNormalizationCatalogService.prototype;
@@ -348,17 +302,15 @@ describe("postgresql-normalization", () => {
         .mockImplementation(async function read_(
           this: PostgresqlNormalizationCatalogService,
           query,
-          options,
+          schemas,
         ) {
-          const catalog = await read.call(this, query, options);
+          const catalog = await read.call(this, query, schemas);
           await noteLocks(query, "catalog");
-          await owner.query(
-            `DROP TABLE IF EXISTS shop.dropped;
-             DO $$ BEGIN
-               ALTER TABLE shop.renamed RENAME COLUMN label TO title;
-             EXCEPTION WHEN undefined_column THEN NULL;
-             END $$`,
-          );
+          if (catalogs.mock.calls.length === 1) {
+            await owner.query(
+              "DROP TABLE shop.dropped; ALTER TABLE shop.renamed RENAME COLUMN label TO title",
+            );
+          }
           return catalog;
         });
       const queries = vi
@@ -376,8 +328,19 @@ describe("postgresql-normalization", () => {
           }
         });
 
-      const { exitCode, stdout } = await runNormalization("--examples");
-      await runNormalization("--maximum-rows", "100");
+      const { exitCode, stdout } = await runNormalization("--format=markdown");
+      const { test } = PostgresqlNormalizationTablesService.prototype;
+      vi.spyOn(
+        PostgresqlNormalizationTablesService.prototype,
+        "test",
+      ).mockImplementationOnce(async function test_(
+        this: PostgresqlNormalizationTablesService,
+        query,
+        scope,
+      ) {
+        return test.call(this, query, scope, 100);
+      });
+      await runNormalization();
       catalogs.mockRestore();
       queries.mockRestore();
       await owner.query("DROP TABLE shop.renamed");
@@ -396,8 +359,7 @@ describe("postgresql-normalization", () => {
           "TABLESAMPLE",
           "LIMIT 0",
           "AS excesses",
-          "array_agg(dependent0",
-          'shop"."comments',
+          '"invoices"',
         ].filter((kind) => !steps.some((step) => step.includes(kind))),
       ).toStrictEqual([]);
     },
@@ -417,18 +379,13 @@ describe("postgresql-normalization", () => {
          CREATE TABLE shop.partly_low PARTITION OF shop.partly FOR VALUES FROM (0) TO (100);
          CREATE TABLE shop.partly_high PARTITION OF shop.partly FOR VALUES FROM (100) TO (1000);
          CREATE TABLE shop.rewritten (id integer PRIMARY KEY, zip integer, city integer);
-         CREATE TABLE shop.sums (id integer PRIMARY KEY, reply_count integer);
-         CREATE TABLE shop.replies (id integer PRIMARY KEY, sum_id integer REFERENCES shop.sums);
          INSERT INTO shop.emptied ${rows};
          INSERT INTO shop.partly ${rows};
          INSERT INTO shop.rewritten ${rows};
-         INSERT INTO shop.sums SELECT i, i % 4 FROM generate_series(1, 40) AS i;
-         INSERT INTO shop.replies SELECT row_number() OVER (), s.id FROM shop.sums AS s, generate_series(1, s.reply_count);
-         GRANT SELECT ON shop.emptied, shop.partly, shop.rewritten, shop.sums, shop.replies TO fixture_reader`,
+         GRANT SELECT ON shop.emptied, shop.partly, shop.rewritten TO fixture_reader`,
       );
       /** What another session does once a query on a table is over. */
       const changes = new Map([
-        [/"replies"[^]*LIMIT \$/u, "TRUNCATE shop.replies"],
         [
           /"rewritten"[^]*LIMIT \$/u,
           "ALTER TABLE shop.rewritten ALTER COLUMN zip TYPE bigint",
@@ -459,29 +416,26 @@ describe("postgresql-normalization", () => {
           return result;
         });
 
-      const { exitCode, stdout } = await runNormalization(
-        ...["emptied", "partly", "rewritten", "sums"].flatMap((table) => [
-          "--table",
-          table,
-        ]),
-      );
+      const { exitCode, stdout } = await runNormalization("--format=markdown");
       queries.mockRestore();
-      await owner.query(
-        "DROP TABLE shop.emptied, shop.partly, shop.replies, shop.rewritten, shop.sums",
-      );
+      await owner.query("DROP TABLE shop.emptied, shop.partly, shop.rewritten");
 
       expect(exitCode).toBe(0);
       expect(changes.size).toBe(0);
       expect(stdout).toContain(
-        "- it changed while the run was going on: `shop.emptied`, `shop.partly`, `shop.rewritten`, `shop.sums` (`reply_count`)",
+        "- it changed while the run was going on: `shop.emptied`, `shop.partly`, `shop.rewritten`",
       );
       expect(
-        stdout.match(/`shop\.\w+`: (?:no violation|not judged)/gu),
+        stdout
+          .split("\n")
+          .filter((line) =>
+            /^\| `shop\.(?:emptied|partly|rewritten)/u.test(line),
+          )
+          .map((line) => line.split("|")[2]?.trim()),
       ).toStrictEqual([
-        "`shop.emptied`: not judged",
-        "`shop.partly`: no violation",
-        "`shop.rewritten`: not judged",
-        "`shop.sums`: no violation",
+        "no violation found up to Second Normal Form",
+        "not judged, its rows were not tested",
+        "not judged, its rows were not tested",
       ]);
     },
     INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
@@ -500,7 +454,7 @@ describe("postgresql-normalization", () => {
         });
       const { exitCode, stderr } = await runCliCommandLine({
         argv: [
-          "postgresql-normalization",
+          "postgresql-normalization-measure",
           "--source-uri",
           postgresUri(container.connection),
         ],
@@ -515,31 +469,6 @@ describe("postgresql-normalization", () => {
     INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   );
 
-  it.each([
-    [["--schema", "nowhere"], "--schema names no schema with tables: nowhere"],
-    [["--table", "nothing"], "--table names no table that was read: nothing"],
-    [
-      ["--table", "other.widgets"],
-      "--table names no table that was read: other.widgets",
-    ],
-    [
-      ["--schema", "other", "--table", "cities"],
-      "--table cities needs its schema, since several were read: write it as <schema>.cities",
-    ],
-  ])(
-    "fails on %j, naming it",
-    async (argv, message) => {
-      expect.hasAssertions();
-
-      const { exitCode, stderr, stdout } = await runNormalization(...argv);
-
-      expect(exitCode).toBe(1);
-      expect(stderr).toBe(`${message}\n`);
-      expect(stdout).toBe("");
-    },
-    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
-  );
-
   it(
     "fails on a refused login without showing its password",
     async () => {
@@ -547,7 +476,7 @@ describe("postgresql-normalization", () => {
 
       const { exitCode, logs, stderr } = await runCliCommandLine({
         argv: [
-          "postgresql-normalization",
+          "postgresql-normalization-measure",
           "--source-uri",
           postgresUri({ ...container.connection, password: "wrong@secret" }),
         ],

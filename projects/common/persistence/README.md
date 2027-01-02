@@ -898,106 +898,97 @@ related table, with the tables that have no relation together in a last
 
 A table repeats a fact when the same thing is written in many rows, such as a
 city beside every zip code. Repeats take space, and an update that misses a row
-leaves two answers. `postgresql-normalization` finds them: it reads a schema,
-lists the places that may repeat facts, and tests each against the rows. It
-prints every table's normal form, its share of repeated cells, and the columns
-behind them:
+leaves two answers. `postgresql-normalization-measure` finds them: it reads a
+schema, lists the places that may repeat facts, and tests each against the rows.
+It changes nothing in the database, and never fails on a finding: it exits 1 only
+on an error, such as a refused connection.
 
 ```bash
-pnpm exec nx run persistence:start:postgresql-normalization --args="--source-uri postgresql://user:password@localhost:5432/source --schema fixture"
+pnpm exec nx run persistence:start:postgresql-normalization-measure --args="--source-uri postgresql://user:password@localhost:5432/source"
 ```
 
-```text
-`fixture.addresses`: no violation found up to 2NF. Repeated cells: 270 (30%).
-  Confirmed
-  - `zip → city`: `city` follows from `zip`, so it repeats 270 times.
+```markdown
+| Table               | Normal form                                 | Repeated cells | Denormalized facts |
+| ------------------- | ------------------------------------------- | -------------- | ------------------ |
+| `fixture.addresses` | no violation found up to Second Normal Form | 270 (23%)      | 1 fully            |
 
-Not tested
+## `fixture.addresses`
+
+Fully denormalized:
+
+| Repeated fact             | How much  |
+| ------------------------- | --------- |
+| `city` follows from `zip` | 270 times |
+
+## Not tested
+
 - a view: `fixture.city_names`
 ```
 
-It changes nothing. Every query runs in one read-only transaction that is always
-rolled back, so a login with only `SELECT` is enough. All counts describe the
-same moment, except those of a table that is truncated, rewritten, or dropped
-during the run. That can happen because each query gives its table locks back as
-soon as it ends, so that a migration waits for one query at most and not for the
-whole run. So each table is counted again after its tests. One that lost rows
-this way, was dropped, or lacks a column that a test needs is listed as not
-tested, and gets no clean result. Findings made before the change stay.
+The report goes to stdout and progress to stderr. No output holds a value from a
+row, only names and rounded counts.
 
-| Option                     | Does                                                                                                                                                                          |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--source-uri <uri>`       | Required. The database to read. Passed in argv, so visible to `ps`; its password is masked in every error                                                                     |
-| `--schema <name>`          | Repeatable. A schema to read. Default: every one that is not a system schema                                                                                                  |
-| `--table <name>`           | Repeatable. Limits the report to this table, as `schema.table`, or by its name alone when one schema is read. The other tables still count as parents and children            |
-| `--schema-only`            | Reads the catalog and no rows, so findings that Postgres does not enforce stay suspected. Lists only suspicions that one column decides others, not several together          |
-| `--minimum-support <n>`    | The average rows per distinct value that a dependency needs, a number of at least 1. Default 2. Raise it when chance looks like a rule                                        |
-| `--maximum-rows <n>`       | Tables with more rows are tested on a sample only, a whole number of at least 1. Default 1,000,000                                                                            |
-| `--examples`               | Prints, after the report, up to 3 values of each near dependency with the values that disagree. **These are private rows.** They go to stdout alone, never to a file or a log |
-| `--output-json <path>`     | Also writes the report as JSON, replacing the file                                                                                                                            |
-| `--output-markdown <path>` | Also writes the report as Markdown, replacing the file                                                                                                                        |
-
-The report goes to stdout and progress to stderr. Findings never fail the
-command: it exits 1 only on an error, such as a refused connection or a schema or
-table that is not there. Without `--examples`, no output holds a value from a
-row, only names and rounded counts. An output file needs a writable folder that
-exists, which is checked before the run starts. Relative output paths resolve
-from the persistence project directory.
-
-A run costs the server one connection, which keeps at most one processor busy: no
-query runs in parallel. Each column, and each pair of up to 20 columns, takes a
-sort of the rows tested, on disk when it does not fit in `work_mem`. In tables
-over 100,000 rows, a small sample and then a count of the distinct values first
-rule out what need not be sorted, such as every pair with a column that hardly
-repeats. One million rows of 20 random columns took 13 to 100 seconds in a local container,
-and the full 2 minutes when every pair repeats often enough to need its sort. A
-run wrote up to 6 GB of temporary files in all, and under 1 GB at a time.
+| Option               | Does                                                                                 |
+| -------------------- | ------------------------------------------------------------------------------------ |
+| `--source-uri <uri>` | The running database to read. Visible to `ps`; its password is masked in every error |
+| `--format <format>`  | Gives the report as `markdown`, the default, or `json`                               |
+| `--output <path>`    | Writes the report to this file, and not to stdout. Its folder must exist             |
 
 ### What each finding means
 
-| Finding               | In the report                                        | What it means                                                                                   | Breaks      |
-| --------------------- | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ----------- |
-| Repeated group        | "may hold several values in one cell", or "one list" | An array or JSON column, or numbered columns such as `phone_1` and `phone_2`. Listed for review | 1NF         |
-| Partial dependency    | `product → product_name`                             | Part of a key decides another column, which belongs in a table of that part                     | 2NF         |
-| Transitive dependency | `zip → city`                                         | A column that is no key decides another, which belongs in a table of its own                    | 3NF or BCNF |
-| Shortcut foreign key  | "leads to the same row … through"                    | A foreign key points where a route of 2 or 3 other keys already leads                           | 2NF or 3NF  |
-| Copied parent column  | "matches … of the row"                               | A child table keeps a value that its parent row already has                                     | None        |
-| Stored total          | "matches the number of rows"                         | A `<name>_count` column equals the number of child rows                                         | None        |
-| Derived column        | "a maintained copy", or "its comment says"           | A generated column, a closure table, or a column whose comment says "derived"                   | None        |
-| Independent lists     | "every … appears with every …"                       | Two unrelated lists share a table, so every pairing is a row                                    | 4NF         |
+| Finding               | In the report                                        | What it means                                                                                   | Breaks                                      |
+| --------------------- | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| Partial dependency    | "`product_name` follows from `product`"              | Part of a key decides another column, which belongs in a table of that part                     | Second Normal Form                          |
+| Transitive dependency | "`city` follows from `zip`"                          | A column that is no key decides another, which belongs in a table of its own                    | Third Normal Form or Boyce-Codd Normal Form |
+| Shortcut foreign key  | "follows from … through"                             | A foreign key points where a route of 2 or 3 other keys already leads                           | Second or Third Normal Form                 |
+| Independent lists     | "every … appears with every …"                       | Two unrelated lists share a table, so every pairing is a row                                    | Fourth Normal Form                          |
+| Join of several parts | "Every row follows from which … appear together"     | Three or more smaller tables, joined, give back the same rows                                   | Fifth Normal Form                           |
+| Copied parent column  | "follows from … through"                             | A child table keeps a value that its parent row already has                                     | None                                        |
+| Derived column        | "is a maintained copy", or "its comment says"        | A generated column, a closure table, or a column whose comment says "derived"                   | None                                        |
+| Repeated group        | "may hold several values in one cell", or "one list" | An array or JSON column, or numbered columns such as `phone_1` and `phone_2`. Listed for review | First Normal Form, when it is one           |
 
-Each finding has a grade, and the report lists the surest first:
+Columns that follow from the same source share a row, and a column that follows
+from several names each of them, since it is one fact. "(and the other way
+around)" means that either column gives the other, so only one is needed, and only
+one is counted. Tables and facts come in the order of how many cells repeat, the
+most first.
 
-| In the report | Grade     | What it means                                                                                              |
-| ------------- | --------- | ---------------------------------------------------------------------------------------------------------- |
-| Confirmed     | Declared  | Postgres or TypeORM enforces it                                                                            |
-| Confirmed     | Observed  | It holds in every row, with enough repetition that chance does not explain it                              |
-| Confirmed     | Sampled   | It holds in every row of a sample of a large table, so the rest could still disagree. Counts are estimates |
-| Almost true   | Near      | A few rows disagree, often because of a mistake in the data. Not counted in the repeated cells             |
-| Suspected     | Suspected | Only the schema suggests it, or the rows are too few or too alike to rule out luck                         |
+A table lists its facts in up to three parts, the surest first:
 
-- **A normal form is a ceiling.** "No violation found up to 3NF" means that
-  the tests found nothing below it, not that nothing is there. Near and
-  suspected findings do not lower it. A table without rows or without a unique
-  key gets none, and neither does any table with `--schema-only`.
-- **A confirmed finding is a fact about today's rows**, not a rule of the
-  business. A copied price that keeps what a customer paid is right to differ
-  later, and the report says so when some rows already do.
+| Part                   | What it means                                                                                                                                             |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Fully denormalized     | It holds in every row read, too often for chance, or Postgres or TypeORM enforces it. "Estimated" counts come from a sample, so other rows could disagree |
+| Partially denormalized | A few rows disagree, often because of a mistake in the data                                                                                               |
+| Possibly denormalized  | Only the schema hints at it, or the rows are too few or too alike to rule out luck                                                                        |
+
+Only fully denormalized facts count toward the repeated cells and the normal form.
+Each run works all of this out from the rows alone, so there is nothing to
+configure or to remember.
+
+- **A normal form is a ceiling.** "No violation found up to Third Normal Form"
+  means that the tests found nothing below it, not that nothing is there. A table
+  whose every key is a single column and that breaks no lower form is always in
+  Fifth Normal Form, so its rows need no test for that.
+- **"Not judged"** stands in place of a form, with the reason: no rows, no unique
+  key, or rows that neither show nor rule out a single
+  dependency.
+- **A finding is a fact about today's rows**, not a rule of the business. A
+  copied price that keeps what a customer paid is right to differ later, and the
+  report says so when some rows already do.
 
 Luck is ruled out when the chance of it is at most 1 in 1,000:
 
 - **One column decides another:** within each group of equal deciding values, the
   rows after the first must agree. Each does so by luck at most as often as the
   most frequent value occurs, empty included. So 15 rows in 5 groups are enough
-  when values vary, and a note filled in one row of 1,000 proves nothing.
-- **Independent lists:** at least 2 groups must have several values of both
-  lists, and hold most of the rows. Each pairing beyond the fewest that could
-  show every value counts as an even chance. So 2 groups of 2 by 2 stay
-  suspected, and 2 groups of 3 by 4 do not.
-- **Across tables:** every row must agree, and each does so by luck as often as the
-  most frequent value to match occurs.
-
-A finding that repeats no cell is never confirmed.
+  when values vary, and a note filled in one row of 1,000 proves nothing. Each
+  deciding value must stand in 2 rows or more on average.
+- **Smaller tables that join to the whole:** most rows must share each of their
+  parts with another row, and each row whose parts are all in earlier rows counts
+  as an even chance.
+- **Across tables:** each row agrees by luck as often as the most frequent value
+  to match occurs. So 4 of 7 rows that match a parent's value are not reported,
+  and 7 of 7 may be.
 
 ### What is not tested
 
@@ -1007,24 +998,33 @@ read in full, empty tables, and columns of types that Postgres cannot compare,
 such as `json` and `point`. Beyond that:
 
 - **Time limits:** each query may take 60 seconds and wait 5 seconds for a lock,
-  and all tests of one table share 2 minutes. Foreign keys are tested first, then single
-  columns, then pairs. What is left when the time is up is one entry under "Not
-  tested", so a slower server may leave more out. A table that runs out before its
-  first column is not judged at all.
+  and all tests of one table share 2 minutes. Foreign keys are tested first, then
+  single columns, then pairs, then joins.
 - **Disk space:** a test that needs more temporary files than the server's
   `temp_file_limit` allows is listed, and ends the tests of its table.
-- **Determining columns:** timestamps, floating-point numbers, and JSON are never
-  tried as the column that decides others. Pairs of columns are tried in tables
-  with up to 20 such columns, and three or more only as part of a key of up to 6.
+- **Large tables:** over 1,000,000 rows, a sample is tested, which shows no
+  partially denormalized dependency and no join. In tables over 100,000 rows a
+  small sample first rules out what is clearly false, so a partial one can be
+  missed.
+- **Determining columns:** timestamps, floating-point numbers, vectors, and JSON
+  are never tried as the column that decides others. Pairs of columns are tried in
+  tables with up to 20 such columns, and three or more only as part of a key of up
+  to 6. `boolean` columns are tried only as part of a key: flags set from one
+  default agree without a rule.
+- **Fourth and Fifth Normal Form** are tested in tables of up to 6 columns whose
+  key has several columns and leaves at most one out. Where a key leaves out two
+  or more, no rows can tell. A table with a full dependency is tested only once
+  that is split off.
 - **Audit columns** of the shared base entities, such as `created_at`, are ignored.
-- **Schemas with a dot in their name:** tables are named `schema.table`, so
-  `--schema` refuses such a schema, and a run over every schema lists its tables
-  as not tested.
-- **Large tables:** in tables over 100,000 rows, near findings are best effort. A
-  small sample first rules out what is clearly false, and it can rule out a near
-  dependency too. Over `--maximum-rows`, there are no near dependencies and no
-  independent lists at all.
-- **5NF** is not tested.
+- **`id`, `position`, and `rank`** are never copies of a parent's: each names or
+  places a row among its own, so equal ones repeat nothing.
+- **TypeORM's own tables**, `migrations` and `typeorm_metadata`, appear nowhere in
+  the report, not even here.
+
+A run keeps one connection and at most one processor of the server busy, in
+transactions that are read-only and always rolled back. Each query gives its table
+locks back as soon as it ends, so a migration waits for one query at most. A table
+that is truncated or dropped meanwhile is listed as not tested.
 
 ## Moving data between databases
 

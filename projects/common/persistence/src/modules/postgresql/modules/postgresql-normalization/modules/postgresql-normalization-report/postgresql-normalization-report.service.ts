@@ -2,35 +2,32 @@ import { Injectable } from "@nestjs/common";
 
 import { PostgresqlNormalizationReferencesService } from "../postgresql-normalization-candidates/modules/postgresql-normalization-references/postgresql-normalization-references.service";
 
+import { PostgresqlNormalizationFactsService } from "./modules/postgresql-normalization-facts/postgresql-normalization-facts.service";
 import { PostgresqlNormalizationFormService } from "./modules/postgresql-normalization-form/postgresql-normalization-form.service";
 import { PostgresqlNormalizationRenderService } from "./modules/postgresql-normalization-render/postgresql-normalization-render.service";
 import {
   POSTGRES_NORMALIZATION_CERTAINTIES,
-  POSTGRES_NORMALIZATION_CONFIRMED_GRADES,
   POSTGRES_NORMALIZATION_KINDS,
-  POSTGRES_NORMALIZATION_LINE_WIDTH,
-  POSTGRES_NORMALIZATION_REPORT_SCHEMA,
-  POSTGRES_NORMALIZATION_SPREAD_ARRAY_PATTERN,
 } from "./postgresql-normalization-report.constants";
 
 import type {
-  PostgresNormalizationCatalog,
   PostgresNormalizationFinding,
   PostgresNormalizationReport,
   PostgresNormalizationReportTable,
   PostgresNormalizationTable,
-  PostgresNormalizationTested,
 } from "../../postgresql-normalization.types";
 import type { PostgresNormalizationEvidence } from "./modules/postgresql-normalization-form/postgresql-normalization-form.types";
+import type { PostgresNormalizationOutcome } from "./postgresql-normalization-report.types";
 
 /**
- * Turns what was found into one report, always in the same order, and writes it with rounded counts.
+ * Turns what was found into one report, always in the same order and with rounded counts.
  */
 @Injectable()
 export class PostgresqlNormalizationReportService {
   // 🏗 Dependency Injection
 
   constructor(
+    private readonly facts: PostgresqlNormalizationFactsService,
     private readonly forms: PostgresqlNormalizationFormService,
     private readonly references: PostgresqlNormalizationReferencesService,
     private readonly renderer: PostgresqlNormalizationRenderService,
@@ -42,16 +39,15 @@ export class PostgresqlNormalizationReportService {
 
   // 🔏 Private Methods
 
-  /** What one table's findings say of it. */
+  /** What one table's findings, their counts being of the whole table, say of it. */
   private buildTable(
     evidence: PostgresNormalizationEvidence,
   ): PostgresNormalizationReportTable {
     const { schemaOnly, skipped, table } = evidence;
-    const findings = this.sortBy(
-      evidence.findings.map((finding) => this.scale(finding, table)),
-      (finding) => this.rank(finding),
+    const findings = this.sortBy(evidence.findings, (finding) =>
+      this.rank(finding),
     );
-    const redundantCells = this.countRedundantCells(findings);
+    const redundantCells = this.facts.countRepeated(findings);
     const isTested =
       redundantCells > 0 ||
       (!schemaOnly &&
@@ -67,41 +63,6 @@ export class PostgresqlNormalizationReportService {
       ...this.forms.judge(evidence),
       ...(isTested ? { redundantCells } : {}),
     };
-  }
-
-  /** Counts each column once, by the confirmed finding that repeats it most. */
-  private countRedundantCells(
-    findings: readonly PostgresNormalizationFinding[],
-  ): number {
-    const counts = new Map<string, number>();
-    for (const { candidate, grade, redundantCells = 0 } of findings) {
-      if (POSTGRES_NORMALIZATION_CONFIRMED_GRADES.has(grade)) {
-        const columns = this.references.listRepeated(candidate);
-        for (const column of columns) {
-          counts.set(
-            column,
-            Math.max(counts.get(column) ?? 0, redundantCells / columns.length),
-          );
-        }
-      }
-    }
-
-    return [...counts.values()].reduce((total, count) => total + count, 0);
-  }
-
-  /** Puts an array on one line, unless it is too long or holds only longer arrays. */
-  private joinArray(spread: string): string {
-    const items = spread.split("\n").slice(1, -1);
-    const joined = spread
-      .replaceAll(/(?<=\[)\n *|\n *(?=\])/gu, "")
-      .replaceAll(/\n */gu, " ");
-    const isTable =
-      items.length > 1 &&
-      items.every((item) => /^ *\["/u.test(item) && item.includes('", "'));
-
-    return isTable || joined.length > POSTGRES_NORMALIZATION_LINE_WIDTH
-      ? spread
-      : joined;
   }
 
   /** Where a finding stands: by certainty, then kind, then columns. */
@@ -133,9 +94,6 @@ export class PostgresqlNormalizationReportService {
             "rows",
             "sampledRows",
           ]),
-          ...(finding.support === undefined
-            ? {}
-            : { support: Number(finding.support.toPrecision(2)) }),
           ...(finding.score === undefined
             ? {}
             : { score: this.roundScore(finding.score) }),
@@ -200,66 +158,43 @@ export class PostgresqlNormalizationReportService {
 
   // 🌎 Public Methods
 
-  /** Builds the report of a catalog and what testing it gave, its counts exact. */
-  build(
-    catalog: PostgresNormalizationCatalog,
-    tested: PostgresNormalizationTested,
-    { schemaOnly }: { readonly schemaOnly: boolean },
-  ): PostgresNormalizationReport {
-    const skipped = new Map(
-      [...catalog.skipped, ...tested.skipped].map((entry) => [
+  /** Builds the report of what a run read and found, its counts rounded. */
+  build({
+    candidates,
+    counted,
+    findings,
+    refuted,
+    schemaOnly,
+    skipped,
+  }: PostgresNormalizationOutcome): PostgresNormalizationReport {
+    const entries = new Map(
+      [...counted.skipped, ...skipped].map((entry) => [
         JSON.stringify([entry.reason, entry.table, entry.columns ?? []]),
         entry,
       ]),
     );
 
-    return {
-      skipped: this.sortBy([...skipped], ([name]) => name).map(
+    return this.round({
+      skipped: this.sortBy([...entries], ([name]) => name).map(
         ([, entry]) => entry,
       ),
-      tables: this.sortBy(catalog.tables, ({ name }) => name).map((table) =>
+      tables: this.sortBy(counted.tables, ({ name }) => name).map((table) =>
         this.buildTable({
-          findings: tested.findings.filter(
-            ({ candidate }) => candidate.table === table.name,
-          ),
+          candidates: candidates.filter((entry) => entry.table === table.name),
+          findings: findings
+            .filter(({ candidate }) => candidate.table === table.name)
+            .map((finding) => this.scale(finding, table)),
+          refuted: refuted.get(table.name) ?? new Set(),
           schemaOnly,
-          skipped: tested.skipped.filter((entry) => entry.table === table.name),
+          skipped: skipped.filter((entry) => entry.table === table.name),
           table,
         }),
       ),
-    };
-  }
-
-  /**
-   * Reads a recorded report.
-   * @throws When the contents are no report.
-   */
-  parseJson(contents: string): PostgresNormalizationReport {
-    return POSTGRES_NORMALIZATION_REPORT_SCHEMA.parse(JSON.parse(contents));
-  }
-
-  /** Writes what `parseJson` reads, formatted as oxfmt would. */
-  renderJson(report: PostgresNormalizationReport): string {
-    const ordered = POSTGRES_NORMALIZATION_REPORT_SCHEMA.parse(
-      this.round(report),
-    );
-
-    const join = (json: string): string =>
-      json.replaceAll(POSTGRES_NORMALIZATION_SPREAD_ARRAY_PATTERN, (spread) =>
-        this.joinArray(spread),
-      );
-
-    // The second time joins the arrays that hold joined ones.
-    return `${join(join(JSON.stringify(ordered, null, 2)))}\n`;
+    });
   }
 
   /** Renders the report as a Markdown page. */
   renderMarkdown(report: PostgresNormalizationReport): string {
-    return this.renderer.renderMarkdown(this.round(report));
-  }
-
-  /** Renders the report for a terminal. */
-  renderText(report: PostgresNormalizationReport): string {
-    return this.renderer.renderText(this.round(report));
+    return this.renderer.renderMarkdown(report);
   }
 }

@@ -1,26 +1,7 @@
-import type { PostgresUriConnection } from "../../../postgresql-utilities/postgresql-utilities.types";
-import type { POSTGRESQL_NORMALIZATION_OPTIONS_SCHEMA } from "./postgresql-normalization.constants";
-import type { z } from "zod";
-
 // 🏷️ Types
-
-/** A report, and example rows that no file may hold. */
-export interface PostgresNormalizationAnalysis extends PostgresNormalizationReport {
-  /** One line per near dependency, for a terminal only. */
-  readonly examples: string[];
-}
 
 /** A place where a schema may repeat a fact, by kind. */
 export type PostgresNormalizationCandidate =
-  | {
-      /** `2NF` when part of a key determines columns of no key. */
-      readonly breaks: "2NF" | "3NF/BCNF";
-
-      readonly dependents: string[];
-      readonly determinant: string[];
-      readonly kind: "dependency";
-      readonly table: string;
-    }
   | {
       /** For a closure table, the first column of its key. */
       readonly column: string;
@@ -33,12 +14,10 @@ export type PostgresNormalizationCandidate =
       readonly table: string;
     }
   | {
-      /** The child's key to the table holding the total. */
-      readonly childKey: PostgresNormalizationForeignKey;
+      /** Smaller tables that, joined, would give back every row and no other. */
+      readonly components: string[][];
 
-      readonly childTable: string;
-      readonly column: string;
-      readonly kind: "stored-total";
+      readonly kind: "join-dependency";
       readonly table: string;
     }
   | {
@@ -65,12 +44,9 @@ export type PostgresNormalizationCandidate =
       readonly table: string;
     }
   | {
+      readonly dependents: string[];
       readonly determinant: string[];
-      readonly kind: "independent-lists";
-
-      /** Every column outside the determinant, split in two. */
-      readonly lists: [string[], string[]];
-
+      readonly kind: "dependency";
       readonly table: string;
     };
 
@@ -102,10 +78,7 @@ export interface PostgresNormalizationFinding {
 
   readonly grade: PostgresNormalizationGrade;
 
-  /** Whether a copy may keep an earlier value on purpose. */
-  readonly possibleSnapshot?: boolean;
-
-  /** Absent when the opposite dependency already counts them. */
+  /** Cells that repeat another one, absent when only suspected. */
   readonly redundantCells?: number;
 
   /** Rows tested, those with an empty determinant left out. */
@@ -116,9 +89,6 @@ export interface PostgresNormalizationFinding {
 
   /** A dependency's μ+, or the share of rows agreeing across tables. */
   readonly score?: number;
-
-  /** Rows per distinct value of the determinant. */
-  readonly support?: number;
 }
 
 /** A foreign key, its columns paired by position. */
@@ -131,7 +101,13 @@ export interface PostgresNormalizationForeignKey {
 }
 
 /** The highest normal form whose rules the findings do not break. */
-export type PostgresNormalizationForm = "1NF" | "2NF" | "3NF" | "4NF" | "BCNF";
+export type PostgresNormalizationForm =
+  | "Boyce-Codd Normal Form"
+  | "Fifth Normal Form"
+  | "First Normal Form"
+  | "Fourth Normal Form"
+  | "Second Normal Form"
+  | "Third Normal Form";
 
 /** How sure a finding is. */
 export type PostgresNormalizationGrade =
@@ -140,47 +116,6 @@ export type PostgresNormalizationGrade =
   | "observed"
   | "sampled"
   | "suspected";
-
-/** What a run may read, and what it takes for a rule. */
-export interface PostgresNormalizationLimits {
-  /** Larger tables are read through a sample only. */
-  readonly maximumRows: number;
-
-  /** The least average rows per distinct determinant. */
-  readonly minimumSupport: number;
-}
-
-/** Two lists around a determinant. */
-export type PostgresNormalizationLists = Extract<
-  PostgresNormalizationCandidate,
-  { readonly kind: "independent-lists" }
->;
-
-/** What a run reads, and whether it may show rows. */
-export interface PostgresNormalizationOptions extends PostgresNormalizationLimits {
-  /** Whether to read example rows of near dependencies. */
-  readonly examples: boolean;
-
-  /** Whether to leave every table's rows unread. */
-  readonly schemaOnly: boolean;
-
-  /** The schemas to read, every non-system one when absent. */
-  readonly schemas?: string[];
-
-  /** The tables to report, every one when absent. */
-  readonly tables?: string[];
-}
-
-/** How far a run is, its times in milliseconds. */
-export interface PostgresNormalizationProgress {
-  done: number;
-
-  /** When progress was last said. */
-  reported: number;
-
-  readonly start: number;
-  readonly total: number;
-}
 
 /** What the findings say of a database. */
 export interface PostgresNormalizationReport {
@@ -245,15 +180,20 @@ export interface PostgresNormalizationTable {
   readonly uniqueKeys: string[][];
 }
 
-/** What testing candidates against the rows gives. */
+/** What the rows show of the candidates. */
 export interface PostgresNormalizationTested {
-  readonly findings: PostgresNormalizationFinding[];
-  readonly skipped: PostgresNormalizationSkip[];
-}
-
-/** What was tested, beside the catalog with its rows counted. */
-export interface PostgresNormalizationTestedCatalog extends PostgresNormalizationTested {
+  /** The tables read, with their rows counted. */
   readonly counted: PostgresNormalizationCatalog;
+
+  readonly findings: PostgresNormalizationFinding[];
+
+  /** By table, the kinds of candidates of which the rows contradict one. */
+  readonly refuted: ReadonlyMap<
+    string,
+    ReadonlySet<PostgresNormalizationCandidate["kind"]>
+  >;
+
+  readonly skipped: PostgresNormalizationSkip[];
 }
 
 /** Why a table has no normal form. */
@@ -261,17 +201,5 @@ export type PostgresNormalizationUnjudged =
   | "no rows"
   | "not tested"
   | "no unique key"
-  | "schema only";
-
-/** The options the command line hands over, before validation. */
-export type PostgresqlNormalizationCommandOptions = z.input<
-  typeof POSTGRESQL_NORMALIZATION_OPTIONS_SCHEMA
->;
-
-/** Validated options, with the database to read and the files to write. */
-export interface PostgresqlNormalizationCommandPlan {
-  readonly connection: PostgresUriConnection;
-  readonly options: PostgresNormalizationOptions;
-  readonly outputJson?: string;
-  readonly outputMarkdown?: string;
-}
+  | "schema only"
+  | "undecided";

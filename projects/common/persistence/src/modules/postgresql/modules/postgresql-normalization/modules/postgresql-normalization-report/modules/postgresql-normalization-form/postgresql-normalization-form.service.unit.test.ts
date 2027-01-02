@@ -38,7 +38,6 @@ const dependency = (
   determinant: string[],
   dependent: string,
 ): PostgresNormalizationCandidate => ({
-  breaks: "3NF/BCNF",
   dependents: [dependent],
   determinant,
   kind: "dependency",
@@ -76,6 +75,9 @@ const find = (
   grade: PostgresNormalizationFinding["grade"] = "observed",
 ): PostgresNormalizationFinding => ({ candidate, grade });
 
+/** One column left out of the tests. */
+const UNTESTED = [{ columns: ["a"], reason: "a reason", table: NAME }];
+
 describe(PostgresqlNormalizationFormService, () => {
   let service: PostgresqlNormalizationFormService;
 
@@ -84,7 +86,9 @@ describe(PostgresqlNormalizationFormService, () => {
       Pick<PostgresNormalizationEvidence, "table">,
   ): PostgresNormalizationVerdict =>
     service.judge({
+      candidates: [],
       findings: [],
+      refuted: new Set(["dependency"]),
       schemaOnly: false,
       skipped: [],
       ...evidence,
@@ -108,14 +112,22 @@ describe(PostgresqlNormalizationFormService, () => {
     const wide = table(["id", "a", "b", "c", "d"], [["id"], ["a", "b"]]);
 
     it.each([
-      ["part of a key determines a column of none", [["a"], "c"], "1NF"],
-      ["a column of no key determines another", [["c"], "d"], "2NF"],
+      [
+        "part of a key determines a column of none",
+        [["a"], "c"],
+        "First Normal Form",
+      ],
+      [
+        "a column of no key determines another",
+        [["c"], "d"],
+        "Second Normal Form",
+      ],
       [
         "a whole key's part and another column determine",
         [["a", "c"], "d"],
-        "2NF",
+        "Second Normal Form",
       ],
-      ["a column of a key is determined", [["c"], "b"], "3NF"],
+      ["a column of a key is determined", [["c"], "b"], "Third Normal Form"],
     ] as const)("%s", (_, [determinant, dependent], normalForm) => {
       expect(
         judge({
@@ -133,18 +145,20 @@ describe(PostgresqlNormalizationFormService, () => {
       ];
 
       expect(judge({ findings, table: wide })).toStrictEqual({
-        normalForm: "1NF",
+        normalForm: "First Normal Form",
       });
       expect(
         judge({ findings: findings.toReversed(), table: wide }),
-      ).toStrictEqual({ normalForm: "1NF" });
+      ).toStrictEqual({
+        normalForm: "First Normal Form",
+      });
     });
 
     it.each([
-      ["2NF", ["d"], ["c"]],
-      ["1NF", ["d"], ["a"]],
-      ["3NF", ["b"], ["c"]],
-      ["2NF", ["b", "d"], ["c"]],
+      ["Second Normal Form", ["d"], ["c"]],
+      ["First Normal Form", ["d"], ["a"]],
+      ["Third Normal Form", ["b"], ["c"]],
+      ["Second Normal Form", ["b", "d"], ["c"]],
     ] as const)(
       "reads a shortcut as a dependency on the path's first key: %s",
       (normalForm, columns, first) => {
@@ -160,35 +174,57 @@ describe(PostgresqlNormalizationFormService, () => {
     it("breaks nothing where the path starts from a whole key", () => {
       expect(
         judge({ findings: [find(shortcut(["d"], ["id"]))], table: wide }),
-      ).toStrictEqual({ normalForm: "4NF" });
+      ).toStrictEqual({
+        normalForm: "Fourth Normal Form",
+      });
     });
 
-    it("ends at BCNF with independent lists", () => {
-      expect(
-        judge({
-          findings: [
-            find({
-              determinant: ["a"],
-              kind: "independent-lists",
-              lists: [["b"], ["c"]],
-              table: NAME,
-            }),
-          ],
-          table: table(["a", "b", "c"], [["a", "b", "c"]]),
-        }),
-      ).toStrictEqual({ normalForm: "BCNF" });
-    });
+    it.each([
+      [
+        "Boyce-Codd Normal Form",
+        [
+          ["a", "b"],
+          ["a", "c"],
+        ],
+      ],
+      [
+        "Fourth Normal Form",
+        [
+          ["a", "b"],
+          ["a", "c"],
+          ["b", "c"],
+        ],
+      ],
+    ] as const)(
+      "ends at the %s with a join of these parts: %j",
+      (normalForm, components) => {
+        const joined = components.map((component) => [...component]);
+
+        expect(
+          judge({
+            findings: [
+              find({
+                components: joined,
+                kind: "join-dependency",
+                table: NAME,
+              }),
+            ],
+            table: table(["a", "b", "c"], [["a", "b", "c"]]),
+          }),
+        ).toStrictEqual({ normalForm });
+      },
+    );
 
     it.each(["declared", "sampled"] as const)("counts %s findings", (grade) => {
       expect(
         judge({ findings: [find(dependency(["c"], "d"), grade)], table: wide }),
-      ).toStrictEqual({ normalForm: "2NF" });
+      ).toStrictEqual({ normalForm: "Second Normal Form" });
     });
 
     it.each(["near", "suspected"] as const)("ignores %s findings", (grade) => {
       expect(
         judge({ findings: [find(dependency(["c"], "d"), grade)], table: wide }),
-      ).toStrictEqual({ normalForm: "4NF" });
+      ).toStrictEqual({ normalForm: "Fourth Normal Form" });
     });
 
     it("ignores kinds that break no form", () => {
@@ -205,47 +241,58 @@ describe(PostgresqlNormalizationFormService, () => {
           ],
           table: wide,
         }),
-      ).toStrictEqual({ normalForm: "4NF" });
+      ).toStrictEqual({ normalForm: "Fourth Normal Form" });
     });
   });
 
   describe("without a violation", () => {
-    const lists = table(
+    const whole = table(
       ["a", "b", "c", "created_at", "generated"],
       [["a", "b", "c"]],
     );
-    const untested = [{ columns: ["a"], reason: "a reason", table: NAME }];
 
-    it("is 4NF with a key of one column", () => {
-      expect(
-        judge({
-          skipped: untested,
-          table: table(["id", "a", "b", "c"], [["id"], ["a", "b", "c"]]),
-        }),
-      ).toStrictEqual({ normalForm: "4NF" });
-    });
-
-    it("is 4NF where lists were tested, and BCNF where they were not", () => {
-      expect(judge({ table: lists })).toStrictEqual({ normalForm: "4NF" });
-      expect(judge({ skipped: untested, table: lists })).toStrictEqual({
-        normalForm: "BCNF",
+    it.each([
+      ["keys of one column", table(["id", "a", "b", "c"], [["id"], ["a"]])],
+      ["two columns", table(["a", "b", "created_at"], [["a", "b"]])],
+    ])("is the Fifth Normal Form with %s, whatever was tested", (_, plain) => {
+      expect(judge({ skipped: UNTESTED, table: plain })).toStrictEqual({
+        normalForm: "Fifth Normal Form",
       });
     });
 
-    it.each([
-      ["a column outside the key", [["a", "b", "c"]], ["a", "b", "c", "d"]],
-      ["a key of 2 columns", [["a", "b"]], ["a", "b"]],
-    ])("is 4NF with %s, where lists cannot be", (_, keys, columns) => {
+    it("is the Fifth Normal Form when the rows contradict every join", () => {
       expect(
-        judge({ skipped: untested, table: table(columns, keys) }),
-      ).toStrictEqual({ normalForm: "4NF" });
+        judge({ refuted: new Set(["join-dependency"]), table: whole }),
+      ).toStrictEqual({
+        normalForm: "Fifth Normal Form",
+      });
+    });
+
+    it("is the Boyce-Codd Normal Form when joins were not tested", () => {
+      expect(judge({ table: whole })).toStrictEqual({
+        normalForm: "Boyce-Codd Normal Form",
+      });
+    });
+
+    it("is the Fourth Normal Form beside a key of one column", () => {
+      expect(
+        judge({ table: table(["id", "a", "b", "c"], [["id"], ["a", "b"]]) }),
+      ).toStrictEqual({
+        normalForm: "Fourth Normal Form",
+      });
     });
   });
 
   describe("without a form", () => {
     const plain = table(["id", "a", "b"], [["id"]]);
 
-    it.each([
+    it.each<
+      [
+        string,
+        Partial<PostgresNormalizationEvidence> &
+          Pick<PostgresNormalizationEvidence, "table">,
+      ]
+    >([
       ["schema only", { schemaOnly: true, table: plain }],
       ["no unique key", { table: table(["a"], []) }],
       ["no rows", { table: { ...plain, estimatedRows: 0 } }],
@@ -253,9 +300,70 @@ describe(PostgresqlNormalizationFormService, () => {
         "not tested",
         { skipped: [{ reason: "a reason", table: NAME }], table: plain },
       ],
-    ] as const)("says %s", (unjudged, evidence) => {
+      [
+        "not tested",
+        {
+          skipped: [{ reason: "a reason", table: NAME }],
+          table: { ...plain, estimatedRows: 0 },
+        },
+      ],
+      [
+        "no rows",
+        {
+          skipped: [...UNTESTED, { reason: "it holds no rows", table: NAME }],
+          table: { ...plain, estimatedRows: 0 },
+        },
+      ],
+      ["undecided", { refuted: new Set<string>(), table: plain }],
+      [
+        "undecided",
+        { refuted: new Set<string>(), skipped: UNTESTED, table: plain },
+      ],
+    ])("says %s", (unjudged, evidence) => {
       expect(judge(evidence)).toStrictEqual({ unjudged });
     });
+
+    it("names the form a shortcut broke, though no dependency was decided", () => {
+      expect(
+        judge({
+          findings: [find(shortcut(["a"], ["b"]))],
+          refuted: new Set(),
+          table: plain,
+        }),
+      ).toStrictEqual({ normalForm: "Second Normal Form" });
+    });
+
+    it.each([
+      [
+        "nothing is left to try",
+        table(["id", "a"], [["id"]]),
+        [],
+        "Fifth Normal Form",
+      ],
+      [
+        "a join is open",
+        table(["a", "b"], [["a", "b"]]),
+        ["join-dependency"],
+        undefined,
+      ],
+    ] as const)(
+      "without contradiction says what it can when %s",
+      (_, one, kinds, normalForm) => {
+        expect(
+          judge({
+            candidates: kinds.map((kind) => ({
+              components: [],
+              kind,
+              table: NAME,
+            })),
+            refuted: new Set(),
+            table: one,
+          }),
+        ).toStrictEqual(
+          normalForm === undefined ? { unjudged: "undecided" } : { normalForm },
+        );
+      },
+    );
 
     it("names the form a canceled table already broke", () => {
       expect(
@@ -264,7 +372,7 @@ describe(PostgresqlNormalizationFormService, () => {
           skipped: [{ reason: "a reason", table: NAME }],
           table: plain,
         }),
-      ).toStrictEqual({ normalForm: "2NF" });
+      ).toStrictEqual({ normalForm: "Second Normal Form" });
     });
   });
 });
