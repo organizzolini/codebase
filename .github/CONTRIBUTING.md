@@ -246,7 +246,7 @@ Always run tasks through Nx rather than the underlying tool, so caching and the 
 
 ### Python Tooling
 
-No project in this workspace is Python today. The `uv` workspace in `configuration/python/pyproject.toml` holds the dev tools that the root targets run over files outside any project: `shellcheck` for shell scripts, `yamllint` for YAML, `vulture` for dead code, plus `sqlfluff` and `zizmor`. Its `[tool.ruff]`, `[tool.pyright]` and `[tool.pytest.ini_options]` sections are the settings a future Python project inherits, and a new Python project joins the workspace by adding itself to its `members`.
+No project in this workspace is Python today. The `uv` workspace in `configuration/python/pyproject.toml` holds the dev tools that the root targets run over files outside any project: `shellcheck` for shell scripts, `yamllint` for YAML, `vulture` for dead code, plus `sqlfluff`, `zizmor`, and, for the dbt projects, `dbt-oss` and `sqlfmt`. Its `[tool.ruff]`, `[tool.pyright]` and `[tool.pytest.ini_options]` sections are the settings a future Python project inherits, and a new Python project joins the workspace by adding itself to its `members`.
 
 ### The Gates
 

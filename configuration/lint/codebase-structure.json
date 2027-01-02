@@ -28,6 +28,47 @@
           "name": ".vscode"
         },
         {
+          "name": "dbt",
+          "children": [
+            {
+              "name": "macros",
+              "children": [
+                {
+                  "ruleId": "kebab-case-folder"
+                },
+                {
+                  "name": "^[a-z_]+.(sql|yml)$"
+                }
+              ]
+            },
+            {
+              "name": "models",
+              "children": [
+                {
+                  "ruleId": "kebab-case-folder"
+                },
+                {
+                  "name": "^[a-z_]+.(sql|yml)$"
+                }
+              ]
+            },
+            {
+              "name": "tests",
+              "children": [
+                {
+                  "ruleId": "kebab-case-folder"
+                },
+                {
+                  "name": "^[a-z_]+.(sql|yml)$"
+                }
+              ]
+            },
+            {
+              "ruleId": "restricted-file"
+            }
+          ]
+        },
+        {
           "children": [
             {
               "ruleId": "restricted-file"

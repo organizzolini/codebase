@@ -9,8 +9,8 @@ Each target is an aggregator that hangs its tools off `dependsOn`, so one invoca
 | Target           | Runs                                                                                                                                           |
 | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | `typecheck-code` | `typecheck` (TypeScript `tsc`, Python `pyright` and `ty`) and `type-coverage`                                                                  |
-| `format-code`    | `oxfmt`, `ruff-format`, `sqlfluff-format`, `markdown-lint`, `yaml-lint`, and `spell-check` (cspell)                                            |
-| `lint-code`      | `eslint`, `oxlint`, `ruff-lint`, `stylelint`, `shellcheck`, `sqlfluff-lint`, `helm-lint`, `compose-config`, and the Terraform checks           |
+| `format-code`    | `oxfmt`, `ruff-format`, `sqlfluff-format`, `dbt-format` (sqlfmt), `markdown-lint`, `yaml-lint`, and `spell-check` (cspell)                                            |
+| `lint-code`      | `eslint`, `oxlint`, `ruff-lint`, `stylelint`, `shellcheck`, `sqlfluff-lint`, `dbt-lint` (sqlfluff on compiled dbt SQL), `helm-lint`, `compose-config`, and the Terraform checks           |
 | `deprecate-code` | `knip`, `fallow-dead-code`, `vulture`, `dependency-cruiser`, `sherif`, `syncpack`, `squawk`, and `nbstripout`                                  |
 | `guard-code`     | `coinagerie-measure`, `conformetry-validate`, and the `integration` checks (`lockfile`, `readme-projects`, `skill-descriptions`, and the rest) |
 

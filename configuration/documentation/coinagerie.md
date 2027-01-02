@@ -26,6 +26,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **semaphore**: The GNU `sem` counting lock, shared by every worktree on one machine, that lets only a few Nx runs proceed at once so agents committing together queue instead of thrashing the CPUs.
 - **sempientor**: Domain name of the project that stores and searches word sense embeddings by meaning, and the prefix of its sempientor-db library and SEMPIENTOR_POSTGRES_* variables.
 - **shadow**: Name-hiding check set to error in typescript-eslint so a variable may not reuse an outer scope name.
+- **sqlfmt**: The formatter of dbt projects' SQL, Jinja included, which `dbt-format` runs with the line length set in `configuration/python/pyproject.toml`.
 - **statistic**: A codometer custom measurement declared with its own label in codometer.config.ts and reported under the custom namespace.
 - **themself**: Appears only inside the word themselves in comments.
 - **trace**: Callidescope step that follows calls from entry points to record each stack depth and each callable breadth.

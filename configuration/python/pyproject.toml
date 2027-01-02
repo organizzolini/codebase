@@ -17,6 +17,8 @@ members = []
 # Tools the workspace-root Nx targets invoke, over files outside any project.
 [dependency-groups]
 dev = [
+    "dbt-oss==2.0.15",
+    "shandy-sqlfmt[jinjafmt]>=0.32.0",
     "shellcheck-py>=0.12.0.1",
     "sqlfluff>=4.6.1",
     "vulture>=2.14",
@@ -81,3 +83,7 @@ extended_capitalisation_policy = "lower"
 # never strips the quotes RF04 then needs
 [tool.sqlfluff.rules.references.quoting]
 prefer_quoted_keywords = true
+
+# Formats dbt projects, whose Jinja sqlfluff cannot
+[tool.sqlfmt]
+line_length = 100
