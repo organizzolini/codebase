@@ -1,7 +1,7 @@
 import type { MigrationInterface, QueryRunner } from "typeorm";
 
 /**
- * Declares four natural-key indexes as unique constraints, reusing each index, and comments every table. Moves no row.
+ * Declares four natural-key indexes as unique constraints, reusing each index, and comments every entity's table. Moves no row.
  */
 export class Migration1798858435626 implements MigrationInterface {
   name = "Migration1798858435626";
