@@ -30,6 +30,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **ecb**:
 - **endmacro**:
 - **epoch**: Seconds since 1970, the unit a length in minutes is worked out from.
+- **fall**:
 - **filetree**: The Mermaid diagram that draws the attribute tree as nested, indented entries like a directory listing, chosen with `--diagram filetree` instead of the default flowchart.
 - **filterable**:
 - **fire**: One of the four sign elements, and a value of the Element field.
@@ -41,6 +42,8 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **imply**: To settle one attribute value from another, as a removed value follows from one an event still has when a migration is reverted.
 - **ingest**: The `ingest_analytical_data` procedure, scheduled with pg_cron, that copies changed source tables into the analytical ones.
 - **initially**:
+- **instant**: The point in time an event is batched by when dbt builds `event_facets`, its start.
+- **lag**: The SQL window function `start_years.sql` uses to read the year before, so the batches leave no gap.
 - **lateral**: The `CROSS JOIN LATERAL` that lets the event move add several rows for each row it reads.
 - **latitude**: The observer's north-south position in degrees, part of the natural key of `calendar_events`.
 - **longitude**: The observer's east-west position in degrees, part of the natural key of `calendar_events`.
@@ -49,6 +52,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **mem**: The `work_mem` setting the event move raises for its sorts and joins.
 - **migrator**:
 - **modality**: The Modality field of signs: cardinal, fixed or mutable; an old tag branch in `1797400000000-migration.ts`.
+- **multivalued**: Said of an attribute an event may hold several values of, such as its bodies; set per facet in `dbt_project.yml`, and stored as an array.
 - **ostara**: The spring equinox by its name on the Wheel of the Year, where the span from Imbolc ends.
 - **pause**: Deactivating the analytical ingest's pg_cron job, which cancels its current run, before a test runs its command; `pauseCronJob` does it.
 - **phase**: A named step of a body's cycle, stored as a value `Attribute`, as a planet's Synodic Phase and the Moon's Lunar Phase are.

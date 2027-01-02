@@ -1,11 +1,13 @@
--- The events, as the shared rollups read any entity: by the month each one starts in.
+-- The events, as the shared rollups read any entity.
 select
     id as entity_id,
-    cast(date_trunc('month', start_local_day) as date) as period,
-    "start",
-    cast("start" = "end" as integer) as is_perfective,
+    "start" as batched_at,
+    name as event_name,
+    "end" as ended_at,
+    start_local_day as start_day,
+    end_local_day as end_day,
     case
-        when "end" < timestamptz '2200-01-01' then extract(epoch from "end" - "start") / 60
+        when "start" > timestamptz '1800-01-01' and "end" < timestamptz '2200-01-01'
+        then cast(floor(extract(epoch from "end" - "start") / 60) as bigint)
     end as minutes
-from {{ source('analytical', 'calendar_events') }}
-where "start" > timestamptz '1800-01-01'
+from {{ source("analytical", "calendar_events") }}

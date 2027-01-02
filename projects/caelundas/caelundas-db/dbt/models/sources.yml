@@ -7,3 +7,5 @@ sources:
     tables:
       - name: calendar_events
       - name: calendar_event_attributes
+      - name: attributes
+      - name: attribute_edges

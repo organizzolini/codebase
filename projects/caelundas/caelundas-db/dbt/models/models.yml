@@ -1,9 +1,11 @@
 version: 2
 
 models:
-  - name: facet_entity_sets
-    description: Each event with the id of its exact set of attribute values.
-  - name: facet_sets
-    description: The values in each set.
-  - name: facet_measures
-    description: The events of each set added up by month.
+  - name: event_facets
+    description: Each event with its value of every facet.
+  - name: event_days
+    description: The events added up by the days they start and end, and every facet.
+  - name: event_months
+    description: The events added up by the months they start and end, and every facet.
+  - name: event_days_no_body
+    description: event_days without bodies, to measure what keeping them costs.
