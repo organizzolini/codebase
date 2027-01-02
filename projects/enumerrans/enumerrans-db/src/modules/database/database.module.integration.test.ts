@@ -378,6 +378,40 @@ describe("enumerrans database", () => {
     }
   });
 
+  it("fills the old magnitudes' columns again when their drop is reverted", async () => {
+    expect.hasAssertions();
+
+    const migrator = createMigrator();
+    const held = await tags.save(tag("magnitude-10-99"));
+    await numbers.save(number("11"));
+    await migrator.initialize();
+    try {
+      await migrator.query(
+        "insert into number_tags (value, tag_id) values (11, $1)",
+        [held.id],
+      );
+      await migrator.undoLastMigration();
+
+      await expect(
+        migrator.query(
+          `select magnitude_1_10, magnitude_11_100, magnitude_10_99
+           from enumerrans_analytical.numbers_source where value = 11`,
+        ),
+      ).resolves.toStrictEqual([
+        {
+          magnitude_1_10: false,
+          magnitude_10_99: true,
+          magnitude_11_100: true,
+        },
+      ]);
+    } finally {
+      await migrator.runMigrations();
+      await migrator.query("delete from tags where id = $1", [held.id]);
+      await migrator.query("delete from numbers where value = 11");
+      await migrator.destroy();
+    }
+  });
+
   describe("over an empty database", () => {
     let container: StartedPostgresContainer;
     let application: TestingModule;
