@@ -39,7 +39,7 @@ the `affirmancy-db` and `affirmancy-core` packages, so an API and a web UI can i
   `process.exitCode = 1`; nest-commander's default handler would exit 0.
 - Tests: the unit test records the transaction (begin, steps, commit or
   rollback) and the logs against stub services; the integration test boots the
-  real `AffirmancyCliModule` against a Postgres 18 test container migrated by
+  real `AffirmancyCliModule` against a Postgres 19 test container migrated by
   `AFFIRMANCY_DATABASE_MIGRATIONS`, runs `seed` through nest-commander's real
   runner, and compares every table (ids and timestamps included) between the
   first and second run. It also breaks `GrammarService` to prove an earlier
