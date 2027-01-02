@@ -60,16 +60,6 @@ const NUMBERS_QUERY = `
 const TAG_COUNTS_AT_100 =
   "abundant:22 almost-perfect:7 amicable:0 aspiring:2 betrothed:2 bi-unitary-perfect:3 colossally-abundant:4 composite:74 deficient:76 friendliness-unknown:41 friendly:4 harmonic:3 hemi-perfect:2 highly-composite:9 infinitary-perfect:3 mersenne-prime:3 multi-perfect:2 near-perfect:7 perfect:2 prime:25 primitive-abundant:3 quad-perfect:0 quasi-abundant:22 quasi-aspiring:0 quasi-deficient:78 quasi-perfect:0 quasi-sociable:0 quasi-socially-aspiring:1 quasi-terminates:97 quasi-unresolved:0 quasi-untouchable:5 robin-violator:18 semi-perfect:23 sociable:0 socially-aspiring:0 solitary:55 sublime:1 superabundant:9 terminates:96 tri-perfect:0 unit:1 unitary-perfect:3 unresolved:0 untouchable:5";
 
-/** Columns no tag names now, kept for the last release's pods. */
-const RETIRED_COLUMNS = [
-  "magnitude_1_10",
-  "magnitude_11_100",
-  "magnitude_101_1000",
-  "magnitude_1001_10000",
-  "magnitude_10001_100000",
-  "magnitude_100001_1000000",
-];
-
 /** Each number's tags, by slug, for the given numbers. */
 const NUMBER_TAGS_QUERY = `
   select n.value::text as value, t.slug
@@ -283,10 +273,7 @@ describe(IngestService, () => {
     );
 
     expect(rows.map(({ column }) => column).toSorted()).toStrictEqual(
-      [
-        ...TAGS.map(({ slug }) => slug.replaceAll("-", "_")),
-        ...RETIRED_COLUMNS,
-      ].toSorted(),
+      TAGS.map(({ slug }) => slug.replaceAll("-", "_")).toSorted(),
     );
 
     // The analytical ingest's job, run here rather than on its schedule.
