@@ -127,7 +127,7 @@ What this project is judged against, as declared in its own `callidescope.config
    ↳ Renders the landing page's heading.
   └─> useNumbersShape(): UseNumbersShapeResult [projects/enumerrans/enumerrans-web/src/components/numbers-page/hooks/use-numbers-shape/use-numbers-shape.ts:23]
      ↳ Shapes what the numbers' results read and show.
-    └─> useQueryCatalog(): UseQueryCatalogResult [projects/common/presentation/src/components/querying/query-link/hooks/use-query-catalog/use-query-catalog.ts:34]
+    └─> useQueryCatalog(): UseQueryCatalogResult [projects/common/presentation/src/components/querying/query-link/hooks/use-query-catalog/use-query-catalog.ts:38]
        ↳ Reads the catalog and writes slices of the query.
 ```
 
