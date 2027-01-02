@@ -126,7 +126,7 @@ describe(PostgresqlNormalizationSourcesService, () => {
     );
 
     expect(exitCode).toBe(0);
-    expect(stdout).toContain("- `zip → city`:");
+    expect(stdout).toContain("- `city` follows from `zip`");
     expect(stdout).toContain("Confirmed");
   });
 

@@ -133,27 +133,6 @@ export class PostgresqlNormalizationDependenciesService {
     return this.boundScore(measure) < least;
   }
 
-  /** Whether the opposite dependency is confirmed, and so already counts these cells. */
-  private isCounted(
-    { candidate, dependent }: PostgresNormalizationMeasure,
-    findings: readonly PostgresNormalizationFinding[],
-  ): boolean {
-    const [column, ...others] = candidate.determinant;
-
-    return (
-      others.length === 0 &&
-      findings.some(
-        ({ candidate: earlier, grade }) =>
-          (grade === "observed" || grade === "sampled") &&
-          earlier.kind === "dependency" &&
-          earlier.table === candidate.table &&
-          earlier.determinant.length === 1 &&
-          earlier.determinant[0] === dependent &&
-          earlier.dependents[0] === column,
-      )
-    );
-  }
-
   /** Whether part of the determinant already determines the dependent. */
   private isKnown(
     dependent: string,
@@ -302,7 +281,7 @@ export class PostgresqlNormalizationDependenciesService {
     run: PostgresNormalizationTableRun,
     measure: PostgresNormalizationMeasure,
   ): Promise<PostgresNormalizationFinding | undefined> {
-    const { query, source, tested } = run;
+    const { query, source } = run;
     const { candidate, excess, groups, repeats, rows } = measure;
     const isExact = excess === 0;
     const spreads = await this.measures.readSpread(query, source, measure);
@@ -326,9 +305,7 @@ export class PostgresqlNormalizationDependenciesService {
     return {
       candidate,
       grade: isExact ? confirmed : "near",
-      ...(this.isCounted(measure, tested.findings)
-        ? {}
-        : { redundantCells: repeats }),
+      redundantCells: repeats,
       rows,
       ...(source.sampledRows === undefined
         ? {}

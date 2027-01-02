@@ -1,0 +1,63 @@
+import type {
+  PostgresNormalizationCandidate,
+  PostgresNormalizationFinding,
+} from "../../../../postgresql-normalization.types";
+import type { PostgresNormalizationNeed } from "../../../postgresql-normalization-candidates/modules/postgresql-normalization-references/postgresql-normalization-references.types";
+
+// 🏷️ Types
+
+/** Columns that one table repeats, and all that they follow from. */
+export interface PostgresNormalizationFact {
+  /** The one that repeats most first. */
+  readonly columns: PostgresNormalizationFactColumn[];
+
+  /** The one that repeats most first. */
+  readonly sources: PostgresNormalizationFactSource[];
+}
+
+/** One repeated column. */
+export interface PostgresNormalizationFactColumn {
+  readonly name: string;
+
+  /** Cells repeating another one, by the source that repeats most. */
+  readonly redundantCells?: number;
+}
+
+/** A finding whose determinant gives each column of a fact. */
+export interface PostgresNormalizationFactSource {
+  readonly determinant: readonly string[];
+  readonly finding: PostgresNormalizationFinding;
+
+  /** Whether the column gives the determinant too. */
+  readonly isMutual: boolean;
+
+  /** Cells of one column repeating another one. */
+  readonly redundantCells?: number;
+
+  /** The columns of other tables to follow, none inside one table. */
+  readonly route: readonly PostgresNormalizationNeed[];
+}
+
+/** A finding that says what a column follows from. */
+export type PostgresNormalizationFollowing = PostgresNormalizationFinding & {
+  readonly candidate: Extract<
+    PostgresNormalizationCandidate,
+    { kind: "copied-parent-column" | "dependency" | "shortcut-foreign-key" }
+  >;
+};
+
+/** Findings with those that state one fact joined. */
+export interface PostgresNormalizationMerged {
+  /** The largest first. */
+  readonly facts: PostgresNormalizationFact[];
+
+  readonly others: PostgresNormalizationOther[];
+}
+
+/** A finding that says something else of its columns. */
+export type PostgresNormalizationOther = PostgresNormalizationFinding & {
+  readonly candidate: Exclude<
+    PostgresNormalizationCandidate,
+    PostgresNormalizationFollowing["candidate"]
+  >;
+};

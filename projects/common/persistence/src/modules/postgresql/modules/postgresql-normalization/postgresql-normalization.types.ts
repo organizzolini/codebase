@@ -111,7 +111,7 @@ export interface PostgresNormalizationFinding {
   /** Whether a copy may keep an earlier value on purpose. */
   readonly possibleSnapshot?: boolean;
 
-  /** Absent when the opposite dependency already counts them. */
+  /** Cells that repeat another one, absent when only suspected. */
   readonly redundantCells?: number;
 
   /** Rows tested, those with an empty determinant left out. */

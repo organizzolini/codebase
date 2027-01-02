@@ -912,7 +912,7 @@ pnpm exec nx run persistence:start:postgresql-normalization --args="--source-uri
 ```text
 `fixture.addresses`: no violation found up to 2NF. Repeated cells: 270 (30%).
   Confirmed
-  - `zip → city`: `city` follows from `zip`, so it repeats 270 times.
+  - `city` follows from `zip`, so it repeats 270 times.
 
 Not tested
 - a view: `fixture.city_names`
@@ -1078,15 +1078,30 @@ The record covers every table, so neither flag goes with `--table`.
 | Finding               | In the report                                        | What it means                                                                                   | Breaks      |
 | --------------------- | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ----------- |
 | Repeated group        | "may hold several values in one cell", or "one list" | An array or JSON column, or numbered columns such as `phone_1` and `phone_2`. Listed for review | 1NF         |
-| Partial dependency    | `product → product_name`                             | Part of a key decides another column, which belongs in a table of that part                     | 2NF         |
-| Transitive dependency | `zip → city`                                         | A column that is no key decides another, which belongs in a table of its own                    | 3NF or BCNF |
-| Shortcut foreign key  | "leads to the same row … through"                    | A foreign key points where a route of 2 or 3 other keys already leads                           | 2NF or 3NF  |
-| Copied parent column  | "matches … of the row"                               | A child table keeps a value that its parent row already has                                     | None        |
+| Partial dependency    | "`product_name` follows from `product`"              | Part of a key decides another column, which belongs in a table of that part                     | 2NF         |
+| Transitive dependency | "`city` follows from `zip`"                          | A column that is no key decides another, which belongs in a table of its own                    | 3NF or BCNF |
+| Shortcut foreign key  | "follows from … through"                             | A foreign key points where a route of 2 or 3 other keys already leads                           | 2NF or 3NF  |
+| Copied parent column  | "follows from … through"                             | A child table keeps a value that its parent row already has                                     | None        |
 | Stored total          | "matches the number of rows"                         | A `<name>_count` column equals the number of child rows                                         | None        |
 | Derived column        | "a maintained copy", or "its comment says"           | A generated column, a closure table, or a column whose comment says "derived"                   | None        |
 | Independent lists     | "every … appears with every …"                       | Two unrelated lists share a table, so every pairing is a row                                    | 4NF         |
 
-Each finding has a grade, and the report lists the surest first:
+Findings that state the same fact share a line. A fact is a column that repeats,
+so its line names everything the column follows from: columns beside it, and the
+route when foreign keys lead to it. Three findings about a token's author become:
+
+```text
+  - `author_id` follows from each of these, so it repeats up to 930 times:
+    - `text_id` through `author_id` of `lexico.texts`
+    - `line_id` through `author_id` of `lexico.lines`
+```
+
+"(and the other way around)" means that either column gives the other, so only
+one of them is needed, and only one is counted. Tables and lines come in the order
+of how many cells repeat, the most first. The JSON file keeps every finding apart,
+since `--check` compares them one by one.
+
+Each finding has a grade, and a table lists the surest first:
 
 | In the report | Grade     | What it means                                                                                              |
 | ------------- | --------- | ---------------------------------------------------------------------------------------------------------- |

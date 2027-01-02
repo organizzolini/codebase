@@ -666,10 +666,10 @@ describe("postgresql-normalization", () => {
       expect(
         stdout.match(/`shop\.\w+`: (?:no violation|not judged)/gu),
       ).toStrictEqual([
-        "`shop.emptied`: not judged",
         "`shop.partly`: no violation",
-        "`shop.rewritten`: not judged",
         "`shop.sums`: no violation",
+        "`shop.emptied`: not judged",
+        "`shop.rewritten`: not judged",
       ]);
     },
     INTEGRATION_TEST_TIMEOUT_MILLISECONDS,

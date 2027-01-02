@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { PostgresqlNormalizationReferencesService } from "../../../postgresql-normalization-candidates/modules/postgresql-normalization-references/postgresql-normalization-references.service";
+import { PostgresqlNormalizationFactsService } from "../postgresql-normalization-facts/postgresql-normalization-facts.service";
 
 import { FindingSentencesService } from "./modules/finding-sentences/finding-sentences.service";
 import { PostgresqlNormalizationRenderService } from "./postgresql-normalization-render.service";
@@ -62,6 +63,7 @@ describe(PostgresqlNormalizationRenderService, () => {
       {
         providers: [
           FindingSentencesService,
+          PostgresqlNormalizationFactsService,
           PostgresqlNormalizationReferencesService,
         ],
       },
@@ -74,6 +76,7 @@ describe(PostgresqlNormalizationRenderService, () => {
       {
         providers: [
           FindingSentencesService,
+          PostgresqlNormalizationFactsService,
           PostgresqlNormalizationReferencesService,
         ],
       },
@@ -249,6 +252,59 @@ describe(PostgresqlNormalizationRenderService, () => {
         "",
       ].join("\n"),
     );
+  });
+
+  it("puts the table that repeats most first, and one that was not tested last", () => {
+    const tables = [
+      untested("no rows"),
+      table({
+        findings: [group("a", "near")],
+        name: "sample.few",
+        redundantCells: 2,
+      }),
+      table({ name: "sample.none" }),
+      table({
+        findings: [group("a", "near")],
+        name: "sample.many",
+        redundantCells: 20,
+      }),
+    ];
+    const names = ["sample.many", "sample.few", "sample.none", "sample.notes"];
+
+    expect(
+      service
+        .renderMarkdown({ skipped: [], tables })
+        .match(/^(?:\| |## )`[^`]*`/gmu),
+    ).toStrictEqual([
+      ...names.map((name) => `| \`${name}\``),
+      ...names.slice(0, 2).map((name) => `## \`${name}\``),
+    ]);
+    expect(
+      service.renderText({ skipped: [], tables }).match(/^`[^`]*`/gmu),
+    ).toStrictEqual(names.map((name) => `\`${name}\``));
+  });
+
+  it("indents the sources of a fact below it in text", () => {
+    const dependency = (
+      determinant: string,
+    ): PostgresNormalizationReportTable["findings"][number] => ({
+      candidate: {
+        breaks: "3NF/BCNF",
+        dependents: ["price"],
+        determinant: [determinant],
+        kind: "dependency",
+        table: "sample.notes",
+      },
+      grade: "observed",
+      redundantCells: 5,
+    });
+
+    expect(
+      service.renderText({
+        skipped: [],
+        tables: [table({ findings: [dependency("a"), dependency("b")] })],
+      }),
+    ).toContain("these, so it repeats 5 times:\n    - `a`\n    - `b`\n");
   });
 
   it("says when there is nothing to report", () => {

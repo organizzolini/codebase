@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { PostgresqlNormalizationReferencesService } from "../../../../../postgresql-normalization-candidates/modules/postgresql-normalization-references/postgresql-normalization-references.service";
+import { PostgresqlNormalizationFactsService } from "../../../postgresql-normalization-facts/postgresql-normalization-facts.service";
 
 import { FindingSentencesService } from "./finding-sentences.service";
 
@@ -16,11 +17,12 @@ const TABLE = "sample.notes";
 const dependency = (
   dependent: string,
   overrides: Partial<PostgresNormalizationFinding> = {},
+  determinant = ["finger_id"],
 ): PostgresNormalizationFinding => ({
   candidate: {
     breaks: "3NF/BCNF",
     dependents: [dependent],
-    determinant: ["finger_id"],
+    determinant,
     kind: "dependency",
     table: TABLE,
   },
@@ -99,13 +101,19 @@ describe(FindingSentencesService, () => {
 
   beforeAll(async () => {
     ({ instance: service } = await buildTestingModule(FindingSentencesService, {
-      providers: [PostgresqlNormalizationReferencesService],
+      providers: [
+        PostgresqlNormalizationFactsService,
+        PostgresqlNormalizationReferencesService,
+      ],
     }));
   });
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(FindingSentencesService, {
-      providers: [PostgresqlNormalizationReferencesService],
+      providers: [
+        PostgresqlNormalizationFactsService,
+        PostgresqlNormalizationReferencesService,
+      ],
     });
 
     expect(instance).toBeInstanceOf(FindingSentencesService);
@@ -114,7 +122,7 @@ describe(FindingSentencesService, () => {
   describe("dependencies", () => {
     it("says how often one column repeats", () => {
       expect(service.list([dependency("planet_id")])).toStrictEqual([
-        "`finger_id → planet_id`: `planet_id` follows from `finger_id`, so it repeats 190 times.",
+        "`planet_id` follows from `finger_id`, so it repeats 190 times.",
       ]);
     });
 
@@ -126,20 +134,43 @@ describe(FindingSentencesService, () => {
           dependency("planet_sign", { redundantCells: 1 }),
         ]),
       ).toStrictEqual([
-        "`finger_id → planet_id, planet_name, planet_sign`: `planet_id`, `planet_name` and `planet_sign` follow from `finger_id`, so `planet_id` repeats 190 times, `planet_name` repeats 1,900 times and `planet_sign` repeats once.",
+        "`planet_name`, `planet_id` and `planet_sign` follow from `finger_id`, so `planet_name` repeats 1,900 times, `planet_id` repeats 190 times and `planet_sign` repeats once.",
       ]);
     });
 
-    it("says where the opposite finding counts the repeats", () => {
-      const { candidate, grade } = dependency("planet_id");
-
-      expect(service.list([{ candidate, grade }])).toStrictEqual([
-        "`finger_id → planet_id`: `planet_id` follows from `finger_id`. The repeats of `planet_id` are not counted, since those of the opposite finding already are.",
-      ]);
+    it("gives each source of a column a line of its own, and the largest count as a maximum", () => {
       expect(
-        service.list([{ candidate, grade }, dependency("planet_name")]),
+        service.list([
+          dependency("planet_id"),
+          dependency("planet_id", { redundantCells: 20 }, ["hand", "position"]),
+        ]),
       ).toStrictEqual([
-        "`finger_id → planet_id, planet_name`: `planet_id` and `planet_name` follow from `finger_id`, so `planet_name` repeats 190 times. The repeats of `planet_id` are not counted, since those of the opposite finding already are.",
+        [
+          "`planet_id` follows from each of these, so it repeats up to 190 times:",
+          "  - `finger_id`",
+          "  - `hand` and `position`",
+        ].join("\n"),
+      ]);
+    });
+
+    it("says that two columns give each other", () => {
+      expect(
+        service.list([
+          dependency("planet_id"),
+          dependency("finger_id", { redundantCells: 9 }, ["planet_id"]),
+        ]),
+      ).toStrictEqual([
+        "`planet_id` follows from `finger_id` (and the other way around), so it repeats 190 times.",
+      ]);
+    });
+
+    it("puts what repeats most first", () => {
+      expect(
+        service.list([copy, total, shortcut(["country_id"])]),
+      ).toStrictEqual([
+        "`country_id` follows from `city_id` through `country_id` of `sample.cities`, so it repeats 200 times.",
+        "`price` follows from `product_id` through `price` of `sample.products`, so it repeats 50 times.",
+        "`comment_count` matches the number of rows of `sample.comments` that point to its row, so it repeats once.",
       ]);
     });
 
@@ -147,7 +178,7 @@ describe(FindingSentencesService, () => {
       expect(
         service.list([dependency("planet_id", { grade: "near", score: 0.97 })]),
       ).toStrictEqual([
-        "`finger_id → planet_id`: `planet_id` almost always follows from `finger_id`, so it repeats 190 times. Its score is 0.97, where 1.00 is always.",
+        "`planet_id` mostly follows from `finger_id` (with a score of 0.97, where 1.00 is always), so it repeats 190 times.",
       ]);
       expect(
         service.list([
@@ -155,12 +186,13 @@ describe(FindingSentencesService, () => {
           dependency("planet_name", { grade: "near", score: 0.9 }),
         ]),
       ).toStrictEqual([
-        "`finger_id → planet_id, planet_name`: `planet_id` and `planet_name` almost always follow from `finger_id`, so `planet_id` repeats 190 times and `planet_name` repeats 190 times. Their scores are 0.97 and 0.90, where 1.00 is always.",
+        "`planet_id` mostly follows from `finger_id` (with a score of 0.97, where 1.00 is always), so it repeats 190 times.",
+        "`planet_name` mostly follows from `finger_id` (with a score of 0.90, where 1.00 is always), so it repeats 190 times.",
       ]);
       expect(
         service.list([dependency("planet_id", { grade: "sampled" })]),
       ).toStrictEqual([
-        "`finger_id → planet_id`: `planet_id` follows from `finger_id`, so it repeats an estimated 190 times, judging by a sample of the rows.",
+        "`planet_id` follows from `finger_id`, so it repeats an estimated 190 times, judging by a sample of the rows.",
       ]);
     });
 
@@ -173,10 +205,10 @@ describe(FindingSentencesService, () => {
           dependency("planet_name", { grade: "sampled", redundantCells: 1 }),
         ]),
       ).toStrictEqual([
-        "`finger_id → planet_id, planet_name`: `planet_id` and `planet_name` follow from `finger_id`, so `planet_id` repeats an estimated 190 times and `planet_name` repeats an estimated 1 time, judging by a sample of the rows.",
+        "`planet_id` and `planet_name` follow from `finger_id`, so `planet_id` repeats an estimated 190 times and `planet_name` repeats an estimated 1 time, judging by a sample of the rows.",
       ]);
       expect(service.list([{ candidate, grade: "sampled" }])).toStrictEqual([
-        "`finger_id → planet_id`: `planet_id` follows from `finger_id`, judging by a sample of the rows. The repeats of `planet_id` are not counted, since those of the opposite finding already are.",
+        "`planet_id` follows from `finger_id`, judging by a sample of the rows.",
       ]);
     });
   });
@@ -185,27 +217,27 @@ describe(FindingSentencesService, () => {
     it.each([
       [
         shortcut(["country_id"]),
-        "`country_id` leads to the same row of `sample.countries` as `city_id` through `country_id` of `sample.cities`, so it repeats 200 times.",
+        "`country_id` follows from `city_id` through `country_id` of `sample.cities`, so it repeats 200 times.",
       ],
       [
         shortcut(["country_id", "region_id"]),
-        "`country_id` and `region_id` lead to the same row of `sample.countries` as `city_id` through `country_id` of `sample.cities`, so `country_id` repeats 100 times and `region_id` repeats 100 times.",
+        "`country_id` and `region_id` follow from `city_id` through `country_id` of `sample.cities`, so `country_id` repeats 100 times and `region_id` repeats 100 times.",
       ],
       [
         shortcut(["city_id", "country_id"]),
-        "`city_id` and `country_id` lead to the same row of `sample.countries` as `city_id` through `country_id` of `sample.cities`, so `country_id` repeats 200 times.",
+        "`country_id` follows from `city_id` through `country_id` of `sample.cities`, so it repeats 200 times.",
       ],
       [
         { ...shortcut(["city_id"]), redundantCells: 0 },
-        "`city_id` leads to the same row of `sample.countries` as `city_id` through `country_id` of `sample.cities`.",
+        "`city_id` follows from `city_id` through `country_id` of `sample.cities`.",
       ],
       [
         { ...copy, grade: "sampled" as const, redundantCells: 1_200_000 },
-        "`price` matches `price` of the row of `sample.products` that `product_id` leads to, so it repeats an estimated 1,200,000 times, judging by a sample of the rows.",
+        "`price` follows from `product_id` through `price` of `sample.products`, so it repeats an estimated 1,200,000 times, judging by a sample of the rows.",
       ],
       [
         copy,
-        "`price` matches `price` of the row of `sample.products` that `product_id` leads to, so it repeats 50 times.",
+        "`price` follows from `product_id` through `price` of `sample.products`, so it repeats 50 times.",
       ],
       [
         total,
@@ -226,23 +258,31 @@ describe(FindingSentencesService, () => {
       );
 
       expect(service.list([{ candidate, grade: "suspected" }])).toStrictEqual([
-        "`country_id` may lead to the same row of `sample.countries` as `street_id` through `city_id` of `sample.streets` and `birth_country_id` of `sample.cities`.",
+        "`country_id` may follow from `street_id` through `city_id` of `sample.streets` and `birth_country_id` of `sample.cities`.",
       ]);
     });
 
     it("gives the share of a near one, never 100%, and no count", () => {
       expect(
         service.list([
-          { candidate: total.candidate, grade: "near" },
           { ...total, grade: "near", score: 0.99 },
           { ...copy, grade: "near", possibleSnapshot: true, score: 0.8 },
+        ]),
+      ).toStrictEqual([
+        "`price` mostly follows from `product_id` through `price` of `sample.products` (in 80% of the rows, and may keep an earlier value on purpose).",
+        "`comment_count` matches the number of rows of `sample.comments` that point to its row in 99% of the rows.",
+      ]);
+      expect(
+        service.list([{ candidate: total.candidate, grade: "near" }]),
+      ).toStrictEqual([
+        "`comment_count` matches the number of rows of `sample.comments` that point to its row in most rows.",
+      ]);
+      expect(
+        service.list([
           { ...copy, grade: "near", sampledRows: 100, score: 0.8 },
         ]),
       ).toStrictEqual([
-        "`comment_count` matches the number of rows of `sample.comments` that point to its row in most rows.",
-        "`comment_count` matches the number of rows of `sample.comments` that point to its row, in 99% of the rows.",
-        "`price` matches `price` of the row of `sample.products` that `product_id` leads to, in 80% of the rows. It may keep an earlier value on purpose.",
-        "`price` matches `price` of the row of `sample.products` that `product_id` leads to, in 80% of the rows of a sample.",
+        "`price` mostly follows from `product_id` through `price` of `sample.products` (in 80% of the rows of a sample).",
       ]);
     });
 
@@ -255,8 +295,8 @@ describe(FindingSentencesService, () => {
           })),
         ),
       ).toStrictEqual([
-        "`price` may match `price` of the row of `sample.products` that `product_id` leads to.",
-        "`country_id` may lead to the same row of `sample.countries` as `city_id` through `country_id` of `sample.cities`.",
+        "`price` may follow from `product_id` through `price` of `sample.products`.",
+        "`country_id` may follow from `city_id` through `country_id` of `sample.cities`.",
       ]);
     });
   });

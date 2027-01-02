@@ -478,7 +478,7 @@ describe(PostgresqlNormalizationCommand, () => {
       expect(after).toStrictEqual(recorded);
       expect(stderr).toBe(`📝 Wrote ${comparison}\n`);
       expect(section).toMatch(
-        /^## Repeated facts\n[^]*\n### New\n[^]*`street → city`[^]*12,000 times[^]*\n### Gone\n[^]*`region → city`/u,
+        /^## Repeated facts\n[^]*\n### New\n[^]*`city` follows from `street`[^]*12,000 times[^]*\n### Gone\n[^]*`city` follows from `region`/u,
       );
       expect(section).not.toContain("zip");
       expect(section).not.toContain("private");
@@ -513,7 +513,9 @@ describe(PostgresqlNormalizationCommand, () => {
       expect(stderr).toBe(
         `🔍 No report is recorded in ${json} yet, so every finding is new\n`,
       );
-      expect(stdout).toMatch(/### New\n[^]*`zip → city`[^]*`street → city`/u);
+      expect(stdout).toMatch(
+        /### New\n[^]*`city` follows from `zip`[^]*`city` may follow from `street`/u,
+      );
       expect(stdout).not.toContain("### Gone");
       expect(read()).toStrictEqual({});
     });
@@ -608,7 +610,7 @@ describe(PostgresqlNormalizationCommand, () => {
       const recorded = read();
 
       expect(recorded["normalization.json"]).toContain('"street"');
-      expect(recorded["normalization.md"]).toContain("`street → city`");
+      expect(recorded["normalization.md"]).toContain("  - `street`\n");
 
       const { stderr } = await run("--write");
 

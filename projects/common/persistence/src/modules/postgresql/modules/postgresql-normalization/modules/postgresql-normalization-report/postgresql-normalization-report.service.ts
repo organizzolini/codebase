@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import { PostgresqlNormalizationReferencesService } from "../postgresql-normalization-candidates/modules/postgresql-normalization-references/postgresql-normalization-references.service";
 
+import { PostgresqlNormalizationFactsService } from "./modules/postgresql-normalization-facts/postgresql-normalization-facts.service";
 import { PostgresqlNormalizationFormService } from "./modules/postgresql-normalization-form/postgresql-normalization-form.service";
 import { PostgresqlNormalizationRenderService } from "./modules/postgresql-normalization-render/postgresql-normalization-render.service";
 import {
@@ -33,6 +34,7 @@ export class PostgresqlNormalizationReportService {
   // 🏗 Dependency Injection
 
   constructor(
+    private readonly facts: PostgresqlNormalizationFactsService,
     private readonly forms: PostgresqlNormalizationFormService,
     private readonly references: PostgresqlNormalizationReferencesService,
     private readonly renderer: PostgresqlNormalizationRenderService,
@@ -52,7 +54,11 @@ export class PostgresqlNormalizationReportService {
     const findings = this.sortBy(evidence.findings, (finding) =>
       this.rank(finding),
     );
-    const redundantCells = this.countRedundantCells(findings);
+    const redundantCells = this.facts.countRepeated(
+      findings.filter(({ grade }) =>
+        POSTGRES_NORMALIZATION_CONFIRMED_GRADES.has(grade),
+      ),
+    );
     const isTested =
       redundantCells > 0 ||
       (!schemaOnly &&
@@ -69,26 +75,6 @@ export class PostgresqlNormalizationReportService {
       ...this.forms.judge(evidence),
       ...(isTested ? { redundantCells } : {}),
     };
-  }
-
-  /** Counts each column once, by the confirmed finding that repeats it most. */
-  private countRedundantCells(
-    findings: readonly PostgresNormalizationFinding[],
-  ): number {
-    const counts = new Map<string, number>();
-    for (const { candidate, grade, redundantCells = 0 } of findings) {
-      if (POSTGRES_NORMALIZATION_CONFIRMED_GRADES.has(grade)) {
-        const columns = this.references.listRepeated(candidate);
-        for (const column of columns) {
-          counts.set(
-            column,
-            Math.max(counts.get(column) ?? 0, redundantCells / columns.length),
-          );
-        }
-      }
-    }
-
-    return [...counts.values()].reduce((total, count) => total + count, 0);
   }
 
   /** Puts an array on one line, unless it is too long or holds only longer arrays. */

@@ -331,7 +331,7 @@ describe(PostgresqlNormalizationDependenciesService, () => {
       ).toHaveLength(1);
     });
 
-    it("counts a two-way dependency's cells on the first side only", async () => {
+    it("counts the cells of both sides of a two-way dependency", async () => {
       expect.hasAssertions();
 
       const { findings } = await runTest([
@@ -343,9 +343,8 @@ describe(PostgresqlNormalizationDependenciesService, () => {
         findings.map((finding) => [finding.grade, finding.redundantCells]),
       ).toStrictEqual([
         ["observed", 180],
-        ["observed", undefined],
+        ["observed", 180],
       ]);
-      expect(findings[1]).not.toHaveProperty("redundantCells");
     });
   });
 
@@ -366,7 +365,7 @@ describe(PostgresqlNormalizationDependenciesService, () => {
       ).resolves.toStrictEqual({ findings: [], refuted: [], skipped: [] });
     });
 
-    it("counts the cells when the opposite is undecided", async () => {
+    it("finds one side when the opposite is undecided", async () => {
       expect.hasAssertions();
 
       const { findings } = await runTest([
@@ -396,7 +395,7 @@ describe(PostgresqlNormalizationDependenciesService, () => {
         candidates: [exact, near],
         expected: [
           ["observed", 197],
-          ["near", undefined],
+          ["near", 197],
         ],
       },
       {
@@ -407,7 +406,7 @@ describe(PostgresqlNormalizationDependenciesService, () => {
         ],
       },
     ])(
-      "never takes the exact one's cells: $expected",
+      "counts the cells of each side: $expected",
       async ({ candidates, expected }) => {
         expect.hasAssertions();
 

@@ -55,7 +55,7 @@ src/
         modules/postgresql-normalization-examples/      # Reads the rows `--examples` prints, which no file or log may hold
         modules/postgresql-normalization-links/         # Tests shortcuts, copies, and totals across tables
         modules/postgresql-normalization-query/         # Runs each test under a savepoint, counts tables, and picks samples
-        modules/postgresql-normalization-report/        # Judges normal forms, counts repeated cells, and renders text, Markdown, and JSON; its record module tells what is new and gone since a recorded report, and what to record next
+        modules/postgresql-normalization-report/        # Judges normal forms, counts repeated cells, and renders text, Markdown, and JSON; its facts module joins findings that state one fact, and its record module tells what is new and gone since a recorded report, and what to record next
         modules/postgresql-normalization-sources/       # Opens the database of --source-uri, or a container with a project's migrations, with seeded rows or those of the cluster, all closed at exit
       modules/shared-columns/       # shared-columns.entities.ts holds Nameable, Sluggable, Emotable, Describable, Sortable, Symbolizable: column mixins beside their check constants
     postgresql-erd/                 # The postgresql-erd command and module

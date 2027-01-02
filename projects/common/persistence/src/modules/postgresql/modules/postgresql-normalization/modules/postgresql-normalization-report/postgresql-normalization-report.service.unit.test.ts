@@ -5,6 +5,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { PostgresqlNormalizationReferencesService } from "../postgresql-normalization-candidates/modules/postgresql-normalization-references/postgresql-normalization-references.service";
 import { POSTGRES_NORMALIZATION_LATE_REASON } from "../postgresql-normalization-query/postgresql-normalization-query.constants";
 
+import { PostgresqlNormalizationFactsService } from "./modules/postgresql-normalization-facts/postgresql-normalization-facts.service";
 import { PostgresqlNormalizationFormService } from "./modules/postgresql-normalization-form/postgresql-normalization-form.service";
 import { FindingSentencesService } from "./modules/postgresql-normalization-render/modules/finding-sentences/finding-sentences.service";
 import { PostgresqlNormalizationRenderService } from "./modules/postgresql-normalization-render/postgresql-normalization-render.service";
@@ -135,6 +136,7 @@ describe(PostgresqlNormalizationReportService, () => {
       PostgresqlNormalizationReportService,
       {
         providers: [
+          PostgresqlNormalizationFactsService,
           PostgresqlNormalizationFormService,
           PostgresqlNormalizationRenderService,
           FindingSentencesService,
@@ -149,6 +151,7 @@ describe(PostgresqlNormalizationReportService, () => {
       PostgresqlNormalizationReportService,
       {
         providers: [
+          PostgresqlNormalizationFactsService,
           PostgresqlNormalizationFormService,
           PostgresqlNormalizationRenderService,
           FindingSentencesService,
@@ -592,7 +595,7 @@ ${long.map((column) => `        "${column}"`).join(",\n")}
         "| `sample.fingerings` | no violation found up to 2NF | 270 (34%)      |",
       );
       expect(service.renderText(report)).toContain(
-        "`planet_id` follows from `finger_id`, so it repeats 190 times.",
+        "`planet_id` follows from `finger_id` through `planet_id` of `sample.fingers`, so it repeats 200 times.",
       );
     });
   });

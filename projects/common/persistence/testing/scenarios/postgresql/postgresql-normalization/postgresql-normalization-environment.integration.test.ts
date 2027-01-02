@@ -210,11 +210,11 @@ describe("postgresql-normalization --environment", () => {
       expect(stdout).toContain(
         "`fixture.addresses`: no violation found up to 2NF. Repeated cells: 270 (30%).",
       );
-      expect(stdout).toMatch(/Confirmed\n {2}- `zip → city`/u);
+      expect(stdout).toMatch(/Confirmed\n {2}- `city` follows from `zip`/u);
       // No dependency without rows that show it, only the copy of a label.
       expect(stdout.match(/^ {2}(?:- `\w+|\w+)/gmu)).toStrictEqual([
         "  Confirmed",
-        "  - `zip",
+        "  - `city",
         "  Suspected",
         "  - `label",
       ]);

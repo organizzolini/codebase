@@ -14,7 +14,10 @@ import type {
   PostgresNormalizationReportTable,
   PostgresNormalizationSkip,
 } from "../../../../postgresql-normalization.types";
-import type { PostgresNormalizationPart } from "./postgresql-normalization-render.types";
+import type {
+  PostgresNormalizationPart,
+  PostgresNormalizationSection,
+} from "./postgresql-normalization-render.types";
 
 /**
  * Renders a report whose counts are already rounded, as text and as Markdown.
@@ -42,12 +45,13 @@ export class PostgresqlNormalizationRenderService {
     ];
   }
 
-  /** How many findings of each certainty a table has. */
-  private countFindings(table: PostgresNormalizationReportTable): string {
+  /** How many facts of each certainty a table has. */
+  private countFindings({ parts }: PostgresNormalizationSection): string {
     return (
-      this.splitFindings(table)
+      parts
         .map(
-          ({ findings, title }) => `${findings.length} ${title.toLowerCase()}`,
+          ({ sentences, title }) =>
+            `${sentences.length} ${title.toLowerCase()}`,
         )
         .join(", ") || "none"
     );
@@ -95,6 +99,32 @@ export class PostgresqlNormalizationRenderService {
     return text.replaceAll(/[\\`*_[\]<>]/gu, String.raw`\$&`);
   }
 
+  /** The tables with their findings in words, the one that repeats most first, and those untested last. */
+  private listSections(
+    tables: readonly PostgresNormalizationReportTable[],
+  ): PostgresNormalizationSection[] {
+    const sections: PostgresNormalizationSection[] = [];
+    for (const table of tables) {
+      const parts: PostgresNormalizationPart[] = [];
+      for (const { grades, title } of POSTGRES_NORMALIZATION_CERTAINTIES) {
+        const sentences = this.sentences.list(
+          table.findings.filter(({ grade }) => grades.has(grade)),
+        );
+        if (sentences.length > 0) {
+          parts.push({ sentences, title });
+        }
+      }
+      sections.push({ parts, table });
+    }
+
+    return sections.toSorted(
+      (
+        { table: { redundantCells: left = -1 } },
+        { table: { redundantCells: right = -1 } },
+      ) => right - left,
+    );
+  }
+
   /** One line per reason, since one reason may hold for hundreds of tables. */
   private listSkipped(
     skipped: readonly PostgresNormalizationSkip[],
@@ -119,12 +149,11 @@ export class PostgresqlNormalizationRenderService {
 
   /** The findings of one table, the surest first. */
   private renderSection(
-    table: PostgresNormalizationReportTable,
+    { parts, table }: PostgresNormalizationSection,
     heading: string,
   ): string[] {
     const section = [`${heading} ${this.sentences.quote(table.name)}`];
-    for (const { findings, title } of this.splitFindings(table)) {
-      const sentences = this.sentences.list(findings);
+    for (const { sentences, title } of parts) {
       section.push(
         `${title}:`,
         sentences.map((sentence) => `- ${sentence}`).join("\n"),
@@ -134,48 +163,49 @@ export class PostgresqlNormalizationRenderService {
     return section;
   }
 
+  /** One section per table with findings, each under a heading. */
+  private renderSections(
+    sections: readonly PostgresNormalizationSection[],
+    heading: string,
+  ): string {
+    return sections
+      .filter(({ parts }) => parts.length > 0)
+      .flatMap((section) => this.renderSection(section, heading))
+      .join("\n\n");
+  }
+
   /** Renders one row per table, its columns aligned as oxfmt does. */
   private renderSummary(
-    tables: readonly PostgresNormalizationReportTable[],
+    sections: readonly PostgresNormalizationSection[],
   ): string {
     const columns = [
       // A pipe would end the cell, even in a code span.
       this.alignColumn(
         "Table",
-        tables.map(({ name }) =>
-          this.sentences.quote(name).replaceAll("|", String.raw`\|`),
+        sections.map(({ table }) =>
+          this.sentences.quote(table.name).replaceAll("|", String.raw`\|`),
         ),
       ),
       this.alignColumn(
         "Normal form",
-        tables.map((table) => this.describeForm(table)),
+        sections.map(({ table }) => this.describeForm(table)),
       ),
       this.alignColumn(
         "Repeated cells",
-        tables.map((table) => this.describeRepeats(table)),
+        sections.map(({ table }) => this.describeRepeats(table)),
       ),
       this.alignColumn(
         "Findings",
-        tables.map((table) => this.countFindings(table)),
+        sections.map((section) => this.countFindings(section)),
       ),
     ];
 
-    return ["", "", ...tables]
+    return ["", "", ...sections]
       .map(
         (_, index) =>
           `| ${columns.flatMap((cells) => cells.slice(index, index + 1)).join(" | ")} |`,
       )
       .join("\n");
-  }
-
-  /** Splits findings by how sure they are, leaving empty parts out. */
-  private splitFindings({
-    findings,
-  }: PostgresNormalizationReportTable): PostgresNormalizationPart[] {
-    return POSTGRES_NORMALIZATION_CERTAINTIES.map(({ grades, title }) => ({
-      findings: findings.filter(({ grade }) => grades.has(grade)),
-      title,
-    })).filter((part) => part.findings.length > 0);
   }
 
   // 🌎 Public Methods
@@ -185,20 +215,14 @@ export class PostgresqlNormalizationRenderService {
     tables: readonly PostgresNormalizationReportTable[],
     heading: string,
   ): string {
-    const sections: string[] = [];
-    for (const table of tables) {
-      if (table.findings.length > 0) {
-        sections.push(...this.renderSection(table, heading));
-      }
-    }
-
-    return sections.join("\n\n");
+    return this.renderSections(this.listSections(tables), heading);
   }
 
   /** Renders a page with a summary and one section per table with findings. */
   renderMarkdown({ skipped, tables }: PostgresNormalizationReport): string {
     const untested = this.listSkipped(skipped, (reason) => this.escape(reason));
-    const sections = this.renderFindings(tables, "##");
+    const sections = this.listSections(tables);
+    const findings = this.renderSections(sections, "##");
 
     return `${[
       "# Normalization",
@@ -206,8 +230,8 @@ export class PostgresqlNormalizationRenderService {
       "## Summary",
       tables.length === 0
         ? POSTGRES_NORMALIZATION_NO_TABLES
-        : this.renderSummary(tables),
-      ...(sections === "" ? [] : [sections]),
+        : this.renderSummary(sections),
+      ...(findings === "" ? [] : [findings]),
       ...(untested.length === 0 ? [] : ["## Not tested", untested.join("\n")]),
     ].join("\n\n")}\n`;
   }
@@ -217,13 +241,13 @@ export class PostgresqlNormalizationRenderService {
     const untested = this.listSkipped(skipped, (reason) => reason);
 
     const lines = tables.length === 0 ? [POSTGRES_NORMALIZATION_NO_TABLES] : [];
-    for (const table of tables) {
+    for (const { parts, table } of this.listSections(tables)) {
       lines.push(
         `${this.sentences.quote(table.name)}: ${this.describeForm(table)}. Repeated cells: ${this.describeRepeats(table)}.`,
       );
-      for (const { findings, title } of this.splitFindings(table)) {
-        const sentences = this.sentences.list(findings);
-        lines.push(`  ${title}`, `  - ${sentences.join("\n  - ")}`);
+      for (const { sentences, title } of parts) {
+        const items = sentences.join("\n- ").replaceAll("\n", "\n  ");
+        lines.push(`  ${title}`, `  - ${items}`);
       }
     }
 

@@ -8,6 +8,7 @@ import {
   POSTGRES_NORMALIZATION_PASSING_REASONS,
 } from "../../../postgresql-normalization-query/postgresql-normalization-query.constants";
 import { PostgresqlNormalizationReportService } from "../../postgresql-normalization-report.service";
+import { PostgresqlNormalizationFactsService } from "../postgresql-normalization-facts/postgresql-normalization-facts.service";
 import { PostgresqlNormalizationFormService } from "../postgresql-normalization-form/postgresql-normalization-form.service";
 import { FindingSentencesService } from "../postgresql-normalization-render/modules/finding-sentences/finding-sentences.service";
 import { PostgresqlNormalizationRenderService } from "../postgresql-normalization-render/postgresql-normalization-render.service";
@@ -28,6 +29,7 @@ const NAME = "sample.visits";
 
 const PROVIDERS = [
   FindingSentencesService,
+  PostgresqlNormalizationFactsService,
   PostgresqlNormalizationFormService,
   PostgresqlNormalizationReferencesService,
   PostgresqlNormalizationRenderService,
@@ -628,7 +630,7 @@ The recorded report does not have these, or only suspected them.
 
 Confirmed:
 
-- \`zip → city, region\`: \`city\` and \`region\` follow from \`zip\`, so \`city\` repeats 90 times and \`region\` repeats 12,000 times.
+- \`region\` and \`city\` follow from \`zip\`, so \`region\` repeats 12,000 times and \`city\` repeats 90 times.
 
 Suspected:
 
@@ -648,7 +650,7 @@ The recorded report has these, and they are no longer there. Any count is the re
 
 Confirmed:
 
-- \`label\` matches \`label\` of the row of \`sample.notes\` that \`note_id\` leads to.
+- \`label\` follows from \`note_id\` through \`label\` of \`sample.notes\`.
 `);
     });
 
