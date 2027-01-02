@@ -17,11 +17,13 @@ const CLASS_NAME_INPUT = z
   .regex(/^[A-Z][A-Za-z0-9]*$/u)
   .describe("Entity class name in PascalCase, such as CalendarEvent");
 
-/** Entity files left unchecked: abstract bases and single-table children. */
+/** Entity files left unchecked: abstract bases, views and single-table children. */
 const EXCLUDED_ENTITY_FILES = [
   "projects/affirmancy/affirmancy-db/src/modules/subject/modules/lookup-base/*",
   "projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/*",
   "projects/affirmancy/affirmancy-db/src/modules/subject/modules/symbolic/*",
+  "projects/enumerrans/enumerrans-db/src/modules/database/modules/catalog-entity/catalog-entity.entities.ts",
+  "projects/enumerrans/enumerrans-db/src/modules/database/modules/tag/tag-tree.entities.ts",
   "projects/lexico/lexico-db/src/modules/dictionary/modules/inflection/*-inflection.entities.ts",
   "projects/lexico/lexico-db/src/modules/dictionary/modules/inflection/uninflected.entities.ts",
 ];
