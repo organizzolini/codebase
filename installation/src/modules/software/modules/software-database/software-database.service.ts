@@ -87,7 +87,7 @@ export class SoftwareDatabaseService {
   }
 
   /** Whether `pg_dump` exists and is PostgreSQL 19. */
-  private hasPostgres19(): boolean {
+  private hasCurrentPostgres(): boolean {
     return (
       this.locator.locate("pg_dump") !== undefined &&
       this.execution.execute(["pg_dump", "--version"]).stdout.includes("19.")
@@ -188,7 +188,7 @@ export class SoftwareDatabaseService {
       "🔍 Checking for PostgreSQL 19 tools (pg_dump, pg_restore)...",
     );
 
-    if (this.hasPostgres19()) {
+    if (this.hasCurrentPostgres()) {
       console.info("👍 PostgreSQL 19 tools are already installed.");
     } else {
       console.info(
