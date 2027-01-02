@@ -239,4 +239,17 @@ export class PostgresqlNormalizationReferencesService {
       ? columns.filter((column) => !candidate.path[0]?.columns.includes(column))
       : columns;
   }
+
+  /** Sorts by name in a fixed locale, so that every machine sorts alike. */
+  sortBy<Item>(items: readonly Item[], name: (item: Item) => string): Item[] {
+    return items.toSorted((left, right) => {
+      const [first, second] = [name(left), name(right)];
+
+      // `a1` and `a01` are equal as numbers.
+      return (
+        first.localeCompare(second, "en", { numeric: true }) ||
+        Number(first > second) - Number(first < second)
+      );
+    });
+  }
 }

@@ -127,32 +127,62 @@ describe(PostgresqlNormalizationComparisonService, () => {
   });
 
   it("takes a fact that is surer than before for new, and a less sure one for known", () => {
-    const suspected = find("zip", { grade: "suspected" });
-    const group = (
-      grade: "observed" | "suspected",
-    ): PostgresNormalizationFinding => ({
-      candidate: { columns: ["tags"], kind: "repeated-group", table: TABLE },
-      grade,
-    });
+    const near = write([find("zip", { grade: "near", score: 0.97 })]);
+    const observed = write([find("zip")]);
+
+    const section = service.compare({ after: observed, before: near });
+
+    expect(section).toMatch(/### New\n[^]*`city` follows from `zip`/u);
+    expect(section).not.toContain("### Gone");
+    expect(service.compare({ after: near, before: observed })).toBe("");
+    expect(service.compare({ after: near, before: near })).toBe("");
+  });
+
+  it("compares each source of a column, and names the whole row", () => {
+    const one = write([find("zip")]);
+    const both = write([find("zip"), find("street", { redundantCells: 9 })]);
+    const row = "`city` follows from each of: `street`; `zip`";
+
+    expect(service.compare({ after: both, before: one })).toMatch(
+      new RegExp(`### New\n[^]*${row}`, "u"),
+    );
+    expect(service.compare({ after: one, before: both })).toMatch(
+      new RegExp(`### Gone\n[^]*${row}`, "u"),
+    );
+    expect(service.compare({ after: one, before: both })).not.toContain(
+      "### New",
+    );
+  });
+
+  it("knows a fact again whose two columns no longer give each other", () => {
+    const back: PostgresNormalizationFinding = {
+      ...find("city"),
+      candidate: {
+        dependents: ["zip"],
+        determinant: ["city"],
+        kind: "dependency",
+        table: TABLE,
+      },
+    };
+    const mutual = write([find("zip"), back]);
+
+    expect(
+      service.compare({ after: mutual, before: write([find("zip")]) }),
+    ).toContain("### New");
+    expect(
+      service.compare({ after: write([find("zip")]), before: mutual }),
+    ).not.toContain("### New");
+  });
+
+  it("names a table left out, even when nothing else differs", () => {
+    const [reason = ""] = POSTGRES_NORMALIZATION_PASSING_REASONS;
 
     expect(
       service.compare({
-        after: write([group("observed")]),
-        before: write([group("suspected")]),
+        after: write([], [{ reason, table: TABLE }]),
+        before: write([find("zip")]),
       }),
-    ).toMatch(/### New\n[^]*`tags`/u);
-    expect(
-      service.compare({
-        after: write([group("suspected")]),
-        before: write([group("observed")]),
-      }),
-    ).toBe("");
-    expect(
-      service.compare({
-        after: write([suspected]),
-        before: write([suspected]),
-      }),
-    ).toBe("");
+    ).toMatch(/for now: `shop\.addresses`\.$/u);
   });
 
   it("takes every fact for new without an earlier report, and names no project", () => {

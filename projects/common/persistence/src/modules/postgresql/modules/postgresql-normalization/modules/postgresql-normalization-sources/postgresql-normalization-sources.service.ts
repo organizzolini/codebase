@@ -180,21 +180,17 @@ export class PostgresqlNormalizationSourcesService {
       postgresConnection({ environment: {}, project }).password,
     );
     const schemas: DataSource[] = [];
-    let isSeeded = false;
     for (const [index, glob] of migrations.entries()) {
       const container = await this.start(opened, project, glob);
       if (seedCommand !== undefined && index === migrations.length - 1) {
         await this.seed(seedCommand, container.environment);
-        isSeeded = true;
       }
       schemas.push(await this.connect(opened, container.connection));
     }
     // Only now, since the forward's own exit on a signal waits for no container to start.
     const rows =
       environment === undefined
-        ? isSeeded
-          ? schemas.at(-1)
-          : undefined
+        ? seedCommand && schemas.at(-1)
         : await this.openCluster(opened, project, environment);
     if (rows === undefined) {
       process.stderr.write(POSTGRES_NORMALIZATION_NO_ROWS_MESSAGE);
@@ -319,7 +315,10 @@ export class PostgresqlNormalizationSourcesService {
     try {
       await this.closeAll(opened);
     } catch (error) {
-      throw this.maskError(error, opened.passwords);
+      // The result stands, and the exit tries to remove the containers again.
+      process.stderr.write(
+        `⚠️ ${this.maskError(error, opened.passwords).message}\n`,
+      );
     }
 
     return result;

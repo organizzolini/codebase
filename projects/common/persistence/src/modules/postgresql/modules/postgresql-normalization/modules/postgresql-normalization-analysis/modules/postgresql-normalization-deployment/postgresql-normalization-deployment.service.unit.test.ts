@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { PostgresqlNormalizationReferencesService } from "../postgresql-normalization-references/postgresql-normalization-references.service";
+import { PostgresqlNormalizationReferencesService } from "../../../postgresql-normalization-candidates/modules/postgresql-normalization-references/postgresql-normalization-references.service";
 
 import { PostgresqlNormalizationDeploymentService } from "./postgresql-normalization-deployment.service";
 
@@ -25,7 +25,6 @@ const table = (
   columns: columns.map((column) => ({
     generated: false,
     name: column,
-    nullable: false,
     type: "text",
   })),
   estimatedRows: 7,
@@ -150,12 +149,7 @@ describe(PostgresqlNormalizationDeploymentService, () => {
       tested: scope([]),
       untested: {
         candidates: branch.candidates,
-        catalog: catalog(
-          ...branch.catalog.tables.map((entry) => ({
-            ...entry,
-            estimatedRows: 0,
-          })),
-        ),
+        catalog: branch.catalog,
         skipped: [
           { reason: ABSENT, table: "a" },
           { reason: "the login may not read all of it", table: "b" },

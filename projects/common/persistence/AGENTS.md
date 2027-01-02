@@ -52,8 +52,8 @@ src/
         modules/postgresql-normalization-measure/     # The postgresql-normalization-measure command: checks against, records, or gives one report
         modules/postgresql-normalization-compare/     # The postgresql-normalization-compare command: both sides of a branch, from its snapshots
         modules/postgresql-normalization-sources/     # Opens the database of --source-uri, or a container for each set of migrations, with seeded rows or those of the cluster, all closed at exit
-        modules/postgresql-normalization-analysis/    # Runs the steps in transactions that cannot write; its catalog module reads tables, keys, and columns, and every relation skipped
-        modules/postgresql-normalization-candidates/  # Lists what a schema may repeat, from the catalog alone; its references module lists what crosses tables, and its deployment module tells what a deployed database can test
+        modules/postgresql-normalization-analysis/    # Runs the steps in transactions that cannot write; its catalog module reads tables, keys, and columns, and every relation skipped, and its deployment module tells what a deployed database can test
+        modules/postgresql-normalization-candidates/  # Lists what a schema may repeat, from the catalog alone; its references module lists what crosses tables
         modules/postgresql-normalization-tables/      # Tests one table after another: links across tables, then dependencies, then joins, each query through its query module
         modules/postgresql-normalization-report/      # Judges normal forms (form), joins findings that state one fact (facts), and writes them in Markdown (render)
         modules/postgresql-normalization-comparison/  # Tells which facts two Markdown reports do not share

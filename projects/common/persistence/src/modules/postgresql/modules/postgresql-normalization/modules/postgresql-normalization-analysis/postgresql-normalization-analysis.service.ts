@@ -5,12 +5,12 @@ import {
   POSTGRES_NORMALIZATION_MAXIMUM_ROWS,
   POSTGRES_NORMALIZATION_ROWS_SCHEMA,
 } from "../../postgresql-normalization.constants";
-import { PostgresqlNormalizationDeploymentService } from "../postgresql-normalization-candidates/modules/postgresql-normalization-deployment/postgresql-normalization-deployment.service";
 import { PostgresqlNormalizationCandidatesService } from "../postgresql-normalization-candidates/postgresql-normalization-candidates.service";
 import { PostgresqlNormalizationSourcesService } from "../postgresql-normalization-sources/postgresql-normalization-sources.service";
 import { PostgresqlNormalizationTablesService } from "../postgresql-normalization-tables/postgresql-normalization-tables.service";
 
 import { PostgresqlNormalizationCatalogService } from "./modules/postgresql-normalization-catalog/postgresql-normalization-catalog.service";
+import { PostgresqlNormalizationDeploymentService } from "./modules/postgresql-normalization-deployment/postgresql-normalization-deployment.service";
 
 import type { PostgresQuery } from "../../../../../postgresql-utilities/postgresql-utilities.types";
 import type {
@@ -19,9 +19,9 @@ import type {
   PostgresNormalizationScope,
   PostgresNormalizationTested,
 } from "../../postgresql-normalization.types";
-import type { PostgresNormalizationDeployment } from "../postgresql-normalization-candidates/modules/postgresql-normalization-deployment/postgresql-normalization-deployment.types";
 import type { PostgresNormalizationOutcome } from "../postgresql-normalization-report/postgresql-normalization-report.types";
 import type { PostgresNormalizationSourcePlan } from "../postgresql-normalization-sources/postgresql-normalization-sources.types";
+import type { PostgresNormalizationDeployment } from "./modules/postgresql-normalization-deployment/postgresql-normalization-deployment.types";
 import type { PostgresNormalizationAnalysis } from "./postgresql-normalization-analysis.types";
 import type { DataSource } from "typeorm";
 
@@ -68,15 +68,13 @@ export class PostgresqlNormalizationAnalysisService {
     };
   }
 
-  /** What tells a table from the same one in another schema: all that was read of it but its rows. */
+  /** What tells a table from the same one in another schema: all that was read of it. */
   private keyTable(
     { candidates, catalog, skipped }: PostgresNormalizationScope,
     name: string,
   ): string {
     return JSON.stringify([
-      catalog.tables
-        .filter((table) => table.name === name)
-        .map((table) => ({ ...table, estimatedRows: 0 })),
+      catalog.tables.filter((table) => table.name === name),
       [...candidates, ...catalog.skipped, ...skipped].filter(
         ({ table }) => table === name,
       ),
@@ -86,14 +84,14 @@ export class PostgresqlNormalizationAnalysisService {
   /** What the schema alone hints at: of every candidate, or only of those that no rows can test. Only rows show dependencies. */
   private listUntested(
     candidates: readonly PostgresNormalizationCandidate[],
-    isDeployed: boolean,
+    hasRows: boolean,
   ): PostgresNormalizationFinding[] {
     return candidates
       .filter(
         ({ kind }) =>
           kind === "derived-column" ||
           kind === "repeated-group" ||
-          (!isDeployed &&
+          (!hasRows &&
             (kind === "copied-parent-column" ||
               kind === "shortcut-foreign-key")),
       )

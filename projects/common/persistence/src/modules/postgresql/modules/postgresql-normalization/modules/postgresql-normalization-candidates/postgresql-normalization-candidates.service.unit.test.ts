@@ -28,7 +28,6 @@ const column = (
 ): PostgresNormalizationColumn => ({
   generated: false,
   name,
-  nullable: false,
   type: "text",
   ...overrides,
 });

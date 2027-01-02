@@ -1,5 +1,7 @@
 import { Module } from "@nestjs/common";
 
+import { PostgresqlNormalizationFactsModule } from "../postgresql-normalization-facts/postgresql-normalization-facts.module";
+
 import { PostgresqlNormalizationFormService } from "./postgresql-normalization-form.service";
 
 /**
@@ -8,7 +10,7 @@ import { PostgresqlNormalizationFormService } from "./postgresql-normalization-f
 @Module({
   controllers: [],
   exports: [PostgresqlNormalizationFormService],
-  imports: [],
+  imports: [PostgresqlNormalizationFactsModule],
   providers: [PostgresqlNormalizationFormService],
 })
 export class PostgresqlNormalizationFormModule {}

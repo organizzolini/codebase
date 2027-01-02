@@ -610,7 +610,8 @@ describe(PostgresqlNormalizationLinksService, () => {
         copy("lines", "exact", key(["product_id"], "absent")),
       ]);
 
-      expect(findings.map(({ grade }) => grade)).toStrictEqual([]);
+      // What the schema hints at stands.
+      expect(findings.map(({ grade }) => grade)).toStrictEqual(["suspected"]);
       expect(skipped).toStrictEqual([
         {
           reason: "it changed while the run was going on",

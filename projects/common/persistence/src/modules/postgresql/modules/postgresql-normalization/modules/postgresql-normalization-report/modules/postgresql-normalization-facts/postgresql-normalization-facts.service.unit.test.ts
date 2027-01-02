@@ -71,18 +71,16 @@ const AUTHOR = key("author_id", "sample.authors");
 describe(PostgresqlNormalizationFactsService, () => {
   let service: PostgresqlNormalizationFactsService;
 
-  /** Each fact as its columns with their counts, then its sources. */
+  /** Each fact as its column with its count, then its sources. */
   const summarize = (
     findings: PostgresNormalizationFinding[],
   ): (readonly [string, string[]])[] =>
     service
       .merge(findings)
       .facts.map(
-        ({ columns, sources }) =>
+        ({ name, redundantCells, sources }) =>
           [
-            columns
-              .map(({ name, redundantCells }) => `${name} ${redundantCells}`)
-              .join(", "),
+            `${name} ${redundantCells}`,
             sources.map(
               ({ determinant, isMutual, route }) =>
                 `${[determinant.join("+"), ...route.map(({ columns: names, table }) => `${table}.${names.join("+")}`)].join(" > ")}${isMutual ? " both ways" : ""}`,
@@ -142,7 +140,7 @@ describe(PostgresqlNormalizationFactsService, () => {
     ]);
   });
 
-  it("joins columns of the same sources, in the order of their names", () => {
+  it("gives each column a fact of its own, in the order of their names", () => {
     expect(
       summarize([
         dependency(["a"], "small", { redundantCells: 1 }),
@@ -152,8 +150,9 @@ describe(PostgresqlNormalizationFactsService, () => {
         dependency(["b"], "other"),
       ]),
     ).toStrictEqual([
-      ["left 10, right 9", ["b"]],
+      ["left 10", ["b"]],
       ["other 10", ["a", "b"]],
+      ["right 9", ["b"]],
       ["small 1", ["a"]],
     ]);
   });

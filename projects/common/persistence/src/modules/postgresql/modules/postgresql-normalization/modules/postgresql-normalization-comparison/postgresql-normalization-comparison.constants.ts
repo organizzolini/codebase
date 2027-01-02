@@ -13,7 +13,15 @@ export const POSTGRES_NORMALIZATION_NOTHING_CHANGED =
 
 /** A row of a table of facts, without a bare pipe. */
 export const POSTGRES_NORMALIZATION_ROW_PATTERN =
-  /^\| (?<fact>(?:[^|\\]|\\.)*?) *\| (?<howMuch>(?:[^|\\]|\\.)*?) *\|$/u;
+  /^\| (?<fact>(?:[^|\\]|\\.)*?) *\| (?<amount>(?:[^|\\]|\\.)*?) *\|$/u;
+
+/** What a column follows from, its sources apart by semicolons. */
+export const POSTGRES_NORMALIZATION_FOLLOWING_PATTERN =
+  /^(?<column>`.+?`) (?:mostly follows|follows|may follow) from (?:(?:any|each) of: )?(?<sources>.+)$/u;
+
+/** One source: its columns, the way from there, and its notes. */
+export const POSTGRES_NORMALIZATION_SOURCE_PATTERN =
+  /^(?<start>.+?)(?<route> through .+?)?(?: \((?<notes>[^()]+)\))?$/u;
 
 /** The columns after a table in the list of untested ones. */
 export const POSTGRES_NORMALIZATION_UNTESTED_COLUMNS_PATTERN =
