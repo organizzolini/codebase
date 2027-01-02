@@ -1,11 +1,8 @@
 import { Injectable } from "@nestjs/common";
-import pluralize from "pluralize";
 
 import {
   POSTGRES_NORMALIZATION_MAXIMUM_STEPS,
   POSTGRES_NORMALIZATION_OWN_COLUMNS,
-  POSTGRES_NORMALIZATION_TOTAL_PATTERN,
-  POSTGRES_NORMALIZATION_TOTAL_TYPE_PATTERN,
 } from "./postgresql-normalization-references.constants";
 
 import type {
@@ -94,14 +91,6 @@ export class PostgresqlNormalizationReferencesService {
     });
   }
 
-  /** Whether `comment_count` counts `comments` or `post_comments`. */
-  private isTotalOf(column: string, childTable: string): boolean {
-    const counted = column.replace(POSTGRES_NORMALIZATION_TOTAL_PATTERN, "");
-    const child = childTable.replace(/^[^.]*\./u, "");
-
-    return `_${pluralize(child)}`.endsWith(`_${pluralize(counted)}`);
-  }
-
   /** Leaves out a table's keys to itself, where every column would match. */
   private listCopiedColumns(
     table: PostgresNormalizationTable,
@@ -172,40 +161,9 @@ export class PostgresqlNormalizationReferencesService {
     return shortcuts;
   }
 
-  /** Counts named after a child table. */
-  private listStoredTotals(
-    table: PostgresNormalizationTable,
-    tables: readonly PostgresNormalizationTable[],
-  ): PostgresNormalizationCandidate[] {
-    const children = tables.flatMap(({ foreignKeys, name }) =>
-      foreignKeys
-        .filter(({ referencedTable }) => referencedTable === table.name)
-        .map((childKey) => ({ childKey, childTable: name })),
-    );
-
-    return table.columns
-      .filter(
-        ({ generated, name, type }) =>
-          !generated &&
-          POSTGRES_NORMALIZATION_TOTAL_PATTERN.test(name) &&
-          POSTGRES_NORMALIZATION_TOTAL_TYPE_PATTERN.test(type),
-      )
-      .flatMap(({ name }) =>
-        children
-          .filter(({ childTable }) => this.isTotalOf(name, childTable))
-          .map(({ childKey, childTable }) => ({
-            childKey,
-            childTable,
-            column: name,
-            kind: "stored-total",
-            table: table.name,
-          })),
-      );
-  }
-
   // 🌎 Public Methods
 
-  /** Shortcuts, then copied columns, then totals, each in the order of the tables given. */
+  /** Shortcuts, then copied columns, each in the order of the tables given. */
   list(
     table: PostgresNormalizationTable,
     tables: readonly PostgresNormalizationTable[],
@@ -213,7 +171,6 @@ export class PostgresqlNormalizationReferencesService {
     return [
       ...this.listShortcuts(table, tables),
       ...this.listCopiedColumns(table, tables),
-      ...this.listStoredTotals(table, tables),
     ];
   }
 
@@ -222,8 +179,8 @@ export class PostgresqlNormalizationReferencesService {
     if ("dependents" in candidate) {
       return candidate.dependents;
     }
-    if ("lists" in candidate) {
-      return candidate.lists.flat();
+    if (candidate.kind === "join-dependency") {
+      return [...new Set(candidate.components.flat())];
     }
 
     return "columns" in candidate ? candidate.columns : [candidate.column];
@@ -247,12 +204,6 @@ export class PostgresqlNormalizationReferencesService {
         ...this.listKeyNeeds(table, foreignKey),
       ];
     }
-    if (candidate.kind === "stored-total") {
-      return [
-        own,
-        ...this.listKeyNeeds(candidate.childTable, candidate.childKey),
-      ];
-    }
     if (candidate.kind !== "shortcut-foreign-key") {
       return [own];
     }
@@ -268,9 +219,21 @@ export class PostgresqlNormalizationReferencesService {
     ];
   }
 
-  /** The columns a candidate repeats. Those that a shortcut's path starts from determine the others. */
+  /** The columns a candidate repeats. Those that a shortcut's path starts from, or that every part of a join has, determine the others. */
   listRepeated(candidate: PostgresNormalizationCandidate): string[] {
     const columns = this.listColumns(candidate);
+    if (candidate.kind === "join-dependency") {
+      const repeated = new Set<string>();
+      for (const component of candidate.components) {
+        for (const column of columns) {
+          if (!component.includes(column)) {
+            repeated.add(column);
+          }
+        }
+      }
+
+      return columns.filter((column) => repeated.has(column));
+    }
 
     return candidate.kind === "shortcut-foreign-key"
       ? columns.filter((column) => !candidate.path[0]?.columns.includes(column))

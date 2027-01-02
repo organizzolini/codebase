@@ -8,10 +8,10 @@ import {
   POSTGRES_NORMALIZATION_EXCLUDED_TYPE_PATTERN,
   POSTGRES_NORMALIZATION_FLAG_TYPE,
   POSTGRES_NORMALIZATION_GROUP_TYPE_PATTERN,
+  POSTGRES_NORMALIZATION_JOIN_MINIMUM,
+  POSTGRES_NORMALIZATION_JOINS,
   POSTGRES_NORMALIZATION_KEY_MAXIMUM,
   POSTGRES_NORMALIZATION_KEY_PARTS,
-  POSTGRES_NORMALIZATION_LIST_KEY_MINIMUM,
-  POSTGRES_NORMALIZATION_LISTS,
   POSTGRES_NORMALIZATION_NUMBER_PATTERN,
   POSTGRES_NORMALIZATION_PAIR_MAXIMUM,
   POSTGRES_NORMALIZATION_PAIRS,
@@ -74,28 +74,6 @@ export class PostgresqlNormalizationCandidatesService {
     );
   }
 
-  /**
-   * The columns of a table that is all key. Elsewhere, independent lists
-   * imply a dependency on part of a key.
-   */
-  private listAllKeyColumns({
-    columns,
-    uniqueKeys,
-  }: PostgresNormalizationTable): string[] {
-    const names = columns
-      .filter(({ generated }) => !generated)
-      .map(({ name }) => name);
-    const isAllKey =
-      uniqueKeys.length > 0 &&
-      uniqueKeys.every(
-        (key) =>
-          key.length >= POSTGRES_NORMALIZATION_LIST_KEY_MINIMUM &&
-          names.every((name) => key.includes(name)),
-      );
-
-    return isAllKey ? names : [];
-  }
-
   /** One candidate per closure table, named by its ancestor column. */
   private listClosures(
     tables: readonly PostgresNormalizationTable[],
@@ -113,35 +91,20 @@ export class PostgresqlNormalizationCandidatesService {
     );
   }
 
-  /** A determinant gives two candidates when its dependents break different forms. */
+  /** Every other column may follow from a determinant. */
   private listDependencies(
     table: PostgresNormalizationTable,
   ): PostgresNormalizationCandidate[] {
     const columns = this.listPlainColumns(table).map(({ name }) => name);
-    const keyColumns = new Set(table.uniqueKeys.flat());
 
-    return this.listDeterminants(table).flatMap((determinant) => {
-      const isPartOfKey = table.uniqueKeys.some((key) =>
-        determinant.every((column) => key.includes(column)),
-      );
-      const isPartial = (column: string): boolean =>
-        isPartOfKey && !keyColumns.has(column);
-      const dependents = columns.filter(
-        (column) => !determinant.includes(column),
-      );
-
-      return (["2NF", "3NF/BCNF"] as const)
-        .map((breaks) => ({
-          breaks,
-          dependents: dependents.filter(
-            (column) => isPartial(column) === (breaks === "2NF"),
-          ),
-          determinant,
-          kind: "dependency" as const,
-          table: table.name,
-        }))
-        .filter((candidate) => candidate.dependents.length > 0);
-    });
+    return this.listDeterminants(table)
+      .map((determinant) => ({
+        dependents: columns.filter((column) => !determinant.includes(column)),
+        determinant,
+        kind: "dependency" as const,
+        table: table.name,
+      }))
+      .filter(({ dependents }) => dependents.length > 0);
   }
 
   /** Generated columns, and ones whose comment says they are derived. */
@@ -192,37 +155,51 @@ export class PostgresqlNormalizationCandidatesService {
       .map(({ name }) => name);
   }
 
-  /** Each way to split the columns around a determinant. */
-  private listIndependentLists(
+  /**
+   * The columns that may be a join of smaller tables, without single-column keys.
+   * No rows can tell where a key leaves out two.
+   */
+  private listJoinColumns({
+    columns,
+    primaryKey = [],
+    uniqueKeys,
+  }: PostgresNormalizationTable): string[] {
+    const aside = uniqueKeys.some((key) => key.length > 1) ? primaryKey : [];
+    const [set] = aside.length === 1 ? aside : [];
+    const keys = uniqueKeys.filter((key) => key.length > 1 || key[0] !== set);
+    const names = columns
+      .filter(({ generated, name }) => !generated && name !== set)
+      .map(({ name }) => name);
+    const isOpen =
+      names.length >= POSTGRES_NORMALIZATION_JOIN_MINIMUM &&
+      keys.length > 0 &&
+      keys.every(
+        (key) =>
+          key.length > 1 &&
+          names.filter((name) => !key.includes(name)).length < 2,
+      );
+
+    return isOpen ? names : [];
+  }
+
+  /** The join of every part that leaves one column out, which any smaller join implies. */
+  private listJoins(
     table: PostgresNormalizationTable,
   ): PostgresNormalizationCandidate[] {
-    const columns = this.listAllKeyColumns(table);
-    if (columns.length > POSTGRES_NORMALIZATION_KEY_MAXIMUM) {
-      return [];
-    }
-    const determining = this.listDeterminingColumns(table).filter((column) =>
-      columns.includes(column),
-    );
+    const columns = this.listJoinColumns(table);
 
-    return this.listSubsets(determining)
-      .slice(1)
-      .flatMap((determinant) => {
-        const rest = columns.filter((column) => !determinant.includes(column));
-
-        // The first column stays left, so no split comes back mirrored.
-        return this.listSubsets(rest.slice(1))
-          .slice(0, -1)
-          .map((others) => {
-            const left = [...rest.slice(0, 1), ...others];
-
-            return {
-              determinant,
-              kind: "independent-lists" as const,
-              lists: [left, rest.filter((column) => !left.includes(column))],
-              table: table.name,
-            };
-          });
-      });
+    return columns.length === 0 ||
+      columns.length > POSTGRES_NORMALIZATION_KEY_MAXIMUM
+      ? []
+      : [
+          {
+            components: columns.map((left) =>
+              columns.filter((column) => column !== left),
+            ),
+            kind: "join-dependency",
+            table: table.name,
+          },
+        ];
   }
 
   /** The unique keys, without audit columns. */
@@ -240,10 +217,10 @@ export class PostgresqlNormalizationCandidatesService {
     columns,
     uniqueKeys,
   }: PostgresNormalizationTable): PostgresNormalizationTable["columns"] {
+    const keys = new Set(uniqueKeys.filter((key) => key.length === 1).flat());
+
     return columns.filter(
-      ({ generated, name }) =>
-        !generated &&
-        !uniqueKeys.some((key) => key.length === 1 && key.includes(name)),
+      ({ generated, name }) => !generated && !keys.has(name),
     );
   }
 
@@ -287,9 +264,9 @@ export class PostgresqlNormalizationCandidatesService {
         reason: `${POSTGRES_NORMALIZATION_KEY_PARTS}, since the key has more than ${POSTGRES_NORMALIZATION_KEY_MAXIMUM} columns`,
       })),
       {
-        columns: this.listAllKeyColumns(table),
+        columns: this.listJoinColumns(table),
         maximum: POSTGRES_NORMALIZATION_KEY_MAXIMUM,
-        reason: `${POSTGRES_NORMALIZATION_LISTS}, since the key has more than ${POSTGRES_NORMALIZATION_KEY_MAXIMUM} columns`,
+        reason: `${POSTGRES_NORMALIZATION_JOINS}, since the table has more than ${POSTGRES_NORMALIZATION_KEY_MAXIMUM} columns`,
       },
     ]
       .filter(({ columns, maximum }) => columns.length > maximum)
@@ -340,7 +317,7 @@ export class PostgresqlNormalizationCandidatesService {
       ...this.listRepeatedGroups(table),
       ...this.listDerivedColumns(table),
       ...this.listDependencies(table),
-      ...this.listIndependentLists(table),
+      ...this.listJoins(table),
       ...this.references.list(table, tables),
     ];
   }

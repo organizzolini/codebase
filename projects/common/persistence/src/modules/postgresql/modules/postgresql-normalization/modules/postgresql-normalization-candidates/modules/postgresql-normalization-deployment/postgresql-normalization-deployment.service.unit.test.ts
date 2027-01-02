@@ -36,7 +36,10 @@ const table = (
 
 const catalog = (
   ...tables: PostgresNormalizationTable[]
-): PostgresNormalizationCatalog => ({ skipped: [], tables });
+): PostgresNormalizationCatalog => ({
+  skipped: [],
+  tables,
+});
 
 const keyTo = (name: string): PostgresNormalizationForeignKey => ({
   columns: [`${name}_id`],
@@ -48,7 +51,6 @@ const dependency = (
   determinant: string[],
   ...dependents: string[]
 ): PostgresNormalizationCandidate => ({
-  breaks: "3NF/BCNF",
   dependents,
   determinant,
   kind: "dependency",
@@ -56,10 +58,7 @@ const dependency = (
 });
 
 /** One link of each kind, all from `a`. */
-const LINKS: Record<
-  "copy" | "shortcut" | "total",
-  PostgresNormalizationCandidate
-> = {
+const LINKS: Record<"copy" | "shortcut", PostgresNormalizationCandidate> = {
   copy: {
     column: "label",
     foreignKey: keyTo("b"),
@@ -73,20 +72,12 @@ const LINKS: Record<
     shortcut: keyTo("c"),
     table: "a",
   },
-  total: {
-    childKey: keyTo("a"),
-    childTable: "d",
-    column: "d_count",
-    kind: "stored-total",
-    table: "a",
-  },
 };
 
 const LINKED = [
-  table("a", "id", "b_id", "c_id", "label", "d_count"),
+  table("a", "id", "b_id", "c_id", "label"),
   table("b", "id", "c_id", "label"),
   table("c", "id"),
-  table("d", "id", "a_id"),
 ];
 
 describe(PostgresqlNormalizationDeploymentService, () => {
@@ -104,14 +95,18 @@ describe(PostgresqlNormalizationDeploymentService, () => {
   beforeAll(async () => {
     ({ instance: service } = await buildTestingModule(
       PostgresqlNormalizationDeploymentService,
-      { providers: [PostgresqlNormalizationReferencesService] },
+      {
+        providers: [PostgresqlNormalizationReferencesService],
+      },
     ));
   });
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(
       PostgresqlNormalizationDeploymentService,
-      { mocks: [PostgresqlNormalizationReferencesService] },
+      {
+        mocks: [PostgresqlNormalizationReferencesService],
+      },
     );
 
     expect(instance).toBeInstanceOf(PostgresqlNormalizationDeploymentService);
@@ -121,7 +116,7 @@ describe(PostgresqlNormalizationDeploymentService, () => {
     const branch = {
       ...scope(
         [dependency(["zip"], "city"), ...Object.values(LINKS)],
-        table("a", "id", "zip", "city", "b_id", "c_id", "label", "d_count"),
+        table("a", "id", "zip", "city", "b_id", "c_id", "label"),
       ),
       skipped: [{ reason: "too wide", table: "a" }],
     };
@@ -130,17 +125,7 @@ describe(PostgresqlNormalizationDeploymentService, () => {
       service.split(
         branch,
         catalog(
-          table(
-            "a",
-            "old",
-            "zip",
-            "city",
-            "b_id",
-            "c_id",
-            "label",
-            "id",
-            "d_count",
-          ),
+          table("a", "old", "zip", "city", "b_id", "c_id", "label", "id"),
           ...LINKED.slice(1),
           table("dropped", "id"),
         ),
@@ -181,10 +166,12 @@ describe(PostgresqlNormalizationDeploymentService, () => {
 
   it("tests a dependency on the columns that are there, and not the others", () => {
     const there = table("a", "id", "zip", "city");
-    const lists: PostgresNormalizationCandidate = {
-      determinant: ["id"],
-      kind: "independent-lists",
-      lists: [["zip"], ["region"]],
+    const join: PostgresNormalizationCandidate = {
+      components: [
+        ["id", "zip"],
+        ["id", "region"],
+      ],
+      kind: "join-dependency",
       table: "a",
     };
     const derived: PostgresNormalizationCandidate = {
@@ -200,7 +187,7 @@ describe(PostgresqlNormalizationDeploymentService, () => {
           [
             dependency(["zip"], "city", "region"),
             dependency(["region"], "city"),
-            lists,
+            join,
             derived,
           ],
           table("a", "id", "zip", "city", "region"),
@@ -210,7 +197,7 @@ describe(PostgresqlNormalizationDeploymentService, () => {
     ).toStrictEqual({
       tested: scope([dependency(["zip"], "city")], there),
       untested: {
-        ...scope([dependency(["region"], "city"), lists, derived]),
+        ...scope([dependency(["region"], "city"), join, derived]),
         skipped: [{ columns: ["region"], reason: ABSENT, table: "a" }],
       },
     });
@@ -220,8 +207,6 @@ describe(PostgresqlNormalizationDeploymentService, () => {
     ["copy", "b", [], "label"],
     ["copy", "b", ["id"], "label"],
     ["copy", "b", ["label"], "label"],
-    ["total", "d", ["id"], "d_count"],
-    ["total", "d", [], "d_count"],
     ["shortcut", "b", ["id", "label"], "c_id"],
     ["shortcut", "c", [], "c_id"],
   ] as const)(
@@ -250,8 +235,6 @@ describe(PostgresqlNormalizationDeploymentService, () => {
   it.each([
     ["copy", "b_id"],
     ["copy", "label"],
-    ["total", "d_count"],
-    ["total", "id"],
     ["shortcut", "b_id"],
     ["shortcut", "c_id"],
   ] as const)(
