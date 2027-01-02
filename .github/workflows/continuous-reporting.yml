@@ -105,7 +105,7 @@ jobs:
             echo "::warning::The cluster cannot be read, so the normalization reports stay as they are."
             exit 0
           fi
-          pnpm exec nx run-many --target=normalization --configuration=write --parallel=1 ||
+          pnpm exec nx run-many --target=normalization-measure --configuration=write --parallel=1 ||
             echo "::warning::A normalization report could not be written, so it stays as it was."
 
       # The steps after this one, which push to `main`, need no cluster.

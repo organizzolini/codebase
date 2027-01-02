@@ -137,7 +137,7 @@ Continuous integration reads production rows with the same account, in the Norma
 (cd infrastructure/terraform && terraform output -raw cluster_reader_kubeconfig | base64 | tr -d '\n' | gh secret set CLUSTER_READER_KUBECONFIG)
 ```
 
-Code on any pull request branch pushed to this repository can use that secret, and so reaches everything above, port forwarding included. Forks and Dependabot do not get it. Without it, pull requests are checked on schemas alone and `main` records nothing.
+Code on any pull request branch pushed to this repository can use that secret, and so reaches everything above, port forwarding included. Forks and Dependabot do not get it. Without it, pull requests are not compared and `main` records nothing.
 
 **Rotate the token** by replacing its Secret, which revokes the old token at once. It is an ordinary apply of the root, so export the variables [Manage Terraform](#manage-terraform) lists, and run it from an up-to-date `main`. Then extract the kubeconfig again, replace the agents' copy, and set the secret again.
 
