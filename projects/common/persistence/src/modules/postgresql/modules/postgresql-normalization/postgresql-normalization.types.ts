@@ -74,6 +74,9 @@ export interface PostgresNormalizationFinding {
   /** A dependency is narrowed to one dependent column. */
   readonly candidate: PostgresNormalizationCandidate;
 
+  /** The determining columns that hold free text, which seems to decide everything. Absent when none does. */
+  readonly freeText?: string[];
+
   readonly grade: PostgresNormalizationGrade;
 
   /** Cells that repeat another one, absent when only suspected. */

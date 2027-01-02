@@ -215,6 +215,25 @@ describe(PostgresqlNormalizationReportService, () => {
       ]);
     });
 
+    it("lets a finding from free text count toward nothing, and keeps it", () => {
+      const freeText = ["finger_id"];
+      const report = build(
+        [fingerings],
+        [
+          dependency("finger_id", "planet_id", { freeText }),
+          { ...copy("planet_name", 50), freeText },
+        ],
+      );
+
+      expect(report.tables).toMatchObject([
+        {
+          findings: [{ freeText }, { freeText }],
+          normalForm: "Fifth Normal Form",
+          redundantCells: 0,
+        },
+      ]);
+    });
+
     it("spreads the count of a join over its columns", () => {
       const join = find(
         {

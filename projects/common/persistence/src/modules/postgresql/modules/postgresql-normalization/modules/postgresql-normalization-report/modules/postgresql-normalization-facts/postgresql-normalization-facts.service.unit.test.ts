@@ -171,6 +171,7 @@ describe(PostgresqlNormalizationFactsService, () => {
 
   it.each<[string, Partial<PostgresNormalizationFinding>]>([
     ["near", { grade: "near", score: 0.96 }],
+    ["from free text", { freeText: ["b"] }],
   ])("keeps both of two such columns when one is %s", (_, overrides) => {
     expect(
       summarize([

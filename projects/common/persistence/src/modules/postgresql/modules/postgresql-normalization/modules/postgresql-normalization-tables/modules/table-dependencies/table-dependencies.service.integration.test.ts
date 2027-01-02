@@ -76,6 +76,8 @@ const TABLES = {
     "(zip, city, dirty, noise, padding) AS SELECT i % 1000, i % 1000 % 97, CASE WHEN i % 499 = 0 THEN -1 ELSE i % 1000 % 97 END, i, repeat('x', 100) FROM generate_series(0, 39999) AS i",
   mixed_types:
     "(zip, city, payload, place) AS SELECT i % 2, i % 2, json_build_object(), point(1, 1) FROM generate_series(1, 40) AS i",
+  remarks:
+    "(remark, title, zip, city, motto, code, kind, part, words) AS SELECT 'one of ' || i % 6 || ' remarks, all alike', 'New ' || i % 6, i % 6, i % 6 % 4, CASE WHEN i % 6 = 0 THEN 'x' ELSE '' END, CASE WHEN i % 6 < 2 THEN 'c' || i % 6 ELSE '' END, CASE WHEN i % 6 < 2 THEN i % 6 ELSE 9 END, '', ARRAY['one of', 'them all', 'alike or ' || i % 6] FROM generate_series(1, 60) AS i",
   scattered:
     "(zip, street, house, city, district) AS SELECT i % 10000, i % 10000 / 100, i % 100, i % 10000 * 7 % 101, i % 10000 / 1000 FROM generate_series(0, 39999) AS i",
   skewed:
@@ -402,6 +404,55 @@ describe(TableDependenciesService, () => {
       ).toStrictEqual([
         [dependency("twins", ["city"], ["zip"]), "observed", 9],
       ]);
+    });
+  });
+
+  describe("dependencies on free text", () => {
+    it.each([
+      [["zip"], "city", undefined],
+      [["title"], "city", undefined],
+      [["remark"], "city", ["remark"]],
+      // Most of its repeats are empty strings, which are values like any other.
+      [["zip"], "motto", undefined],
+      [["remark"], "motto", ["remark"]],
+      // One part of two is filled, which is enough to give a city.
+      [["zip", "part"], "city", undefined],
+      // A list of words is no text.
+      [["words"], "city", undefined],
+    ])(
+      "names the free text in %j, which gives %s: %j",
+      async (determinant, dependent, freeText) => {
+        expect.hasAssertions();
+
+        const { findings } = await runTest([
+          dependency("remarks", determinant, [dependent]),
+        ]);
+
+        expect(findings).toHaveLength(1);
+        expect(findings[0]?.freeText).toStrictEqual(freeText);
+        expect(Object.hasOwn(findings[0] ?? {}, "freeText")).toBe(
+          freeText !== undefined,
+        );
+      },
+    );
+
+    it("reads each determining column once, and a sample of a large table", async () => {
+      expect.hasAssertions();
+
+      const statements: string[] = [];
+      const { findings } = await runTest(
+        [dependency("medium", ["zip"], ["city", "dirty"])],
+        20_000,
+        (query) => async (sql, parameters) => {
+          statements.push(sql);
+          return query(sql, parameters);
+        },
+      );
+
+      expect(findings).toHaveLength(1);
+      expect(
+        statements.filter((sql) => sql.includes("isFreeText")),
+      ).toStrictEqual([expect.stringContaining("TABLESAMPLE")]);
     });
   });
 

@@ -76,6 +76,9 @@ export interface PostgresNormalizationTableRun extends PostgresNormalizationTabl
   /** Empty cells of a large table's columns, counted when first needed. */
   readonly empties: Map<string, number>;
 
+  /** Whether a determining column holds free text, read when first needed. */
+  readonly freeText: Map<string, boolean>;
+
   /** What smaller determinants showed, which larger ones imply. */
   readonly known: PostgresNormalizationKnown[];
 

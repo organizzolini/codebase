@@ -153,6 +153,20 @@ describe(FindingSentencesService, () => {
       ]);
     });
 
+    it("says which columns hold free text", () => {
+      const list = (...columns: string[]): string[] =>
+        service
+          .list([dependency("planet_id", { freeText: columns }, columns)])
+          .flatMap(([fact = ""]) => fact);
+
+      expect(list("note")).toStrictEqual([
+        "`planet_id` follows from `note` (`note` holds free text)",
+      ]);
+      expect(list("note", "remark")).toStrictEqual([
+        "`planet_id` follows from `note` and `remark` (`note` and `remark` hold free text)",
+      ]);
+    });
+
     it("puts first what repeats most", () => {
       expect(
         service

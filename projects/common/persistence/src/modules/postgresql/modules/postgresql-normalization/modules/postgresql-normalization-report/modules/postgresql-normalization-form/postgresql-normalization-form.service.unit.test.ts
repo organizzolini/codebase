@@ -104,18 +104,14 @@ describe(PostgresqlNormalizationFormService, () => {
   beforeAll(async () => {
     ({ instance: service } = await buildTestingModule(
       PostgresqlNormalizationFormService,
-      {
-        providers: PROVIDERS,
-      },
+      { providers: PROVIDERS },
     ));
   });
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(
       PostgresqlNormalizationFormService,
-      {
-        providers: PROVIDERS,
-      },
+      { providers: PROVIDERS },
     );
 
     expect(instance).toBeInstanceOf(PostgresqlNormalizationFormService);

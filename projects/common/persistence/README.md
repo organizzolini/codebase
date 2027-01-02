@@ -1029,13 +1029,14 @@ fact. "(and the other way around)" means that either column gives the other, so
 only one is needed, and only one is counted. Tables and facts come in the order of how many cells repeat, the
 most first.
 
-A table lists its facts in up to three parts, the surest first:
+A table lists its facts in up to four parts, the surest first:
 
-| Part                   | What it means                                                                                                                                             |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Fully denormalized     | It holds in every row read, too often for chance, or Postgres or TypeORM enforces it. "Estimated" counts come from a sample, so other rows could disagree |
-| Partially denormalized | A few rows disagree, often because of a mistake in the data                                                                                               |
-| Possibly denormalized  | Only the schema hints at it, or the rows are too few or too alike to rule out luck                                                                        |
+| Part                    | What it means                                                                                                                                                                    |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Fully denormalized      | It holds in every row read, too often for chance, or Postgres or TypeORM enforces it. "Estimated" counts come from a sample, so other rows could disagree                        |
+| Partially denormalized  | A few rows disagree, often because of a mistake in the data                                                                                                                      |
+| Possibly denormalized   | Only the schema hints at it, or the rows are too few or too alike to rule out luck                                                                                               |
+| Doubtfully denormalized | It follows from free text, whose distinct values average 5 words or more. A remark such as "irregular in the plural" fits so few rows that it seems to decide every other column |
 
 Only fully denormalized facts count toward the repeated cells and the normal form.
 Each run works all of this out from the rows alone, so there is nothing to

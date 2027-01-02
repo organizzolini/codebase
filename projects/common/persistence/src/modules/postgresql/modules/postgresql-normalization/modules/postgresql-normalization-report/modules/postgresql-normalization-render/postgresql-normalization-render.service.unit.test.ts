@@ -232,6 +232,24 @@ describe(PostgresqlNormalizationRenderService, () => {
     expect(markdown.endsWith("\n\n")).toBe(false);
   });
 
+  it("sets what follows from free text apart, below the rest, and confirms no repeats by it", () => {
+    const freeText = ["note"];
+    const one = table({
+      findings: [
+        { ...group("a", "near"), freeText },
+        { ...group("b", "declared"), freeText },
+        group("c", "suspected"),
+      ],
+    });
+
+    expect(renderRow(one)).toContain(
+      "| none confirmed | 1 possibly, 2 doubtfully |",
+    );
+    expect(service.renderMarkdown({ skipped: [], tables: [one] })).toMatch(
+      /Possibly denormalized:\n[^]*\| `c`[^]*Doubtfully denormalized:\n[^]*\| `a`[^]*\| `b`/u,
+    );
+  });
+
   it("puts the table that repeats most first, and one that was not tested last", () => {
     const tables = [
       untested("no rows"),

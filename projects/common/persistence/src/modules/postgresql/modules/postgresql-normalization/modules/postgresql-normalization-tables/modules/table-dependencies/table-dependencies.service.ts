@@ -289,6 +289,27 @@ export class TableDependenciesService {
     }
   }
 
+  /** The determining columns that hold free text, each read once. A failed query leaves a finding without them. */
+  private async readFreeText(
+    { freeText, query, source }: PostgresNormalizationTableRun,
+    determinant: readonly string[],
+  ): Promise<string[]> {
+    try {
+      for (const column of determinant.filter((name) => !freeText.has(name))) {
+        freeText.set(
+          column,
+          await this.counts.isFreeText(query, source, column),
+        );
+      }
+    } catch (error) {
+      if (!(error instanceof PostgresNormalizationUntestedError)) {
+        throw error;
+      }
+    }
+
+    return determinant.filter((column) => freeText.get(column));
+  }
+
   /** The μ+ of a dependency: how much better than chance it predicts, from 0 to 1. */
   private score({
     groups,
@@ -360,7 +381,11 @@ export class TableDependenciesService {
       // Too little repetition leaves it undecided, as luck does.
       const finding = isMet ? await this.testMeasure(run, measure) : undefined;
       if (finding) {
-        run.findings.push(finding);
+        const freeText = await this.readFreeText(run, determinant);
+        run.findings.push({
+          ...finding,
+          ...(freeText.length === 0 ? {} : { freeText }),
+        });
       }
       // One that holds undecided still implies larger ones.
       if (finding ?? measure.excess === 0) {
@@ -381,6 +406,7 @@ export class TableDependenciesService {
     const run: PostgresNormalizationTableRun = {
       ...test,
       empties: new Map(),
+      freeText: new Map(),
       known: [],
       late: [],
       sparse: [],
