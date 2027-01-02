@@ -73,7 +73,7 @@ describe(useGroupCapabilities, () => {
   it.each([
     { after: [], before: ["Month", "Week", "Day"], layout: "calendar-month" },
     { after: [], before: ["Week", "Day"], layout: "calendar-week" },
-    { after: [], before: ["Day"], layout: "calendar-day" },
+    { after: [], before: ["Week", "Day"], layout: "calendar-day" },
     { after: [], before: [], layout: "table" },
     { after: [], before: [], layout: "charts" },
     { after: [], before: [], layout: "totals" },

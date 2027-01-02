@@ -573,6 +573,89 @@ describe(PostgresqlTransferService, () => {
     INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   );
 
+  it.each([
+    { behind: "source", dryRun: false },
+    { behind: "source", dryRun: true },
+    { behind: "target", dryRun: false },
+  ])(
+    "refuses a replace whose $behind is behind on migrations (dry run: $dryRun)",
+    async ({ behind, dryRun }) => {
+      expect.hasAssertions();
+
+      const ahead = behind === "source" ? cluster : local;
+      await ahead.query(
+        "INSERT INTO fixture.migrations (timestamp, name) VALUES (1900000000000, 'AddExtra1')",
+      );
+      onTestFinished(async () => {
+        await ahead.query(
+          "DELETE FROM fixture.migrations WHERE name = 'AddExtra1'",
+        );
+      });
+      await cluster.query(
+        "INSERT INTO fixture.widgets (id, display_name) VALUES ($1, 'cluster only')",
+        [WIDGET_THREE],
+      );
+
+      await expect(
+        service.run(plan({ dryRun, mode: "replace" })),
+      ).rejects.toThrow(
+        behind === "source"
+          ? /local .* has not run AddExtra1/u
+          : /fixture_production in the cluster has not run AddExtra1/u,
+      );
+
+      await expect(widgetsOf(cluster)).resolves.toStrictEqual({
+        [WIDGET_THREE]: "cluster only",
+      });
+      expect(close).toHaveBeenCalledExactlyOnceWith();
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
+    "replaces a target that still records migrations older than any the two share, as a squash leaves",
+    async () => {
+      expect.hasAssertions();
+
+      await cluster.query(
+        "INSERT INTO fixture.migrations (timestamp, name) VALUES (1, 'Squashed1')",
+      );
+      onTestFinished(async () => {
+        await cluster.query(
+          "DELETE FROM fixture.migrations WHERE name = 'Squashed1'",
+        );
+      });
+      await local.query(
+        "INSERT INTO fixture.widgets (id, display_name) VALUES ($1, 'local')",
+        [WIDGET_ONE],
+      );
+
+      await service.run(plan({ mode: "replace" }));
+
+      await expect(widgetsOf(cluster)).resolves.toStrictEqual({
+        [WIDGET_ONE]: "local",
+      });
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
+    "refuses a replace from a source with no migrations table",
+    async () => {
+      expect.hasAssertions();
+
+      await local.query("ALTER TABLE fixture.migrations RENAME TO moved");
+      onTestFinished(async () => {
+        await local.query("ALTER TABLE fixture.moved RENAME TO migrations");
+      });
+
+      await expect(
+        service.run(plan({ mode: "replace", tables: ["widgets"] })),
+      ).rejects.toThrow(/local .* has not run CreateWidgets1767225600000/u);
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
   it(
     "changes nothing on a dry run of a replace, and names the tables it would replace",
     async () => {

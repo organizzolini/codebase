@@ -55,10 +55,6 @@ export interface UseHourDaysProperties {
    */
   isStale?: boolean | undefined;
   /**
-   * Whether a row of their own draws the events through a whole week.
-   */
-  isWeek: boolean;
-  /**
    * The Sundays of the weeks still to be read.
    */
   pending: ReadonlySet<string>;
@@ -76,7 +72,7 @@ export interface UseHourDaysProperties {
 export interface UseHourDaysResult {
   days: readonly HourDay[];
   /**
-   * What runs through each whole week; none where no row draws it.
+   * What runs through each whole week, which no day repeats.
    */
   weeks: readonly DrawnPlace[];
 }

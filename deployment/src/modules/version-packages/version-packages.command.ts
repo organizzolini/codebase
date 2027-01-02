@@ -8,11 +8,10 @@ import { VersionPackagesService } from "./version-packages.service";
 
 /**
  * CLI command that versions ic-suite packages and writes changelogs,
- * uncommitted, after pointing `origin` at the release token and pushing missing
- * tags.
+ * uncommitted, after pointing `origin` at the release token, bringing in
+ * earlier releases' commits and pushing missing tags.
  *
- * Reads `GITHUB_TOKEN` and `GITHUB_ENV`, where `RELEASE_SUPERSEDED=true` is
- * written when `main` has moved. Exits with Nx's code, the tagging's when that
+ * Reads `GITHUB_TOKEN`, `GITHUB_REPOSITORY` and `GITHUB_SHA`. Exits with Nx's code, the tagging's when that
  * failed, or 1 otherwise.
  */
 @Command({

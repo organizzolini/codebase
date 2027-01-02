@@ -572,7 +572,7 @@ Releases operate at two distinct tiers:
 | `docs`, `style`, `test`, `chore`                                          | None     | None                          |
 | Any type with the `no-release` scope                                      | None     | As its type                   |
 
-**Workflow**: merge to `main` → semantic-release analyzes the squashed commit → bumps the version → builds and pushes every Caelundas image and writes the tag into each Helm values file that names one → updates `CHANGELOG.md` → commits all of it → creates the tag and GitHub release. Images are pushed before the release commit exists, so Argo CD only ever syncs to images that exist; a failed build or push fails the release before it commits anything.
+**Workflow**: merge to `main` → Nx and semantic-release analyze the squashed commit and write the next versions and changelogs → every image is built and pushed, and its tag written into the Helm values file that names it → all of it goes into one release commit → the merged commit gets its tags and the GitHub release → the packages are published → the release commit lands on `main` once the merge queue is empty. Each merge is released in turn, and a newer merge never stops a release. Images are pushed before the release commit exists, so Argo CD only ever syncs to images that exist; a failed build or push fails the release before it tags anything.
 
 **Test locally:**
 

@@ -43,8 +43,9 @@ export function useNamedGroups(
     if (!isHourLayout(layout)) return read;
 
     // Only the All week row keeps groups to open once they divide the days.
-    const weekly = layout === "calendar-week" ? ([first, last] as const) : null;
-    const opened = isDivided ? listWeekly(events, weekly, timeZone) : events;
+    const opened = isDivided
+      ? listWeekly(events, [first, last], timeZone)
+      : events;
 
     return toKeyedGroups(opened, {
       colorOf: undefined,
@@ -78,18 +79,14 @@ export function useNamedGroups(
 // 🔏 Private Functions
 
 /**
- * The events running through any of the weeks; none without weeks.
+ * The events running through any of the weeks.
  */
 function listWeekly(
   events: readonly CalendarEventRecord[],
-  weeks: null | readonly [string, string],
+  [first, last]: readonly [string, string],
   timeZone: string,
 ): CalendarEventRecord[] {
   const weekly: CalendarEventRecord[] = [];
-
-  if (weeks === null) return weekly;
-
-  const [first, last] = weeks;
 
   for (const event of events) {
     const [startDay, endDay] = toEventDays(event, timeZone);

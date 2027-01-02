@@ -321,21 +321,9 @@ catalogs:
     '@photostructure/tz-lookup':
       specifier: ^11.8.0
       version: 11.8.0
-    '@semantic-release/changelog':
-      specifier: ^8.0.0
-      version: 8.0.0
     '@semantic-release/commit-analyzer':
       specifier: ^14.0.0
       version: 14.0.0
-    '@semantic-release/git':
-      specifier: ^11.0.1
-      version: 11.0.1
-    '@semantic-release/github':
-      specifier: ^13.0.0
-      version: 13.0.2
-    '@semantic-release/npm':
-      specifier: ^14.0.0
-      version: 14.0.1
     '@semantic-release/release-notes-generator':
       specifier: ^15.0.1
       version: 15.0.1
@@ -799,7 +787,6 @@ overrides:
   '@nestjs/config>es-toolkit': 1.53.2
 
 patchedDependencies:
-  '@semantic-release/git@11.0.1': 825dd5a3e05dceb41b23ec056d395ed4168bfcd0504e7df9cb271abb4f3b4fc0
   domutils@4.1.2: a83618afd2cd8698e0fcbe03fb6e10df144416055802af05e4fdb9015aab3831
   type-coverage-core@2.31.2: 4a1a128ca7a57d150b2d071eab5505aa99d117dc81d490ea5fdbe3c8734dad53
 
@@ -880,21 +867,9 @@ importers:
       '@oxc-project/runtime':
         specifier: 'catalog:'
         version: 0.163.0
-      '@semantic-release/changelog':
-        specifier: 'catalog:'
-        version: 8.0.0(@semantic-release/core@1.0.0(supports-color@8.1.1))
       '@semantic-release/commit-analyzer':
         specifier: 'catalog:'
         version: 14.0.0(@semantic-release/core@1.0.0(supports-color@8.1.1))(supports-color@8.1.1)
-      '@semantic-release/git':
-        specifier: 'catalog:'
-        version: 11.0.1(patch_hash=825dd5a3e05dceb41b23ec056d395ed4168bfcd0504e7df9cb271abb4f3b4fc0)(semantic-release@26.0.3(supports-color@8.1.1))(supports-color@8.1.1)
-      '@semantic-release/github':
-        specifier: 'catalog:'
-        version: 13.0.2(@semantic-release/core@1.0.0(supports-color@8.1.1))(supports-color@8.1.1)
-      '@semantic-release/npm':
-        specifier: 'catalog:'
-        version: 14.0.1(@semantic-release/core@1.0.0(supports-color@8.1.1))
       '@semantic-release/release-notes-generator':
         specifier: 'catalog:'
         version: 15.0.1(@semantic-release/core@1.0.0(supports-color@8.1.1))(supports-color@8.1.1)
@@ -1200,9 +1175,6 @@ importers:
       '@nestjs/testing':
         specifier: 'catalog:'
         version: 12.7.3(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.7.3)(@nestjs/platform-express@12.7.3)
-      '@semantic-release/git':
-        specifier: 'catalog:'
-        version: 11.0.1(patch_hash=825dd5a3e05dceb41b23ec056d395ed4168bfcd0504e7df9cb271abb4f3b4fc0)(semantic-release@26.0.3(supports-color@8.1.1))(supports-color@8.1.1)
       '@swc/helpers':
         specifier: 'catalog:'
         version: 0.5.24
@@ -9375,12 +9347,6 @@ packages:
   '@sec-ant/readable-stream@0.4.1':
     resolution: {integrity: sha512-831qok9r2t8AlxLko40y2ebgSDhenenCatLVeW/uBtnHPyhHOvG0C7TvfgecV+wHzIm5KUICgzmVpWS+IMEAeg==}
 
-  '@semantic-release/changelog@8.0.0':
-    resolution: {integrity: sha512-LeCQwPXn6TNrMDovM5uRH9WIvXOimft0K7Wbp4c/5JZ27Rw4AeH19CmvBlk7LlE4pvtTwkpePKB6uvynDI8Kig==}
-    engines: {node: '>=26.13'}
-    peerDependencies:
-      '@semantic-release/core': '>=1.0.0'
-
   '@semantic-release/commit-analyzer@14.0.0':
     resolution: {integrity: sha512-AkO8OFLLCb3rYReJF0w7YP2h7KaIWk42dMsGQx8DM+iqYVRYst/CBfhprDFmAWiZYHfTbvdDYNI3M00o/7dcCQ==}
     engines: {node: '>=26.13'}
@@ -9394,12 +9360,6 @@ packages:
   '@semantic-release/error@4.0.0':
     resolution: {integrity: sha512-mgdxrHTLOjOddRVYIYDo0fR3/v61GNN1YGkfbrjuIKg/uMgCd+Qzo3UAXJ+woLQQpos4pl5Esuw5A7AoNlzjUQ==}
     engines: {node: '>=18'}
-
-  '@semantic-release/git@11.0.1':
-    resolution: {integrity: sha512-Zr8BUYCTZMc8V6wDKN2dpR7nJgewd9I6THL3ydLTnp3OEdTo1/4RBLNYaeRucYMsjMv+BXoCNfXA0NADj1kwhw==}
-    engines: {node: ^22.22.2 || >=24.15}
-    peerDependencies:
-      semantic-release: '>=20.1.0'
 
   '@semantic-release/github@13.0.2':
     resolution: {integrity: sha512-4njhEdkSz5hPhjf+Qw2iz2rO1nF1X3zgS5Cx1M8nwuORYBcd+EOpCAqYChzLP2GYJC1qJxq0qsauV5bdWepW3A==}
@@ -21095,13 +21055,6 @@ snapshots:
 
   '@sec-ant/readable-stream@0.4.1': {}
 
-  '@semantic-release/changelog@8.0.0(@semantic-release/core@1.0.0(supports-color@8.1.1))':
-    dependencies:
-      '@semantic-release/core': 1.0.0(supports-color@8.1.1)
-      '@semantic-release/error': 4.0.0
-      aggregate-error: 5.1.0
-      lodash-es: 4.18.1
-
   '@semantic-release/commit-analyzer@14.0.0(@semantic-release/core@1.0.0(supports-color@8.1.1))(supports-color@8.1.1)':
     dependencies:
       '@semantic-release/core': 1.0.0(supports-color@8.1.1)
@@ -21143,20 +21096,6 @@ snapshots:
       - supports-color
 
   '@semantic-release/error@4.0.0': {}
-
-  '@semantic-release/git@11.0.1(patch_hash=825dd5a3e05dceb41b23ec056d395ed4168bfcd0504e7df9cb271abb4f3b4fc0)(semantic-release@26.0.3(supports-color@8.1.1))(supports-color@8.1.1)':
-    dependencies:
-      '@semantic-release/error': 4.0.0
-      aggregate-error: 5.1.0
-      debug: 4.4.3(supports-color@8.1.1)
-      dir-glob: 3.0.1
-      execa: 10.2.1
-      lodash-es: 4.18.1
-      micromatch: 4.0.8
-      p-reduce: 3.0.0
-      semantic-release: 26.0.3(supports-color@8.1.1)
-    transitivePeerDependencies:
-      - supports-color
 
   '@semantic-release/github@13.0.2(@semantic-release/core@1.0.0(supports-color@8.1.1))(supports-color@8.1.1)':
     dependencies:

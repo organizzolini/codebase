@@ -6,13 +6,13 @@ The workspace's call graph, traced by [callidescope](../../projects/ic-suite/cal
 
 | Measure | Value |
 | --- | --- |
-| Callables | 19223 |
-| Files | 5480 |
-| Calls traced | 21002 |
-| Call stacks | 5727 |
+| Callables | 19273 |
+| Files | 5485 |
+| Calls traced | 21087 |
+| Call stacks | 5736 |
 | Deepest stack | 23 |
 | Stacks through recursion | 65 |
-| Unfollowable calls | 2480 |
+| Unfollowable calls | 2486 |
 
 ### Projects
 
@@ -174,7 +174,7 @@ None.
           └─> component <Skeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-toolbar/skeleton-toolbar.tsx:51]
 ```
 
-**9. `dom-depth` — unresolved DOM output (floor ≥ 6)**
+**9. `dom-depth` — unresolved DOM output (floor ≥ 5)**
 
 ```text
 🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:207]
@@ -184,10 +184,9 @@ None.
         └─> component <SkeletonColumns> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:43]
           └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-columns/skeleton-columns.tsx:80]
             └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-columns/skeleton-columns.tsx:84]
-              └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-columns/skeleton-columns.tsx:86]
-                └─> component <SkeletonDate> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-columns/skeleton-columns.tsx:91]
-                  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-date/skeleton-date.tsx:41]
-                    └─> component <Skeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-date/skeleton-date.tsx:46]
+              └─> component <SkeletonPeriod> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-columns/skeleton-columns.tsx:85]
+                └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-period/skeleton-period.tsx:40]
+                  └─> component <Skeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-period/skeleton-period.tsx:45]
 ```
 
 **10. `dom-depth` — unresolved DOM output (floor ≥ 5)**
@@ -199,13 +198,13 @@ None.
       └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:93]
         └─> component <SkeletonColumns> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:43]
           └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-columns/skeleton-columns.tsx:80]
-            └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-columns/skeleton-columns.tsx:102]
-              └─> component <SkeletonPeriod> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-columns/skeleton-columns.tsx:103]
-                └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-period/skeleton-period.tsx:40]
-                  └─> component <Skeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-period/skeleton-period.tsx:45]
+            └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-columns/skeleton-columns.tsx:84]
+              └─> component <SkeletonPills> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-columns/skeleton-columns.tsx:89]
+                └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-pills/skeleton-pills.tsx:44]
+                  └─> component <Skeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-pills/skeleton-pills.tsx:50]
 ```
 
-**11. `dom-depth` — unresolved DOM output (floor ≥ 5)**
+**11. `dom-depth` — unresolved DOM output (floor ≥ 6)**
 
 ```text
 🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:207]
@@ -214,10 +213,11 @@ None.
       └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:93]
         └─> component <SkeletonColumns> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:43]
           └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-columns/skeleton-columns.tsx:80]
-            └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-columns/skeleton-columns.tsx:102]
-              └─> component <SkeletonPills> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-columns/skeleton-columns.tsx:107]
-                └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-pills/skeleton-pills.tsx:44]
-                  └─> component <Skeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-pills/skeleton-pills.tsx:50]
+            └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-columns/skeleton-columns.tsx:93]
+              └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-columns/skeleton-columns.tsx:95]
+                └─> component <SkeletonDate> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-columns/skeleton-columns.tsx:100]
+                  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-date/skeleton-date.tsx:41]
+                    └─> component <Skeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-date/skeleton-date.tsx:46]
 ```
 
 **12. `dom-depth` — unresolved DOM output (floor ≥ 5)**
@@ -229,8 +229,8 @@ None.
       └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:93]
         └─> component <SkeletonColumns> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:43]
           └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-columns/skeleton-columns.tsx:80]
-            └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-columns/skeleton-columns.tsx:112]
-              └─> component <SkeletonPeriod> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-columns/skeleton-columns.tsx:113]
+            └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-columns/skeleton-columns.tsx:110]
+              └─> component <SkeletonPeriod> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-columns/skeleton-columns.tsx:111]
                 └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-period/skeleton-period.tsx:40]
                   └─> component <Skeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-period/skeleton-period.tsx:45]
 ```
@@ -244,9 +244,9 @@ None.
       └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:93]
         └─> component <SkeletonColumns> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:43]
           └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-columns/skeleton-columns.tsx:80]
-            └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-columns/skeleton-columns.tsx:112]
-              └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-columns/skeleton-columns.tsx:117]
-                └─> component <SkeletonPills> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-columns/skeleton-columns.tsx:122]
+            └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-columns/skeleton-columns.tsx:110]
+              └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-columns/skeleton-columns.tsx:115]
+                └─> component <SkeletonPills> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-columns/skeleton-columns.tsx:120]
                   └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-pills/skeleton-pills.tsx:44]
                     └─> component <Skeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-pills/skeleton-pills.tsx:50]
 ```
@@ -260,7 +260,7 @@ None.
       └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:93]
         └─> component <SkeletonColumns> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:43]
           └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-columns/skeleton-columns.tsx:80]
-            └─> component <SkeletonHours> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-columns/skeleton-columns.tsx:129]
+            └─> component <SkeletonHours> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-columns/skeleton-columns.tsx:127]
               └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-columns/components/skeleton-hours/skeleton-hours.tsx:55]
                 └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-columns/components/skeleton-hours/skeleton-hours.tsx:74]
                   └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-columns/components/skeleton-hours/skeleton-hours.tsx:79]

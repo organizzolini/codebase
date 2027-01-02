@@ -76,11 +76,7 @@ const config: KnipConfig = {
     // lexico-db load two copies of @nestjs/core and DI breaks.
     "@nestjs/platform-express",
     "@semantic-release/commit-analyzer", // semantic-release plugin, referenced in release.config.cjs
-    "@semantic-release/github", // semantic-release plugin
-    "@semantic-release/npm", // semantic-release plugin
     "@semantic-release/release-notes-generator", // semantic-release plugin
-    "@semantic-release/changelog", // semantic-release plugin
-    "@semantic-release/git", // semantic-release plugin
     "@swc/helpers", // SWC runtime helpers, required by @swc-node/register for compiled TS
     "commitlint-plugin-gitmoji", // commitlint plugin, referenced as string in plugins array
     "commitlint-plugin-tense", // commitlint plugin, referenced as string in plugins array

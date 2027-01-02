@@ -77,12 +77,12 @@ export interface PostgresDumpOptions {
   readonly tables: readonly string[];
 }
 
-/** What `PostgresqlUtilitiesService.listTables` is given. */
-export interface PostgresListTablesOptions {
+/** What `PostgresqlUtilitiesService` lists tables or migrations of. */
+export interface PostgresListOptions {
   /** The database to list from. */
   readonly connection: PostgresUriConnection;
 
-  /** The schema whose tables to list. */
+  /** The schema to list. */
   readonly schema: string;
 }
 

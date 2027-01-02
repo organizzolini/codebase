@@ -1,8 +1,9 @@
 /**
- * semantic-release configuration. Only `main` releases. It versions the root
- * codebase and commits the release artifacts; Nx release versions the ic-suite
- * packages and each container image, independently. Bump rules are `releaseRules`; commit format is in
- * `.agents/skills/commit-code/SKILL.md`.
+ * semantic-release configuration: the codebase's next version and its notes.
+ * The `tag-codebase` command of the `deployment` project writes, commits, tags
+ * and releases them. Nx release versions the ic-suite packages and each
+ * container image, independently. Bump rules are `releaseRules`; commit format
+ * is in `.agents/skills/commit-code/SKILL.md`.
  * @see https://semantic-release.gitbook.io/semantic-release/usage/configuration
  */
 
@@ -54,65 +55,7 @@ module.exports = {
         },
       },
     ],
-
-    // Writes release notes to CHANGELOG.md (auto-generated — never edit manually)
-    [
-      "@semantic-release/changelog",
-      {
-        changelogFile: "CHANGELOG.md",
-        changelogTitle: `# Changelog\n\nAll notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.`,
-      },
-    ],
-
-    // Updates package.json version field without publishing to npm
-    [
-      "@semantic-release/npm",
-      {
-        npmPublish: false,
-      },
-    ],
-
-    // Commits version-bumped files back to the repository
-    [
-      "@semantic-release/git",
-      {
-        // The ic-suite versions and changelogs ride along too, so a release is one commit.
-        assets: [
-          "CHANGELOG.md",
-          "package.json",
-          "pnpm-lock.yaml",
-          // One glob per grouping folder. The plugin skips ignored files only
-          // through its patch in `patches/`; unpatched, it lists the whole Nx
-          // cache, and `projects/*/*/package.json` would match a built `dist`.
-          "projects/caelundas/*/documentation/CHANGELOG.md",
-          "projects/caelundas/*/package.json",
-          // The Postgres image reads its tag from this version. Left out, the next
-          // release writes the old tag back and Postgres loses its new extensions.
-          "projects/common/persistence/documentation/CHANGELOG.md",
-          "projects/common/persistence/package.json",
-          "projects/enumerrans/*/documentation/CHANGELOG.md",
-          "projects/enumerrans/*/package.json",
-          "projects/lexico/*/documentation/CHANGELOG.md",
-          "projects/lexico/*/package.json",
-          "projects/meanderaw/*/documentation/CHANGELOG.md",
-          "projects/meanderaw/*/package.json",
-          "projects/ic-suite/*/*/documentation/CHANGELOG.md",
-          "projects/ic-suite/*/*/package.json",
-          // Image tags 🐳 Push Images wrote, so Argo CD syncs to images that exist. The same glob picks the files in push-images.
-          "projects/*/*/infrastructure/helm-values.yaml",
-        ],
-        message: "chore(release): 🔖 tag codebase ${nextRelease.version}",
-      },
-    ],
-
-    // Creates a GitHub release with tag (comments/labels disabled to reduce noise)
-    [
-      "@semantic-release/github",
-      {
-        successComment: false, // Don't comment on issues/PRs included in the release
-        failComment: false, // Don't open issues on release failure
-        releasedLabels: false, // Don't add labels to released issues/PRs
-      },
-    ],
   ],
+  // The address the release notes link to.
+  repositoryUrl: "https://github.com/organizzolini/codebase.git",
 };

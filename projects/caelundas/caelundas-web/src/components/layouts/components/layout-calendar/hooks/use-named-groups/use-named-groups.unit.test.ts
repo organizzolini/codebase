@@ -62,10 +62,12 @@ describe(useNamedGroups, () => {
     expect(readLabels()).toStrictEqual(["Aspect", "Eclipse"]);
   });
 
-  it("names only the All week row's once the groups divide the days", () => {
-    expect(readLabels({ isDivided: true })).toStrictEqual(["Eclipse"]);
-    expect(
-      readLabels({ isDivided: true, layout: "calendar-day" }),
-    ).toStrictEqual([]);
-  });
+  it.each(["calendar-day", "calendar-week"] as const)(
+    "names only the All week row's in %s once the groups divide the days",
+    (layout) => {
+      expect(readLabels({ isDivided: true, layout })).toStrictEqual([
+        "Eclipse",
+      ]);
+    },
+  );
 });

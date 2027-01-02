@@ -3,7 +3,7 @@ import { Module } from "@nestjs/common";
 import { LoggerModule } from "@codebase/observability";
 import { ProcessesModule } from "@codebase/processes";
 
-import { MainTipModule } from "../main-tip/main-tip.module";
+import { LandReleaseModule } from "../land-commit/modules/land-release/land-release.module";
 import { TagPackagesModule } from "../tag-packages/tag-packages.module";
 
 import { ImageBuildFilesModule } from "./modules/image-build-files/image-build-files.module";
@@ -17,7 +17,7 @@ import { VersionPackagesService } from "./version-packages.service";
   imports: [
     ImageBuildFilesModule,
     LoggerModule,
-    MainTipModule,
+    LandReleaseModule,
     ProcessesModule,
     TagPackagesModule,
   ],

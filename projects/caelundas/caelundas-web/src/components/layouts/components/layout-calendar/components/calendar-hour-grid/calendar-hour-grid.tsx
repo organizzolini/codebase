@@ -11,6 +11,7 @@ import {
   PHONE_WEEK_WIDTH,
   STICKY_HEADINGS_CLASS_NAME,
 } from "./calendar-hour-grid.constants";
+import { CalendarAllWeek } from "./components/calendar-all-week/calendar-all-week";
 import { CalendarGridHeadings } from "./components/calendar-grid-headings/calendar-grid-headings";
 import { CalendarGridHours } from "./components/calendar-grid-hours/calendar-grid-hours";
 import { useGridGeometry } from "./hooks/use-grid-geometry/use-grid-geometry";
@@ -32,7 +33,7 @@ import type { ReactNode } from "react";
  */
 export interface CalendarHourGridProperties extends Omit<
   UseHourDaysProperties,
-  "isWeek" | "view"
+  "view"
 > {
   /**
    * The link's day, as `YYYY-MM-DD`.
@@ -87,7 +88,7 @@ export function CalendarHourGrid(
     [fields, groupColors, grouping, sort],
   );
   const isWeek = scale === "week";
-  const { days, weeks } = useHourDays({ ...properties, isWeek, view });
+  const { days, weeks } = useHourDays({ ...properties, view });
   const { pageWidth, width } = useGridWidth(root);
   const facets = isDivided ? grouping.facets : [];
   const shownWidth = Math.max(
@@ -133,6 +134,14 @@ export function CalendarHourGrid(
       style={style}
     >
       <EventCalendarViewContext value={{ view: scale }}>
+        <CalendarAllWeek
+          geometry={geometry}
+          onOpenDay={onOpenDay}
+          period={period}
+          timeZone={timeZone}
+          weeks={weeks}
+          window={window}
+        />
         <CalendarGridHeadings
           {...part}
           className={isPageScrolling ? STICKY_HEADINGS_CLASS_NAME : ""}
@@ -145,7 +154,6 @@ export function CalendarHourGrid(
           onOpenDay={onOpenDay}
           period={period}
           timeZone={timeZone}
-          weeks={weeks}
         />
         <CalendarGridHours
           {...part}
