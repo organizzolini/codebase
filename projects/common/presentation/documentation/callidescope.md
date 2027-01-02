@@ -6,13 +6,13 @@ Call stacks traced through `projects/common/presentation`, deepest first. Each f
 
 | Measure | Value |
 | --- | --- |
-| Callables | 959 |
+| Callables | 961 |
 | Files | 306 |
-| Calls traced | 727 |
+| Calls traced | 728 |
 | Call stacks | 219 |
 | Deepest stack | 3 |
 | Stacks through recursion | 0 |
-| Unfollowable calls | 482 |
+| Unfollowable calls | 488 |
 
 ### Limits
 
@@ -29,7 +29,7 @@ What this project is judged against, as declared in its own `callidescope.config
 
 ```text
 🚀 QueryMenuTree(properties: Readonly<QueryMenuTreeProperties>): ReactNode [projects/common/presentation/src/components/querying/query-menu-tree/query-menu-tree.tsx:66]
-   ↳ Renders a searchable tree of options: a press picks a leaf, or opens a branch.
+   ↳ Renders a searchable tree of options: a press picks or runs a leaf, or opens a branch.
   └─> useQueryMenuColumns(…): UseQueryMenuColumnsResult [projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-query-menu-columns/use-query-menu-columns.ts:14]
      ↳ Holds the one branch open in each column: the pick's at first, else the first there is.
     └─> useMenuRows(): UseMenuRowsResult [projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-rows/use-menu-rows.ts:20]
@@ -863,27 +863,27 @@ What this project is judged against, as declared in its own `callidescope.config
 **85. `toChecked`** — depth 2 · orphan-root
 
 ```text
-🚀 toChecked(…): "mixed" | boolean [projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-values/use-menu-values.ts:86]
+🚀 toChecked(…): "mixed" | boolean [projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-values/use-menu-values.ts:93]
    ↳ A row's box: its own pick, or how many of the leaves it stands for are.
-  └─> toPickState(values: readonly string[], picked: readonly string[]): "mixed" | boolean [projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-values/use-menu-values.ts:153]
+  └─> toPickState(values: readonly string[], picked: readonly string[]): "mixed" | boolean [projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-values/use-menu-values.ts:160]
      ↳ Whether all, some or none of some values are picked.
 ```
 
 **86. `toCounts`** — depth 2 · orphan-root
 
 ```text
-🚀 toCounts(node: QueryMenuNode, picked: readonly string[]): string | undefined [projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-values/use-menu-values.ts:107]
+🚀 toCounts(node: QueryMenuNode, picked: readonly string[]): string | undefined [projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-values/use-menu-values.ts:114]
    ↳ How many of a branch's options and checkable branches are picked, as `picked/total`, or nothing when none are.
-  └─> listValues(nodes: readonly QueryMenuNode[]): string[] [projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-values/use-menu-values.ts:75]
+  └─> listValues(nodes: readonly QueryMenuNode[]): string[] [projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-values/use-menu-values.ts:82]
      ↳ The distinct values of some nodes.
 ```
 
 **87. `toggleAll`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 toggleAll(…): string[] | undefined [projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-values/use-menu-values.ts:123]
+🚀 toggleAll(…): string[] | undefined [projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-values/use-menu-values.ts:130]
    ↳ The picks with values all added, or cleared when all were; nothing when none or capped.
-  └─> filter(…)(value: string): boolean [projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-values/use-menu-values.ts:132]
+  └─> filter(…)(value: string): boolean [projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-values/use-menu-values.ts:139]
 ```
 
 **88. `QueryOptionBox`** — depth 2 · orphan-root
@@ -995,7 +995,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **101. `onCheck`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 onCheck(checked: QueryMenuRow): void [projects/common/presentation/src/components/querying/query-menu-tree/query-menu-tree.tsx:134]
+🚀 onCheck(checked: QueryMenuRow): void [projects/common/presentation/src/components/querying/query-menu-tree/query-menu-tree.tsx:136]
   └─> handlePress(row: QueryMenuRow, isCheck?: boolean): void [projects/common/presentation/src/components/querying/query-menu-tree/query-menu-tree.tsx:109]
 ```
 
@@ -1208,7 +1208,7 @@ What this project is judged against, as declared in its own `callidescope.config
 
 ```text
 🚀 PresentationStrips(properties: Readonly<PresentationStripsProperties>): ReactNode [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/presentation-strips.tsx:40]
-   ↳ Renders the strips of how results are shown: layout, settings and view.
+   ↳ Renders the strips of how results are shown: settings, layout and view.
   └─> isDrawn(name: NonNullable<PresentationStripsProperties["only"]>): boolean [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/presentation-strips.tsx:55]
 ```
 
@@ -2035,7 +2035,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `QueryResults` | 5 | `useShownColumns`, `toDefaultPageSize`, `toLayout`, `toRequest`, `toQueryInput` | `projects/common/presentation/src/components/querying/query-results/query-results.tsx:43` |
 | `toFacetOptions` | 5 | `toDefaultPageSize`, `toRequest`, `toQueryInput`, `toFacetPage`, `toFacetRead` | `projects/common/presentation/src/components/querying/query-results/query-results.fixtures.ts:171` |
 | `toRowsOptions` | 5 | `toDefaultPageSize`, `toRequest`, `toQueryInput`, `toFacetPage`, `toRowsRead` | `projects/common/presentation/src/components/querying/query-results/query-results.fixtures.ts:196` |
-| `useQueryMenuColumns` | 4 | `useMenuRows`, `listPath`, `toDeepest`, `findFirstBranch` | `projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-query-menu-columns/use-query-menu-columns.ts:14` |
+| `useQueryMenuColumns` | 4 | `useMenuRows`, `toDeepest`, `listPath`, `findFirstBranch` | `projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-query-menu-columns/use-query-menu-columns.ts:14` |
 | `toShownView` | 4 | `listOwnRules`, `isSame`, `toFiltering`, `filter(…)` | `projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/components/view-strip/hooks/use-shown-view/use-shown-view.ts:171` |
 | `QueryPagerMenu` | 4 | `useMenuNodes`, `toItems`, `map(…)`, `toSingle(…)` | `projects/common/presentation/src/components/querying/query-pager/components/query-pager-menu/query-pager-menu.tsx:34` |
 | `removeFacet` | 4 | `tidyFilters`, `isRequiredFacet`, `isLoneDefault`, `writeFacets` | `projects/common/presentation/src/components/querying/query-bar/components/facet-actions/hooks/use-facet-edits/use-facet-edits.ts:219` |
@@ -2056,8 +2056,8 @@ What this project is judged against, as declared in its own `callidescope.config
 | `FacetSkeleton` | 4 | `useResultFormat`, `from(…)`, `map(…)`, `map(…)` | `projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:47` |
 | `listChoices` | 3 | `listSteps`, `toPickingComparisons`, `toCompared` | `projects/common/presentation/src/components/querying/query-bar/components/facet-actions/components/facet-operator/hooks/use-operator-choices/use-operator-choices.ts:45` |
 | `listRows` | 3 | `listOpenRows`, `listMatches`, `noteShared` | `projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-rows/use-menu-rows.ts:216` |
-| `toChecked` | 3 | `toPickState`, `listValues`, `listLeaves` | `projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-values/use-menu-values.ts:86` |
-| `toCounts` | 3 | `listValues`, `listLeaves`, `filter(…)` | `projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-values/use-menu-values.ts:107` |
+| `toChecked` | 3 | `toPickState`, `listValues`, `listLeaves` | `projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-values/use-menu-values.ts:93` |
+| `toCounts` | 3 | `listValues`, `listLeaves`, `filter(…)` | `projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-values/use-menu-values.ts:114` |
 | `readColumnKey` | 3 | `toColumnStep`, `isPress`, `toFirstChild` | `projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-keys/use-menu-keys.ts:106` |
 | `readKey` | 3 | `toStep`, `toBranchMove`, `isPress` | `projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-keys/use-menu-keys.ts:133` |
 | `QueryMenuColumns` | 3 | `useMenuRows`, `useEffect(…)`, `map(…)` | `projects/common/presentation/src/components/querying/query-menu-tree/components/query-menu-columns/query-menu-columns.tsx:28` |
@@ -2101,7 +2101,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `expandGrouping` | 2 | `expandFacets`, `isRoot` | `projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/components/attribute-index/attribute-index.utilities.ts:50` |
 | `expandSorting` | 2 | `expandFacets`, `isRoot` | `projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/components/attribute-index/attribute-index.utilities.ts:68` |
 | `toRankedQuery` | 2 | `hasScoredRule`, `listSortFacets` | `projects/common/presentation/src/components/querying/query-link/hooks/use-query-catalog/use-query-catalog.ts:314` |
-| `toggleAll` | 2 | `filter(…)`, `filter(…)` | `projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-values/use-menu-values.ts:123` |
+| `toggleAll` | 2 | `filter(…)`, `filter(…)` | `projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-values/use-menu-values.ts:130` |
 | `pressInputOrLink` | 2 | `focusInput`, `clickLink` | `projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-keys/use-menu-keys.ts:82` |
 | `QueryMenuList` | 2 | `useMenuRows`, `map(…)` | `projects/common/presentation/src/components/querying/query-menu-tree/components/query-menu-list/query-menu-list.tsx:28` |
 | `useQueryMenuPicks` | 2 | `useMenuValues`, `filter(…)` | `projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-query-menu-picks/use-query-menu-picks.ts:14` |
@@ -2119,6 +2119,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `useFacetKeys` | 2 | `every(…)`, `toFacetKeys` | `projects/common/presentation/src/components/querying/query-strip/hooks/use-facet-keys/use-facet-keys.ts:12` |
 | `useRemovalFocus` | 2 | `map(…)`, `useEffect(…)` | `projects/common/presentation/src/components/querying/query-strip/hooks/use-removal-focus/use-removal-focus.ts:16` |
 | `observeStripLines` | 2 | `getBoxElement`, `markStripLines` | `projects/common/presentation/src/components/querying/query-strip/hooks/use-strip-lines/use-strip-lines.ts:62` |
+| `SettingsStrip` | 2 | `useMenuNodes`, `some(…)` | `projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/components/settings-strip/settings-strip.tsx:16` |
 | `SheetSetting` | 2 | `useQueryCatalog`, `usePager` | `projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:30` |
 | `toFacets` | 2 | `toFacetOrder`, `toSegments` | `projects/common/presentation/src/components/querying/query-bar/components/attribute-query-strip/hooks/use-attribute-strip/use-attribute-strip.ts:214` |
 | `headSections` | 2 | `map(…)`, `map(…)` | `projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/components/attribute-row/hooks/use-attribute-rows/use-attribute-rows.ts:46` |
@@ -2171,7 +2172,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `QuerySearch` | 1 | `useEffect(…)` | `projects/common/presentation/src/components/querying/query-menu-tree/components/query-search/query-search.tsx:35` |
 | `enterColumns` | 1 | `moveTo` | `projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-query-menu-focus/use-query-menu-focus.ts:63` |
 | `onRowFocus` | 1 | `clear` | `projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-query-menu-highlight/use-query-menu-highlight.ts:51` |
-| `onCheck` | 1 | `handlePress` | `projects/common/presentation/src/components/querying/query-menu-tree/query-menu-tree.tsx:134` |
+| `onCheck` | 1 | `handlePress` | `projects/common/presentation/src/components/querying/query-menu-tree/query-menu-tree.tsx:136` |
 | `findMatchingView` | 1 | `isSame` | `projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/components/view-strip/hooks/use-shown-view/use-shown-view.ts:37` |
 | `toViewed` | 1 | `listOwnRules` | `projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/components/view-strip/hooks/use-shown-view/use-shown-view.ts:210` |
 | `lenient` | 1 | `transform(…)` | `projects/common/presentation/src/components/querying/query-link/query-link.constants.ts:17` |
@@ -2198,7 +2199,6 @@ What this project is judged against, as declared in its own `callidescope.config
 | `onRemove` | 1 | `remember` | `projects/common/presentation/src/components/querying/query-strip/hooks/use-removal-focus/use-removal-focus.ts:41` |
 | `markStripLines` | 1 | `setLineFlags` | `projects/common/presentation/src/components/querying/query-strip/hooks/use-strip-lines/use-strip-lines.ts:47` |
 | `update` | 1 | `markStripLines` | `projects/common/presentation/src/components/querying/query-strip/hooks/use-strip-lines/use-strip-lines.ts:63` |
-| `SettingsStrip` | 1 | `useMenuNodes` | `projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/components/settings-strip/settings-strip.tsx:16` |
 | `PresentationStrips` | 1 | `isDrawn` | `projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/presentation-strips.tsx:40` |
 | `toCollapseHandlers` | 1 | `toHandler` | `projects/common/presentation/src/components/querying/query-bar/components/attribute-query-strip/hooks/use-attribute-strip/use-attribute-strip.ts:90` |
 | `anonymous` | 1 | `expandFacets` | `projects/common/presentation/src/components/querying/query-bar/components/attribute-query-strip/hooks/use-attribute-strip/use-attribute-strip.ts:106` |

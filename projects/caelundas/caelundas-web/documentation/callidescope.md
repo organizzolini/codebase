@@ -6,13 +6,13 @@ Call stacks traced through `projects/caelundas/caelundas-web`, deepest first. Ea
 
 | Measure | Value |
 | --- | --- |
-| Callables | 2267 |
-| Files | 866 |
-| Calls traced | 2427 |
-| Call stacks | 289 |
+| Callables | 2303 |
+| Files | 875 |
+| Calls traced | 2480 |
+| Call stacks | 293 |
 | Deepest stack | 6 |
 | Stacks through recursion | 1 |
-| Unfollowable calls | 875 |
+| Unfollowable calls | 888 |
 
 ### Limits
 
@@ -76,7 +76,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```
 
 <details>
-<summary>286 more call stacks</summary>
+<summary>290 more call stacks</summary>
 
 **4. `SkyfieldCanvas`** — depth ≥ 6 · orphan-root
 
@@ -485,10 +485,25 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ Normalizes a name or attribute to a lowercase ASCII underscore slug (`"Boötes"` → `"bootes"`).
 ```
 
-**30. `QueryBar`** — depth ≥ 6 · orphan-root
+**30. `exportEvents`** — depth ≥ 6 · orphan-root
 
 ```text
-🚀 QueryBar(properties: Readonly<QueryBarProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/query-bar/query-bar.tsx:55]
+🚀 exportEvents(…): Promise<number> [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-export-rows/hooks/use-events-export/use-events-export.ts:37]
+  └─> readPages(…): AsyncGenerator<ExportPage, void, void> [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-export-rows/hooks/use-events-export/use-events-export.ts:131]
+     ↳ Every page in order, a few read at a time.
+    └─> from(…)(_: unknown, index: number): Promise<ExportPage> [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-export-rows/hooks/use-events-export/use-events-export.ts:142]
+      └─> readPage(client: QueryClient, query: EventsReadQuery, page: number): Promise<ExportPage> [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-export-rows/hooks/use-events-export/use-events-export.ts:108]
+         ↳ One file's events, not kept once read, as a year's are many megabytes.
+        └─> toCalendarEventsInput(query: CalendarEventsInputQuery): CalendarEventsVariables [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/calendar-events-api.utilities.ts:123]
+           ↳ Turns the strips' state into the `calendarEvents` variables, built as the shared bar builds them.
+          └─> readColumnsAndMeasures(query: CalendarEventsInputQuery): { columns: string[]; measures: string[]; } [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/calendar-events-api.utilities.ts:253]
+             ↳ Reads deduplicated event columns, and the metrics to measure, as selection names.
+```
+
+**31. `QueryBar`** — depth ≥ 6 · orphan-root
+
+```text
+🚀 QueryBar(properties: Readonly<QueryBarProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/query-bar/query-bar.tsx:54]
    ↳ Renders the shared query bar over the calendar's link, with the sky's own rows and strips.
   └─> useCalendarQuery(properties: Readonly<UseCalendarQueryProperties>): UseCalendarQueryResult [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/use-calendar-query.ts:30]
      ↳ Reads the link as the shared strips' state and writes their changes, all but the display as history entries.
@@ -501,7 +516,7 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ The rules naming only known attributes; none when nothing could meet them.
 ```
 
-**31. `LayoutGroupsProvider`** — depth ≥ 6 · orphan-root
+**32. `LayoutGroupsProvider`** — depth ≥ 6 · orphan-root
 
 ```text
 🚀 LayoutGroupsProvider(properties: Readonly<LayoutGroupsProviderProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/layout-groups-provider/layout-groups-provider.tsx:27]
@@ -517,7 +532,7 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ The last Expand all, with a new serial for another one; a Collapse all takes its facets from it.
 ```
 
-**32. `CalendarProviders`** — depth 6 · orphan-root
+**33. `CalendarProviders`** — depth 6 · orphan-root
 
 ```text
 🚀 CalendarProviders(properties: Readonly<CalendarProvidersProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/calendar-providers/calendar-providers.tsx:45]
@@ -532,7 +547,7 @@ What this project is judged against, as declared in its own `callidescope.config
           └─> map(…)({ position }: { depth: number; position: number; }): number [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-groups.utilities.ts:22]
 ```
 
-**33. `IndexCalendar`** — depth ≥ 6 · orphan-root
+**34. `IndexCalendar`** — depth ≥ 6 · orphan-root
 
 ```text
 🚀 IndexCalendar(properties: Readonly<IndexCalendarProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/index-calendar.tsx:43]
@@ -548,7 +563,7 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ The rules naming only known attributes; none when nothing could meet them.
 ```
 
-**34. `CalendarPage`** — depth ≥ 6 · orphan-root
+**35. `CalendarPage`** — depth ≥ 6 · orphan-root
 
 ```text
 🚀 CalendarPage(properties: Readonly<CalendarPageProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/calendar-page/calendar-page.tsx:28]
@@ -564,7 +579,7 @@ What this project is judged against, as declared in its own `callidescope.config
           └─> useCallback(…)(at: number, timeZone: string): number [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days.ts:39]
 ```
 
-**35. `queryFn`** — depth 6 · orphan-root
+**36. `queryFn`** — depth 6 · orphan-root
 
 ```text
 🚀 queryFn(…): Promise<CalendarData> [projects/caelundas/caelundas-web/src/components/calendar-page/calendar-page-query.utilities.ts:46]
@@ -580,7 +595,7 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ Whether the page is tablet-wide; undefined without a page to measure, as on a server.
 ```
 
-**36. `beforeLoad`** — depth 6 · orphan-root
+**37. `beforeLoad`** — depth 6 · orphan-root
 
 ```text
 🚀 beforeLoad(…): void [projects/caelundas/caelundas-web/src/routes/index.tsx:37]
@@ -596,7 +611,7 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ Whether the page is tablet-wide; undefined without a page to measure, as on a server.
 ```
 
-**37. `projectCurve`** — depth ≥ 5 · orphan-root
+**38. `projectCurve`** — depth ≥ 5 · orphan-root
 
 ```text
 🚀 projectCurve(…): ScreenPoint[][] [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/hooks/use-skyfield-blend/use-skyfield-blend.ts:75]
@@ -610,7 +625,7 @@ What this project is judged against, as declared in its own `callidescope.config
            ↳ The place at an index of interleaved ones.
 ```
 
-**38. `readSkyfieldOverrides`** — depth ≥ 5 · orphan-root
+**39. `readSkyfieldOverrides`** — depth ≥ 5 · orphan-root
 
 ```text
 🚀 readSkyfieldOverrides(search: Readonly<Record<string, unknown>>): SkyfieldOverrides [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides.ts:36]
@@ -623,7 +638,7 @@ What this project is judged against, as declared in its own `callidescope.config
         └─> from(…)(digit: string): string [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides.ts:172]
 ```
 
-**39. `resetSkyfieldPlayback`** — depth ≥ 5 · orphan-root
+**40. `resetSkyfieldPlayback`** — depth ≥ 5 · orphan-root
 
 ```text
 🚀 resetSkyfieldPlayback(): void [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-playback/use-skyfield-playback.ts:49]
@@ -636,7 +651,7 @@ What this project is judged against, as declared in its own `callidescope.config
         └─> map(…)(body: SkyfieldBodyDetail): [string, SkyfieldBodyDetail] [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-playback/use-skyfield-playback.ts:238]
 ```
 
-**40. `toggleSkyfieldPlayback`** — depth ≥ 5 · orphan-root
+**41. `toggleSkyfieldPlayback`** — depth ≥ 5 · orphan-root
 
 ```text
 🚀 toggleSkyfieldPlayback(): void [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-playback/use-skyfield-playback.ts:52]
@@ -649,7 +664,7 @@ What this project is judged against, as declared in its own `callidescope.config
         └─> map(…)(body: SkyfieldBodyDetail): [string, SkyfieldBodyDetail] [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-playback/use-skyfield-playback.ts:238]
 ```
 
-**41. `locateSkyfieldTarget`** — depth ≥ 5 · orphan-root
+**42. `locateSkyfieldTarget`** — depth ≥ 5 · orphan-root
 
 ```text
 🚀 locateSkyfieldTarget(…): readonly SkyfieldBodyPoint[] | undefined [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-target/hooks/use-skyfield-framing/use-skyfield-framing.ts:80]
@@ -662,7 +677,7 @@ What this project is judged against, as declared in its own `callidescope.config
            ↳ Normalizes a name or attribute to a lowercase ASCII underscore slug (`"Boötes"` → `"bootes"`).
 ```
 
-**42. `superRefine(…)`** — depth 5 · orphan-root
+**43. `superRefine(…)`** — depth 5 · orphan-root
 
 ```text
 🚀 superRefine(…)(…): void [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas.ts:96]
@@ -675,7 +690,7 @@ What this project is judged against, as declared in its own `callidescope.config
            ↳ Whether a value names a current period.
 ```
 
-**43. `superRefine(…)`** — depth 5 · orphan-root
+**44. `superRefine(…)`** — depth 5 · orphan-root
 
 ```text
 🚀 superRefine(…)(…): void [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas.ts:203]
@@ -689,7 +704,7 @@ What this project is judged against, as declared in its own `callidescope.config
            ↳ Whether a value names a current period.
 ```
 
-**44. `queryFn`** — depth 5 · orphan-root
+**45. `queryFn`** — depth 5 · orphan-root
 
 ```text
 🚀 queryFn(…): Promise<CalendarEventsRead> [projects/caelundas/caelundas-web/src/components/calendar-frame/events-api.utilities.ts:85]
@@ -703,7 +718,7 @@ What this project is judged against, as declared in its own `callidescope.config
            ↳ The web's name of an answered value: the duration metric is asked apart from the column.
 ```
 
-**45. `search`** — depth ≥ 5 · orphan-root
+**46. `search`** — depth ≥ 5 · orphan-root
 
 ```text
 🚀 search(…): { filtering?: undefined | { rules: readonly QueryFilterRule[]; } | undefined; selecting?: undefined | { attributes: readonly string[]; metrics?: readonly string[] | undefined; } | undefined; ... 37 more ...; pagination: { ...; } | undefined; } [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/use-layout-query.ts:67]
@@ -717,7 +732,7 @@ What this project is judged against, as declared in its own `callidescope.config
            ↳ Whether the page is tablet-wide; undefined without a page to measure, as on a server.
 ```
 
-**46. `EventGlyphs`** — depth ≥ 5 · orphan-root
+**47. `EventGlyphs`** — depth ≥ 5 · orphan-root
 
 ```text
 🚀 EventGlyphs(properties: Readonly<EventGlyphsProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/event-glyphs/event-glyphs.tsx:28]
@@ -731,7 +746,7 @@ What this project is judged against, as declared in its own `callidescope.config
            ↳ The files a shared symbol takes from the event's name, else the ones given.
 ```
 
-**47. `togglePick`** — depth 5 · orphan-root
+**48. `togglePick`** — depth 5 · orphan-root
 
 ```text
 🚀 togglePick(…): QueryFilterRule[] [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/event-menu/hooks/use-event-query-filter/hooks/use-event-query-filter-rules/use-event-query-filter-rules.ts:95]
@@ -745,7 +760,7 @@ What this project is judged against, as declared in its own `callidescope.config
         └─> every(…)(value: string): boolean [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/event-menu/hooks/use-event-query-filter/hooks/use-event-query-filter-rules/use-event-query-filter-rules.ts:49]
 ```
 
-**48. `LayoutCalendarYearSkeleton`** — depth ≥ 5 · orphan-root
+**49. `LayoutCalendarYearSkeleton`** — depth ≥ 5 · orphan-root
 
 ```text
 🚀 LayoutCalendarYearSkeleton(properties: Readonly<LayoutCalendarYearSkeletonProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/layout-calendar-year-skeleton/layout-calendar-year-skeleton.tsx:31]
@@ -756,7 +771,7 @@ What this project is judged against, as declared in its own `callidescope.config
         └─> toLabel(label: string): string | undefined [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/layout-calendar-year-skeleton/layout-calendar-year-skeleton.tsx:44]
 ```
 
-**49. `SkeletonColumns`** — depth ≥ 5 · orphan-root
+**50. `SkeletonColumns`** — depth ≥ 5 · orphan-root
 
 ```text
 🚀 SkeletonColumns(properties: Readonly<SkeletonColumnsProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-columns/skeleton-columns.tsx:41]
@@ -770,7 +785,7 @@ What this project is judged against, as declared in its own `callidescope.config
            ↳ The calendar day a number of days after a `YYYY-MM-DD` one, or before it for a negative number.
 ```
 
-**50. `previewZoom`** — depth ≥ 5 · orphan-root
+**51. `previewZoom`** — depth ≥ 5 · orphan-root
 
 ```text
 🚀 previewZoom(fieldOfViewDegrees: number, context: Readonly<ZoomContext>): void [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-gesture-preview/use-skyfield-gesture-preview.ts:73]
@@ -784,7 +799,7 @@ What this project is judged against, as declared in its own `callidescope.config
            ↳ Whether a pan is previewed and not yet written.
 ```
 
-**51. `queryFn`** — depth 5 · orphan-root
+**52. `queryFn`** — depth 5 · orphan-root
 
 ```text
 🚀 queryFn({ signal }: { signal: AbortSignal; }): Promise<GroupBatchRead> [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/hooks/use-group-page-options/use-group-page-options.ts:50]
@@ -798,7 +813,7 @@ What this project is judged against, as declared in its own `callidescope.config
            ↳ Reads deduplicated event columns, and the metrics to measure, as selection names.
 ```
 
-**52. `findGroupPages`** — depth 5 · orphan-root
+**53. `findGroupPages`** — depth 5 · orphan-root
 
 ```text
 🚀 findGroupPages(…): Promise<GroupPageRead[]> [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/hooks/use-group-page-walk/use-group-page-walk.ts:36]
@@ -813,7 +828,7 @@ What this project is judged against, as declared in its own `callidescope.config
            ↳ Reads deduplicated event columns, and the metrics to measure, as selection names.
 ```
 
-**53. `CalendarAllDay`** — depth ≥ 5 · orphan-root
+**54. `CalendarAllDay`** — depth ≥ 5 · orphan-root
 
 ```text
 🚀 CalendarAllDay(properties: Readonly<CalendarAllDayProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/calendar-all-day/calendar-all-day.tsx:34]
@@ -827,7 +842,7 @@ What this project is judged against, as declared in its own `callidescope.config
            ↳ The calendar day a number of days after a `YYYY-MM-DD` one, or before it for a negative number.
 ```
 
-**54. `CalendarAllWeek`** — depth ≥ 5 · orphan-root
+**55. `CalendarAllWeek`** — depth ≥ 5 · orphan-root
 
 ```text
 🚀 CalendarAllWeek(properties: Readonly<CalendarAllWeekProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/calendar-hour-grid/components/calendar-all-week/calendar-all-week.tsx:41]
@@ -841,7 +856,7 @@ What this project is judged against, as declared in its own `callidescope.config
            ↳ The calendar day a number of days after a `YYYY-MM-DD` one, or before it for a negative number.
 ```
 
-**55. `ChartBarTooltip`** — depth ≥ 5 · orphan-root
+**56. `ChartBarTooltip`** — depth ≥ 5 · orphan-root
 
 ```text
 🚀 ChartBarTooltip(properties: Readonly<ChartBarTooltipProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-database-metrics/components/chart-plot/components/chart-bar-tooltip/chart-bar-tooltip.tsx:29]
@@ -855,7 +870,7 @@ What this project is judged against, as declared in its own `callidescope.config
         └─> useCallback(…)(…): string [projects/caelundas/caelundas-web/src/components/layouts/hooks/use-color-derive/use-color-derive.ts:17]
 ```
 
-**56. `ChartPlot`** — depth ≥ 5 · orphan-root
+**57. `ChartPlot`** — depth ≥ 5 · orphan-root
 
 ```text
 🚀 ChartPlot(properties: Readonly<ChartPlotProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-database-metrics/components/chart-plot/chart-plot.tsx:41]
@@ -869,7 +884,7 @@ What this project is judged against, as declared in its own `callidescope.config
         └─> useCallback(…)(…): string [projects/caelundas/caelundas-web/src/components/layouts/hooks/use-color-derive/use-color-derive.ts:17]
 ```
 
-**57. `TotalsChange`** — depth ≥ 5 · orphan-root
+**58. `TotalsChange`** — depth ≥ 5 · orphan-root
 
 ```text
 🚀 TotalsChange(properties: Readonly<TotalsChangeProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-database-metrics/components/layout-database-totals/components/totals-change/totals-change.tsx:28]
@@ -883,7 +898,7 @@ What this project is judged against, as declared in its own `callidescope.config
         └─> useCallback(…)(minutes: number, options?: Readonly<DurationSpanOptions> | undefined): string [projects/caelundas/caelundas-web/src/components/layouts/hooks/use-duration-span/use-duration-span.ts:27]
 ```
 
-**58. `TotalsGroupList`** — depth ≥ 5 · orphan-root
+**59. `TotalsGroupList`** — depth ≥ 5 · orphan-root
 
 ```text
 🚀 TotalsGroupList(properties: Readonly<TotalsGroupListProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-database-metrics/components/layout-database-totals/components/event-database-totals/components/totals-group-list/totals-group-list.tsx:42]
@@ -897,7 +912,7 @@ What this project is judged against, as declared in its own `callidescope.config
         └─> useCallback(…)(minutes: number, options?: Readonly<DurationSpanOptions> | undefined): string [projects/caelundas/caelundas-web/src/components/layouts/hooks/use-duration-span/use-duration-span.ts:27]
 ```
 
-**59. `EventDatabaseTotals`** — depth ≥ 5 · orphan-root
+**60. `EventDatabaseTotals`** — depth ≥ 5 · orphan-root
 
 ```text
 🚀 EventDatabaseTotals(properties: Readonly<EventDatabaseTotalsProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-database-metrics/components/layout-database-totals/components/event-database-totals/event-database-totals.tsx:42]
@@ -911,7 +926,7 @@ What this project is judged against, as declared in its own `callidescope.config
         └─> useCallback(…)(minutes: number, options?: Readonly<DurationSpanOptions> | undefined): string [projects/caelundas/caelundas-web/src/components/layouts/hooks/use-duration-span/use-duration-span.ts:27]
 ```
 
-**60. `TableColumnHead`** — depth ≥ 5 · orphan-root
+**61. `TableColumnHead`** — depth ≥ 5 · orphan-root
 
 ```text
 🚀 TableColumnHead(properties: Readonly<TableColumnHeadProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-table/components/table-column-head/table-column-head.tsx:29]
@@ -924,7 +939,7 @@ What this project is judged against, as declared in its own `callidescope.config
         └─> filter(…)(entry: SortingFacetInput): boolean [projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-table/components/table-column-head/hooks/use-sort-columns/use-sort-columns.ts:61]
 ```
 
-**61. `TimelinePeriodRow`** — depth ≥ 5 · orphan-root
+**62. `TimelinePeriodRow`** — depth ≥ 5 · orphan-root
 
 ```text
 🚀 TimelinePeriodRow(properties: Readonly<TimelinePeriodRowProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-timeline/components/timeline-period-row/timeline-period-row.tsx:27]
@@ -936,7 +951,33 @@ What this project is judged against, as declared in its own `callidescope.config
         └─> toMonth(moment: Date): string [projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-timeline/components/timeline-period-row/hooks/use-timeline-periods/use-timeline-periods.ts:58]
 ```
 
-**62. `onPick`** — depth ≥ 5 · orphan-root
+**63. `toEventFile`** — depth 5 · orphan-root
+
+```text
+🚀 toEventFile(…): string [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-export-rows/hooks/use-events-export/hooks/use-event-files/use-event-files.ts:137]
+   ↳ The events as they are, each in the format asked for.
+  └─> toSpreadsheetFile(…): string [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-export-rows/hooks/use-events-export/hooks/use-event-files/use-event-files.ts:174]
+     ↳ The events as CSV: a row each, and a column for each attribute.
+    └─> map(…)(row: string[]): string [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-export-rows/hooks/use-events-export/hooks/use-event-files/use-event-files.ts:195]
+      └─> map(…)(cell: string): string [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-export-rows/hooks/use-events-export/hooks/use-event-files/use-event-files.ts:195]
+        └─> toCell(text: string): string [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-export-rows/hooks/use-events-export/hooks/use-event-files/use-event-files.ts:132]
+           ↳ A spreadsheet's cell, quoted where its text would end it.
+```
+
+**64. `onPress`** — depth ≥ 5 · orphan-root
+
+```text
+🚀 onPress(): void [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-export-rows/use-export-rows.ts:107]
+  └─> save(format: ExportFormat): Promise<void> [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-export-rows/use-export-rows.ts:56]
+    └─> toEventFilterInput(filter: readonly QueryFilterRule[] | undefined): null | QueryFilterNode [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/calendar-events-api.utilities.ts:151]
+       ↳ Writes the link's rules as the reads' filter, leaving out its days and unfinished rules; none answers `null`.
+      └─> toQueryInput(state: QueryState, pageSizes?: readonly number[]): QueryInputShape [projects/common/presentation/src/components/querying/query-bar/query-bar.utilities.ts:68]
+         ↳ The query as the API takes it: no layout or display, the page named, and the slices copied as plain mutable lists.
+        └─> listSortFacets(facets: readonly QuerySortFacet[], isScored: boolean): QuerySortFacet[] [projects/common/presentation/src/components/querying/query-bar/query-bar.utilities.ts:44]
+           ↳ The sort facets, less relevance while nothing is scored.
+```
+
+**65. `onPick`** — depth ≥ 5 · orphan-root
 
 ```text
 🚀 onPick(slugs: readonly string[]): void [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-sky-rows/hooks/use-skyfield-display/use-skyfield-display.ts:79]
@@ -949,7 +990,7 @@ What this project is judged against, as declared in its own `callidescope.config
            ↳ Normalizes a name or attribute to a lowercase ASCII underscore slug (`"Boötes"` → `"bootes"`).
 ```
 
-**63. `LayoutsSkeleton`** — depth ≥ 5 · orphan-root
+**66. `LayoutsSkeleton`** — depth ≥ 5 · orphan-root
 
 ```text
 🚀 LayoutsSkeleton(properties: Readonly<LayoutsSkeletonProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:43]
@@ -963,7 +1004,7 @@ What this project is judged against, as declared in its own `callidescope.config
            ↳ The day a range of dates is about: a whole month grid's month, else its first.
 ```
 
-**64. `loader`** — depth 5 · orphan-root
+**67. `loader`** — depth 5 · orphan-root
 
 ```text
 🚀 loader(…): void [projects/caelundas/caelundas-web/src/routes/index.tsx:71]
@@ -976,7 +1017,7 @@ What this project is judged against, as declared in its own `callidescope.config
         └─> filter(…)(…): boolean [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities.ts:184]
 ```
 
-**65. `cutAtSeam`** — depth ≥ 4 · orphan-root
+**68. `cutAtSeam`** — depth ≥ 4 · orphan-root
 
 ```text
 🚀 cutAtSeam(…): SkyfieldSeamCut | undefined [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/hooks/use-skyfield-blend/use-skyfield-blend.ts:65]
@@ -988,7 +1029,7 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ The place at an index of interleaved ones.
 ```
 
-**66. `easeMotion`** — depth ≥ 4 · orphan-root
+**69. `easeMotion`** — depth ≥ 4 · orphan-root
 
 ```text
 🚀 easeMotion(motion: SkyfieldMotionState, seconds: number): boolean [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/hooks/use-skyfield-motion/hooks/use-skyfield-easing/use-skyfield-easing.ts:54]
@@ -1000,7 +1041,7 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ Shortest signed angle difference from `from` to `to`, in (-180, 180].
 ```
 
-**67. `select`** — depth ≥ 4 · orphan-root
+**70. `select`** — depth ≥ 4 · orphan-root
 
 ```text
 🚀 select(…): SkyfieldOptions [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield/hooks/use-skyfield-link/use-skyfield-link.ts:41]
@@ -1012,7 +1053,7 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ Whether a value names a current period.
 ```
 
-**68. `drainSkyfieldQueue`** — depth ≥ 4 · orphan-root
+**71. `drainSkyfieldQueue`** — depth ≥ 4 · orphan-root
 
 ```text
 🚀 drainSkyfieldQueue(…): Promise<void> [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield/hooks/use-skyfield-queue/use-skyfield-queue.ts:136]
@@ -1023,7 +1064,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> some(…)(frame: SkyfieldPlaybackKeyframe): boolean [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield/hooks/use-skyfield-queue/use-skyfield-queue.ts:317]
 ```
 
-**69. `recordBodyEvents`** — depth 4 · orphan-root
+**72. `recordBodyEvents`** — depth 4 · orphan-root
 
 ```text
 🚀 recordBodyEvents(…): void [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield/hooks/use-skyfield-almanac/hooks/use-skyfield-almanac-records/use-skyfield-almanac-records.ts:168]
@@ -1034,7 +1075,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> map(…)(…): { kind: "dignity" | "motion" | "synodic"; slug: string; } [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield/hooks/use-skyfield-almanac/hooks/use-skyfield-almanac-records/use-skyfield-almanac-records.ts:355]
 ```
 
-**70. `anonymous`** — depth ≥ 4 · orphan-root
+**73. `anonymous`** — depth ≥ 4 · orphan-root
 
 ```text
 🚀 anonymous(…): { aspects: SkyfieldAlmanacAspect[]; bodies: string[]; bodyEvents: Map<string, SkyfieldBodyEventDetail[]>; eclipses: SkyfieldAlmanacEclipse[]; signs: string[]; wheel: string[]; } [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield/hooks/use-skyfield-almanac/use-skyfield-almanac.ts:82]
@@ -1045,7 +1086,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> map(…)(key: string): string [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield/hooks/use-skyfield-almanac/use-skyfield-almanac.ts:217]
 ```
 
-**71. `queryFn`** — depth 4 · orphan-root
+**74. `queryFn`** — depth 4 · orphan-root
 
 ```text
 🚀 queryFn(…): Promise<AttributeAnswer> [projects/caelundas/caelundas-web/src/components/calendar-frame/events-api.utilities.ts:50]
@@ -1057,7 +1098,7 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ What a field and a value alike take from their row.
 ```
 
-**72. `queryFn`** — depth 4 · orphan-root
+**75. `queryFn`** — depth 4 · orphan-root
 
 ```text
 🚀 queryFn(…): Promise<CalendarEventRecord[]> [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar/calendar-events.utilities.ts:126]
@@ -1069,7 +1110,7 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ Fetches through the client; an abort leaves the query, whose fetch stops when nothing else waits.
 ```
 
-**73. `queryFn`** — depth 4 · orphan-root
+**76. `queryFn`** — depth 4 · orphan-root
 
 ```text
 🚀 queryFn(…): Promise<SkyfieldOverlays> [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield/hooks/use-skyfield-request-input/hooks/use-skyfield-overlays/use-skyfield-overlays.ts:60]
@@ -1081,7 +1122,7 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ The sort facets, less relevance while nothing is scored.
 ```
 
-**74. `snapLinkDays`** — depth 4 · orphan-root
+**77. `snapLinkDays`** — depth 4 · orphan-root
 
 ```text
 🚀 snapLinkDays(layout: LayoutName, days: LinkDays): LinkDays [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days.ts:166]
@@ -1094,7 +1135,7 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ The weeks a month's grid draws, from UTC midnight to UTC midnight.
 ```
 
-**75. `AttributeLead`** — depth 4 · orphan-root
+**78. `AttributeLead`** — depth 4 · orphan-root
 
 ```text
 🚀 AttributeLead(properties: Readonly<AttributeLeadProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/attribute-lead/attribute-lead.tsx:32]
@@ -1107,7 +1148,7 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ What a map holds for the last two names of a path, else of its last, or of the body for "Sun Focal".
 ```
 
-**76. `AttributePills`** — depth ≥ 4 · orphan-root
+**79. `AttributePills`** — depth ≥ 4 · orphan-root
 
 ```text
 🚀 AttributePills(properties: Readonly<AttributePillsProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/attribute-pills/attribute-pills.tsx:24]
@@ -1119,7 +1160,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> useCallback(…)(color: null | string, percent?: number): CSSProperties | undefined [projects/caelundas/caelundas-web/src/components/layouts/hooks/use-name-tint/use-name-tint.ts:18]
 ```
 
-**77. `EventCard`** — depth ≥ 4 · orphan-root
+**80. `EventCard`** — depth ≥ 4 · orphan-root
 
 ```text
 🚀 EventCard(properties: Readonly<EventCardProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/event-card/event-card.tsx:26]
@@ -1131,7 +1172,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> useCallback(…)(date: Date, timeZone: string): string [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/hooks/use-event-format/hooks/use-event-stamps/use-event-stamps.ts:24]
 ```
 
-**78. `anonymous`** — depth ≥ 4 · orphan-root
+**81. `anonymous`** — depth ≥ 4 · orphan-root
 
 ```text
 🚀 anonymous(): void [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/event-menu/hooks/use-event-query-group/use-event-query-group.ts:48]
@@ -1141,7 +1182,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> filter(…)(held: string): boolean [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/event-menu/hooks/use-event-query-group/use-event-query-group.ts:118]
 ```
 
-**79. `EventMenuSubmenu`** — depth ≥ 4 · orphan-root
+**82. `EventMenuSubmenu`** — depth ≥ 4 · orphan-root
 
 ```text
 🚀 EventMenuSubmenu(properties: Readonly<EventMenuSubmenuProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/event-menu/components/event-menu-submenu/event-menu-submenu.tsx:37]
@@ -1153,7 +1194,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> useCallback(…)(…): { checked: boolean; id: string; }[] [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/event-menu/components/event-menu-submenu/hooks/use-event-attribute-changes/use-event-attribute-changes.ts:18]
 ```
 
-**80. `LayoutDatabaseTableSkeleton`** — depth 4 · orphan-root
+**83. `LayoutDatabaseTableSkeleton`** — depth 4 · orphan-root
 
 ```text
 🚀 LayoutDatabaseTableSkeleton(properties: Readonly<LayoutDatabaseTableSkeletonProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-database-table-skeleton/layout-database-table-skeleton.tsx:29]
@@ -1164,7 +1205,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> from(…)(_: unknown, index: number): string [projects/caelundas/caelundas-web/src/components/layouts-skeleton/hooks/use-list-keys/use-list-keys.ts:16]
 ```
 
-**81. `SkeletonChartCard`** — depth 4 · orphan-root
+**84. `SkeletonChartCard`** — depth 4 · orphan-root
 
 ```text
 🚀 SkeletonChartCard(properties: Readonly<SkeletonChartCardProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-skeleton/components/skeleton-chart-card/skeleton-chart-card.tsx:24]
@@ -1175,7 +1216,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> from(…)(_: unknown, index: number): string [projects/caelundas/caelundas-web/src/components/layouts-skeleton/hooks/use-list-keys/use-list-keys.ts:16]
 ```
 
-**82. `SkeletonTotalCard`** — depth 4 · orphan-root
+**85. `SkeletonTotalCard`** — depth 4 · orphan-root
 
 ```text
 🚀 SkeletonTotalCard(properties: Readonly<SkeletonTotalCardProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-skeleton/components/skeleton-total-card/skeleton-total-card.tsx:23]
@@ -1186,7 +1227,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> from(…)(_: unknown, index: number): string [projects/caelundas/caelundas-web/src/components/layouts-skeleton/hooks/use-list-keys/use-list-keys.ts:16]
 ```
 
-**83. `LayoutSkeleton`** — depth 4 · orphan-root
+**86. `LayoutSkeleton`** — depth 4 · orphan-root
 
 ```text
 🚀 LayoutSkeleton(properties: Readonly<LayoutSkeletonProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-skeleton/layout-skeleton.tsx:35]
@@ -1197,7 +1238,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> from(…)(_: unknown, index: number): string [projects/caelundas/caelundas-web/src/components/layouts-skeleton/hooks/use-list-keys/use-list-keys.ts:16]
 ```
 
-**84. `SkeletonPills`** — depth 4 · orphan-root
+**87. `SkeletonPills`** — depth 4 · orphan-root
 
 ```text
 🚀 SkeletonPills(properties: Readonly<SkeletonPillsProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-pills/skeleton-pills.tsx:26]
@@ -1208,7 +1249,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> from(…)(_: unknown, index: number): string [projects/caelundas/caelundas-web/src/components/layouts-skeleton/hooks/use-list-keys/use-list-keys.ts:16]
 ```
 
-**85. `LayoutCalendarSkeleton`** — depth ≥ 4 · orphan-root
+**88. `LayoutCalendarSkeleton`** — depth ≥ 4 · orphan-root
 
 ```text
 🚀 LayoutCalendarSkeleton(properties: Readonly<LayoutCalendarSkeletonProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/layout-calendar-skeleton/layout-calendar-skeleton.tsx:33]
@@ -1220,7 +1261,7 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ The calendar day a number of days after a `YYYY-MM-DD` one, or before it for a negative number.
 ```
 
-**86. `LayoutDatabaseCardsSkeleton`** — depth 4 · orphan-root
+**89. `LayoutDatabaseCardsSkeleton`** — depth 4 · orphan-root
 
 ```text
 🚀 LayoutDatabaseCardsSkeleton(properties: Readonly<LayoutDatabaseCardsSkeletonProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/layout-database-cards-skeleton/layout-database-cards-skeleton.tsx:24]
@@ -1231,7 +1272,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> from(…)(_: unknown, index: number): string [projects/caelundas/caelundas-web/src/components/layouts-skeleton/hooks/use-list-keys/use-list-keys.ts:16]
 ```
 
-**87. `SkeletonHours`** — depth 4 · orphan-root
+**90. `SkeletonHours`** — depth 4 · orphan-root
 
 ```text
 🚀 SkeletonHours(properties: Readonly<SkeletonHoursProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-columns/components/skeleton-hours/skeleton-hours.tsx:28]
@@ -1241,7 +1282,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> map(…)(slot: SkeletonSlot): JSX.Element [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-columns/components/skeleton-hours/skeleton-hours.tsx:92]
 ```
 
-**88. `RangeNavigation`** — depth ≥ 4 · orphan-root
+**91. `RangeNavigation`** — depth ≥ 4 · orphan-root
 
 ```text
 🚀 RangeNavigation(properties: Readonly<RangeNavigationProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-loading/components/range-navigation/range-navigation.tsx:20]
@@ -1253,7 +1294,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> useCallback(…)(at: number, timeZone: string): number [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days.ts:39]
 ```
 
-**89. `schedulePreview`** — depth ≥ 4 · orphan-root
+**92. `schedulePreview`** — depth ≥ 4 · orphan-root
 
 ```text
 🚀 schedulePreview(…): void [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-gesture-preview/use-skyfield-gesture-preview.ts:81]
@@ -1265,7 +1306,7 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ Whether a pan is previewed and not yet written.
 ```
 
-**90. `EventCalendarList`** — depth ≥ 4 · orphan-root
+**93. `EventCalendarList`** — depth ≥ 4 · orphan-root
 
 ```text
 🚀 EventCalendarList(properties: Readonly<EventCalendarListProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/event-calendar/components/event-calendar-list/event-calendar-list.tsx:29]
@@ -1277,7 +1318,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> useCallback(…)(date: Date, timeZone: string): string [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/hooks/use-event-format/hooks/use-event-stamps/use-event-stamps.ts:24]
 ```
 
-**91. `isCounted`** — depth 4 · orphan-root
+**94. `isCounted`** — depth 4 · orphan-root
 
 ```text
 🚀 isCounted(…): boolean [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/calendar-month-grid/hooks/use-grid-views/use-grid-views.ts:75]
@@ -1288,7 +1329,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> findIndex(…)(span: EventSpan): boolean [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/calendar-month-grid/hooks/use-grid-views/use-grid-views.ts:68]
 ```
 
-**92. `countOf`** — depth 4 · orphan-root
+**95. `countOf`** — depth 4 · orphan-root
 
 ```text
 🚀 countOf(group: LoadedGroup): number [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/calendar-month-grid/hooks/use-grid-views/use-grid-views.ts:124]
@@ -1299,7 +1340,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> findIndex(…)(span: EventSpan): boolean [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/calendar-month-grid/hooks/use-grid-views/use-grid-views.ts:68]
 ```
 
-**93. `countOf`** — depth 4 · orphan-root
+**96. `countOf`** — depth 4 · orphan-root
 
 ```text
 🚀 countOf(group: LoadedGroup): number [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/calendar-month-grid/hooks/use-grid-views/use-grid-views.ts:144]
@@ -1310,7 +1351,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> findIndex(…)(span: EventSpan): boolean [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/calendar-month-grid/hooks/use-grid-views/use-grid-views.ts:68]
 ```
 
-**94. `LayoutGroupPlaceholder`** — depth 4 · orphan-root
+**97. `LayoutGroupPlaceholder`** — depth 4 · orphan-root
 
 ```text
 🚀 LayoutGroupPlaceholder(properties: Readonly<LayoutGroupPlaceholderProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-group-placeholder/layout-group-placeholder.tsx:28]
@@ -1321,7 +1362,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> from(…)(_: unknown, index: number): string [projects/caelundas/caelundas-web/src/components/layouts-skeleton/hooks/use-list-keys/use-list-keys.ts:16]
 ```
 
-**95. `EventGroupCalendarCard`** — depth ≥ 4 · orphan-root
+**98. `EventGroupCalendarCard`** — depth ≥ 4 · orphan-root
 
 ```text
 🚀 EventGroupCalendarCard(properties: Readonly<EventGroupCalendarCardProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/calendar-open-groups/components/event-group-calendar-card/event-group-calendar-card.tsx:36]
@@ -1333,7 +1374,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> useCallback(…)(color: null | string, percent?: number): CSSProperties | undefined [projects/caelundas/caelundas-web/src/components/layouts/hooks/use-name-tint/use-name-tint.ts:18]
 ```
 
-**96. `map(…)`** — depth 4 · orphan-root
+**99. `map(…)`** — depth 4 · orphan-root
 
 ```text
 🚀 map(…)(…): { children: QueryCatalogOption[]; defaultOpen: true; folder: true; icon: FunctionComponentElement<Omit<LucideProps, "ref"> & RefAttributes<SVGSVGElement>> | ReactNode; name: string; note: string; slug: "calendar" | ... 2 more ... | "timeline"; } [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-layouts.constants.ts:183]
@@ -1344,7 +1385,7 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ A timeline scale as a row of the Layout menu.
 ```
 
-**97. `CalendarDayHeading`** — depth ≥ 4 · orphan-root
+**100. `CalendarDayHeading`** — depth ≥ 4 · orphan-root
 
 ```text
 🚀 CalendarDayHeading(properties: Readonly<CalendarDayHeadingProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/calendar-all-day/components/calendar-day-heading/calendar-day-heading.tsx:25]
@@ -1357,7 +1398,7 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ Whether a group is open in a place: by its own choice there, else its facet's, else the whole place's, else…
 ```
 
-**98. `CalendarGroupHeading`** — depth ≥ 4 · orphan-root
+**101. `CalendarGroupHeading`** — depth ≥ 4 · orphan-root
 
 ```text
 🚀 CalendarGroupHeading(properties: Readonly<CalendarGroupHeadingProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/calendar-hour-grid/components/calendar-grid-headings/components/calendar-group-heading/calendar-group-heading.tsx:22]
@@ -1369,7 +1410,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> useCallback(…)(color: null | string, percent?: number): CSSProperties | undefined [projects/caelundas/caelundas-web/src/components/layouts/hooks/use-name-tint/use-name-tint.ts:18]
 ```
 
-**99. `readGroupKeys`** — depth ≥ 4 · orphan-root
+**102. `readGroupKeys`** — depth ≥ 4 · orphan-root
 
 ```text
 🚀 readGroupKeys(…): string[] [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar-groups/hooks/use-event-group-keys/use-event-group-keys.ts:160]
@@ -1382,7 +1423,7 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ Every attribute key an event carries, and the field of each value.
 ```
 
-**100. `TableAttributeCell`** — depth ≥ 4 · orphan-root
+**103. `TableAttributeCell`** — depth ≥ 4 · orphan-root
 
 ```text
 🚀 TableAttributeCell(properties: Readonly<TableAttributeCellProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-table/components/event-database/components/table-attribute-cell/table-attribute-cell.tsx:23]
@@ -1394,7 +1435,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> useCallback(…)(at: number, timeZone: string): number [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days.ts:39]
 ```
 
-**101. `EventDatabase`** — depth ≥ 4 · orphan-root
+**104. `EventDatabase`** — depth ≥ 4 · orphan-root
 
 ```text
 🚀 EventDatabase(properties: Readonly<EventDatabaseProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-table/components/event-database/event-database.tsx:28]
@@ -1406,7 +1447,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> useCallback(…)(at: number, timeZone: string): number [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days.ts:39]
 ```
 
-**102. `EventGroupDatabase`** — depth ≥ 4 · orphan-root
+**105. `EventGroupDatabase`** — depth ≥ 4 · orphan-root
 
 ```text
 🚀 EventGroupDatabase(properties: Readonly<EventGroupDatabaseProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-table/components/event-group-database/event-group-database.tsx:37]
@@ -1418,7 +1459,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> useCallback(…)(…): string [projects/caelundas/caelundas-web/src/components/layouts/hooks/use-color-derive/use-color-derive.ts:17]
 ```
 
-**103. `TableHeaderCell`** — depth ≥ 4 · orphan-root
+**106. `TableHeaderCell`** — depth ≥ 4 · orphan-root
 
 ```text
 🚀 TableHeaderCell(properties: Readonly<TableHeaderCellProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-table/components/table-column-head/components/table-header-cell/table-header-cell.tsx:43]
@@ -1430,7 +1471,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> useCallback(…)(at: number, timeZone: string): number [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days.ts:39]
 ```
 
-**104. `DatabaseGroupCard`** — depth ≥ 4 · orphan-root
+**107. `DatabaseGroupCard`** — depth ≥ 4 · orphan-root
 
 ```text
 🚀 DatabaseGroupCard(properties: Readonly<DatabaseGroupCardProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-cards/components/database-card-nodes/components/database-group-card/database-group-card.tsx:30]
@@ -1442,7 +1483,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> useCallback(…)(…): string [projects/caelundas/caelundas-web/src/components/layouts/hooks/use-color-derive/use-color-derive.ts:17]
 ```
 
-**105. `EventDatabaseCard`** — depth ≥ 4 · orphan-root
+**108. `EventDatabaseCard`** — depth ≥ 4 · orphan-root
 
 ```text
 🚀 EventDatabaseCard(properties: Readonly<EventDatabaseCardProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-cards/components/database-card-nodes/components/event-database-card/event-database-card.tsx:27]
@@ -1454,7 +1495,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> useCallback(…)(at: number, timeZone: string): number [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days.ts:39]
 ```
 
-**106. `TimelineDateMenu`** — depth ≥ 4 · orphan-root
+**109. `TimelineDateMenu`** — depth ≥ 4 · orphan-root
 
 ```text
 🚀 TimelineDateMenu(properties: Readonly<TimelineDateMenuProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-timeline/components/timeline-date-menu/timeline-date-menu.tsx:30]
@@ -1466,7 +1507,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> useCallback(…)(at: number, timeZone: string): number [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days.ts:39]
 ```
 
-**107. `EventGroupTimeline`** — depth ≥ 4 · orphan-root
+**110. `EventGroupTimeline`** — depth ≥ 4 · orphan-root
 
 ```text
 🚀 EventGroupTimeline(properties: Readonly<EventGroupTimelineProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-timeline/components/event-group-timeline/event-group-timeline.tsx:46]
@@ -1478,7 +1519,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> useCallback(…)(color: null | string, percent?: number): CSSProperties | undefined [projects/caelundas/caelundas-web/src/components/layouts/hooks/use-name-tint/use-name-tint.ts:18]
 ```
 
-**108. `EventRow`** — depth ≥ 4 · orphan-root
+**111. `EventRow`** — depth ≥ 4 · orphan-root
 
 ```text
 🚀 EventRow(properties: Readonly<EventRowProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/event-row-list/components/event-row/event-row.tsx:34]
@@ -1490,7 +1531,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> useCallback(…)(date: Date, timeZone: string): string [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/hooks/use-event-format/hooks/use-event-stamps/use-event-stamps.ts:24]
 ```
 
-**109. `VirtualList`** — depth ≥ 4 · orphan-root
+**112. `VirtualList`** — depth ≥ 4 · orphan-root
 
 ```text
 🚀 VirtualList<Row>(properties: Readonly<VirtualListProperties<Row>>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/event-row-list/components/virtual-list/virtual-list.tsx:44]
@@ -1501,7 +1542,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> anonymous(entries: ResizeObserverEntry[]): void [projects/caelundas/caelundas-web/src/components/layouts/components/event-row-list/components/virtual-list/hooks/use-viewport-size/use-viewport-size.ts:30]
 ```
 
-**110. `EventQueryProvider`** — depth 4 · orphan-root
+**113. `EventQueryProvider`** — depth 4 · orphan-root
 
 ```text
 🚀 EventQueryProvider(properties: Readonly<EventQueryProviderProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/calendar-providers/components/event-query-provider/event-query-provider.tsx:43]
@@ -1514,7 +1555,7 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ A grouping's facets or a sort's fields as the APIs count them: a root as its attributes, disabled too, each once.
 ```
 
-**111. `handleFilterChange`** — depth ≥ 4 · orphan-root
+**114. `handleFilterChange`** — depth ≥ 4 · orphan-root
 
 ```text
 🚀 handleFilterChange(rules: QueryFilterRule[]): void [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/hooks/use-index-calendar/use-index-calendar.ts:79]
@@ -1526,7 +1567,7 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ Whether a value names a current period.
 ```
 
-**112. `SkeletonToolbar`** — depth 4 · orphan-root
+**115. `SkeletonToolbar`** — depth 4 · orphan-root
 
 ```text
 🚀 SkeletonToolbar(properties: Readonly<SkeletonToolbarProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-toolbar/skeleton-toolbar.tsx:25]
@@ -1537,7 +1578,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> from(…)(_: unknown, index: number): string [projects/caelundas/caelundas-web/src/components/layouts-skeleton/hooks/use-list-keys/use-list-keys.ts:16]
 ```
 
-**113. `IndexError`** — depth 3 · declared
+**116. `IndexError`** — depth 3 · declared
 
 ```text
 🚀 IndexError(properties: Readonly<Pick<ErrorComponentProps, "error" | "reset">>): ReactNode [projects/caelundas/caelundas-web/src/routes/index.tsx:88]
@@ -1548,7 +1589,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Where a link is wrong and why; nothing for another failure.
 ```
 
-**114. `computeShapesReach`** — depth 3 · orphan-root
+**117. `computeShapesReach`** — depth 3 · orphan-root
 
 ```text
 🚀 computeShapesReach(radius: number, events: readonly SkyfieldBodyEventDetail[]): number [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-bodies/hooks/use-skyfield-rings/use-skyfield-rings.ts:48]
@@ -1558,7 +1599,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> some(…)(phase: string): boolean [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-bodies/hooks/use-skyfield-rings/use-skyfield-rings.ts:86]
 ```
 
-**115. `shapeOutline`** — depth 3 · orphan-root
+**118. `shapeOutline`** — depth 3 · orphan-root
 
 ```text
 🚀 shapeOutline(radius: number, events: readonly SkyfieldBodyEventDetail[]): SkyfieldPath[] [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-bodies/hooks/use-skyfield-rings/use-skyfield-rings.ts:222]
@@ -1568,7 +1609,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> some(…)(phase: string): boolean [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-bodies/hooks/use-skyfield-rings/use-skyfield-rings.ts:86]
 ```
 
-**116. `projectOntoEllipse`** — depth 3 · orphan-root
+**119. `projectOntoEllipse`** — depth 3 · orphan-root
 
 ```text
 🚀 projectOntoEllipse(…): Float64Array<ArrayBufferLike> [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/hooks/use-flat-projection/use-flat-projection.ts:216]
@@ -1579,7 +1620,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ How far from the pole a latitude's Mollweide angle t is, where 2t + sin 2t = π sin(latitude).
 ```
 
-**117. `unprojectFromCylinder`** — depth 3 · orphan-root
+**120. `unprojectFromCylinder`** — depth 3 · orphan-root
 
 ```text
 🚀 unprojectFromCylinder(frame: SkyfieldFrame, point: ScreenPoint): SkyPoint | undefined [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/hooks/use-flat-projection/use-flat-projection.ts:360]
@@ -1590,7 +1631,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ How far from its center line a map is drawn.
 ```
 
-**118. `computeMapEdge`** — depth ≥ 3 · orphan-root
+**121. `computeMapEdge`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 computeMapEdge(frame: SkyfieldFrame): SkyfieldMapEdge [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/hooks/use-skyfield-blend/use-skyfield-blend.ts:58]
@@ -1599,7 +1640,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> map(…)(…): { edge: SkyfieldMapEdge; origin: ScreenPoint; weight: number; } [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/hooks/use-skyfield-blend/use-skyfield-blend.ts:203]
 ```
 
-**119. `anonymous`** — depth ≥ 3 · orphan-root
+**122. `anonymous`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 anonymous(…): void [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-paint/hooks/use-skyfield-painter/use-skyfield-painter.ts:65]
@@ -1609,7 +1650,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Draws the glow once: a pale blue fading out from the middle.
 ```
 
-**120. `driftSidereal`** — depth ≥ 3 · orphan-root
+**123. `driftSidereal`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 driftSidereal(motion: SkyfieldMotionState, seconds: number): boolean [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/hooks/use-skyfield-motion/hooks/use-skyfield-easing/use-skyfield-easing.ts:52]
@@ -1619,7 +1660,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Whether the user prefers reduced motion.
 ```
 
-**121. `sampleAndApplyPlaybackFrame`** — depth ≥ 3 · orphan-root
+**124. `sampleAndApplyPlaybackFrame`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 sampleAndApplyPlaybackFrame(motion: SkyfieldMotionState): boolean [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/hooks/use-skyfield-motion/hooks/use-skyfield-motion-targets/use-skyfield-motion-targets.ts:32]
@@ -1629,7 +1670,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Linearly interpolates each body's `(RA, Dec)` between two keyframes.
 ```
 
-**122. `receiveMap`** — depth ≥ 3 · orphan-root
+**125. `receiveMap`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 receiveMap(…): void [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/hooks/use-skyfield-incoming/use-skyfield-incoming.ts:41]
@@ -1639,7 +1680,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ A glide from the view on screen, if there is one.
 ```
 
-**123. `receiveSky`** — depth ≥ 3 · orphan-root
+**126. `receiveSky`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 receiveSky(…): boolean [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/hooks/use-skyfield-incoming/use-skyfield-incoming.ts:52]
@@ -1649,7 +1690,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Whether a sky is another layout's, or the backdrop's opened on another point.
 ```
 
-**124. `mergeSkyfieldChange`** — depth 3 · orphan-root
+**127. `mergeSkyfieldChange`** — depth 3 · orphan-root
 
 ```text
 🚀 mergeSkyfieldChange(…): Partial<SkyfieldParameters> [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-target/hooks/use-skyfield-target-links/use-skyfield-target-links.ts:79]
@@ -1660,7 +1701,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Reads a `skyfield.focus` value, or nothing when it names no known target.
 ```
 
-**125. `toLayoutViewSearch`** — depth 3 · orphan-root
+**128. `toLayoutViewSearch`** — depth 3 · orphan-root
 
 ```text
 🚀 toLayoutViewSearch(from: unknown, to: unknown): Partial<SkyfieldParameters> [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-target/hooks/use-skyfield-target-links/use-skyfield-target-links.ts:142]
@@ -1671,7 +1712,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Writes a target as its `skyfield.focus` value.
 ```
 
-**126. `anonymous`** — depth ≥ 3 · orphan-root
+**129. `anonymous`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 anonymous(elapsedSeconds: number | undefined): void [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/hooks/use-skyfield-motion/hooks/use-skyfield-motion-loop/use-skyfield-motion-loop.ts:262]
@@ -1681,7 +1722,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ The camera where it is, brought onto this map if another left it off, its zoom the user's to change.
 ```
 
-**127. `step`** — depth ≥ 3 · orphan-root
+**130. `step`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 step(now: number): void [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/hooks/use-skyfield-motion/hooks/use-skyfield-motion-loop/use-skyfield-motion-loop.ts:308]
@@ -1691,7 +1732,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ The camera where it is, brought onto this map if another left it off, its zoom the user's to change.
 ```
 
-**128. `readSkyfieldPeriod`** — depth 3 · orphan-root
+**131. `readSkyfieldPeriod`** — depth 3 · orphan-root
 
 ```text
 🚀 readSkyfieldPeriod(…): SkyfieldPeriod [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield/hooks/use-skyfield-link/hooks/use-skyfield-period/use-skyfield-period.ts:37]
@@ -1702,7 +1743,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Whether the page is tablet-wide; undefined without a page to measure, as on a server.
 ```
 
-**129. `enqueueLookaheadKeyframes`** — depth ≥ 3 · orphan-root
+**132. `enqueueLookaheadKeyframes`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 enqueueLookaheadKeyframes(…): void [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield/hooks/use-skyfield-queue/use-skyfield-queue.ts:139]
@@ -1711,7 +1752,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> some(…)(frame: SkyfieldPlaybackKeyframe): boolean [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield/hooks/use-skyfield-queue/use-skyfield-queue.ts:218]
 ```
 
-**130. `enqueuePrimarySkyfieldRequest`** — depth ≥ 3 · orphan-root
+**133. `enqueuePrimarySkyfieldRequest`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 enqueuePrimarySkyfieldRequest(state: SkyfieldRequestState, context: Readonly<PrimaryRequest>): void [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield/hooks/use-skyfield-queue/use-skyfield-queue.ts:145]
@@ -1721,7 +1762,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Resolves the active epoch timestamp and ISO string for a primary skyfield query.
 ```
 
-**131. `readTimelineScale`** — depth 3 · orphan-root
+**134. `readTimelineScale`** — depth 3 · orphan-root
 
 ```text
 🚀 readTimelineScale(filter: readonly QueryFilterRule[] | undefined): TimelineScale [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days.ts:135]
@@ -1732,7 +1773,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Whether a value names a current period.
 ```
 
-**132. `AttributeIcon`** — depth 3 · orphan-root
+**135. `AttributeIcon`** — depth 3 · orphan-root
 
 ```text
 🚀 AttributeIcon(properties: Readonly<AttributeIconProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/attribute-icon/attribute-icon.tsx:22]
@@ -1742,7 +1783,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> find(…)(…): boolean [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/attribute-icon/hooks/use-icon-name/use-icon-name.ts:14]
 ```
 
-**133. `anonymous`** — depth ≥ 3 · orphan-root
+**136. `anonymous`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 anonymous(): void [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/event-menu/hooks/use-event-query-sort/use-event-query-sort.ts:54]
@@ -1750,7 +1791,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> findIndex(…)({ field }: SortingFacetInput): boolean [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/event-menu/hooks/use-event-query-sort/use-event-query-sort.ts:57]
 ```
 
-**134. `EventMenuContent`** — depth 3 · orphan-root
+**137. `EventMenuContent`** — depth 3 · orphan-root
 
 ```text
 🚀 EventMenuContent(properties: Readonly<EventMenuContentProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/event-menu/components/event-menu-content/event-menu-content.tsx:26]
@@ -1760,7 +1801,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> useCallback(…)(event: MouseEvent): void [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/event-menu/hooks/use-menu-click/use-menu-click.ts:17]
 ```
 
-**135. `EventPill`** — depth ≥ 3 · orphan-root
+**138. `EventPill`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 EventPill(properties: Readonly<EventPillProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/event-calendar/components/event-pill/event-pill.tsx:31]
@@ -1770,7 +1811,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> useCallback(…)(event: CalendarEventRecord): EventLabel [projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-timeline/hooks/use-event-label/use-event-label.ts:22]
 ```
 
-**136. `CalendarDayName`** — depth ≥ 3 · orphan-root
+**139. `CalendarDayName`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 CalendarDayName(properties: Readonly<CalendarDayNameProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/calendar-month-grid/components/calendar-month-cell/components/calendar-day-name/calendar-day-name.tsx:20]
@@ -1780,7 +1821,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> useCallback(…)(day: Date, timeZone: string): string [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/hooks/use-day-format/use-day-format.ts:20]
 ```
 
-**137. `YearNavigation`** — depth ≥ 3 · orphan-root
+**140. `YearNavigation`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 YearNavigation(properties: Readonly<YearNavigationProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-loading/components/year-navigation/year-navigation.tsx:25]
@@ -1790,7 +1831,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> useMemo(…)(): { next: () => void; prev: () => void; title: string; today: () => void; } [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/layout-calendar-frame/components/layout-calendar-year/hooks/use-year-navigation/use-year-navigation.ts:23]
 ```
 
-**138. `LayoutLoading`** — depth ≥ 3 · orphan-root
+**141. `LayoutLoading`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 LayoutLoading(properties: Readonly<LayoutLoadingProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-loading/layout-loading.tsx:48]
@@ -1800,7 +1841,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> useCallback(…)(at: number, timeZone: string): number [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days.ts:39]
 ```
 
-**139. `selectAspectEvents`** — depth 3 · orphan-root
+**142. `selectAspectEvents`** — depth 3 · orphan-root
 
 ```text
 🚀 selectAspectEvents({ eventPage, }: CalendarEventsRead): CalendarEventRecord[] [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/components/skyfield-hover-card/hooks/use-skyfield-aspect-event/use-skyfield-aspect-event.ts:268]
@@ -1810,7 +1851,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Whether an attribute list includes any aspect or eclipse attribute.
 ```
 
-**140. `findSkyfieldHit`** — depth 3 · orphan-root
+**143. `findSkyfieldHit`** — depth 3 · orphan-root
 
 ```text
 🚀 findSkyfieldHit(…): SkyfieldHitItem | undefined [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-hit-index/hooks/use-skyfield-hit-search/use-skyfield-hit-search.ts:108]
@@ -1821,7 +1862,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ One number for a grid cell.
 ```
 
-**141. `readSkyfieldHitTarget`** — depth 3 · orphan-root
+**144. `readSkyfieldHitTarget`** — depth 3 · orphan-root
 
 ```text
 🚀 readSkyfieldHitTarget(item: SkyfieldHitItem): SkyfieldTarget | undefined [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-hit-index/hooks/use-skyfield-hit-search/use-skyfield-hit-search.ts:319]
@@ -1832,7 +1873,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Normalizes a name or attribute to a lowercase ASCII underscore slug (`"Boötes"` → `"bootes"`).
 ```
 
-**142. `computePanPosition`** — depth ≥ 3 · orphan-root
+**145. `computePanPosition`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 computePanPosition(…): SkyfieldViewPosition [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-gesture-preview/use-skyfield-gesture-preview.ts:67]
@@ -1842,7 +1883,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ How a drag to the right turns the sky under the pointer: 1, or -1 past a pole, through 0 at it.
 ```
 
-**143. `readGestureStart`** — depth ≥ 3 · orphan-root
+**146. `readGestureStart`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 readGestureStart(state: Readonly<SkyfieldExplorerState>): SkyfieldViewPosition [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-gesture-preview/use-skyfield-gesture-preview.ts:79]
@@ -1852,7 +1893,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Whether a pan is previewed and not yet written.
 ```
 
-**144. `cancelDrag`** — depth ≥ 3 · orphan-root
+**147. `cancelDrag`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 cancelDrag(event: PointerEvent<HTMLDivElement>): void [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-surface-gestures/use-skyfield-surface-gestures.ts:206]
@@ -1861,7 +1902,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> lift(…)(): void [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-surface-gestures/use-skyfield-surface-gestures.ts:276]
 ```
 
-**145. `endDrag`** — depth ≥ 3 · orphan-root
+**148. `endDrag`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 endDrag(event: PointerEvent<HTMLDivElement>): void [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-surface-gestures/use-skyfield-surface-gestures.ts:209]
@@ -1870,7 +1911,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> lift(…)(): void [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-surface-gestures/use-skyfield-surface-gestures.ts:276]
 ```
 
-**146. `pruneOpenIds`** — depth 3 · orphan-root
+**149. `pruneOpenIds`** — depth 3 · orphan-root
 
 ```text
 🚀 pruneOpenIds(open: ReadonlySet<string>, facets: GroupFacetsStore["facets"]): string[] [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/hooks/use-facet-merging/use-facet-merging.ts:69]
@@ -1881,7 +1922,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ A group's own id, without the place a year's read keeps before it.
 ```
 
-**147. `EventTooltip`** — depth ≥ 3 · orphan-root
+**150. `EventTooltip`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 EventTooltip(properties: Readonly<EventTooltipProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/event-calendar/components/event-hover-overlay/components/event-tooltip/event-tooltip.tsx:34]
@@ -1891,7 +1932,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> useCallback(…)(next: boolean, { reason }: { reason: string; }): void [projects/common/presentation/src/components/querying/query-strip/components/query-facet/components/query-facet-locked/hooks/use-tap-tooltip/use-tap-tooltip.ts:29]
 ```
 
-**148. `holds`** — depth 3 · orphan-root
+**151. `holds`** — depth 3 · orphan-root
 
 ```text
 🚀 holds(event: CalendarEventRecord): boolean [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/calendar-month-grid/hooks/use-grid-views/use-grid-views.ts:128]
@@ -1901,7 +1942,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Writes the zone's calendar day for an instant as `YYYY-MM-DD`, the search parameter's form.
 ```
 
-**149. `holds`** — depth 3 · orphan-root
+**152. `holds`** — depth 3 · orphan-root
 
 ```text
 🚀 holds(event: CalendarEventRecord): boolean [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/calendar-month-grid/hooks/use-grid-views/use-grid-views.ts:149]
@@ -1911,7 +1952,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Writes the zone's calendar day for an instant as `YYYY-MM-DD`, the search parameter's form.
 ```
 
-**150. `CalendarGroupList`** — depth ≥ 3 · orphan-root
+**153. `CalendarGroupList`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 CalendarGroupList(properties: Readonly<CalendarGroupListProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/calendar-open-groups/components/calendar-group-list/calendar-group-list.tsx:29]
@@ -1921,7 +1962,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> useCallback(…)(color: null | string, percent?: number): CSSProperties | undefined [projects/caelundas/caelundas-web/src/components/layouts/hooks/use-name-tint/use-name-tint.ts:18]
 ```
 
-**151. `CalendarGridHeadings`** — depth 3 · orphan-root
+**154. `CalendarGridHeadings`** — depth 3 · orphan-root
 
 ```text
 🚀 CalendarGridHeadings(properties: Readonly<CalendarGridHeadingsProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/calendar-hour-grid/components/calendar-grid-headings/calendar-grid-headings.tsx:36]
@@ -1930,7 +1971,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> find(…)({ id }: EventGroupField): boolean [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/calendar-hour-grid/components/calendar-grid-headings/calendar-grid-headings.tsx:57]
 ```
 
-**152. `CalendarHourColumn`** — depth ≥ 3 · orphan-root
+**155. `CalendarHourColumn`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 CalendarHourColumn(properties: Readonly<CalendarHourColumnProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/calendar-hour-grid/components/calendar-grid-hours/components/calendar-hour-column/calendar-hour-column.tsx:43]
@@ -1940,7 +1981,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> useCallback(…)(day: Date, timeZone: string): string [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/hooks/use-day-format/use-day-format.ts:20]
 ```
 
-**153. `LayoutCalendarYear`** — depth ≥ 3 · orphan-root
+**156. `LayoutCalendarYear`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 LayoutCalendarYear(properties: Readonly<LayoutCalendarYearProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/layout-calendar-frame/components/layout-calendar-year/layout-calendar-year.tsx:39]
@@ -1950,7 +1991,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> useMemo(…)(): { next: () => void; prev: () => void; title: string; today: () => void; } [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/layout-calendar-frame/components/layout-calendar-year/hooks/use-year-navigation/use-year-navigation.ts:23]
 ```
 
-**154. `TableNameCell`** — depth ≥ 3 · orphan-root
+**157. `TableNameCell`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 TableNameCell(properties: Readonly<TableNameCellProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-table/components/event-database/components/table-name-cell/table-name-cell.tsx:25]
@@ -1960,7 +2001,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> useCallback(…)(event: CalendarEventRecord): EventLabel [projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-timeline/hooks/use-event-label/use-event-label.ts:22]
 ```
 
-**155. `EventsTable`** — depth ≥ 3 · orphan-root
+**158. `EventsTable`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 EventsTable(properties: Readonly<EventsTableProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-table/components/events-table/events-table.tsx:47]
@@ -1971,7 +2012,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Words and lays out what the results draw.
 ```
 
-**156. `EventRowList`** — depth ≥ 3 · orphan-root
+**159. `EventRowList`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 EventRowList(properties: Readonly<EventRowListProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/event-row-list/event-row-list.tsx:31]
@@ -1981,7 +2022,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> useCallback(…)(attributes: readonly EventAttributeFieldsFragment[], width: number): number [projects/caelundas/caelundas-web/src/components/layouts/components/event-row-list/hooks/use-event-row-height/use-event-row-height.ts:28]
 ```
 
-**157. `EventClusterDialog`** — depth 3 · orphan-root
+**160. `EventClusterDialog`** — depth 3 · orphan-root
 
 ```text
 🚀 EventClusterDialog(properties: Readonly<EventClusterDialogProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-timeline/components/event-cluster-dialog/event-cluster-dialog.tsx:41]
@@ -1990,7 +2031,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> map(…)(record: CalendarEventRecord): { record: CalendarEventRecord; } [projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-timeline/components/event-cluster-dialog/event-cluster-dialog.tsx:48]
 ```
 
-**158. `toDisplaySearch`** — depth ≥ 3 · orphan-root
+**161. `toDisplaySearch`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 toDisplaySearch(…): ("colors" | "compact" | "compare" | "emojis" | "icons")[] | undefined [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-query-link/hooks/use-display-link/use-display-link.ts:46]
@@ -2001,7 +2042,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ A grouping's facets or a sort's fields as the APIs count them: a root as its attributes, disabled too, each once.
 ```
 
-**159. `isKeptSort`** — depth 3 · orphan-root
+**162. `isKeptSort`** — depth 3 · orphan-root
 
 ```text
 🚀 isKeptSort(field: string): boolean [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-query-link/use-query-link.ts:116]
@@ -2011,7 +2052,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Whether a link's name is a metric's, by the catalog; `duration` is the column, its metric named in full.
 ```
 
-**160. `markHiddenSkyfieldRows`** — depth ≥ 3 · orphan-root
+**163. `markHiddenSkyfieldRows`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 markHiddenSkyfieldRows(…): QueryMenuNode[] [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-hidden-rows/use-skyfield-hidden-rows.ts:47]
@@ -2020,7 +2061,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Whether the committed sky leaves out what the target draws.
 ```
 
-**161. `SkyfieldPlayer`** — depth 3 · orphan-root
+**164. `SkyfieldPlayer`** — depth 3 · orphan-root
 
 ```text
 🚀 SkyfieldPlayer(properties: Readonly<SkyfieldPlayerProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-panel/components/skyfield-player/skyfield-player.tsx:30]
@@ -2031,7 +2072,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Gives the angle, clamping and screen geometry the skyfield's code shares.
 ```
 
-**162. `SkyfieldPresetSelect`** — depth 3 · orphan-root
+**165. `SkyfieldPresetSelect`** — depth 3 · orphan-root
 
 ```text
 🚀 SkyfieldPresetSelect(properties: Readonly<SkyfieldPresetSelectProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-panel/components/skyfield-preset-select/skyfield-preset-select.tsx:19]
@@ -2040,7 +2081,17 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> flatMap(…)(…): { label: string; menu: QueryMenuModel; value: string; }[] [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-panel/components/skyfield-preset-select/skyfield-preset-select.tsx:28]
 ```
 
-**163. `AttributeIconsProvider`** — depth 3 · orphan-root
+**166. `select`** — depth 3 · orphan-root
+
+```text
+🚀 select(…): readonly [string, string] | undefined [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-export-rows/use-export-rows.ts:43]
+  └─> readDates(…): readonly [string, string] | undefined [projects/common/presentation/src/components/querying/query-link/query-rules.utilities.ts:106]
+     ↳ The days a filter holds, a word standing for its period around the reader's day.
+    └─> isRelativePeriod(value: string): value is RelativePeriod [projects/common/presentation/src/components/querying/query-bar/components/date-facet/components/date-picker/date-picker.utilities.ts:10]
+       ↳ Whether a value names a current period.
+```
+
+**167. `AttributeIconsProvider`** — depth 3 · orphan-root
 
 ```text
 🚀 AttributeIconsProvider(properties: Readonly<AttributeIconsProviderProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/calendar-providers/components/attribute-icons-provider/attribute-icons-provider.tsx:22]
@@ -2050,7 +2101,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> useMemo(…)(): Map<string, string> [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/calendar-providers/components/attribute-icons-provider/hooks/use-attribute-icons/use-attribute-icons.ts:15]
 ```
 
-**164. `OutsideDataset`** — depth ≥ 3 · orphan-root
+**168. `OutsideDataset`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 OutsideDataset(properties: Readonly<OutsideDatasetProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/layout-empty/components/outside-dataset/outside-dataset.tsx:34]
@@ -2060,7 +2111,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> useCallback(…)(date: Date): string [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/layout-empty/components/outside-dataset/hooks/use-outside-dataset/use-outside-dataset.ts:20]
 ```
 
-**165. `handleGroupingChange`** — depth ≥ 3 · orphan-root
+**169. `handleGroupingChange`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 handleGroupingChange(field: string, write: (grouping: FacetsGrouping) => FacetsGrouping): void [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/hooks/use-index-calendar/use-index-calendar.ts:88]
@@ -2070,7 +2121,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Whether a layout lists its events a page at a time: the table, the list and the grid.
 ```
 
-**166. `handleSortChange`** — depth ≥ 3 · orphan-root
+**170. `handleSortChange`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 handleSortChange(…): void [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/hooks/use-index-calendar/use-index-calendar.ts:103]
@@ -2080,7 +2131,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Whether a layout lists its events a page at a time: the table, the list and the grid.
 ```
 
-**167. `toOwnEventDays`** — depth 3 · orphan-root
+**171. `toOwnEventDays`** — depth 3 · orphan-root
 
 ```text
 🚀 toOwnEventDays(event: CalendarEventRecord): [string, string] [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/layout-empty/calendar-emptiness.utilities.ts:196]
@@ -2091,7 +2142,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Writes the zone's calendar day for an instant as `YYYY-MM-DD`, the search parameter's form.
 ```
 
-**168. `IndexPending`** — depth 2 · declared
+**172. `IndexPending`** — depth 2 · declared
 
 ```text
 🚀 IndexPending(): ReactNode [projects/caelundas/caelundas-web/src/routes/index.tsx:203]
@@ -2100,7 +2151,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ How the link says the page looks.
 ```
 
-**169. `findSkyfieldStar`** — depth 2 · orphan-root
+**173. `findSkyfieldStar`** — depth 2 · orphan-root
 
 ```text
 🚀 findSkyfieldStar(hipparcosNumber: number): SkyfieldEquatorialPoint | undefined [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-store/use-skyfield-store.ts:69]
@@ -2108,7 +2159,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> find(…)(entry: SkyfieldNamedStar): boolean [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-store/use-skyfield-store.ts:76]
 ```
 
-**170. `subscribeLiveSkyfieldCamera`** — depth 2 · orphan-root
+**174. `subscribeLiveSkyfieldCamera`** — depth 2 · orphan-root
 
 ```text
 🚀 subscribeLiveSkyfieldCamera(…): () => void [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-store/use-skyfield-store.ts:218]
@@ -2117,7 +2168,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Adds a listener to a subscription set and returns an unsubscribe callback.
 ```
 
-**171. `subscribeSkyfieldAlmanac`** — depth 2 · orphan-root
+**175. `subscribeSkyfieldAlmanac`** — depth 2 · orphan-root
 
 ```text
 🚀 subscribeSkyfieldAlmanac(listener: () => void): () => void [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-store/use-skyfield-store.ts:234]
@@ -2126,7 +2177,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Adds a listener to a subscription set and returns an unsubscribe callback.
 ```
 
-**172. `subscribeSkyfieldCameraPose`** — depth 2 · orphan-root
+**176. `subscribeSkyfieldCameraPose`** — depth 2 · orphan-root
 
 ```text
 🚀 subscribeSkyfieldCameraPose(listener: () => void): () => void [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-store/use-skyfield-store.ts:239]
@@ -2135,7 +2186,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Adds a listener to a subscription set and returns an unsubscribe callback.
 ```
 
-**173. `subscribeSkyfieldDetails`** — depth 2 · orphan-root
+**177. `subscribeSkyfieldDetails`** — depth 2 · orphan-root
 
 ```text
 🚀 subscribeSkyfieldDetails(listener: () => void): () => void [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-store/use-skyfield-store.ts:244]
@@ -2144,7 +2195,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Adds a listener to a subscription set and returns an unsubscribe callback.
 ```
 
-**174. `subscribeSkyfieldDrawing`** — depth 2 · orphan-root
+**178. `subscribeSkyfieldDrawing`** — depth 2 · orphan-root
 
 ```text
 🚀 subscribeSkyfieldDrawing(listener: () => void): () => void [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-store/use-skyfield-store.ts:249]
@@ -2153,7 +2204,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Adds a listener to a subscription set and returns an unsubscribe callback.
 ```
 
-**175. `subscribeSkyfieldEvents`** — depth 2 · orphan-root
+**179. `subscribeSkyfieldEvents`** — depth 2 · orphan-root
 
 ```text
 🚀 subscribeSkyfieldEvents(listener: () => void): () => void [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-store/use-skyfield-store.ts:254]
@@ -2162,7 +2213,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Adds a listener to a subscription set and returns an unsubscribe callback.
 ```
 
-**176. `subscribeSkyfieldHighlight`** — depth 2 · orphan-root
+**180. `subscribeSkyfieldHighlight`** — depth 2 · orphan-root
 
 ```text
 🚀 subscribeSkyfieldHighlight(listener: () => void): () => void [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-store/use-skyfield-store.ts:259]
@@ -2171,7 +2222,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Adds a listener to a subscription set and returns an unsubscribe callback.
 ```
 
-**177. `scaleStroke`** — depth 2 · orphan-root
+**181. `scaleStroke`** — depth 2 · orphan-root
 
 ```text
 🚀 scaleStroke(stroke: SkyfieldStroke, scale: number): SkyfieldStroke [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-marks/use-skyfield-marks.ts:90]
@@ -2179,7 +2230,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> map(…)(dash: number): number [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-marks/use-skyfield-marks.ts:93]
 ```
 
-**178. `shapeEvent`** — depth 2 · orphan-root
+**182. `shapeEvent`** — depth 2 · orphan-root
 
 ```text
 🚀 shapeEvent(…): SkyfieldPath[] [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-bodies/hooks/use-skyfield-rings/use-skyfield-rings.ts:114]
@@ -2188,7 +2239,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The Sun's ring, warm at perihelion and cool at aphelion.
 ```
 
-**179. `projectOntoCylinder`** — depth 2 · orphan-root
+**183. `projectOntoCylinder`** — depth 2 · orphan-root
 
 ```text
 🚀 projectOntoCylinder(frame: SkyfieldFrame, coordinates: Float64Array): Float64Array [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/hooks/use-flat-projection/use-flat-projection.ts:187]
@@ -2197,7 +2248,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ How far from its center line a map is drawn.
 ```
 
-**180. `unprojectFromEllipse`** — depth 2 · orphan-root
+**184. `unprojectFromEllipse`** — depth 2 · orphan-root
 
 ```text
 🚀 unprojectFromEllipse(…): SkyPoint | undefined [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/hooks/use-flat-projection/use-flat-projection.ts:398]
@@ -2206,7 +2257,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The longitude drawn at parts of the way to a Hammer map's edge, across and up.
 ```
 
-**181. `equirectangular`** — depth 2 · orphan-root
+**185. `equirectangular`** — depth 2 · orphan-root
 
 ```text
 🚀 equirectangular(…): number [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/hooks/use-skyfield-backdrop/skyfield-backdrop.constants.ts:45]
@@ -2214,7 +2265,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ A cylinder's scale; zooming out stops where it just covers the window.
 ```
 
-**182. `mercator`** — depth 2 · orphan-root
+**186. `mercator`** — depth 2 · orphan-root
 
 ```text
 🚀 mercator({ height, width, zoom }: Readonly<BackdropFit>): number [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/hooks/use-skyfield-backdrop/skyfield-backdrop.constants.ts:58]
@@ -2222,7 +2273,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ A cylinder's scale; zooming out stops where it just covers the window.
 ```
 
-**183. `computeBackdropView`** — depth ≥ 2 · orphan-root
+**187. `computeBackdropView`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 computeBackdropView(settings: BackdropSettings, viewport: Viewport): SkyfieldFrame [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/hooks/use-skyfield-backdrop/use-skyfield-backdrop.ts:53]
@@ -2231,7 +2282,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The stereographic backdrop: the window's height spans the field of view about the ecliptic, which it follows as the sky…
 ```
 
-**184. `projectCoordinates`** — depth ≥ 2 · orphan-root
+**188. `projectCoordinates`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 projectCoordinates(…): Float64Array<ArrayBufferLike> [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/hooks/use-skyfield-blend/use-skyfield-blend.ts:71]
@@ -2239,7 +2290,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Each place as far between the maps as they count; NaN where any does not draw it.
 ```
 
-**185. `aimVectors`** — depth 2 · orphan-root
+**189. `aimVectors`** — depth 2 · orphan-root
 
 ```text
 🚀 aimVectors(frame: SkyfieldFrame, coordinates: Float64Array): Float64Array [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/hooks/use-skyfield-orientation/use-skyfield-orientation.ts:45]
@@ -2248,7 +2299,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The turn that brings what is aimed at, below the pole on screen, to the pole.
 ```
 
-**186. `restorePoint`** — depth 2 · orphan-root
+**190. `restorePoint`** — depth 2 · orphan-root
 
 ```text
 🚀 restorePoint(frame: SkyfieldFrame, point: SkyPoint): SkyPoint [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/hooks/use-skyfield-orientation/use-skyfield-orientation.ts:98]
@@ -2257,7 +2308,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The turn that brings what is aimed at, below the pole on screen, to the pole.
 ```
 
-**187. `tiltCoordinates`** — depth 2 · orphan-root
+**191. `tiltCoordinates`** — depth 2 · orphan-root
 
 ```text
 🚀 tiltCoordinates({ tiltDegrees }: SkyfieldFrame, coordinates: Float64Array): Float64Array [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/hooks/use-skyfield-orientation/use-skyfield-orientation.ts:118]
@@ -2266,7 +2317,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Hour and degree pairs after a turn.
 ```
 
-**188. `projectOntoMap`** — depth ≥ 2 · orphan-root
+**192. `projectOntoMap`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 projectOntoMap(…): Float64Array<ArrayBufferLike> [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection.ts:79]
@@ -2274,7 +2325,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Whether a map is drawn about a pole.
 ```
 
-**189. `computeMapEdge`** — depth ≥ 2 · orphan-root
+**193. `computeMapEdge`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 computeMapEdge(frame: SkyfieldFrame): SkyfieldMapEdge [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection.ts:96]
@@ -2282,7 +2333,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Whether a map is drawn about a pole.
 ```
 
-**190. `cutAtSeam`** — depth ≥ 2 · orphan-root
+**194. `cutAtSeam`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 cutAtSeam(…): SkyfieldSeamCut | undefined [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection.ts:100]
@@ -2290,7 +2341,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Whether a map is drawn about a pole.
 ```
 
-**191. `computeCameraView`** — depth ≥ 2 · orphan-root
+**195. `computeCameraView`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 computeCameraView(…): SkyfieldFrame [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection.ts:107]
@@ -2298,7 +2349,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Whether a map is drawn about a pole.
 ```
 
-**192. `unprojectScreenPoint`** — depth ≥ 2 · orphan-root
+**196. `unprojectScreenPoint`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 unprojectScreenPoint(frame: SkyfieldFrame, point: ScreenPoint): SkyPoint | undefined [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection.ts:122]
@@ -2306,7 +2357,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Whether a map is drawn about a pole.
 ```
 
-**193. `centerPlaneFrame`** — depth 2 · orphan-root
+**197. `centerPlaneFrame`** — depth 2 · orphan-root
 
 ```text
 🚀 centerPlaneFrame(plane: SkyfieldFrame, points: readonly SkyPoint[]): SkyfieldFrame [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection.ts:207]
@@ -2315,7 +2366,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Whether a map is drawn about a pole.
 ```
 
-**194. `subscribePixelRatio`** — depth 2 · orphan-root
+**198. `subscribePixelRatio`** — depth 2 · orphan-root
 
 ```text
 🚀 subscribePixelRatio(listener: () => void): () => void [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-paint/use-skyfield-paint.ts:62]
@@ -2323,14 +2374,14 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> watch(): void [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-paint/use-skyfield-paint.ts:65]
 ```
 
-**195. `change`** — depth ≥ 2 · orphan-root
+**199. `change`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 change(): void [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-paint/use-skyfield-paint.ts:72]
   └─> watch(): void [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-paint/use-skyfield-paint.ts:65]
 ```
 
-**196. `SkyfieldAnimation`** — depth 2 · orphan-root
+**200. `SkyfieldAnimation`** — depth 2 · orphan-root
 
 ```text
 🚀 SkyfieldAnimation(properties: Readonly<SkyfieldAnimationProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-animation/skyfield-animation.tsx:20]
@@ -2339,7 +2390,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Reads, publishes and subscribes to what the skyfield's parts share.
 ```
 
-**197. `computeSunAscensionDegrees`** — depth 2 · orphan-root
+**201. `computeSunAscensionDegrees`** — depth 2 · orphan-root
 
 ```text
 🚀 computeSunAscensionDegrees(timeMs: number): number [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-overrides/hooks/use-skyfield-geometry/use-skyfield-geometry.ts:78]
@@ -2348,7 +2399,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Converts a tropical ecliptic longitude (degrees) to equatorial coordinates.
 ```
 
-**198. `toPoseSearch`** — depth 2 · orphan-root
+**202. `toPoseSearch`** — depth 2 · orphan-root
 
 ```text
 🚀 toPoseSearch(pose: Readonly<SkyfieldDrawnPose>): Partial<SkyfieldParameters> [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-overrides/hooks/use-skyfield-geometry/use-skyfield-geometry.ts:123]
@@ -2357,7 +2408,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Rounds an angle to one decimal place for compact URL parameters.
 ```
 
-**199. `setSkyfieldPlaybackRange`** — depth ≥ 2 · orphan-root
+**203. `setSkyfieldPlaybackRange`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 setSkyfieldPlaybackRange(rangeStartMs: number, rangeEndMs: number): void [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-playback/use-skyfield-playback.ts:370]
@@ -2366,7 +2417,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Stores a new playback snapshot and notifies all playback subscribers.
 ```
 
-**200. `setSkyfieldPlaybackSpeed`** — depth ≥ 2 · orphan-root
+**204. `setSkyfieldPlaybackSpeed`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 setSkyfieldPlaybackSpeed(speed: SkyfieldPlaybackSpeed): void [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-playback/use-skyfield-playback.ts:393]
@@ -2375,7 +2426,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Stores a new playback snapshot and notifies all playback subscribers.
 ```
 
-**201. `toggleSkyfieldPlaybackLoop`** — depth ≥ 2 · orphan-root
+**205. `toggleSkyfieldPlaybackLoop`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 toggleSkyfieldPlaybackLoop(): void [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-playback/use-skyfield-playback.ts:498]
@@ -2384,7 +2435,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Stores a new playback snapshot and notifies all playback subscribers.
 ```
 
-**202. `map(…)`** — depth 2 · orphan-root
+**206. `map(…)`** — depth 2 · orphan-root
 
 ```text
 🚀 map(…)({ name }: ConstellationListing): [string, string] [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-target/use-skyfield-target.constants.ts:134]
@@ -2392,7 +2443,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Normalizes a name or attribute to a lowercase ASCII underscore slug (`"Boötes"` → `"bootes"`).
 ```
 
-**203. `anonymous`** — depth ≥ 2 · orphan-root
+**207. `anonymous`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 anonymous(motion: SkyfieldMotionState, fromPlayback?: boolean): void [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/hooks/use-skyfield-motion/hooks/use-skyfield-motion-loop/use-skyfield-motion-loop.ts:197]
@@ -2400,7 +2451,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ What the motion has to draw: null while the last drawing is to be held.
 ```
 
-**204. `select`** — depth ≥ 2 · orphan-root
+**208. `select`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 select(…): SkyfieldLinkCamera [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/use-skyfield-camera.ts:41]
@@ -2408,7 +2459,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Reads the target Skyfield camera pose from router search parameters.
 ```
 
-**205. `selectCalendarSymbols`** — depth 2 · orphan-root
+**209. `selectCalendarSymbols`** — depth 2 · orphan-root
 
 ```text
 🚀 selectCalendarSymbols(…): CalendarSymbols [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/use-skyfield-camera.ts:128]
@@ -2417,7 +2468,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The symbols a link's `display` names.
 ```
 
-**206. `transform(…)`** — depth 2 · orphan-root
+**210. `transform(…)`** — depth 2 · orphan-root
 
 ```text
 🚀 transform(…)(…): (Omit<{ either?: string | undefined; field: string; negated?: boolean | undefined; operator: "ALL_OF" | "ANY" | "AT_LEAST" | "AT_MOST" | "BETWEEN" | "CONTAINS" | "GREATER_THAN" | "IS" | "LESS_THAN"; values: string[]; }, "negated"> & { ...; })[] [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas.ts:110]
@@ -2425,7 +2476,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The rules as a link writes them, `negated: false` left out.
 ```
 
-**207. `refine(…)`** — depth 2 · orphan-root
+**211. `refine(…)`** — depth 2 · orphan-root
 
 ```text
 🚀 refine(…)(value: string): boolean [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas.ts:139]
@@ -2433,7 +2484,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Reads a `skyfield.focus` value, or nothing when it names no known target.
 ```
 
-**208. `recordAspectChords`** — depth 2 · orphan-root
+**212. `recordAspectChords`** — depth 2 · orphan-root
 
 ```text
 🚀 recordAspectChords(…): void [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield/hooks/use-skyfield-almanac/hooks/use-skyfield-almanac-records/use-skyfield-almanac-records.ts:127]
@@ -2442,7 +2493,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Returns the first two body slugs when every body in the aspect is allowed.
 ```
 
-**209. `recordLuminaryEvents`** — depth 2 · orphan-root
+**213. `recordLuminaryEvents`** — depth 2 · orphan-root
 
 ```text
 🚀 recordLuminaryEvents(state: SkyfieldAlmanacScanState, event: Readonly<CalendarEventRecord>): void [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield/hooks/use-skyfield-almanac/hooks/use-skyfield-almanac-records/use-skyfield-almanac-records.ts:252]
@@ -2451,7 +2502,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Adds each slug to `state.bodySlugs` when allowed by active Body filters.
 ```
 
-**210. `recordSignAndWheelAttributes`** — depth 2 · orphan-root
+**214. `recordSignAndWheelAttributes`** — depth 2 · orphan-root
 
 ```text
 🚀 recordSignAndWheelAttributes(state: SkyfieldAlmanacScanState, event: Readonly<CalendarEventRecord>): void [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield/hooks/use-skyfield-almanac/hooks/use-skyfield-almanac-records/use-skyfield-almanac-records.ts:292]
@@ -2460,7 +2511,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Applies one year attribute key onto `state.wheelTokens`.
 ```
 
-**211. `readLayoutOption`** — depth 2 · orphan-root
+**215. `readLayoutOption`** — depth 2 · orphan-root
 
 ```text
 🚀 readLayoutOption(slug: string): LayoutPick [projects/caelundas/caelundas-web/src/components/layouts-skeleton/hooks/use-index-parts/hooks/use-layout-names/use-layout-names.ts:48]
@@ -2469,7 +2520,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The row of the Layout menu ticked for a layout: the timeline's by its scale, the skyfield's by its projection.
 ```
 
-**212. `select`** — depth 2 · orphan-root
+**216. `select`** — depth 2 · orphan-root
 
 ```text
 🚀 select(…): LayoutQueryValue [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/use-layout-query.ts:53]
@@ -2477,7 +2528,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The layout keys a parsed link names, none being absent rather than undefined.
 ```
 
-**213. `WeekNavigation`** — depth ≥ 2 · orphan-root
+**217. `WeekNavigation`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 WeekNavigation(properties: Readonly<WeekNavigationProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/layout-calendar-frame/components/week-navigation/week-navigation.tsx:26]
@@ -2485,7 +2536,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> useLayoutEffect(…)(): void [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/layout-calendar-frame/components/week-navigation/week-navigation.tsx:42]
 ```
 
-**214. `TimelineNavigation`** — depth ≥ 2 · orphan-root
+**218. `TimelineNavigation`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 TimelineNavigation(properties: Readonly<TimelineNavigationProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-timeline/components/timeline-navigation/timeline-navigation.tsx:26]
@@ -2493,7 +2544,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> useLayoutEffect(…)(): void [projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-timeline/components/timeline-navigation/timeline-navigation.tsx:42]
 ```
 
-**215. `formatDrawnTimes`** — depth 2 · orphan-root
+**219. `formatDrawnTimes`** — depth 2 · orphan-root
 
 ```text
 🚀 formatDrawnTimes(start: Date, end: Date): string [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/hooks/use-event-format/calendar-format.utilities.ts:25]
@@ -2502,14 +2553,14 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Writes one side of a drawn bar, such as "Mar 4, 10:20 AM".
 ```
 
-**216. `flatMap(…)`** — depth 2 · orphan-root
+**220. `flatMap(…)`** — depth 2 · orphan-root
 
 ```text
 🚀 flatMap(…)(…): [string, string][] [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/attribute-lead/attribute-lead-icons.constants.ts:168]
   └─> map(…)([point, mark]: [string, "◉" | "☊" | "☋" | "❄️" | "🔥"]): [string, string] [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/attribute-lead/attribute-lead-icons.constants.ts:169]
 ```
 
-**217. `buildAttributeItems`** — depth ≥ 2 · orphan-root
+**221. `buildAttributeItems`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 buildAttributeItems(…): EventQueryItem[] [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/event-menu/hooks/use-event-query-attributes/use-event-query-attributes.ts:29]
@@ -2517,7 +2568,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> map(…)(…): { checked: boolean; count?: undefined | { picked: number; total: number; } | undefined; direction?: SortOrder | undefined; id: string; onSelect: () => void; depth: number; disabled: boolean; icon: ReactNode; label: string; } [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/event-menu/hooks/use-event-query-attributes/use-event-query-attributes.ts:33]
 ```
 
-**218. `day`** — depth 2 · orphan-root
+**222. `day`** — depth 2 · orphan-root
 
 ```text
 🚀 day(day: string): string [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/event-menu/event-menu.constants.ts:27]
@@ -2525,7 +2576,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Writes a `YYYY-MM-DD` day at noon UTC as a short date.
 ```
 
-**219. `week`** — depth 2 · orphan-root
+**223. `week`** — depth 2 · orphan-root
 
 ```text
 🚀 week(day: string): string [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/event-menu/event-menu.constants.ts:38]
@@ -2533,7 +2584,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Writes a `YYYY-MM-DD` day at noon UTC as a short date.
 ```
 
-**220. `listEventAttributes`** — depth 2 · orphan-root
+**224. `listEventAttributes`** — depth 2 · orphan-root
 
 ```text
 🚀 listEventAttributes(…): EventQueryAttribute[] [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/event-menu/hooks/use-event-query-menu/use-event-query-menu.ts:77]
@@ -2542,7 +2593,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ One attribute as a menu offers it, with its lead symbol.
 ```
 
-**221. `listTimingPicks`** — depth ≥ 2 · orphan-root
+**225. `listTimingPicks`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 listTimingPicks(…): { detail: string; icon: string; id: string; label: string; pick: EventQueryPick; }[] [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/event-menu/hooks/use-event-query-filter/hooks/use-timing-picks/use-timing-picks.ts:30]
@@ -2550,7 +2601,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> range(day: string): EventQueryPick [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/event-menu/hooks/use-event-query-filter/hooks/use-timing-picks/use-timing-picks.ts:42]
 ```
 
-**222. `describe`** — depth ≥ 2 · orphan-root
+**226. `describe`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 describe(…): { checked: boolean; id: string; onSelect: () => void; } [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/event-menu/hooks/use-event-query-filter/use-event-query-filter.ts:49]
@@ -2558,21 +2609,21 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The rule that adds the attribute to its field's values.
 ```
 
-**223. `describe`** — depth 2 · orphan-root
+**227. `describe`** — depth 2 · orphan-root
 
 ```text
 🚀 describe(…): { checked: boolean; id: string; onSelect: () => void; } [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/event-menu/hooks/use-event-query-group/use-event-query-group.ts:57]
   └─> select(id: string): () => void [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/event-menu/hooks/use-event-query-group/use-event-query-group.ts:48]
 ```
 
-**224. `anonymous`** — depth ≥ 2 · orphan-root
+**228. `anonymous`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 anonymous(next: string[]): void [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/event-menu/components/event-menu-submenu/event-menu-submenu.tsx:93]
   └─> find(…)(item: EventQueryItem): boolean [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/event-menu/components/event-menu-submenu/event-menu-submenu.tsx:99]
 ```
 
-**225. `toFullDay`** — depth 2 · orphan-root
+**229. `toFullDay`** — depth 2 · orphan-root
 
 ```text
 🚀 toFullDay(day: string): Omit<TimelineAxisPart, "span"> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-timeline-skeleton/hooks/use-timeline-axis/use-timeline-axis.ts:178]
@@ -2581,7 +2632,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Writes a `YYYY-MM-DD` day.
 ```
 
-**226. `toFullMonth`** — depth 2 · orphan-root
+**230. `toFullMonth`** — depth 2 · orphan-root
 
 ```text
 🚀 toFullMonth(day: string): Omit<TimelineAxisPart, "span"> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-timeline-skeleton/hooks/use-timeline-axis/use-timeline-axis.ts:193]
@@ -2590,7 +2641,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Writes a `YYYY-MM-DD` day.
 ```
 
-**227. `toMonth`** — depth 2 · orphan-root
+**231. `toMonth`** — depth 2 · orphan-root
 
 ```text
 🚀 toMonth(day: string): Omit<TimelineAxisPart, "span"> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-timeline-skeleton/hooks/use-timeline-axis/use-timeline-axis.ts:212]
@@ -2599,7 +2650,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Writes a `YYYY-MM-DD` day.
 ```
 
-**228. `toWeek`** — depth 2 · orphan-root
+**232. `toWeek`** — depth 2 · orphan-root
 
 ```text
 🚀 toWeek(day: string): Omit<TimelineAxisPart, "span"> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-timeline-skeleton/hooks/use-timeline-axis/use-timeline-axis.ts:243]
@@ -2608,7 +2659,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The calendar day a number of days after a `YYYY-MM-DD` one, or before it for a negative number.
 ```
 
-**229. `SkeletonBody`** — depth ≥ 2 · orphan-root
+**233. `SkeletonBody`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 SkeletonBody(properties: Readonly<SkeletonBodyProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:31]
@@ -2617,28 +2668,28 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Whether a layout measures the events, drawing metrics and not the events.
 ```
 
-**230. `next`** — depth ≥ 2 · orphan-root
+**234. `next`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 next(): void [projects/caelundas/caelundas-web/src/components/layouts/hooks/use-range-navigation/use-range-navigation.ts:101]
   └─> apply(range: { first: string; last: string; }): void [projects/caelundas/caelundas-web/src/components/layouts/hooks/use-range-navigation/use-range-navigation.ts:96]
 ```
 
-**231. `prev`** — depth ≥ 2 · orphan-root
+**235. `prev`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 prev(): void [projects/caelundas/caelundas-web/src/components/layouts/hooks/use-range-navigation/use-range-navigation.ts:104]
   └─> apply(range: { first: string; last: string; }): void [projects/caelundas/caelundas-web/src/components/layouts/hooks/use-range-navigation/use-range-navigation.ts:96]
 ```
 
-**232. `today`** — depth ≥ 2 · orphan-root
+**236. `today`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 today(): void [projects/caelundas/caelundas-web/src/components/layouts/hooks/use-range-navigation/use-range-navigation.ts:108]
   └─> apply(range: { first: string; last: string; }): void [projects/caelundas/caelundas-web/src/components/layouts/hooks/use-range-navigation/use-range-navigation.ts:96]
 ```
 
-**233. `SkyfieldHoverAttributes`** — depth 2 · orphan-root
+**237. `SkyfieldHoverAttributes`** — depth 2 · orphan-root
 
 ```text
 🚀 SkyfieldHoverAttributes(properties: Readonly<SkyfieldHoverAttributesProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/components/skyfield-hover-card/components/skyfield-hover-attributes/skyfield-hover-attributes.tsx:19]
@@ -2646,7 +2697,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> map(…)({ color, points, text }: SkyfieldHoverCardAttribute): JSX.Element [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/components/skyfield-hover-card/components/skyfield-hover-attributes/skyfield-hover-attributes.tsx:41]
 ```
 
-**234. `anonymous`** — depth ≥ 2 · orphan-root
+**238. `anonymous`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 anonymous(…): SkyfieldHitItem[] [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-hit-index/hooks/use-skyfield-hit-items/use-skyfield-hit-items.ts:66]
@@ -2654,7 +2705,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The aspect chords, then each eclipse's from the Sun to the Moon.
 ```
 
-**235. `buildSkyfieldHitIndex`** — depth 2 · orphan-root
+**239. `buildSkyfieldHitIndex`** — depth 2 · orphan-root
 
 ```text
 🚀 buildSkyfieldHitIndex(items: readonly SkyfieldHitItem[], cellSize: number): SkyfieldHitIndex [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-hit-index/hooks/use-skyfield-hit-search/use-skyfield-hit-search.ts:52]
@@ -2663,7 +2714,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ One number for a grid cell.
 ```
 
-**236. `select`** — depth 2 · orphan-root
+**240. `select`** — depth 2 · orphan-root
 
 ```text
 🚀 select(…): SkyfieldTarget | undefined [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-target/use-skyfield-target.ts:24]
@@ -2671,7 +2722,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Reads a `skyfield.focus` value, or nothing when it names no known target.
 ```
 
-**237. `writePending`** — depth ≥ 2 · orphan-root
+**241. `writePending`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 writePending(…): void [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-pending-write/use-skyfield-pending-write.ts:105]
@@ -2680,7 +2731,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Drops the write a gesture is waiting to make.
 ```
 
-**238. `move`** — depth ≥ 2 · orphan-root
+**242. `move`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 move(…): boolean [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-pinch/use-skyfield-pinch.ts:54]
@@ -2688,7 +2739,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The distance between the first two fingers down.
 ```
 
-**239. `press`** — depth ≥ 2 · orphan-root
+**243. `press`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 press(event: PointerEvent<HTMLDivElement>, readFieldOfView: () => number): boolean [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-pinch/use-skyfield-pinch.ts:71]
@@ -2696,7 +2747,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The distance between the first two fingers down.
 ```
 
-**240. `listener`** — depth ≥ 2 · orphan-root
+**244. `listener`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 listener(event: WheelEvent): void [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-surface-gestures/use-skyfield-surface-gestures.ts:119]
@@ -2704,21 +2755,21 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Handles wheel/pinch zoom and two-finger wheel panning.
 ```
 
-**241. `onPointerDown`** — depth ≥ 2 · orphan-root
+**245. `onPointerDown`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 onPointerDown(event: PointerEvent<HTMLDivElement>): void [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-surface-gestures/use-skyfield-surface-gestures.ts:219]
   └─> press(…)(): number [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-surface-gestures/use-skyfield-surface-gestures.ts:228]
 ```
 
-**242. `onPointerMove`** — depth ≥ 2 · orphan-root
+**246. `onPointerMove`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 onPointerMove(event: PointerEvent<HTMLDivElement>): void [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-surface-gestures/use-skyfield-surface-gestures.ts:246]
   └─> move(…)(degrees: number): void [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-surface-gestures/use-skyfield-surface-gestures.ts:247]
 ```
 
-**243. `week`** — depth 2 · orphan-root
+**247. `week`** — depth 2 · orphan-root
 
 ```text
 🚀 week(key: string): string [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar-groups/use-layout-calendar-groups.constants.ts:32]
@@ -2726,7 +2777,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Writes a `YYYY-MM-DD` day in full, such as "Wednesday, March 4, 2026".
 ```
 
-**244. `applyEvents`** — depth 2 · orphan-root
+**248. `applyEvents`** — depth 2 · orphan-root
 
 ```text
 🚀 applyEvents(…): GroupFacetsStore [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/hooks/use-group-facet-store/calendar-group-store.utilities.ts:25]
@@ -2735,7 +2786,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The store with a page of a group's events added, on the same query: a page that is not later changes nothing.
 ```
 
-**245. `mergeFacets`** — depth 2 · orphan-root
+**249. `mergeFacets`** — depth 2 · orphan-root
 
 ```text
 🚀 mergeFacets(…): GroupFacetsStore [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/hooks/use-facet-merging/use-facet-merging.ts:32]
@@ -2744,7 +2795,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The store with pages added: a later page of a facet follows those kept, an older one changes nothing, and events keep…
 ```
 
-**246. `combineReads`** — depth 2 · orphan-root
+**250. `combineReads`** — depth 2 · orphan-root
 
 ```text
 🚀 combineReads(…): { errors: (Error | null)[]; reads: GroupBatchRead[]; } [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/hooks/use-open-group-reads/use-open-group-reads.ts:109]
@@ -2752,7 +2803,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> map(…)(result: UseQueryResult<GroupBatchRead>): Error | null [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/hooks/use-open-group-reads/use-open-group-reads.ts:114]
 ```
 
-**247. `indexPlacedEvents`** — depth 2 · orphan-root
+**251. `indexPlacedEvents`** — depth 2 · orphan-root
 
 ```text
 🚀 indexPlacedEvents(store: GroupFacetsStore): Map<string, Map<string, LoadedEvents>> [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/use-group-facets.ts:95]
@@ -2761,7 +2812,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ A group's own id, without the place a year's read keeps before it.
 ```
 
-**248. `CalendarOpenGroups`** — depth 2 · orphan-root
+**252. `CalendarOpenGroups`** — depth 2 · orphan-root
 
 ```text
 🚀 CalendarOpenGroups(properties: Readonly<CalendarOpenGroupsProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/calendar-open-groups/calendar-open-groups.tsx:45]
@@ -2770,7 +2821,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Whether a group is open in a place: by its own choice there, else its facet's, else the whole place's, else…
 ```
 
-**249. `OpenLayoutOptions`** — depth 2 · orphan-root
+**253. `OpenLayoutOptions`** — depth 2 · orphan-root
 
 ```text
 🚀 OpenLayoutOptions(properties: Readonly<OpenLayoutOptionsProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/open-layout-options/open-layout-options.tsx:31]
@@ -2778,7 +2829,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> filter(…)(level: "day" | "month" | "week" | "year"): boolean [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/open-layout-options/open-layout-options.tsx:39]
 ```
 
-**250. `CalendarGridRow`** — depth ≥ 2 · orphan-root
+**254. `CalendarGridRow`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 CalendarGridRow(properties: Readonly<CalendarGridRowProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/calendar-hour-grid/components/calendar-grid-row/calendar-grid-row.tsx:43]
@@ -2786,7 +2837,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> map(…)({ index, span }: { index: number; span: GridSpan; }): JSX.Element [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/calendar-hour-grid/components/calendar-grid-row/calendar-grid-row.tsx:91]
 ```
 
-**251. `CalendarGridHours`** — depth 2 · orphan-root
+**255. `CalendarGridHours`** — depth 2 · orphan-root
 
 ```text
 🚀 CalendarGridHours(properties: Readonly<CalendarGridHoursProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/calendar-hour-grid/components/calendar-grid-hours/calendar-grid-hours.tsx:33]
@@ -2794,7 +2845,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> flatMap(…)(this: undefined, day: HourDay): readonly HourColumn[] [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/calendar-hour-grid/components/calendar-grid-hours/calendar-grid-hours.tsx:48]
 ```
 
-**252. `createAttributeIndex`** — depth 2 · orphan-root
+**256. `createAttributeIndex`** — depth 2 · orphan-root
 
 ```text
 🚀 createAttributeIndex(fields: readonly EventGroupField[]): AttributeIndex [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar-groups/hooks/use-attribute-index/use-attribute-index.ts:29]
@@ -2803,21 +2854,21 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Records one attribute field and its values, which arrive in rank order.
 ```
 
-**253. `anonymous`** — depth ≥ 2 · orphan-root
+**257. `anonymous`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 anonymous(_data: unknown, index: number): void [projects/caelundas/caelundas-web/src/components/layouts/components/layout-database-metrics/components/chart-plot/chart-plot.tsx:121]
   └─> handleClick(index: number): void [projects/caelundas/caelundas-web/src/components/layouts/components/layout-database-metrics/components/chart-plot/chart-plot.tsx:59]
 ```
 
-**254. `anonymous`** — depth ≥ 2 · orphan-root
+**258. `anonymous`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 anonymous(_data: unknown, index: number): void [projects/caelundas/caelundas-web/src/components/layouts/components/layout-database-metrics/components/chart-plot/chart-plot.tsx:137]
   └─> handleClick(index: number): void [projects/caelundas/caelundas-web/src/components/layouts/components/layout-database-metrics/components/chart-plot/chart-plot.tsx:59]
 ```
 
-**255. `MetricChart`** — depth 2 · orphan-root
+**259. `MetricChart`** — depth 2 · orphan-root
 
 ```text
 🚀 MetricChart(properties: Readonly<MetricChartProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-database-metrics/components/layout-database-charts/components/metric-chart/metric-chart.tsx:36]
@@ -2825,14 +2876,14 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> map(…)(bar: ChartBar): JSX.Element [projects/caelundas/caelundas-web/src/components/layouts/components/layout-database-metrics/components/layout-database-charts/components/metric-chart/metric-chart.tsx:93]
 ```
 
-**256. `anonymous`** — depth ≥ 2 · orphan-root
+**260. `anonymous`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 anonymous(): void [projects/caelundas/caelundas-web/src/components/layouts/components/layout-database-metrics/components/layout-database-charts/hooks/use-layout-database-charts/hooks/use-chart-list/use-chart-list.ts:59]
   └─> onSortChange(…)(held: readonly SortingFacetInput[]): SortingFacetInput[] | undefined [projects/caelundas/caelundas-web/src/components/layouts/components/layout-database-metrics/components/layout-database-charts/hooks/use-layout-database-charts/hooks/use-chart-list/use-chart-list.ts:60]
 ```
 
-**257. `moveListItem`** — depth 2 · orphan-root
+**261. `moveListItem`** — depth 2 · orphan-root
 
 ```text
 🚀 moveListItem<Item>(list: readonly Item[], index: number, step: -1 | 1): Item[] [projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-table/components/table-column-head/hooks/use-facet-menu/use-facet-menu.ts:32]
@@ -2840,43 +2891,43 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> filter(…)(_: Item, position: number): boolean [projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-table/components/table-column-head/hooks/use-facet-menu/use-facet-menu.ts:44]
 ```
 
-**258. `anonymous`** — depth ≥ 2 · orphan-root
+**262. `anonymous`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 anonymous(): void [projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-table/components/table-column-head/hooks/use-sort-columns/use-sort-columns.ts:107]
   └─> onSortChange(…)(held: readonly SortingFacetInput[]): SortingFacetInput[] | undefined [projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-table/components/table-column-head/hooks/use-sort-columns/use-sort-columns.ts:108]
 ```
 
-**259. `onSort`** — depth ≥ 2 · orphan-root
+**263. `onSort`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 onSort(direction: SortOrder): void [projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-table/components/table-column-head/hooks/use-sort-columns/use-sort-columns.ts:113]
   └─> onSortChange(…)(held: readonly SortingFacetInput[]): SortingFacetInput[] [projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-table/components/table-column-head/hooks/use-sort-columns/use-sort-columns.ts:114]
 ```
 
-**260. `anonymous`** — depth ≥ 2 · orphan-root
+**264. `anonymous`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 anonymous(): void [projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-table/components/table-column-head/hooks/use-table-column-heads/use-table-column-heads.ts:64]
   └─> filter(…)(id: string): boolean [projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-table/components/table-column-head/hooks/use-table-column-heads/use-table-column-heads.ts:65]
 ```
 
-**261. `colorOf`** — depth 2 · orphan-root
+**265. `colorOf`** — depth 2 · orphan-root
 
 ```text
 🚀 colorOf(event: CalendarEventRecord): string | null [projects/caelundas/caelundas-web/src/components/layouts/hooks/use-group-colorings/hooks/use-color-schemes/hooks/use-paint-attributes/use-paint-attributes.ts:41]
   └─> find(…)(color: string | undefined): color is string [projects/caelundas/caelundas-web/src/components/layouts/hooks/use-group-colorings/hooks/use-color-schemes/hooks/use-paint-attributes/use-paint-attributes.ts:44]
 ```
 
-**262. `onChange`** — depth 2 · orphan-root
+**266. `onChange`** — depth 2 · orphan-root
 
 ```text
 🚀 onChange(…): void [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/use-calendar-query.ts:81]
-  └─> toEntry({ filtering, grouping, selecting, sorting, viewing, }: QueryState): unknown[] [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/use-calendar-query.ts:156]
+  └─> toEntry({ filtering, grouping, selecting, sorting, viewing, }: QueryState): unknown[] [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/use-calendar-query.ts:157]
      ↳ What of a state, when it changes, is a new history entry.
 ```
 
-**263. `onPageChange`** — depth 2 · orphan-root
+**267. `onPageChange`** — depth 2 · orphan-root
 
 ```text
 🚀 onPageChange({ page, size, }: { page: number; size: number; }): void [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/use-calendar-query.ts:96]
@@ -2884,21 +2935,21 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The table's page and size a link naming neither stands for.
 ```
 
-**264. `search`** — depth 2 · orphan-root
+**268. `search`** — depth 2 · orphan-root
 
 ```text
 🚀 search(…): { filtering?: undefined | { rules: readonly QueryFilterRule[]; } | undefined; selecting?: undefined | { attributes: readonly string[]; metrics?: readonly string[] | undefined; } | undefined; ... 37 more ...; pagination: { ...; } | undefined; } [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/use-calendar-query.ts:104]
   └─> find(…)(offered: 100 | 250 | 500 | 1000): boolean [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/use-calendar-query.ts:112]
 ```
 
-**265. `onPress`** — depth ≥ 2 · orphan-root
+**269. `onPress`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 onPress(): void [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/use-calendar-query.ts:177]
-  └─> filter(…)(slug: string): boolean [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/use-calendar-query.ts:181]
+🚀 onPress(): void [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/use-calendar-query.ts:178]
+  └─> filter(…)(slug: string): boolean [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/use-calendar-query.ts:182]
 ```
 
-**266. `listShown`** — depth ≥ 2 · orphan-root
+**270. `listShown`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 listShown(…): Set<string> [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-sky-rows/hooks/use-display-sky/hooks/use-skyfield-controls/use-skyfield-controls.ts:24]
@@ -2906,7 +2957,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The names of the constellations a choice of figures draws.
 ```
 
-**267. `toResetChange`** — depth 2 · orphan-root
+**271. `toResetChange`** — depth 2 · orphan-root
 
 ```text
 🚀 toResetChange(): SkySearchChange [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-sky-rows/hooks/use-display-sky/hooks/use-skyfield-controls/use-skyfield-controls.ts:131]
@@ -2914,7 +2965,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> map(…)(key: keyof SkyfieldParameters): [keyof SkyfieldParameters, undefined] [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-sky-rows/hooks/use-display-sky/hooks/use-skyfield-controls/use-skyfield-controls.ts:132]
 ```
 
-**268. `toSkyParameterChange`** — depth 2 · orphan-root
+**272. `toSkyParameterChange`** — depth 2 · orphan-root
 
 ```text
 🚀 toSkyParameterChange(key: SkyParameterKey, value: number | string): SkySearchChange [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-sky-rows/hooks/use-display-sky/hooks/use-skyfield-controls/use-skyfield-controls.ts:139]
@@ -2923,7 +2974,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Whether a value is its key's default, a color in any case.
 ```
 
-**269. `onValueChange`** — depth ≥ 2 · orphan-root
+**273. `onValueChange`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 onValueChange(next: string[]): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-focus/use-skyfield-focus.ts:67]
@@ -2931,7 +2982,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Reads a `skyfield.focus` value, or nothing when it names no known target.
 ```
 
-**270. `onPick`** — depth ≥ 2 · orphan-root
+**274. `onPick`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 onPick(picked: string): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:155]
@@ -2939,42 +2990,42 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The change that centers a map's pole or equator; none on an ellipse.
 ```
 
-**271. `anonymous`** — depth ≥ 2 · orphan-root
+**275. `anonymous`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 anonymous(): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:165]
   └─> stepAltitude(delta: number): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:135]
 ```
 
-**272. `anonymous`** — depth ≥ 2 · orphan-root
+**276. `anonymous`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 anonymous(): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:171]
   └─> stepAltitude(delta: number): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:135]
 ```
 
-**273. `onValueChange`** — depth ≥ 2 · orphan-root
+**277. `onValueChange`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 onValueChange(next: string[]): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:257]
   └─> find(…)(item: string): boolean [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:258]
 ```
 
-**274. `anonymous`** — depth ≥ 2 · orphan-root
+**278. `anonymous`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 anonymous(): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:380]
   └─> stepZoom(factor: number): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:312]
 ```
 
-**275. `anonymous`** — depth ≥ 2 · orphan-root
+**279. `anonymous`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 anonymous(): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:386]
   └─> stepZoom(factor: number): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:312]
 ```
 
-**276. `PanelSelect`** — depth 2 · orphan-root
+**280. `PanelSelect`** — depth 2 · orphan-root
 
 ```text
 🚀 PanelSelect(properties: Readonly<PanelSelectProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-panel/components/panel-select/panel-select.tsx:23]
@@ -2982,35 +3033,35 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> map(…)(option: Readonly<{ label: string; value: string; }>): JSX.Element [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-panel/components/panel-select/panel-select.tsx:62]
 ```
 
-**277. `anonymous`** — depth ≥ 2 · orphan-root
+**281. `anonymous`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 anonymous(next: string): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-panel/components/skyfield-player/skyfield-player.tsx:72]
   └─> find(…)(…): boolean [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-panel/components/skyfield-player/skyfield-player.tsx:74]
 ```
 
-**278. `anonymous`** — depth ≥ 2 · orphan-root
+**282. `anonymous`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 anonymous(next: string): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-panel/components/skyfield-preset-select/skyfield-preset-select.tsx:47]
   └─> find(…)({ value }: { label: string; menu: QueryMenuModel; value: string; }): boolean [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-panel/components/skyfield-preset-select/skyfield-preset-select.tsx:49]
 ```
 
-**279. `onValueChange`** — depth ≥ 2 · orphan-root
+**283. `onValueChange`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 onValueChange(value: number): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-panel/hooks/use-skyfield-dials/use-skyfield-dials.ts:58]
   └─> pan(moved: Partial<SkyfieldViewPosition>): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-panel/hooks/use-skyfield-dials/use-skyfield-dials.ts:43]
 ```
 
-**280. `onValueChange`** — depth ≥ 2 · orphan-root
+**284. `onValueChange`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 onValueChange(value: number): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-panel/hooks/use-skyfield-dials/use-skyfield-dials.ts:70]
   └─> pan(moved: Partial<SkyfieldViewPosition>): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-panel/hooks/use-skyfield-dials/use-skyfield-dials.ts:43]
 ```
 
-**281. `onValueChange`** — depth ≥ 2 · orphan-root
+**285. `onValueChange`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 onValueChange(value: number): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-panel/hooks/use-skyfield-dials/use-skyfield-dials.ts:81]
@@ -3018,7 +3069,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The field of view at a place on the zoom slider.
 ```
 
-**282. `toText`** — depth ≥ 2 · orphan-root
+**286. `toText`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 toText(value: number): string [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-panel/hooks/use-skyfield-dials/use-skyfield-dials.ts:88]
@@ -3026,21 +3077,21 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The field of view at a place on the zoom slider.
 ```
 
-**283. `anonymous`** — depth ≥ 2 · orphan-root
+**287. `anonymous`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 anonymous(event: KeyboardEvent<HTMLDivElement>): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-panel/skyfield-panel.tsx:76]
   └─> closeChoices(): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-panel/skyfield-panel.tsx:44]
 ```
 
-**284. `anonymous`** — depth ≥ 2 · orphan-root
+**288. `anonymous`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 anonymous(next: string[]): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-panel/skyfield-panel.tsx:90]
   └─> closeChoices(): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-panel/skyfield-panel.tsx:44]
 ```
 
-**285. `anonymous`** — depth 2 · orphan-root
+**289. `anonymous`** — depth 2 · orphan-root
 
 ```text
 🚀 anonymous(attribute: Attribute): ReactNode [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/use-calendar-catalog.ts:132]
@@ -3048,14 +3099,14 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ An attribute's glyph: a root's heads its attributes, a value's is its own.
 ```
 
-**286. `onPick`** — depth ≥ 2 · orphan-root
+**290. `onPick`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 onPick(leaf: string): boolean [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-sky-rows/hooks/use-display-sky/hooks/use-display-projection/use-display-projection.ts:63]
   └─> find(…)(…): boolean [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-sky-rows/hooks/use-display-sky/hooks/use-display-projection/use-display-projection.ts:65]
 ```
 
-**287. `onPick`** — depth ≥ 2 · orphan-root
+**291. `onPick`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 onPick(leaf: string): void [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-sky-rows/hooks/use-display-sky/use-display-sky.ts:42]
@@ -3063,7 +3114,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Writes a pick of a switch to the link.
 ```
 
-**288. `findPagePlace`** — depth 2 · orphan-root
+**292. `findPagePlace`** — depth 2 · orphan-root
 
 ```text
 🚀 findPagePlace(…): PageData | null [projects/caelundas/caelundas-web/src/components/calendar-page/hooks/use-loaded-read/use-loaded-read.ts:45]
@@ -3072,7 +3123,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Whether a layout lists its events a page at a time: the table, the list and the grid.
 ```
 
-**289. `getRouter`** — depth 2 · orphan-root
+**293. `getRouter`** — depth 2 · orphan-root
 
 ```text
 🚀 getRouter(): Router<typeof routeTree, "never", true> [projects/caelundas/caelundas-web/src/router.tsx:13]
@@ -3092,7 +3143,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `queryFn` | 8 | `toEventFilterInput`, `findValuedAttributes`, `readEveryEvent`, `addCalendarDays`, `readCalendarEvents`, `toCalendarEventsInput`, `withoutHorizon`, `listBodySlugs` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield/hooks/use-skyfield-request-input/hooks/use-skyfield-overlays/use-skyfield-overlays.ts:60` |
 
 <details>
-<summary>944 more callables</summary>
+<summary>964 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
@@ -3112,7 +3163,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `useCalendarQuery` | 8 | `useMetricCatalog`, `useMemo(…)`, `useQueryLink`, `useCalendarDays`, `useLayoutNames`, `readLayoutColumns`, `defaultPage`, `toSymbolsFacet` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/use-calendar-query.ts:30` |
 | `useSkyfieldNavigation` | 8 | `useSkyfieldGeometry`, `useSkyfieldPlayback`, `useStepperStrip`, `buildPlaybackStrip`, `buildAltitudeStrip`, `buildLongitudeStrip`, `buildZoomStrip`, `formatPlaybackTimestamp` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:59` |
 | `useSkyfieldStrips` | 8 | `useSkyfieldSettings`, `useSkyfieldControls`, `useSkyfieldTarget`, `useSkyfieldStripSources`, `useSkyfieldFocusMenu`, `useSkyfieldFocus`, `useSkyfieldViewedSettings`, `useSkyfieldNavigation` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/use-skyfield-strips.ts:19` |
-| `QueryBar` | 8 | `useCalendarQuery`, `useCalendarCatalog`, `useLoadingCatalog`, `useHiddenStrips`, `useSkyRows`, `useGroupCapabilities`, `useLayoutQuery`, `useLayoutNames` | `projects/caelundas/caelundas-web/src/components/query-bar/query-bar.tsx:55` |
+| `QueryBar` | 8 | `useCalendarQuery`, `useCalendarCatalog`, `useLoadingCatalog`, `useHiddenStrips`, `useSkyRows`, `useExportRows`, `useGroupCapabilities`, `useLayoutQuery` | `projects/caelundas/caelundas-web/src/components/query-bar/query-bar.tsx:54` |
 | `useIndexCalendar` | 8 | `readOpeningLayout`, `readDay`, `useAttributeIndex`, `useMemo(…)`, `useMemo(…)`, `useMemo(…)`, `useMemo(…)`, `readDisplay` | `projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/hooks/use-index-calendar/use-index-calendar.ts:41` |
 | `readEvents` | 8 | `readEveryEvent`, `isLoadedWithoutEvents`, `isPagedLayout`, `findEventPage`, `toDays`, `toPageQuery`, `isHourLayout`, `readHourEvents` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/calendar-reads.utilities.ts:69` |
 | `loadCalendar` | 8 | `readBasics`, `resolveQueries`, `resolveTreeInputs`, `planGroupTree`, `readGroupTree`, `readEvents`, `readLayoutMetrics`, `describeLoad` | `projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/calendar-loader.utilities.ts:65` |
@@ -3163,6 +3214,8 @@ What this project is judged against, as declared in its own `callidescope.config
 | `Layouts` | 6 | `useState(…)`, `useLayoutToolbar`, `useGroupColorings`, `isPagedLayout`, `isMetricLayout`, `isComparing` | `projects/caelundas/caelundas-web/src/components/layouts/layouts.tsx:168` |
 | `useSkyfieldDials` | 6 | `useSkyfieldGeometry`, `useSkyfieldTarget`, `useSkyfieldPendingWrite`, `useSkyfieldGesturePreview`, `toZoomPlace`, `flatMap(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-panel/hooks/use-skyfield-dials/use-skyfield-dials.ts:26` |
 | `toCalendarCatalog` | 6 | `isMetricLayout`, `toStandingSorts`, `toMetricSorts`, `toDisplayOptions`, `toMetrics`, `toAttributeIcon` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/use-calendar-catalog.ts:142` |
+| `toCalendarFile` | 6 | `toKnownDate`, `toCalendarTime`, `readAttributeNames`, `map(…)`, `toCalendarText`, `map(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-export-rows/hooks/use-events-export/hooks/use-event-files/use-event-files.ts:80` |
+| `save` | 6 | `expandSorting`, `toLayoutAttributes`, `map(…)`, `filter(…)`, `toEventFilterInput`, `dropMetricSorts` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-export-rows/use-export-rows.ts:56` |
 | `resolveQueries` | 6 | `readRules`, `toEventFilterInput`, `resolveGrouping`, `refuseWideFilter`, `refuseRepeatedGroup`, `toQueries` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/calendar-reads.utilities.ts:135` |
 | `describeEmptiness` | 6 | `toDays`, `hasShown`, `describeDataset`, `readCalendarEvents`, `toCalendarEventsInput`, `readProbeEvents` | `projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/layout-empty/calendar-emptiness.utilities.ts:114` |
 | `toCalendarInputQuery` | 6 | `getLayoutDays`, `toDays`, `toGroupFacetsQuery`, `toYearSpans`, `toMonthSpans`, `getMonthGrid` | `projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/calendar-group-queries.utilities.ts:34` |
@@ -3214,6 +3267,8 @@ What this project is judged against, as declared in its own `callidescope.config
 | `useLayoutTimeline` | 5 | `useLayoutTimelineScale`, `useLayoutTimelineClusters`, `useLayoutTimelineLanes`, `useLayoutTimelineWindow`, `useLayoutTimelineBarDialog` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-timeline/hooks/use-layout-timeline/use-layout-timeline.ts:18` |
 | `useGroupColorings` | 5 | `useEventColors`, `useColorSchemes`, `useMemo(…)`, `useMemo(…)`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/components/layouts/hooks/use-group-colorings/use-group-colorings.ts:18` |
 | `useSkyfieldFocus` | 5 | `useSkyfieldTargetLinks`, `useSkyfieldHiddenRows`, `nameFocus`, `useEffect(…)`, `symbol` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-focus/use-skyfield-focus.ts:33` |
+| `toSpreadsheetFile` | 5 | `readAttributeNames`, `toSpreadsheetTime`, `toKnownDate`, `map(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-export-rows/hooks/use-events-export/hooks/use-event-files/use-event-files.ts:174` |
+| `exportEvents` | 5 | `readPage`, `addCalendarDays`, `readPages`, `saveFile`, `packFiles` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-export-rows/hooks/use-events-export/use-events-export.ts:37` |
 | `IndexCalendar` | 5 | `useCalendarQuery`, `useIndexCalendar`, `useLoadedRead`, `readDateView`, `readDates` | `projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/index-calendar.tsx:43` |
 | `chooseMetrics` | 5 | `isMetricLayout`, `readSelectedMetrics`, `resolveMetrics`, `listReadMetrics`, `isZeroIfEmptyMetric` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-database-metrics/hooks/use-metric-values/calendar-metrics.utilities.ts:28` |
 | `readLayoutMetrics` | 5 | `isComparing`, `toCalendarEventsInput`, `shiftPreviousDays`, `readCalendarEvents`, `toShownTotals` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-database-metrics/hooks/use-metric-values/calendar-metrics.utilities.ts:58` |
@@ -3295,6 +3350,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `useSkyfieldViewedSettings` | 4 | `useSkyfieldGeometry`, `useSkyfieldStore`, `useMemo(…)`, `useSyncExternalStore(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-viewed-settings/use-skyfield-viewed-settings.ts:27` |
 | `useCalendarCatalog` | 4 | `useMetricCatalog`, `useMemo(…)`, `useMemo(…)`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/use-calendar-catalog.ts:52` |
 | `useMemo(…)` | 4 | `createEventGroupFields`, `defaultGroup`, `toViewOptions`, `listKnownViews` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/use-calendar-catalog.ts:67` |
+| `useExportRows` | 4 | `useMetricCatalog`, `useCalendarDays`, `useEventsExport`, `map(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-export-rows/use-export-rows.ts:30` |
 | `useDisplaySky` | 4 | `useSkyfieldSettings`, `useSkyfieldControls`, `useDisplayProjection`, `toOptions` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-sky-rows/hooks/use-display-sky/use-display-sky.ts:25` |
 | `buildDisplayItems` | 4 | `buildConstellationsBranch`, `buildCardsBranch`, `map(…)`, `filter(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-sky-rows/hooks/use-skyfield-display/use-skyfield-display.ts:226` |
 | `compactConstellationSelection` | 4 | `map(…)`, `filter(…)`, `every(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-sky-rows/hooks/use-skyfield-display/use-skyfield-display.ts:317` |
@@ -3408,6 +3464,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `useSkyfieldStripSources` | 3 | `useSkyfieldStore`, `useSyncExternalStore(…)`, `useSkyfieldPlayback` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-strip-sources/use-skyfield-strip-sources.ts:14` |
 | `SkyfieldPanel` | 3 | `useSkyfieldStrips`, `useSkyfieldDials`, `map(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-panel/skyfield-panel.tsx:27` |
 | `useMemo(…)` | 3 | `expandGrouping`, `toCalendarCatalog`, `isComparable` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/use-calendar-catalog.ts:85` |
+| `toEventFile` | 3 | `toCalendarFile`, `toSpreadsheetFile`, `toJsonFile` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-export-rows/hooks/use-events-export/hooks/use-event-files/use-event-files.ts:137` |
 | `useLayoutGroupExpansion` | 3 | `useLayoutGroupsState`, `useReducer(…)`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.ts:17` |
 | `LayoutGroupsProvider` | 3 | `useLayoutGroupExpansion`, `keepOpenGroups`, `useEffect(…)` | `projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/layout-groups-provider/layout-groups-provider.tsx:27` |
 | `handleSortChange` | 3 | `toLayoutAttributes`, `splitSort(…)`, `splitSort` | `projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/hooks/use-index-calendar/use-index-calendar.ts:103` |
@@ -3600,7 +3657,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `toDisplayValue` | 2 | `isSame`, `defaultDisplay` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-query-link/hooks/use-display-link/use-display-link.ts:69` |
 | `toStripFilter` | 2 | `readRules`, `toStatedRules` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-query-link/use-query-link.ts:344` |
 | `useMemo(…)` | 2 | `createEventGroupFields`, `listKnownViews` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/use-calendar-query.ts:53` |
-| `readLayoutColumns` | 2 | `isPagedLayout`, `readSelectedColumns` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/use-calendar-query.ts:148` |
+| `readLayoutColumns` | 2 | `isPagedLayout`, `readSelectedColumns` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/use-calendar-query.ts:149` |
 | `useSkyfieldSettings` | 2 | `useSkyfieldOverrides`, `useSkyfieldParameters` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-sky-rows/hooks/use-display-sky/hooks/use-skyfield-settings/use-skyfield-settings.ts:13` |
 | `useSkyfieldHiddenRows` | 2 | `useSkyfieldTargetLinks`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-hidden-rows/use-skyfield-hidden-rows.ts:20` |
 | `markHiddenSkyfieldRows` | 2 | `parseSkyfieldTarget`, `findReason` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-hidden-rows/use-skyfield-hidden-rows.ts:47` |
@@ -3612,6 +3669,9 @@ What this project is judged against, as declared in its own `callidescope.config
 | `subscribeSkyfieldCameraPose(…)` | 2 | `readDisplayedCameraPose`, `redraw` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-viewed-settings/use-skyfield-viewed-settings.ts:146` |
 | `SkyfieldPlayer` | 2 | `useSkyfieldPlayback`, `map(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-panel/components/skyfield-player/skyfield-player.tsx:30` |
 | `SkyfieldStrips` | 2 | `useSkyfieldStrips`, `map(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/skyfield-strips.tsx:21` |
+| `map(…)` | 2 | `readAttributeNames`, `toKnownDate` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-export-rows/hooks/use-events-export/hooks/use-event-files/use-event-files.ts:151` |
+| `useEventsExport` | 2 | `useCalendarDays`, `useEventFiles` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-export-rows/hooks/use-events-export/use-events-export.ts:29` |
+| `readPage` | 2 | `calendarEventsOptions`, `toCalendarEventsInput` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-export-rows/hooks/use-events-export/use-events-export.ts:108` |
 | `useMemo(…)` | 2 | `map(…)`, `toFacets` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-group-capabilities/use-group-capabilities.ts:39` |
 | `useHiddenStrips` | 2 | `isDatabaseLayout`, `isPagedLayout` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-hidden-strips/use-hidden-strips.ts:15` |
 | `useDisplayProjection` | 2 | `useSkyfieldTargetLinks`, `map(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-sky-rows/hooks/use-display-sky/hooks/use-display-projection/use-display-projection.ts:18` |
@@ -3970,7 +4030,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `onChange` | 1 | `toEntry` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/use-calendar-query.ts:81` |
 | `onPageChange` | 1 | `defaultPage` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/use-calendar-query.ts:96` |
 | `search` | 1 | `find(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/use-calendar-query.ts:104` |
-| `onPress` | 1 | `filter(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/use-calendar-query.ts:177` |
+| `onPress` | 1 | `filter(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/use-calendar-query.ts:178` |
 | `useSkyfieldControls` | 1 | `useConstellationName` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-sky-rows/hooks/use-display-sky/hooks/use-skyfield-controls/use-skyfield-controls.ts:17` |
 | `listShown` | 1 | `listShownFigures` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-sky-rows/hooks/use-display-sky/hooks/use-skyfield-controls/use-skyfield-controls.ts:24` |
 | `toResetChange` | 1 | `map(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-sky-rows/hooks/use-display-sky/hooks/use-skyfield-controls/use-skyfield-controls.ts:131` |
@@ -4001,6 +4061,17 @@ What this project is judged against, as declared in its own `callidescope.config
 | `useMemo(…)` | 1 | `toLayoutAttributes` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/use-calendar-catalog.ts:78` |
 | `anonymous` | 1 | `toGlyph` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/use-calendar-catalog.ts:132` |
 | `toStandingSorts` | 1 | `isPagedLayout` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/use-calendar-catalog.ts:280` |
+| `map(…)` | 1 | `toCalendarText` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-export-rows/hooks/use-events-export/hooks/use-event-files/use-event-files.ts:97` |
+| `map(…)` | 1 | `foldLine` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-export-rows/hooks/use-events-export/hooks/use-event-files/use-event-files.ts:116` |
+| `toJsonFile` | 1 | `map(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-export-rows/hooks/use-events-export/hooks/use-event-files/use-event-files.ts:149` |
+| `map(…)` | 1 | `map(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-export-rows/hooks/use-events-export/hooks/use-event-files/use-event-files.ts:195` |
+| `map(…)` | 1 | `toCell` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-export-rows/hooks/use-events-export/hooks/use-event-files/use-event-files.ts:195` |
+| `packFiles` | 1 | `anonymous` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-export-rows/hooks/use-events-export/use-events-export.ts:77` |
+| `readPages` | 1 | `from(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-export-rows/hooks/use-events-export/use-events-export.ts:131` |
+| `from(…)` | 1 | `readPage` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-export-rows/hooks/use-events-export/use-events-export.ts:142` |
+| `saveFile` | 1 | `setTimeout(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-export-rows/hooks/use-events-export/use-events-export.ts:150` |
+| `select` | 1 | `readDates` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-export-rows/use-export-rows.ts:43` |
+| `onPress` | 1 | `save` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-export-rows/use-export-rows.ts:107` |
 | `toFacets` | 1 | `map(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-group-capabilities/use-group-capabilities.ts:45` |
 | `map(…)` | 1 | `toWord` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-group-capabilities/use-group-capabilities.ts:46` |
 | `onPick` | 1 | `find(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-sky-rows/hooks/use-display-sky/hooks/use-display-projection/use-display-projection.ts:63` |
