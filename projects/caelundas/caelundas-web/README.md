@@ -108,10 +108,10 @@ only says how events nest; `filtering` alone narrows them. `sorting` is
 
 ## Exporting events
 
-Settings, then Export events, saves every event of the days and filters shown as
-ICS, for a calendar app, or as CSV or JSON. The download is always one ZIP, to be
-opened first, of numbered files that hold up to 1,000 events each and open or
-import on their own.
+Settings, then Export events, opens a column of formats, each saving every event
+of the days and filters shown: ICS, for a calendar app, CSV or JSON. The download
+is always one ZIP, to be opened first, of numbered files that hold up to 1,000
+events each and open or import on their own.
 It is a copy of the events at that moment, not a subscription, and nothing about
 it is stored on the server.
 

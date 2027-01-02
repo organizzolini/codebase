@@ -49,11 +49,18 @@ const PROPERTIES: UseExportRowsProperties = {
   ],
 };
 
-/** Presses a format's button. */
-function press(row: QueryMenuNode, format: string): void {
-  if (row.input?.kind !== "buttons") throw new Error("The row has no buttons.");
+/** The row of a format. */
+function formatRow(row: QueryMenuNode, format: string): QueryMenuNode {
+  const found = row.children?.find(({ value }) => value === `export:${format}`);
 
-  row.input.onValueChange(format);
+  if (!found) throw new Error(`There is no ${format} row.`);
+
+  return found;
+}
+
+/** Presses a format's row. */
+function press(row: QueryMenuNode, format: string): void {
+  formatRow(row, format).onPress?.();
 }
 
 /** The export row, on a link of these days. */
@@ -101,14 +108,11 @@ describe(useExportRows, () => {
     expect(result.current).toStrictEqual({
       items: [
         expect.objectContaining({
-          disabled: false,
-          input: expect.objectContaining({
-            options: [
-              expect.objectContaining({ label: "ICS" }),
-              expect.objectContaining({ label: "CSV" }),
-              expect.objectContaining({ label: "JSON" }),
-            ],
-          }),
+          children: [
+            expect.objectContaining({ disabled: false, label: "ICS" }),
+            expect.objectContaining({ disabled: false, label: "CSV" }),
+            expect.objectContaining({ disabled: false, label: "JSON" }),
+          ],
           label: "Export events",
           note: "Save the dates and filters shown as a ZIP.",
         }),
@@ -119,7 +123,11 @@ describe(useExportRows, () => {
   it("waits for the attributes, which the filters need", async () => {
     const row = await renderRow([], { isUnread: true });
 
-    expect(row().disabled).toBe(true);
+    expect(row().children?.map(({ disabled }) => disabled)).toStrictEqual([
+      true,
+      true,
+      true,
+    ]);
   });
 
   it("exports the link's days, filters and sort, without a metric's sort", async () => {
@@ -191,10 +199,14 @@ describe(useExportRows, () => {
       press(row(), "ics");
     });
 
-    expect(row()).toMatchObject({
+    expect(row().note).toBe("Reading part 1 of 1…");
+    expect(formatRow(row(), "ics")).toMatchObject({
       disabled: true,
-      input: { value: "ics" },
       note: "Reading part 1 of 1…",
+    });
+    expect(formatRow(row(), "csv")).toMatchObject({
+      disabled: true,
+      note: "For a spreadsheet.",
     });
 
     act(() => {
@@ -208,10 +220,10 @@ describe(useExportRows, () => {
       await promise;
     });
 
-    expect(row()).toMatchObject({
+    expect(row().note).toBe("Save the dates and filters shown as a ZIP.");
+    expect(formatRow(row(), "ics")).toMatchObject({
       disabled: false,
-      input: { value: "" },
-      note: "Save the dates and filters shown as a ZIP.",
+      note: "For a calendar app.",
     });
   });
 
@@ -238,7 +250,8 @@ describe(useExportRows, () => {
       await Promise.resolve();
     });
 
-    expect(row()).toMatchObject({
+    expect(row().note).toBe("The export failed. Try again.");
+    expect(formatRow(row(), "ics")).toMatchObject({
       disabled: false,
       note: "The export failed. Try again.",
     });

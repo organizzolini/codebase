@@ -5,7 +5,7 @@ import type { ExportProgress } from "./use-export-rows.types";
 
 // 🔑 Public Constants
 
-/** What the row says while nothing is being read. */
+/** What the row, and the format pressed, say between reads. */
 export const EXPORT_NOTES: Readonly<
   Record<Exclude<ExportProgress["kind"], "running">, string>
 > = {
@@ -14,12 +14,13 @@ export const EXPORT_NOTES: Readonly<
   idle: "Save the dates and filters shown as a ZIP.",
 };
 
-/** The formats offered, in order. */
-export const EXPORT_OPTIONS: readonly Readonly<{
+/** The formats offered, in order, and what each is for. */
+export const EXPORT_FORMATS: readonly Readonly<{
+  format: ExportFormat;
   label: string;
-  value: ExportFormat;
+  note: string;
 }>[] = [
-  { label: "ICS", value: "ics" },
-  { label: "CSV", value: "csv" },
-  { label: "JSON", value: "json" },
+  { format: "ics", label: "ICS", note: "For a calendar app." },
+  { format: "csv", label: "CSV", note: "For a spreadsheet." },
+  { format: "json", label: "JSON", note: "For code." },
 ];
