@@ -12,8 +12,8 @@
 ### Measured Targets
 
 ![Client entry JavaScript Size](https://img.shields.io/badge/Client_entry_JavaScript_Size-214.95_kB_gzip-6b7280?style=flat-square)
-![Client route JavaScript Size](https://img.shields.io/badge/Client_route_JavaScript_Size-162.37_kB_gzip-6b7280?style=flat-square)
-![Client CSS Size](https://img.shields.io/badge/Client_CSS_Size-38.19_kB_gzip-6b7280?style=flat-square)
+![Client route JavaScript Size](https://img.shields.io/badge/Client_route_JavaScript_Size-162.46_kB_gzip-6b7280?style=flat-square)
+![Client CSS Size](https://img.shields.io/badge/Client_CSS_Size-38.23_kB_gzip-6b7280?style=flat-square)
 
 ### TypeScript
 
