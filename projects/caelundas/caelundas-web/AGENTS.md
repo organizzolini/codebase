@@ -179,7 +179,7 @@ writes when hidden) their lines, `skyfield.boundaries` (likewise) the constellat
 with `skyfield.boundaryColor`, `skyfield.boundaryOpacity` and `skyfield.boundaryWidth`
 (`ffffff`, `0.24`, `0.8`), and `skyfield.ecliptic` with its three style keys
 the ecliptic, all drawn on the canvas. The skyfield controls (`src/components/query-bar/hooks/use-sky-rows/hooks/use-display-sky/hooks/use-skyfield-controls/`)
-are in the query bar's Settings strip (`useSkyRows`), under its Skyfield branch: each
+are in the query bar's Settings strip (`useSkyRows`), in its Skyfield section, a row for each part of the sky with its options beneath: each
 number is a slider over the range its control declares (`minimum`, `maximum`, `step`; the
 opacities step by 0.05), each color the ReUI color picker writing the same six-digit
 hexadecimal the link always held, and each option's label says what it sets ("Skyfield
@@ -188,7 +188,7 @@ is the zodiac everywhere: `useSkyfieldSettings` reads the keys through
 `readSkyfieldOverrides` and writes them with `navigate({ replace: true })`, the
 `use-skyfield-controls` mappings remove a key set back to its default, and the
 Default skyfield row removes them all but `skyfield.debug`. The strip's rows are
-data (`use-sky-rows.constants.ts`): checkbox, slider or color
+data (`use-sky-rows.constants.ts`): slider or color
 picker, drawn by the shared query menu tree's input parts and written to the link as a
 drag or pick goes, a slider on each step its thumb reaches.
 
@@ -224,8 +224,8 @@ the orthographic or gnomonic is not drawn.
 A new date or first body glides it back there, and `skyfield.lon` turns it at once. `useSkyfieldOverlays` reads
 the events its lines come from, and the period's bodies, once the page's own query has settled, so the
 backdrop never slows a page. The Settings strip shows both layouts the same star, constellation, ecliptic and
-color rows; the backdrop adds its switch, Opacity, Star drift speed, Longitude, Zoom and
-Projection. `skyfield.altBottom`
+color rows; the backdrop adds Backdrop (its switch, over Opacity, Star drift speed, Longitude and Zoom),
+Projection and Default skyfield. `skyfield.altBottom`
 does nothing behind a layout. While a filter that names no body
 waits for those of its events, the last sky stays, so the view never swings to the Sun in between.
 
@@ -353,8 +353,10 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
 - **The Settings strip** `display` names what is ticked
   (`colors`, `compare`, `emojis`, `icons`), absent for colors alone and `[]` for none. Each layout offers its own
   (`OFFERED_DISPLAYS`) and keeps the rest in the link; the sky's rows write `skyfield.*`.
+  Its sections are the same on every layout: Display, Skyfield, Notifications and Export events. None opens past a third
+  column, so constellations are listed by region beside the sky's other rows, not beneath one of them.
   Its one facet names the symbols drawn, Glyphs or Emojis, and a press switches them.
-- **Export events** (`useExportRows`) is a row of the Settings strip that opens a column of ICS, CSV and JSON. It
+- **Export events** (`useExportRows`) is a section of the Settings strip that opens a column of ICS, CSV and JSON. It
   reads every event of the days and filters shown, not the page or the groups, in the browser. One page of the API
   is one file, as Google Calendar is said to refuse an ICS file over 1 MB. Every export, one file or many, is one
   ZIP (`fflate`), as a browser asks before, or blocks, several downloads from one press. Each file stands on its own, and

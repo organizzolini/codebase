@@ -122,7 +122,7 @@ it is stored on the server.
 The backdrop reads these from the page link; a value that does not parse shows
 the error screen. The toolbar's Settings menu sets those the layout
 draws by, reading the link and writing it back as a control moves, and
-removes a key set back to its default. Its Default button removes them all
+removes a key set back to its default. Its Default skyfield row removes them all
 but `skyfield.debug`. Colors are text of three or six hexadecimal digits,
 with or without the `#`. Write the `#` as `%23`, for example `skyfield.top=%23102040`:
 the router reads an all-digit value such as `123456` or `1e5` as a number,
@@ -131,7 +131,7 @@ which cannot be told from the color it was meant to be, so a number is refused.
 - `skyfield=off` removes the backdrop.
 - `skyfield.projection` names the map the sky is drawn as, `stereographic` by
   default. The Layout menu lists all nine beside
-  Skyfield, and the Settings menu beneath the backdrop's Projection:
+  Skyfield, and the Settings menu under Skyfield, then Projection:
 
   | Header    | Menu                        | Link                   | Also known as                | Family      | Shows                                |
   | --------- | --------------------------- | ---------------------- | ---------------------------- | ----------- | ------------------------------------ |

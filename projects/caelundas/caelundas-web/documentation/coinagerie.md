@@ -344,6 +344,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **south**: The descending lunar node glyph, mapped to its own SVG icon beside the north node.
 - **southern**:
 - **spill**: Sky a map has no room for, such as the far half of a globe, drawn along its edge during a glide to or from a map that shows it. `spillShare`, 0 to 1, says how much. In `SkyfieldFrame`.
+- **spline**: Lucide `Spline` curve icon beside Lines, the row for the lines joining each constellation's stars, in `useSkyfieldDisplay`.
 - **spring**: The March equinox division on the Wheel of the Year, marked by its blossom glyph on the skyfield.
 - **sprite**: The one glow image drawn once and copied behind every bright star.
 - **square**: The 90-degree aspect, a harmonic-four pattern, shown in event names beside its glyph.
@@ -400,7 +401,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **visible**: Shown on screen, such as the visible rows the virtual list computes for its window.
 - **warm**:
 - **water**: Elemental class of a zodiac sign, one of fire, earth, air or water, offered as a filter value.
-- **waypoint**: Lucide `Waypoints` network icon representing constellation and line controls in `useSkyRows` and `useSkyfieldLines`.
+- **waypoint**: Lucide `Waypoints` network icon beside each region of constellations in `useSkyfieldDisplay`.
 - **weekday**: Calendar day of the week as a grouping and color field, such as Monday through Sunday.
 - **window**: The browser's global object, read for the viewport's width and its media queries.
 - **winter**: Names the December solstice in the Yearly cycle values, the Sun's southernmost point.

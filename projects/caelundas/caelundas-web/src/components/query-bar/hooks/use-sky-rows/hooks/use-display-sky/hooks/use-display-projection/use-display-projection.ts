@@ -1,3 +1,6 @@
+import { Compass } from "lucide-react";
+import { createElement } from "react";
+
 import { useSkyfieldTargetLinks } from "../../../../../../../skyfield/hooks/use-skyfield-target/hooks/use-skyfield-target-links/use-skyfield-target-links";
 import { SKYFIELD_PROJECTION_FAMILIES } from "../../../../../../../skyfield/hooks/use-skyfield/projection-tables.constants";
 import { DEFAULT_OPTIONS } from "../../../../../../../skyfield/hooks/use-skyfield/skyfield.constants";
@@ -36,9 +39,10 @@ export function useDisplayProjection(
     }),
   );
 
-  // First, as whatever follows the last heading would read as beneath it.
+  const poles: QueryMenuNode[] = [];
+
   if (SKYFIELD_PROJECTION_FAMILIES[projection] === "polar") {
-    items.unshift({
+    poles.push({
       children: [
         {
           label: "North",
@@ -53,6 +57,7 @@ export function useDisplayProjection(
           value: "pole:south",
         },
       ],
+      icon: createElement(Compass, { "aria-hidden": "true" }),
       label: "Pole",
       note: SKY_DESCRIPTIONS["branch:pole"],
       value: "branch:pole",
@@ -89,5 +94,6 @@ export function useDisplayProjection(
     items,
     onPick,
     picked: [`projection:${projection}`, `pole:${pole}`],
+    pole: poles,
   };
 }

@@ -12,8 +12,7 @@ import type { QueryMenuNode } from "@codebase/presentation";
  */
 export type SkyOption =
   | { control: SkyColorControl; kind: "color" }
-  | { control: SkySliderControl; kind: "slider" }
-  | { kind: "checkbox"; label: string; value: string };
+  | { control: SkySliderControl; kind: "slider" };
 
 /** The layout shown. */
 export interface UseSkyRowsProperties {

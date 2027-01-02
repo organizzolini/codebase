@@ -1,8 +1,12 @@
+import { RotateCcw } from "lucide-react";
+import { createElement } from "react";
+
 import {
   BACKDROP_OPTIONS,
   BACKGROUND_OPTIONS,
-  CONSTELLATION_OPTIONS,
+  BOUNDARY_OPTIONS,
   ECLIPTIC_OPTIONS,
+  LINE_OPTIONS,
   SKY_DESCRIPTIONS,
   STAR_OPTIONS,
 } from "../../use-sky-rows.constants";
@@ -49,11 +53,20 @@ export function useDisplaySky(): UseDisplaySkyResult {
   return {
     backdrop: toOptions(BACKDROP_OPTIONS, tools),
     background: toOptions(BACKGROUND_OPTIONS, tools),
-    constellations: toOptions(CONSTELLATION_OPTIONS, tools),
+    boundaries: toOptions(BOUNDARY_OPTIONS, tools),
     ecliptic: toOptions(ECLIPTIC_OPTIONS, tools),
+    lines: toOptions(LINE_OPTIONS, tools),
     onPick,
+    parallel,
     picked: projection.picked,
-    projection: [...parallel, ...projection.items],
+    pole: projection.pole,
+    projection: projection.items,
+    reset: toNode("Default skyfield", "sky:reset", {
+      icon: createElement(RotateCcw, { "aria-hidden": "true" }),
+      onPress: () => {
+        sky.change(controls.toResetChange());
+      },
+    }),
     stars: toOptions(STAR_OPTIONS, tools),
   };
 }
@@ -85,9 +98,6 @@ function pickLeaf(leaf: string, tools: SkyTools): void {
     },
     "sky:lines": () => {
       change(controls.toLinesChange(!settings.lines));
-    },
-    "sky:reset": () => {
-      change(controls.toResetChange());
     },
     "sky:starCards": () => {
       change({ "skyfield.starCards": settings.starCards ? false : undefined });
@@ -122,14 +132,12 @@ function toNode(
 }
 
 /**
- * The row an option is drawn as: its box, or the name its input sits beneath.
+ * The row an option is drawn as: the name its input sits beneath.
  */
 function toOptionNode(
   option: Readonly<SkyOption>,
   tools: SkyTools,
 ): QueryMenuNode {
-  if (option.kind === "checkbox") return toNode(option.label, option.value);
-
   const { key, label } = option.control;
 
   if (option.kind === "slider") {
