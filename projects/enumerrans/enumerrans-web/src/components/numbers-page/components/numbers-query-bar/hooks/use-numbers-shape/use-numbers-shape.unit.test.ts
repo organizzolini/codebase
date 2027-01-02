@@ -1,11 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import {
-  ApiError,
-  useQueryCatalog,
-  useQuerySlices,
-} from "@codebase/presentation";
+import { ApiError } from "@codebase/presentation";
 
 import { toRow } from "../../../../../../../testing/api/tag-graph";
 import { CATALOG } from "../../../../../../../testing/numbers-catalog";
@@ -15,30 +11,15 @@ import { useNumbersShape } from "./use-numbers-shape";
 import type { NumbersCatalog } from "../../../../numbers-page.types";
 import type { QueryState } from "@codebase/presentation";
 
-const {
-  toLinked,
-  toShown: toShownWith,
-  toUnknownError: toUnknownErrorWith,
-  toViewed,
-} = renderHook(() => useNumbersShape()).result.current;
-const { nameOf } = renderHook(() => useQueryCatalog()).result.current;
-
-const toShown = (
-  catalog: NumbersCatalog,
-  value: QueryState,
-): ReturnType<typeof toShownWith> => toShownWith(catalog, value, nameOf);
-const { findUnknownSlug } = renderHook(() => useQuerySlices()).result.current;
-
-const toUnknownError = (
-  catalog: NumbersCatalog,
-  value: QueryState,
-): ApiError | undefined => toUnknownErrorWith(catalog, value, findUnknownSlug);
+const { toLinked, toShown, toUnknownError, toViewed } = renderHook(() =>
+  useNumbersShape(),
+).result.current;
 
 /** The columns of a selection, and what heads them. */
 const toSelected = (
   catalog: NumbersCatalog,
   attributes: readonly string[],
-): ReturnType<typeof toShownWith> =>
+): ReturnType<typeof toShown> =>
   toShown(catalog, {
     display: [],
     layout: "list",
@@ -145,9 +126,9 @@ describe(useNumbersShape, () => {
       (view) => {
         const value = { ...LINK, viewing: { view } };
 
-        expect(
-          toLinked(CATALOG.views, toViewed(CATALOG.views, value), view),
-        ).toStrictEqual(value);
+        expect(toLinked(CATALOG, toViewed(CATALOG.views, value))).toStrictEqual(
+          value,
+        );
       },
     );
 
@@ -158,28 +139,28 @@ describe(useNumbersShape, () => {
         viewing: { view: "by-parity" },
       };
 
-      expect(
-        toLinked(CATALOG.views, toViewed(CATALOG.views, value), "by-parity"),
-      ).toStrictEqual(value);
+      expect(toLinked(CATALOG, toViewed(CATALOG.views, value))).toStrictEqual(
+        value,
+      );
     });
 
     it("keeps all a view set but its name once it is changed", () => {
       const grouping = { facets: ["size"] };
 
       expect(
-        toLinked(
-          CATALOG.views,
-          { ...LINK, grouping, viewing: { view: "weird-numbers" } },
-          undefined,
-        ),
+        toLinked(CATALOG, {
+          ...LINK,
+          grouping,
+          viewing: { view: "weird-numbers" },
+        }),
       ).toStrictEqual({ ...LINK, grouping });
     });
 
     it("leaves a link naming no view, or one unknown, as it was", () => {
       const unknown = { ...LINK, viewing: { view: "gone" } };
 
-      expect(toLinked(CATALOG.views, LINK, undefined)).toStrictEqual(LINK);
-      expect(toLinked(CATALOG.views, unknown, "gone")).toStrictEqual(unknown);
+      expect(toLinked(CATALOG, LINK)).toStrictEqual(LINK);
+      expect(toLinked(CATALOG, unknown)).toStrictEqual(unknown);
     });
   });
 

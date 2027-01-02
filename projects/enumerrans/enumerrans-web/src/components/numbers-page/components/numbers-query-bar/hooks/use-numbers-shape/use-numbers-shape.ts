@@ -1,4 +1,10 @@
-import { ApiError, expandFacets } from "@codebase/presentation";
+import {
+  ApiError,
+  expandFacets,
+  useQueryCatalog,
+  useQuerySlices,
+  useShownView,
+} from "@codebase/presentation";
 
 import type { Columns, NumbersCatalog } from "../../../../numbers-page.types";
 import type { UseNumbersShapeResult } from "./use-numbers-shape.types";
@@ -16,15 +22,33 @@ import type {
  */
 export function useNumbersShape(): UseNumbersShapeResult {
   // 🪝 Hooks
+  const { findOption, nameOf } = useQueryCatalog();
+  const { findRequired, findUnknownSlug } = useQuerySlices();
+  const { toShownView } = useShownView();
 
   // 🏗 Setup
 
   // 💪 Handlers
+  const handleLinked = (
+    catalog: NumbersCatalog,
+    next: QueryState,
+  ): QueryState => {
+    const { required } = findRequired(next.filtering?.rules ?? [], catalog);
+    const view = toShownView(catalog.views, next, { findOption, required });
+
+    return toLinked(catalog.views, next, view);
+  };
 
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { toLinked, toShown, toUnknownError, toViewed };
+  return {
+    toLinked: handleLinked,
+    toShown: (catalog, value) => toShown(catalog, value, nameOf),
+    toUnknownError: (catalog, value) =>
+      toUnknownError(catalog, value, findUnknownSlug),
+    toViewed,
+  };
 }
 
 // 🔏 Private Functions

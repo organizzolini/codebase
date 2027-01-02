@@ -1,9 +1,7 @@
 import {
   useOpenPaths,
-  useQueryCatalog,
   useQuerySlices,
   useResults,
-  useShownView,
 } from "@codebase/presentation";
 
 import { useNumbersShape } from "../../components/numbers-query-bar/hooks/use-numbers-shape/use-numbers-shape";
@@ -26,11 +24,9 @@ export function useNumbersQuery(
   onChange: (next: QueryState, options?: QueryNavigationOptions) => void,
 ): UseNumbersQueryResult {
   // 🪝 Hooks
-  const { findOption, nameOf } = useQueryCatalog();
-  const { findRequired, findUnknownSlug, toChosen } = useQuerySlices();
-  const { toShownView } = useShownView();
+  const { toChosen } = useQuerySlices();
   const { toLinked, toShown, toUnknownError } = useNumbersShape();
-  const { columns, depth, headers, shown } = toShown(catalog, value, nameOf);
+  const { columns, depth, headers, shown } = toShown(catalog, value);
   const { onTotal, results, total } = useResults("numbers", shown);
   const { changeQuery, collapseAll, expandAll, notice } = useOpenPaths({
     drawn: results.drawn,
@@ -39,7 +35,7 @@ export function useNumbersQuery(
   });
 
   // 🏗 Setup
-  const unknownError = toUnknownError(catalog, value, findUnknownSlug);
+  const unknownError = toUnknownError(catalog, value);
 
   // 💪 Handlers
   // Changes come back with the defaults in them, which the reader never chose.
@@ -52,11 +48,7 @@ export function useNumbersQuery(
         ? undefined
         : { selecting: catalog.defaultSelecting };
 
-    const { required } = findRequired(next.filtering?.rules ?? [], catalog);
-    const view = toShownView(catalog.views, next, { findOption, required });
-    const linked = toLinked(catalog.views, next, view);
-
-    changeQuery(toChosen(linked, value, defaults), options);
+    changeQuery(toChosen(toLinked(catalog, next), value, defaults), options);
   };
 
   // ♻️ Lifecycle
