@@ -6,6 +6,11 @@ import { GraphqlClientService } from "./modules/graphql-client/graphql-client.se
 import { GraphqlSchemaService } from "./modules/graphql-schema/graphql-schema.service";
 import { GraphqlServerService } from "./modules/graphql-server/graphql-server.service";
 
+import {
+  GraphqlServerService as ExportedGraphqlServerService,
+  GraphqlServerModule,
+} from "./index";
+
 describe("main end-to-end suite", () => {
   describe("root module e2e", () => {
     it("boots with the services of its three modules", async () => {
@@ -30,13 +35,9 @@ describe("main end-to-end suite", () => {
   });
 
   describe("package entry e2e", () => {
-    it("exports the server module and service", async () => {
-      expect.hasAssertions();
-
-      const entry = await import("./index");
-
-      expect(entry.GraphqlServerService).toBe(GraphqlServerService);
-      expect(entry.GraphqlServerModule).toBeTypeOf("function");
+    it("exports the server module and service", () => {
+      expect(ExportedGraphqlServerService).toBe(GraphqlServerService);
+      expect(GraphqlServerModule).toBeTypeOf("function");
     });
   });
 });
