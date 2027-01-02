@@ -578,7 +578,7 @@ What this project is judged against, as declared in its own `callidescope.config
 
 ```text
 🚀 FontSizeControl(properties: Readonly<FontSizeControlProperties>): ReactNode [projects/lexico/lexico-web/src/components/reader/components/font-size-control/font-size-control.tsx:32]
-   ↳ The Display button and its menu, which makes the reader's text smaller or larger.
+   ↳ The Settings button and its menu, which makes the reader's text smaller or larger.
   └─> useFontSize(): UseFontSizeResult [projects/lexico/lexico-web/src/components/reader/hooks/use-font-size/use-font-size.ts:13]
      ↳ Reads, steps and writes the reader's font size.
     └─> useMemo(…)(…): { readFontSize: () => FontSize | undefined; stepFontSize: (size: FontSize, step: -1 | 1) => FontSize; writeFontSize: (size: FontSize) => void; } [projects/lexico/lexico-web/src/components/reader/hooks/use-font-size/use-font-size.ts:19]

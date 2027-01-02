@@ -114,8 +114,8 @@ describe(ArrangementSheet, () => {
     await expect(openRest()).resolves.toStrictEqual([
       "Sky",
       "Filter",
-      "Settings",
       "Layout",
+      "Settings",
     ]);
   });
 

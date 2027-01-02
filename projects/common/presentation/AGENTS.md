@@ -198,7 +198,7 @@ is loading, the search box holds its text, and `QueryResults` reads nothing and
 draws skeletons. Keep the page mounted when the catalog lands, so that an open
 menu and its search stay.
 
-**The bar.** `QueryBar` draws the search box, then Layout, Settings, View, Select,
+**The bar.** `QueryBar` draws the search box, then Settings, Layout, View, Select,
 Group, Sort, Filter and Page. Give the page's results as its `children`. A phone,
 or the display `compact` (which the bar lists under Settings and `toQueryInput`
 never sends), draws `QuerySheet` in the strips' place; only the search box stays.

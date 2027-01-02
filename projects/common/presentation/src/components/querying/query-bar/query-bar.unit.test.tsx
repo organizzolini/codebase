@@ -37,8 +37,8 @@ const FIRST_PAGE_QUERY: QueryState = {
 
 /** The strips' titles, in the order they are drawn. */
 const STRIP_TITLES = [
-  "Layout",
   "Settings",
+  "Layout",
   "View",
   "Select",
   "Group",
@@ -219,8 +219,8 @@ describe(QueryBar, () => {
       );
 
       expect(icons).toStrictEqual([
-        "layout-dashboard",
         "sliders-horizontal",
+        "layout-dashboard",
         "eye",
         "mouse-pointer-2",
         "list-tree",
@@ -957,7 +957,7 @@ describe(QueryBar, () => {
           screen
             .getAllByTestId("query-strip")
             .map((drawn) => drawn.getAttribute("aria-label")),
-        ).toStrictEqual(["Layout", "Settings", "View", "Group", "Filter"]);
+        ).toStrictEqual(["Settings", "Layout", "View", "Group", "Filter"]);
         expect(strip("Settings")).toBe("SettingsGlyphs");
         expect(strip("Group")).toMatch(/^GroupWeek.*color/u);
         expect(strip("Filter")).toMatch(/^Filter.*December 2026.*and.*color/u);
@@ -1042,6 +1042,13 @@ describe(QueryBar, () => {
       expect(emitted.at(-1)?.display).toStrictEqual([]);
       expect(screen.queryByTestId("query-sheet")).toBeNull();
       expect(screen.getAllByTestId("attribute-query-strip")).toHaveLength(4);
+    });
+
+    it("draws an icon on the compact row", async () => {
+      render(<Page />);
+      const row = await openSettingsMenu();
+
+      expect(row.querySelector(".lucide-panel-bottom")).not.toBeNull();
     });
 
     it("moves the focus to the first button as Compact is turned on", async () => {
@@ -1199,8 +1206,8 @@ describe(QueryBar, () => {
         "GroupNone",
         "SelectDefault",
         "ViewCustom",
-        "SettingsIcons",
         "LayoutTable",
+        "SettingsIcons",
       ]);
       expect(
         screen.getByRole("button", { name: "Show 1,234 results" }),

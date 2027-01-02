@@ -56,16 +56,16 @@ Repository statistics measured by [codometer](../../projects/ic-suite/codometer/
 ### JSON
 
 ![JSON Files](https://img.shields.io/badge/JSON_Files-55-a16207?style=flat-square)
-![JSON Lines](https://img.shields.io/badge/JSON_Lines-8292-ca8a04?style=flat-square)
-![JSON Objects](https://img.shields.io/badge/JSON_Objects-1314-7c3aed?style=flat-square)
-![JSON Arrays](https://img.shields.io/badge/JSON_Arrays-472-8b5cf6?style=flat-square)
-![JSON Properties](https://img.shields.io/badge/JSON_Properties-3100-0284c7?style=flat-square)
-![JSON Strings](https://img.shields.io/badge/JSON_Strings-2836-16a34a?style=flat-square)
+![JSON Lines](https://img.shields.io/badge/JSON_Lines-8327-ca8a04?style=flat-square)
+![JSON Objects](https://img.shields.io/badge/JSON_Objects-1319-7c3aed?style=flat-square)
+![JSON Arrays](https://img.shields.io/badge/JSON_Arrays-477-8b5cf6?style=flat-square)
+![JSON Properties](https://img.shields.io/badge/JSON_Properties-3125-0284c7?style=flat-square)
+![JSON Strings](https://img.shields.io/badge/JSON_Strings-2856-16a34a?style=flat-square)
 ![JSON Numbers](https://img.shields.io/badge/JSON_Numbers-44-059669?style=flat-square)
 ![JSON Booleans](https://img.shields.io/badge/JSON_Booleans-207-0ea5e9?style=flat-square)
 ![JSON Nulls](https://img.shields.io/badge/JSON_Nulls-0-64748b?style=flat-square)
-![JSON Items](https://img.shields.io/badge/JSON_Items-1726-475569?style=flat-square)
-![JSON Nodes](https://img.shields.io/badge/JSON_Nodes-4873-dc2626?style=flat-square)
+![JSON Items](https://img.shields.io/badge/JSON_Items-1731-475569?style=flat-square)
+![JSON Nodes](https://img.shields.io/badge/JSON_Nodes-4903-dc2626?style=flat-square)
 ![JSON Max Depth](https://img.shields.io/badge/JSON_Max_Depth-11-ea580c?style=flat-square)
 
 ### YAML

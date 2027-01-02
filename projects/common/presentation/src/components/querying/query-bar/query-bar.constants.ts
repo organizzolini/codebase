@@ -6,8 +6,10 @@ import {
   LayoutDashboard,
   ListTree,
   MousePointer2,
+  PanelBottom,
   SlidersHorizontal,
 } from "lucide-react";
+import { createElement } from "react";
 
 import { RELEVANCE_SORT } from "../query-link/components/query-language/query-language.constants";
 
@@ -62,6 +64,7 @@ export const CUSTOM_VIEW: QueryCatalogOption = {
 
 /** The display that folds the strips into buttons over a sheet. */
 export const COMPACT_DISPLAY: QueryCatalogOption = {
+  icon: createElement(PanelBottom, { "aria-hidden": "true" }),
   name: "Compact query controls",
   note: "A few buttons in place of the strips.",
   slug: "compact",
@@ -149,8 +152,8 @@ export const STRIP_MENUS = {
 
 /** Every strip in the bar's order, which the sheet reverses. */
 export const STRIP_ORDER: readonly (keyof typeof STRIP_ICONS)[] = [
-  "layout",
   "settings",
+  "layout",
   "view",
   "select",
   "group",

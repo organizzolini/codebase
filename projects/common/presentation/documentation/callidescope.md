@@ -1177,22 +1177,22 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> remember(): void [projects/common/presentation/src/components/querying/query-strip/hooks/use-removal-focus/use-removal-focus.ts:28]
 ```
 
-**123. `DisplayStrip`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 DisplayStrip(…): ReactNode [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/components/display-strip/display-strip.tsx:16]
-   ↳ Renders the display strip: how the results are presented, ticked in its menu alone, or nothing when the catalog offers…
-  └─> useMenuNodes(): UseMenuNodesResult [projects/common/presentation/src/components/querying/query-menu-nodes/hooks/use-menu-nodes/use-menu-nodes.ts:13]
-     ↳ Builds the menu rows of attributes, options and callers.
-```
-
-**124. `LayoutStrip`** — depth ≥ 2 · orphan-root
+**123. `LayoutStrip`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 LayoutStrip(…): ReactNode [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/components/layout-strip/layout-strip.tsx:18]
    ↳ Renders the layout strip: the one layout the results are drawn in.
   └─> useQueryCatalog(): UseQueryCatalogResult [projects/common/presentation/src/components/querying/query-link/hooks/use-query-catalog/use-query-catalog.ts:34]
      ↳ Reads the catalog and writes slices of the query.
+```
+
+**124. `SettingsStrip`** — depth ≥ 2 · orphan-root
+
+```text
+🚀 SettingsStrip(…): ReactNode [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/components/settings-strip/settings-strip.tsx:16]
+   ↳ Renders the settings strip: how the results are presented, ticked in its menu alone, or nothing when the catalog offers…
+  └─> useMenuNodes(): UseMenuNodesResult [projects/common/presentation/src/components/querying/query-menu-nodes/hooks/use-menu-nodes/use-menu-nodes.ts:13]
+     ↳ Builds the menu rows of attributes, options and callers.
 ```
 
 **125. `ViewStrip`** — depth ≥ 2 · orphan-root
@@ -1208,7 +1208,7 @@ What this project is judged against, as declared in its own `callidescope.config
 
 ```text
 🚀 PresentationStrips(properties: Readonly<PresentationStripsProperties>): ReactNode [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/presentation-strips.tsx:40]
-   ↳ Renders the strips of how results are shown: layout, display and view.
+   ↳ Renders the strips of how results are shown: layout, settings and view.
   └─> isDrawn(name: NonNullable<PresentationStripsProperties["only"]>): boolean [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/presentation-strips.tsx:55]
 ```
 
@@ -1642,9 +1642,9 @@ What this project is judged against, as declared in its own `callidescope.config
 **178. `toStrips`** — depth 2 · orphan-root
 
 ```text
-🚀 toStrips(hidden: readonly string[]): AttributeStrip[] [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/hooks/use-sheet-entries/use-sheet-entries.ts:103]
+🚀 toStrips(hidden: readonly string[]): AttributeStrip[] [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/hooks/use-sheet-entries/use-sheet-entries.ts:107]
    ↳ The attribute strips the sheet draws: all but those the page hides.
-  └─> filter(…)(strip: AttributeStrip): boolean [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/hooks/use-sheet-entries/use-sheet-entries.ts:104]
+  └─> filter(…)(strip: AttributeStrip): boolean [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/hooks/use-sheet-entries/use-sheet-entries.ts:108]
 ```
 
 **179. `ArrangementSheet`** — depth ≥ 2 · orphan-root
@@ -2198,7 +2198,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `onRemove` | 1 | `remember` | `projects/common/presentation/src/components/querying/query-strip/hooks/use-removal-focus/use-removal-focus.ts:41` |
 | `markStripLines` | 1 | `setLineFlags` | `projects/common/presentation/src/components/querying/query-strip/hooks/use-strip-lines/use-strip-lines.ts:47` |
 | `update` | 1 | `markStripLines` | `projects/common/presentation/src/components/querying/query-strip/hooks/use-strip-lines/use-strip-lines.ts:63` |
-| `DisplayStrip` | 1 | `useMenuNodes` | `projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/components/display-strip/display-strip.tsx:16` |
+| `SettingsStrip` | 1 | `useMenuNodes` | `projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/components/settings-strip/settings-strip.tsx:16` |
 | `PresentationStrips` | 1 | `isDrawn` | `projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/presentation-strips.tsx:40` |
 | `toCollapseHandlers` | 1 | `toHandler` | `projects/common/presentation/src/components/querying/query-bar/components/attribute-query-strip/hooks/use-attribute-strip/use-attribute-strip.ts:90` |
 | `anonymous` | 1 | `expandFacets` | `projects/common/presentation/src/components/querying/query-bar/components/attribute-query-strip/hooks/use-attribute-strip/use-attribute-strip.ts:106` |
@@ -2232,7 +2232,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `anonymous` | 1 | `turnTo` | `projects/common/presentation/src/components/querying/query-bar/components/query-sheet/query-sheet.tsx:149` |
 | `anonymous` | 1 | `turnTo` | `projects/common/presentation/src/components/querying/query-bar/components/query-sheet/query-sheet.tsx:169` |
 | `toSheetEntries` | 1 | `flatMap(…)` | `projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/hooks/use-sheet-entries/use-sheet-entries.ts:50` |
-| `toStrips` | 1 | `filter(…)` | `projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/hooks/use-sheet-entries/use-sheet-entries.ts:103` |
+| `toStrips` | 1 | `filter(…)` | `projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/hooks/use-sheet-entries/use-sheet-entries.ts:107` |
 | `useCompactFocus` | 1 | `useEffect(…)` | `projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/hooks/use-compact-focus/use-compact-focus.ts:13` |
 | `usePhoneLayout` | 1 | `useEffect(…)` | `projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/hooks/use-phone-layout/use-phone-layout.ts:12` |
 | `useSheetCatalog` | 1 | `withoutGrid` | `projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/hooks/use-sheet-catalog/use-sheet-catalog.ts:15` |

@@ -1,3 +1,9 @@
+## 0.0.138 (2027-01-02)
+
+### 🚀 Features
+
+- **presentation,caelundas,lexico:** ✨ rename the display menu to settings ([#4599](https://github.com/organizzolini/codebase/pull/4599), [#4598](https://github.com/organizzolini/codebase/issues/4598))
+
 ## 0.0.137 (2027-01-01)
 
 ### 🚀 Features
