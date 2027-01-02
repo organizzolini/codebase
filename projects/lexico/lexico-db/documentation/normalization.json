@@ -9,11 +9,6 @@
       "table": "lexico.query_embeddings"
     },
     {
-      "columns": ["alphabetical"],
-      "reason": "it is not deployed yet",
-      "table": "lexico.lexemes"
-    },
-    {
       "columns": [
         "degree",
         "form_case",
@@ -137,6 +132,10 @@
             "kind": "dependency",
             "table": "lexico.inflections"
           },
+          "doubts": {
+            "blank": true,
+            "prose": ["other"]
+          },
           "grade": "observed",
           "redundantCells": 6300,
           "rows": 6600,
@@ -150,6 +149,10 @@
             "determinant": ["other"],
             "kind": "dependency",
             "table": "lexico.inflections"
+          },
+          "doubts": {
+            "blank": false,
+            "prose": ["other"]
           },
           "grade": "observed",
           "redundantCells": 6300,
@@ -165,6 +168,10 @@
             "kind": "dependency",
             "table": "lexico.inflections"
           },
+          "doubts": {
+            "blank": false,
+            "prose": ["other"]
+          },
           "grade": "observed",
           "redundantCells": 6300,
           "rows": 6600,
@@ -173,8 +180,8 @@
         }
       ],
       "name": "lexico.inflections",
-      "normalForm": "2NF",
-      "redundantCells": 19000
+      "normalForm": "4NF",
+      "redundantCells": 0
     },
     {
       "columns": [
@@ -202,7 +209,7 @@
       "unjudged": "no rows"
     },
     {
-      "cells": 970000,
+      "cells": 1000000,
       "columns": [
         "alphabetical",
         "created_at",
