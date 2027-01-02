@@ -10,7 +10,11 @@ import type { Relation } from "typeorm";
 
 // 🧬 Entities
 
-/** One transcription of how a word is said, with where it came from. */
+/**
+ * One transcription of how a word is said, with where it came from.
+ *
+ * The natural key is the word, source, accent and transcription, so one source may give a word several.
+ */
 @Entity({
   comment: "One IPA transcription of a word, from the source or a backfill",
   name: "pronunciations",

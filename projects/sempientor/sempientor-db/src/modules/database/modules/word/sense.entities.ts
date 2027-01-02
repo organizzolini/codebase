@@ -8,7 +8,11 @@ import type { Relation } from "typeorm";
 
 // 🧬 Entities
 
-/** One definition of a word, in the order the dictionary lists it. */
+/**
+ * One definition of a word, in the order the dictionary lists it.
+ *
+ * The natural key is the word and position, so re-ingesting an entry updates a sense in place.
+ */
 @Entity({
   comment: "One definition of an attested word, with its examples",
   name: "senses",
