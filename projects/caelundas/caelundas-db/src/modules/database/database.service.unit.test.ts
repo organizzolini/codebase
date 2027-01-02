@@ -5,7 +5,7 @@ import { PostgresqlConnectionService } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { DatabaseService } from "./database.service";
-import { AttributeTree } from "./modules/facets/facets.entities";
+import { AttributeTree } from "./modules/attribute/attribute-tree.entities";
 
 import type { EntityManager } from "typeorm";
 

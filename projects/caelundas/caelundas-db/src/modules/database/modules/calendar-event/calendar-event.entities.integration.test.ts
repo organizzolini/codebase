@@ -20,7 +20,7 @@ import {
 } from "../../data-source.constants";
 import { DatabaseModule } from "../../database.module";
 
-import { CalendarEvent } from "./calendar-events.entities";
+import { CalendarEvent } from "./calendar-event.entities";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 

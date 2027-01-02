@@ -287,7 +287,7 @@ nx run caelundas-db:render-attribute-tree --args="--truncate-depth 2 --output-ma
 ```
 
 The `render-attribute-tree` target runs the `persistence` `render-tree-data` command
-over `Attribute` in `facets.entities.ts`, a `@Graph` entity whose generated `attribute_edges` join its own
+over `Attribute` in `attribute.entities.ts`, a `@Graph` entity whose generated `attribute_edges` join its own
 rows, so an attribute with two parents is drawn under each (one node and two edges in the
 flowchart, a listing under each parent in the file tree). `render-attribute-graph` runs
 `render-graph-data` over the same entity and draws the edges alone, arrow from parent

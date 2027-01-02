@@ -58,12 +58,13 @@ src/
     database.service.ts                  # refreshViews
     database.constants.ts                # The project key
     data-source.constants.ts             # Entities, migrations, databaseDataSource
-    modules/                             # *.entities.ts per module, several tables or views each
-      calendar-events/                   # Calendar events and their attributes, coordinate transformers
-      facets/                            # Attributes and their trees: FacetEntity and CatalogEntity
-      measures/                          # Measures
-      metrics/                           # Metrics and their expression trees
-      skyfield/                          # The star and constellation catalog, bigint transformer
+    modules/                             # One class per *.entities.ts, each file named after its class
+      attribute/                         # Attributes and the materialized view of their tree
+      calendar-event/                    # Calendar events, coordinate transformers; modules/ holds their attribute links
+      constellation/                     # The star and constellation catalog, bigint transformer
+      facet-entity/                      # The abstract bases FacetEntity and CatalogEntity
+      measure/                           # Measures
+      metric/                            # Metrics and their expression trees
 migrations/                              # The migrations, each with its .sql pair
 ```
 

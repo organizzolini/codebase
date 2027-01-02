@@ -56,7 +56,6 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **race**: To settle with whichever comes first, the job runs finishing or a timer, as the attribute rename test does to show the runs are still waiting.
 - **regclass**:
 - **season**: A `season_<name>` attribute; a span with no other yearly value is that season's Year Event.
-- **skyfield**: The tables of the real stars and constellations the backdrop draws.
 - **smallint**:
 - **star**: A star of the HYG catalog, the `Star` entity, keyed by its Hipparcos number.
 - **strpo**: Stem of `strpos`, which the event move uses to tell a field key from a value key by its `_`.

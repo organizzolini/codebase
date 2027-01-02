@@ -1,4 +1,4 @@
-import { Attribute } from "../src/modules/database/modules/facets/facets.entities";
+import { Attribute } from "../src/modules/database/modules/attribute/attribute.entities";
 
 import type { DataSource, FindOptionsWhere } from "typeorm";
 

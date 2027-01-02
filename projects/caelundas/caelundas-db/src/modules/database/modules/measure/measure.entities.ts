@@ -1,6 +1,6 @@
 import { Check, Column, Entity, Index } from "typeorm";
 
-import { CatalogEntity } from "../facets/facets.entities";
+import { CatalogEntity } from "../facet-entity/catalog-entity.entities";
 
 // 🧬 Entities
 

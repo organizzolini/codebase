@@ -14,7 +14,7 @@ import {
 } from "./data-source.constants";
 import { DatabaseModule } from "./database.module";
 import { DatabaseService } from "./database.service";
-import { CalendarEvent } from "./modules/calendar-events/calendar-events.entities";
+import { CalendarEvent } from "./modules/calendar-event/calendar-event.entities";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { Repository } from "typeorm";
