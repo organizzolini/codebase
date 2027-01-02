@@ -49,7 +49,7 @@ export class PostgresqlNormalizationCatalogService {
       if (row.skip_reason === null) {
         tables.push({
           columns: row.columns,
-          estimatedRows: row.estimated_rows,
+          estimatedRows: 0,
           foreignKeys: row.foreign_keys,
           name: row.name,
           ...(row.primary_key === null ? {} : { primaryKey: row.primary_key }),

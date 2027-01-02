@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import { POSTGRES_NORMALIZATION_CERTAINTIES } from "../../postgresql-normalization-report.constants";
+import { PostgresqlNormalizationFactsService } from "../postgresql-normalization-facts/postgresql-normalization-facts.service";
 
 import { FindingSentencesService } from "./modules/finding-sentences/finding-sentences.service";
 import {
@@ -29,7 +30,10 @@ import type {
 export class PostgresqlNormalizationRenderService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly sentences: FindingSentencesService) {}
+  constructor(
+    private readonly facts: PostgresqlNormalizationFactsService,
+    private readonly sentences: FindingSentencesService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -106,9 +110,14 @@ export class PostgresqlNormalizationRenderService {
     const sections: PostgresNormalizationSection[] = [];
     for (const table of tables) {
       const parts: PostgresNormalizationPart[] = [];
-      for (const { grades, name } of POSTGRES_NORMALIZATION_CERTAINTIES) {
+      for (const [
+        certainty,
+        { name },
+      ] of POSTGRES_NORMALIZATION_CERTAINTIES.entries()) {
         const facts = this.sentences.list(
-          table.findings.filter(({ grade }) => grades.has(grade)),
+          table.findings.filter(
+            (finding) => this.facts.findCertainty(finding) === certainty,
+          ),
         );
         if (facts.length > 0) {
           parts.push({ facts, name });

@@ -5,10 +5,7 @@ import { PostgresqlNormalizationReferencesService } from "../postgresql-normaliz
 import { PostgresqlNormalizationFactsService } from "./modules/postgresql-normalization-facts/postgresql-normalization-facts.service";
 import { PostgresqlNormalizationFormService } from "./modules/postgresql-normalization-form/postgresql-normalization-form.service";
 import { PostgresqlNormalizationRenderService } from "./modules/postgresql-normalization-render/postgresql-normalization-render.service";
-import {
-  POSTGRES_NORMALIZATION_CERTAINTIES,
-  POSTGRES_NORMALIZATION_KINDS,
-} from "./postgresql-normalization-report.constants";
+import { POSTGRES_NORMALIZATION_KINDS } from "./postgresql-normalization-report.constants";
 
 import type {
   PostgresNormalizationFinding,
@@ -44,7 +41,7 @@ export class PostgresqlNormalizationReportService {
     evidence: PostgresNormalizationEvidence,
   ): PostgresNormalizationReportTable {
     const { schemaOnly, skipped, table } = evidence;
-    const findings = this.sortBy(evidence.findings, (finding) =>
+    const findings = this.references.sortBy(evidence.findings, (finding) =>
       this.rank(finding),
     );
     const redundantCells = this.facts.countRepeated(findings);
@@ -66,11 +63,11 @@ export class PostgresqlNormalizationReportService {
   }
 
   /** Where a finding stands: by certainty, then kind, then columns. */
-  private rank({ candidate, grade }: PostgresNormalizationFinding): string {
+  private rank(finding: PostgresNormalizationFinding): string {
+    const { candidate } = finding;
+
     return [
-      POSTGRES_NORMALIZATION_CERTAINTIES.findIndex(({ grades }) =>
-        grades.has(grade),
-      ),
+      this.facts.findCertainty(finding),
       POSTGRES_NORMALIZATION_KINDS.indexOf(candidate.kind),
       ...("determinant" in candidate ? candidate.determinant : []),
       ...this.references.listColumns(candidate),
@@ -140,22 +137,6 @@ export class PostgresqlNormalizationReportService {
     };
   }
 
-  /** In a fixed locale, so that every machine sorts alike. */
-  private sortBy<Item>(
-    items: readonly Item[],
-    name: (item: Item) => string,
-  ): Item[] {
-    return items.toSorted((left, right) => {
-      const [first, second] = [name(left), name(right)];
-
-      // `a1` and `a01` are equal as numbers.
-      return (
-        first.localeCompare(second, "en", { numeric: true }) ||
-        Number(first > second) - Number(first < second)
-      );
-    });
-  }
-
   // 🌎 Public Methods
 
   /** Builds the report of what a run read and found, its counts rounded. */
@@ -175,21 +156,25 @@ export class PostgresqlNormalizationReportService {
     );
 
     return this.round({
-      skipped: this.sortBy([...entries], ([name]) => name).map(
-        ([, entry]) => entry,
-      ),
-      tables: this.sortBy(counted.tables, ({ name }) => name).map((table) =>
-        this.buildTable({
-          candidates: candidates.filter((entry) => entry.table === table.name),
-          findings: findings
-            .filter(({ candidate }) => candidate.table === table.name)
-            .map((finding) => this.scale(finding, table)),
-          refuted: refuted.get(table.name) ?? new Set(),
-          schemaOnly,
-          skipped: skipped.filter((entry) => entry.table === table.name),
-          table,
-        }),
-      ),
+      skipped: this.references
+        .sortBy([...entries], ([name]) => name)
+        .map(([, entry]) => entry),
+      tables: this.references
+        .sortBy(counted.tables, ({ name }) => name)
+        .map((table) =>
+          this.buildTable({
+            candidates: candidates.filter(
+              (entry) => entry.table === table.name,
+            ),
+            findings: findings
+              .filter(({ candidate }) => candidate.table === table.name)
+              .map((finding) => this.scale(finding, table)),
+            refuted: refuted.get(table.name) ?? new Set(),
+            schemaOnly,
+            skipped: skipped.filter((entry) => entry.table === table.name),
+            table,
+          }),
+        ),
     });
   }
 

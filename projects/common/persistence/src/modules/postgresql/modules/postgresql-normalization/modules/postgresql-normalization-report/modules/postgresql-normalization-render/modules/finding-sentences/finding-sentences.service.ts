@@ -2,7 +2,10 @@ import { Injectable } from "@nestjs/common";
 
 import { PostgresqlNormalizationFactsService } from "../../../postgresql-normalization-facts/postgresql-normalization-facts.service";
 
-import { POSTGRES_NORMALIZATION_UNCOUNTED } from "./finding-sentences.constants";
+import {
+  POSTGRES_NORMALIZATION_MUTUAL_NOTE,
+  POSTGRES_NORMALIZATION_UNCOUNTED,
+} from "./finding-sentences.constants";
 
 import type { PostgresNormalizationFinding } from "../../../../../../postgresql-normalization.types";
 import type {
@@ -26,8 +29,11 @@ export class FindingSentencesService {
 
   // 🔏 Private Methods
 
-  /** How often each column repeats. Sources that repeat it less often make it a maximum. */
-  private countFact({ columns, sources }: PostgresNormalizationFact): string {
+  /** How often a column repeats. Sources that repeat it less often make it a maximum. */
+  private countFact({
+    redundantCells: cells = 0,
+    sources,
+  }: PostgresNormalizationFact): string {
     const near = sources.find(({ finding }) => finding.grade === "near");
     if (near !== undefined && near.route.length > 0) {
       // Its count would include the rows that differ.
@@ -38,15 +44,8 @@ export class FindingSentencesService {
     );
     const counts = new Set(sources.map(({ redundantCells }) => redundantCells));
     const limit = counts.size > 1 ? "up to " : "";
-    const repeats: string[] = [];
-    for (const { name, redundantCells = 0 } of columns) {
-      if (redundantCells > 0) {
-        const column = columns.length === 1 ? "" : `${this.quote(name)} `;
-        repeats.push(
-          `${column}${limit}${this.formatTimes(redundantCells, isEstimate)}`,
-        );
-      }
-    }
+    const repeats =
+      cells > 0 ? [`${limit}${this.formatTimes(cells, isEstimate)}`] : [];
     if (near?.finding.score !== undefined) {
       repeats.push(`with a score of ${near.finding.score.toFixed(2)}`);
     }
@@ -54,21 +53,16 @@ export class FindingSentencesService {
     return repeats.join(", ") || POSTGRES_NORMALIZATION_UNCOUNTED;
   }
 
-  /** What columns follow from, without a count, so that it reads alike until the fact changes. */
-  private describeFact({
-    columns,
-    sources,
-  }: PostgresNormalizationFact): string {
-    const names = this.join(columns.map(({ name }) => name));
-    const follow = columns.length === 1 ? "follows" : "follow";
+  /** What a column follows from, without a count, so that it reads alike until the fact changes. */
+  private describeFact({ name, sources }: PostgresNormalizationFact): string {
     const grades = new Set(sources.map(({ finding }) => finding.grade));
     const isSuspected = grades.has("suspected");
     const claim = isSuspected
       ? "may follow"
-      : `${grades.has("near") ? "mostly " : ""}${follow}`;
+      : `${grades.has("near") ? "mostly " : ""}follows`;
     const each = isSuspected ? "any of: " : "each of: ";
 
-    return `${names} ${claim} from ${sources.length === 1 ? "" : each}${sources.map((source) => this.describeSource(source)).join("; ")}`;
+    return `${this.quote(name)} ${claim} from ${sources.length === 1 ? "" : each}${sources.map((source) => this.describeSource(source)).join("; ")}`;
   }
 
   /** Which smaller tables would give back the whole. */
@@ -131,7 +125,7 @@ export class FindingSentencesService {
       steps.push(`${this.join(columns)} of ${this.quote(table)}`);
     }
     const notes = [
-      ...(isMutual ? ["and the other way around"] : []),
+      ...(isMutual ? [POSTGRES_NORMALIZATION_MUTUAL_NOTE] : []),
       // A copy that differs may be a snapshot.
       ...(grade === "near" && candidate.kind === "copied-parent-column"
         ? ["and may keep an earlier value on purpose"]
@@ -187,10 +181,7 @@ export class FindingSentencesService {
     return [
       ...facts.map((fact) => ({
         row: [this.describeFact(fact), this.countFact(fact)],
-        size: fact.columns.reduce(
-          (sum, { redundantCells = 0 }) => sum + redundantCells,
-          0,
-        ),
+        size: fact.redundantCells ?? 0,
       })),
       ...others.map((finding) => ({
         row: this.describeOther(finding),

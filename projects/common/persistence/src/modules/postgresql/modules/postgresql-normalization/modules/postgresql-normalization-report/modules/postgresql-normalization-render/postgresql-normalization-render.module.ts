@@ -1,5 +1,7 @@
 import { Module } from "@nestjs/common";
 
+import { PostgresqlNormalizationFactsModule } from "../postgresql-normalization-facts/postgresql-normalization-facts.module";
+
 import { FindingSentencesModule } from "./modules/finding-sentences/finding-sentences.module";
 import { PostgresqlNormalizationRenderService } from "./postgresql-normalization-render.service";
 
@@ -9,7 +11,7 @@ import { PostgresqlNormalizationRenderService } from "./postgresql-normalization
 @Module({
   controllers: [],
   exports: [PostgresqlNormalizationRenderService],
-  imports: [FindingSentencesModule],
+  imports: [FindingSentencesModule, PostgresqlNormalizationFactsModule],
   providers: [PostgresqlNormalizationRenderService],
 })
 export class PostgresqlNormalizationRenderModule {}

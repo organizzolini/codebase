@@ -16,6 +16,7 @@ import { POSTGRES_NORMALIZATION_PROGRESS_MILLISECONDS } from "./postgresql-norma
 
 import type { PostgresQuery } from "../../../../../postgresql-utilities/postgresql-utilities.types";
 import type {
+  PostgresNormalizationCandidate,
   PostgresNormalizationScope,
   PostgresNormalizationSkip,
   PostgresNormalizationTable,
@@ -23,6 +24,7 @@ import type {
 } from "../../postgresql-normalization.types";
 import type {
   PostgresNormalizationProgress,
+  PostgresNormalizationTableOutcome,
   PostgresNormalizationTableTest,
 } from "./postgresql-normalization-tables.types";
 
@@ -65,7 +67,7 @@ export class PostgresqlNormalizationTablesService {
   private joinLate({
     skipped,
     table,
-  }: PostgresNormalizationTableTest): PostgresNormalizationSkip[] {
+  }: PostgresNormalizationTableOutcome): PostgresNormalizationSkip[] {
     const reason = POSTGRES_NORMALIZATION_LATE_REASON;
     const late = skipped.filter((entry) => entry.reason === reason);
     if (late.length === 0) {
@@ -85,6 +87,21 @@ export class PostgresqlNormalizationTablesService {
             table,
           },
     ];
+  }
+
+  /** What is known of a table that could not be read: only what its schema hints at. */
+  private keepHints(
+    table: string,
+    candidates: readonly PostgresNormalizationCandidate[],
+    error: unknown,
+  ): PostgresNormalizationTableOutcome {
+    return {
+      findings: this.links.suspect(candidates),
+      refuted: new Set(),
+      skipped: [this.skipTable(table, error)],
+      source: { tableRows: 0 },
+      table,
+    };
   }
 
   /** Says on standard error how far the tests are, at most every few seconds. */
@@ -167,9 +184,8 @@ export class PostgresqlNormalizationTablesService {
     maximumRows: number,
   ): Promise<PostgresNormalizationTested> {
     const skipped: PostgresNormalizationSkip[] = [];
-    const unread = [...catalog.skipped];
     const tables: PostgresNormalizationTable[] = [];
-    const tests: PostgresNormalizationTableTest[] = [];
+    const tests: PostgresNormalizationTableOutcome[] = [];
     const progress = {
       done: 0,
       reported: Date.now(),
@@ -179,29 +195,22 @@ export class PostgresqlNormalizationTablesService {
     process.stderr.write(`🔍 Testing tables: ${progress.total}\n`);
 
     for (const table of catalog.tables) {
-      try {
-        const test = await this.testCandidates(
-          query,
-          {
-            candidates: candidates.filter(
-              (entry) => entry.table === table.name,
-            ),
-            table: table.name,
-          },
-          maximumRows,
-        );
-        tables.push({ ...table, estimatedRows: test.source.tableRows });
-        tests.push(test);
-        skipped.push(...this.joinLate(test));
-      } catch (error) {
-        unread.push(this.skipTable(table.name, error));
-      }
+      const { name } = table;
+      const own = candidates.filter((entry) => entry.table === name);
+      const test = await this.testCandidates(
+        query,
+        { candidates: own, table: name },
+        maximumRows,
+      ).catch((error: unknown) => this.keepHints(name, own, error));
+      tables.push({ ...table, estimatedRows: test.source.tableRows });
+      tests.push(test);
+      skipped.push(...this.joinLate(test));
       progress.done += 1;
       this.reportProgress(progress);
     }
 
     return {
-      counted: { skipped: unread, tables },
+      counted: { skipped: catalog.skipped, tables },
       findings: tests.flatMap(({ findings }) => findings),
       refuted: new Map(tests.map(({ refuted, table }) => [table, refuted])),
       skipped,

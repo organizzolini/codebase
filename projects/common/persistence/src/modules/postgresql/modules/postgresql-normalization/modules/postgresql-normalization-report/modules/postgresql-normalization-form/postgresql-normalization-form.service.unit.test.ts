@@ -2,6 +2,9 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { PostgresqlNormalizationReferencesService } from "../../../postgresql-normalization-candidates/modules/postgresql-normalization-references/postgresql-normalization-references.service";
+import { PostgresqlNormalizationFactsService } from "../postgresql-normalization-facts/postgresql-normalization-facts.service";
+
 import { PostgresqlNormalizationFormService } from "./postgresql-normalization-form.service";
 
 import type {
@@ -16,6 +19,11 @@ import type {
 
 const NAME = "sample.notes";
 
+const PROVIDERS = [
+  PostgresqlNormalizationFactsService,
+  PostgresqlNormalizationReferencesService,
+];
+
 const table = (
   columns: string[],
   uniqueKeys: string[][],
@@ -24,7 +32,6 @@ const table = (
   columns: columns.map((name) => ({
     generated: name === "generated",
     name,
-    nullable: false,
     type: "text",
   })),
   estimatedRows: 100,
@@ -97,12 +104,18 @@ describe(PostgresqlNormalizationFormService, () => {
   beforeAll(async () => {
     ({ instance: service } = await buildTestingModule(
       PostgresqlNormalizationFormService,
+      {
+        providers: PROVIDERS,
+      },
     ));
   });
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(
       PostgresqlNormalizationFormService,
+      {
+        providers: PROVIDERS,
+      },
     );
 
     expect(instance).toBeInstanceOf(PostgresqlNormalizationFormService);

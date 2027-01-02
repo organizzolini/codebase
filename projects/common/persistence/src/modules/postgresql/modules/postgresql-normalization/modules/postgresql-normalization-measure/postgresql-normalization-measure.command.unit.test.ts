@@ -33,7 +33,6 @@ const outcome = (...determinants: string[]): PostgresNormalizationOutcome => ({
         columns: ["id", "street", "zip", "city"].map((name) => ({
           generated: false,
           name,
-          nullable: false,
           type: "text",
         })),
         estimatedRows: 300,
