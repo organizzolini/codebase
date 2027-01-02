@@ -1,16 +1,16 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { connectDataSource } from "../../../../../../../../../testing/fixtures/fixture-persistence";
-import { startPostgresContainer } from "../../../../../postgresql-container/postgresql-container.utilities";
+import { connectDataSource } from "../../../../../../../testing/fixtures/fixture-persistence";
+import { startPostgresContainer } from "../../../postgresql-container/postgresql-container.utilities";
 
 import { PostgresqlNormalizationCatalogService } from "./postgresql-normalization-catalog.service";
 
-import type { PostgresQuery } from "../../../../../../../postgresql-utilities/postgresql-utilities.types";
-import type { StartedPostgresContainer } from "../../../../../postgresql-container/postgresql-container.types";
+import type { PostgresQuery } from "../../../../../postgresql-utilities/postgresql-utilities.types";
+import type { StartedPostgresContainer } from "../../../postgresql-container/postgresql-container.types";
 import type {
   PostgresNormalizationCatalog,
   PostgresNormalizationTable,
-} from "../../../../postgresql-normalization.types";
+} from "../../postgresql-normalization.types";
 import type { DataSource } from "typeorm";
 
 const SCHEMA = [

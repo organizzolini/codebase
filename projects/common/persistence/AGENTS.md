@@ -48,11 +48,11 @@ src/
         modules/analytical-answers/  # AnalyticalAnswersService: keeps an answer from the copies until they change, built as the application starts
       modules/postgresql-container/  # PostgresqlContainerService and startPostgresContainer: a throwaway migrated Postgres, also the testing entry's
       modules/postgresql-connection/  # postgresEnvironmentSchema, postgresDataSourceOptions, createDataSource, variable names
-      modules/postgresql-normalization/  # How far a database is normalized, as a Markdown report with names and rounded counts alone
+      modules/postgresql-normalization/  # How far a database is normalized, as a Markdown report with names and rounded counts alone; its service runs the steps in transactions that cannot write
         modules/postgresql-normalization-measure/     # The postgresql-normalization-measure command: checks against, records, or gives one report
         modules/postgresql-normalization-compare/     # The postgresql-normalization-compare command: both sides of a branch, from its snapshots
         modules/postgresql-normalization-sources/     # Opens the database of --source-uri, or a container for each set of migrations, with seeded rows or those of the cluster, all closed at exit
-        modules/postgresql-normalization-analysis/    # Runs the steps in transactions that cannot write; its catalog module reads tables, keys, and columns, and every relation skipped, and its deployment module tells what a deployed database can test
+        modules/postgresql-normalization-catalog/     # Reads tables, keys, and columns, and every relation skipped; its deployment module tells what a deployed database can test
         modules/postgresql-normalization-candidates/  # Lists what a schema may repeat, from the catalog alone; its references module lists what crosses tables
         modules/postgresql-normalization-tables/      # Tests one table after another: links across tables, then dependencies, then joins, each query through its query module
         modules/postgresql-normalization-report/      # Judges normal forms (form), joins findings that state one fact (facts), and writes them in Markdown (render)

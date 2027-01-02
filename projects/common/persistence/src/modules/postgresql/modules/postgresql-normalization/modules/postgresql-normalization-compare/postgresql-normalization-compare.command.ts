@@ -4,7 +4,7 @@ import { Command, CommandRunner, Option } from "nest-commander";
 import { LoggerService } from "@codebase/observability";
 import { ComparisonDeliveryService } from "@codebase/processes";
 
-import { PostgresqlNormalizationAnalysisService } from "../postgresql-normalization-analysis/postgresql-normalization-analysis.service";
+import { PostgresqlNormalizationService } from "../../postgresql-normalization.service";
 import { POSTGRES_NORMALIZATION_NOTHING_CHANGED } from "../postgresql-normalization-comparison/postgresql-normalization-comparison.constants";
 
 import { PostgresqlNormalizationCompareService } from "./postgresql-normalization-compare.service";
@@ -24,7 +24,7 @@ export class PostgresqlNormalizationCompareCommand extends CommandRunner {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly analysis: PostgresqlNormalizationAnalysisService,
+    private readonly analysis: PostgresqlNormalizationService,
     private readonly compareService: PostgresqlNormalizationCompareService,
     private readonly deliveries: ComparisonDeliveryService,
     private readonly logger: LoggerService,
