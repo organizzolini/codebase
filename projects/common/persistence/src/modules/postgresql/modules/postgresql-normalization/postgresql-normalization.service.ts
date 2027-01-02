@@ -1,23 +1,22 @@
 import { Injectable } from "@nestjs/common";
 
+import { PostgresqlNormalizationCandidatesService } from "./modules/postgresql-normalization-candidates/postgresql-normalization-candidates.service";
+import { PostgresqlNormalizationCatalogService } from "./modules/postgresql-normalization-catalog/postgresql-normalization-catalog.service";
+import { PostgresqlNormalizationSourcesService } from "./modules/postgresql-normalization-sources/postgresql-normalization-sources.service";
+import { PostgresqlNormalizationTablesService } from "./modules/postgresql-normalization-tables/postgresql-normalization-tables.service";
 import {
   POSTGRES_NORMALIZATION_BEGIN_SQL,
   POSTGRES_NORMALIZATION_MAXIMUM_ROWS,
   POSTGRES_NORMALIZATION_ROWS_SCHEMA,
 } from "./postgresql-normalization.constants";
-import { PostgresqlNormalizationCandidatesService } from "./modules/postgresql-normalization-candidates/postgresql-normalization-candidates.service";
-import { PostgresqlNormalizationSourcesService } from "./modules/postgresql-normalization-sources/postgresql-normalization-sources.service";
-import { PostgresqlNormalizationTablesService } from "./modules/postgresql-normalization-tables/postgresql-normalization-tables.service";
-
-import { PostgresqlNormalizationCatalogService } from "./modules/postgresql-normalization-catalog/postgresql-normalization-catalog.service";
 
 import type { PostgresQuery } from "../../../postgresql-utilities/postgresql-utilities.types";
+import type { PostgresNormalizationOutcome } from "./modules/postgresql-normalization-report/postgresql-normalization-report.types";
+import type { PostgresNormalizationSourcePlan } from "./modules/postgresql-normalization-sources/postgresql-normalization-sources.types";
 import type {
   PostgresNormalizationCandidate,
   PostgresNormalizationFinding,
 } from "./postgresql-normalization.types";
-import type { PostgresNormalizationOutcome } from "./modules/postgresql-normalization-report/postgresql-normalization-report.types";
-import type { PostgresNormalizationSourcePlan } from "./modules/postgresql-normalization-sources/postgresql-normalization-sources.types";
 import type { DataSource } from "typeorm";
 
 /**
