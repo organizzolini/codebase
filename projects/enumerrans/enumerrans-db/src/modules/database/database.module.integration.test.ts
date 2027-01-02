@@ -393,7 +393,7 @@ describe("enumerrans database", () => {
       await migrator.undoLastMigration();
 
       await expect(
-        migrator.query(
+        migrator.query<Record<string, boolean>[]>(
           `select magnitude_1_10, magnitude_11_100, magnitude_10_99
            from enumerrans_analytical.numbers_source where value = 11`,
         ),
