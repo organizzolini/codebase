@@ -1,18 +1,18 @@
 import { Injectable } from "@nestjs/common";
 
-import { POSTGRES_SKIPPED_TABLES } from "../../../../../../../postgresql-utilities/postgresql-utilities.constants";
+import { POSTGRES_SKIPPED_TABLES } from "../../../../../postgresql-utilities/postgresql-utilities.constants";
 
 import {
   POSTGRES_NORMALIZATION_RELATIONS_SCHEMA,
   POSTGRES_NORMALIZATION_RELATIONS_SQL,
 } from "./postgresql-normalization-catalog.constants";
 
-import type { PostgresQuery } from "../../../../../../../postgresql-utilities/postgresql-utilities.types";
+import type { PostgresQuery } from "../../../../../postgresql-utilities/postgresql-utilities.types";
 import type {
   PostgresNormalizationCatalog,
   PostgresNormalizationSkip,
   PostgresNormalizationTable,
-} from "../../../../postgresql-normalization.types";
+} from "../../postgresql-normalization.types";
 
 /**
  * Reads the tables of a database's schemas, and what cannot be tested.

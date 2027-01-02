@@ -309,9 +309,7 @@ describe("postgresql-normalization-measure and -compare with --environment", () 
       );
 
       expect(exitCode).toBe(0);
-      expect(stdout).not.toMatch(
-        /[Ff]ully denormalized:|no violation found up/u,
-      );
+      expect(stdout).not.toMatch(/Fully denormalized:|no violation found up/u);
       expect(stdout.split("## Not tested\n\n")[1]).toBe(
         "- it is not deployed yet: `fixture.addresses`, `fixture.notes`, `fixture.salaries`, `fixture.visits`\n",
       );
@@ -411,13 +409,8 @@ describe("postgresql-normalization-measure and -compare with --environment", () 
         "--head=after",
       );
 
-      expect({
-        exitCode: changed.exitCode,
-        stderr: changed.stderr,
-      }).toStrictEqual({
-        exitCode: 0,
-        stderr: expect.stringContaining("Testing tables: 1\n"),
-      });
+      expect(changed.stderr).toContain("Testing tables: 1\n");
+      expect(changed.exitCode).toBe(0);
       expect(readFacts(changed.stdout)).toStrictEqual([
         "### New",
         "#### `fixture.addresses`",

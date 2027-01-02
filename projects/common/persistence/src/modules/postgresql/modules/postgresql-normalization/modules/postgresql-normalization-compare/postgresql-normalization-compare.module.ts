@@ -3,7 +3,7 @@ import { Module } from "@nestjs/common";
 import { LoggerModule } from "@codebase/observability";
 import { ComparisonDeliveryModule, SnapshotsModule } from "@codebase/processes";
 
-import { PostgresqlNormalizationAnalysisModule } from "../postgresql-normalization-analysis/postgresql-normalization-analysis.module";
+import { PostgresqlNormalizationModule } from "../../postgresql-normalization.module";
 import { PostgresqlNormalizationComparisonModule } from "../postgresql-normalization-comparison/postgresql-normalization-comparison.module";
 import { PostgresqlNormalizationReportModule } from "../postgresql-normalization-report/postgresql-normalization-report.module";
 
@@ -15,11 +15,14 @@ import { PostgresqlNormalizationCompareService } from "./postgresql-normalizatio
  */
 @Module({
   controllers: [],
-  exports: [PostgresqlNormalizationCompareCommand],
+  exports: [
+    PostgresqlNormalizationCompareCommand,
+    PostgresqlNormalizationCompareService,
+  ],
   imports: [
     ComparisonDeliveryModule,
     LoggerModule,
-    PostgresqlNormalizationAnalysisModule,
+    PostgresqlNormalizationModule,
     PostgresqlNormalizationComparisonModule,
     PostgresqlNormalizationReportModule,
     SnapshotsModule,

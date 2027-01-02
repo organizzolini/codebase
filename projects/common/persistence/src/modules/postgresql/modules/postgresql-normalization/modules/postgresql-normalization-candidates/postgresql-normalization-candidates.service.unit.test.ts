@@ -576,11 +576,11 @@ describe(PostgresqlNormalizationCandidatesService, () => {
       expect(listed.candidates.map(({ kind }) => kind)).not.toContain(
         "join-dependency",
       );
-      expect(listed.skipped).toContainEqual({
-        columns,
-        reason: expect.stringContaining("Fourth and Fifth Normal Form"),
-        table: "sample.skills",
-      });
+      expect(
+        listed.skipped.filter(({ reason }) =>
+          reason.includes("Fourth and Fifth Normal Form"),
+        ),
+      ).toMatchObject([{ columns, table: "sample.skills" }]);
     });
   });
 });

@@ -260,7 +260,7 @@ export class PostgresqlNormalizationQueryService {
   }
 
   /** Distinct names in a fixed locale, so that every machine sorts alike. */
-  sortNames(names: Iterable<string>): string[] {
+  sortNames(names: readonly string[]): string[] {
     return [...new Set(names)].toSorted((left, right) =>
       left.localeCompare(right, "en", { numeric: true }),
     );

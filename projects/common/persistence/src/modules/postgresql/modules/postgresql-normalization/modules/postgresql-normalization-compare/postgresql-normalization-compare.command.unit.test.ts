@@ -10,7 +10,7 @@ import { createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { runCliCommandLine } from "../../../../../../../testing/command-line-runner";
-import { PostgresqlNormalizationAnalysisService } from "../postgresql-normalization-analysis/postgresql-normalization-analysis.service";
+import { PostgresqlNormalizationService } from "../../postgresql-normalization.service";
 
 import { PostgresqlNormalizationCompareCommand } from "./postgresql-normalization-compare.command";
 import { PostgresqlNormalizationCompareService } from "./postgresql-normalization-compare.service";
@@ -19,7 +19,7 @@ import type { Branch } from "@codebase/processes";
 import type { MockInstance } from "vitest";
 
 const MOCKS = [
-  PostgresqlNormalizationAnalysisService,
+  PostgresqlNormalizationService,
   ComparisonDeliveryService,
   PostgresqlNormalizationCompareService,
 ];
@@ -36,7 +36,7 @@ const BRANCH = createMock<Branch>({ root: "/repository" });
 const MIGRATIONS = ["/before/*.ts", "/after/*.ts"];
 
 describe(PostgresqlNormalizationCompareCommand, () => {
-  let analyze: MockInstance<PostgresqlNormalizationAnalysisService["analyze"]>;
+  let analyze: MockInstance<PostgresqlNormalizationService["analyze"]>;
   let close: MockInstance<PostgresqlNormalizationCompareService["close"]>;
   let describeFacts: MockInstance<
     PostgresqlNormalizationCompareService["describe"]
@@ -49,7 +49,7 @@ describe(PostgresqlNormalizationCompareCommand, () => {
   beforeEach(() => {
     const service = PostgresqlNormalizationCompareService.prototype;
     analyze = vi
-      .spyOn(PostgresqlNormalizationAnalysisService.prototype, "analyze")
+      .spyOn(PostgresqlNormalizationService.prototype, "analyze")
       .mockResolvedValue({ outcomes: [], project: "fixture" });
     close = vi.spyOn(service, "close").mockReturnValue();
     describeFacts = vi
