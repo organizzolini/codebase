@@ -2,10 +2,11 @@
 
 **Type**: NestJS library package (`@codebase/persistence`) and nest-commander
 command line (`postgresql-export`, `postgresql-import`, `postgresql-sync`,
-`postgresql-seed`, `typeorm-migration-sql`, and the drawing commands `render-tree-data`,
-`render-directed-acyclic-graph-data`, and `render-graph-data`)
+`postgresql-seed`, `postgresql-normalization-measure`, `typeorm-migration-sql`, and the
+drawing commands `render-tree-data`, `render-directed-acyclic-graph-data`, and
+`render-graph-data`)
 
-**Purpose**: Three jobs. The library is the one way a database-backed project
+**Purpose**: Four jobs. The library is the one way a database-backed project
 connects to Postgres: the `<PROJECT>_POSTGRES_*` environment fragment, the
 TypeORM options factory, the NestJS module and command-line data source built
 from it, and the naming convention behind them. The command line moves
@@ -16,7 +17,9 @@ naming table, and every command-line option. The third job is drawing: the
 drawing commands read a `@Tree` entity, or a `@DirectedAcyclicGraph` or `@Graph` entity's edge
 rows, and print them as a Mermaid flowchart on stdout or write them to files.
 The README's [Drawing diagrams](README.md#drawing-diagrams) section documents
-their options, decorators, and output streams.
+their options, decorators, and output streams. The fourth is reporting how far a
+running database is normalized; see
+[its section](README.md#reporting-how-far-a-database-is-normalized).
 
 This package may import one workspace package, `@codebase/observability`, for its
 command line's logger, and never any other, or every database-backed project
@@ -44,6 +47,13 @@ src/
       modules/analytical-ingest/    # AnalyticalIngestService: a migration's DuckLake path, change triggers, ingest procedure, and pg_cron job, and the queries on the copies
         modules/analytical-answers/  # AnalyticalAnswersService: keeps an answer from the copies until they change, built as the application starts
       modules/postgresql-connection/  # postgresEnvironmentSchema, postgresDataSourceOptions, createDataSource, variable names
+      modules/postgresql-normalization/  # How far a database is normalized, as a Markdown report with names and rounded counts alone; its service runs the steps in transactions that cannot write
+        modules/postgresql-normalization-measure/     # The postgresql-normalization-measure command: gives the report of one database
+        modules/postgresql-normalization-sources/     # Opens the database of --source-uri
+        modules/postgresql-normalization-catalog/     # Reads tables, keys, and columns, and every relation skipped
+        modules/postgresql-normalization-candidates/  # Lists what a schema may repeat, from the catalog alone; its references module lists what crosses tables
+        modules/postgresql-normalization-tables/      # Tests one table after another: links across tables, then dependencies, then joins, each query through its query module
+        modules/postgresql-normalization-report/      # Judges normal forms (form), joins findings that state one fact (facts), and writes them in Markdown (render)
       modules/shared-columns/       # shared-columns.entities.ts holds Nameable, Sluggable, Emotable, Describable, Sortable, Symbolizable: column mixins beside their check constants
     postgresql-erd/                 # The postgresql-erd command and module
       modules/postgresql-erd-model/   # PostgresqlErdModelService (exported as PostgresqlErdService): reads TypeORM entity metadata into the validated ERD model
@@ -98,7 +108,7 @@ testing/
   natural-key/                      # expectNaturalKeys and its entity fixtures (invalid/ holds the ones it rejects)
   postgres-container/               # startPostgresContainer, the testing entry's harness
   fixtures/graphs/, fixtures/trees/ # @DirectedAcyclicGraph and @Graph edge entities (graphs/generated/ for the generated form), and @Tree entities, for the drawing commands
-  scenarios/                        # Entry bootstrap unit tests and postgresql-export, postgresql-import (clean/ for --clean), and render CLI scenarios
+  scenarios/                        # Entry bootstrap unit tests, postgresql/ (ingest-analytical-data and postgresql-normalization), and postgresql-export, postgresql-import (clean/ for --clean), and render CLI scenarios
   mocks.ts                          # Vitest mocks
 ```
 
@@ -232,6 +242,13 @@ workspace, which a newer Docker Compose than the runner's allows on its own.
   line or an error.
 - **Never import GraphQL into the base entities.** Meanderaw and caelundas
   must not depend on it; lexico layers its `@Field` decorators on top.
+- **Never let a row's value out of the normalization command.** Its reports
+  are public: they hold names and rounded counts.
+- **Run every query of the normalization command through
+  `PostgresqlNormalizationQueryService.run`** once the catalog is read, so that
+  a timeout or a lock costs one table and not the run, no table takes more than its
+  2 minutes, and no table stays locked
+  after its query, where it would hold up a migration.
 - **Draw a diagram only through `RenderService`.** It writes the diagram to
   stdout, or to the files named, and the warnings to stderr. Never send the
   diagram through the logger.

@@ -1,6 +1,6 @@
 # 🐘 Persistence
 
-The shared package every database-backed project connects through, to Postgres, a command line that moves tables between Postgres databases, and one that draws their trees and graphs as Mermaid flowcharts.
+The shared package every database-backed project connects through, to Postgres, a command line that moves tables between Postgres databases, one that reports how far a database is normalized, and one that draws their trees and graphs as Mermaid flowcharts.
 
 ## Purpose
 
@@ -894,6 +894,137 @@ index of links, then a `##` heading and a diagram per group, titled by its most
 related table, with the tables that have no relation together in a last
 `Standalone tables` group. One group is one diagram, as before.
 
+## Reporting how far a database is normalized
+
+A table repeats a fact when the same thing is written in many rows, such as a
+city beside every zip code. Repeats take space, and an update that misses a row
+leaves two answers. `postgresql-normalization-measure` finds them: it reads a
+schema, lists the places that may repeat facts, and tests each against the rows.
+It changes nothing in the database, and never fails on a finding: it exits 1 only
+on an error, such as a refused connection.
+
+```bash
+pnpm exec nx run persistence:start:postgresql-normalization-measure --args="--source-uri postgresql://user:password@localhost:5432/source"
+```
+
+```markdown
+| Table               | Normal form                                 | Repeated cells | Denormalized facts |
+| ------------------- | ------------------------------------------- | -------------- | ------------------ |
+| `fixture.addresses` | no violation found up to Second Normal Form | 270 (23%)      | 1 fully            |
+
+## `fixture.addresses`
+
+Fully denormalized:
+
+| Repeated fact             | How much  |
+| ------------------------- | --------- |
+| `city` follows from `zip` | 270 times |
+
+## Not tested
+
+- a view: `fixture.city_names`
+```
+
+The report goes to stdout and progress to stderr. No output holds a value from a
+row, only names and rounded counts.
+
+| Option               | Does                                                                                 |
+| -------------------- | ------------------------------------------------------------------------------------ |
+| `--source-uri <uri>` | The running database to read. Visible to `ps`; its password is masked in every error |
+| `--format <format>`  | Gives the report as `markdown`, the default, or `json`                               |
+| `--output <path>`    | Writes the report to this file, and not to stdout. Its folder must exist             |
+
+### What each finding means
+
+| Finding               | In the report                                        | What it means                                                                                   | Breaks                                      |
+| --------------------- | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| Partial dependency    | "`product_name` follows from `product`"              | Part of a key decides another column, which belongs in a table of that part                     | Second Normal Form                          |
+| Transitive dependency | "`city` follows from `zip`"                          | A column that is no key decides another, which belongs in a table of its own                    | Third Normal Form or Boyce-Codd Normal Form |
+| Shortcut foreign key  | "follows from … through"                             | A foreign key points where a route of 2 or 3 other keys already leads                           | Second or Third Normal Form                 |
+| Independent lists     | "every … appears with every …"                       | Two unrelated lists share a table, so every pairing is a row                                    | Fourth Normal Form                          |
+| Join of several parts | "Every row follows from which … appear together"     | Three or more smaller tables, joined, give back the same rows                                   | Fifth Normal Form                           |
+| Copied parent column  | "follows from … through"                             | A child table keeps a value that its parent row already has                                     | None                                        |
+| Derived column        | "is a maintained copy", or "its comment says"        | A generated column, a closure table, or a column whose comment says "derived"                   | None                                        |
+| Repeated group        | "may hold several values in one cell", or "one list" | An array or JSON column, or numbered columns such as `phone_1` and `phone_2`. Listed for review | First Normal Form, when it is one           |
+
+Each row is one column and names everything it follows from, since that is one
+fact. "(and the other way around)" means that either column gives the other, so
+only one is needed, and only one is counted. Tables and facts come in the order of how many cells repeat, the
+most first.
+
+A table lists its facts in up to three parts, the surest first:
+
+| Part                   | What it means                                                                                                                                             |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Fully denormalized     | It holds in every row read, too often for chance, or Postgres or TypeORM enforces it. "Estimated" counts come from a sample, so other rows could disagree |
+| Partially denormalized | A few rows disagree, often because of a mistake in the data                                                                                               |
+| Possibly denormalized  | Only the schema hints at it, or the rows are too few or too alike to rule out luck                                                                        |
+
+Only fully denormalized facts count toward the repeated cells and the normal form.
+Each run works all of this out from the rows alone, so there is nothing to
+configure or to remember.
+
+- **A normal form is a ceiling.** "No violation found up to Third Normal Form"
+  means that the tests found nothing below it, not that nothing is there. A table
+  whose every key is a single column and that breaks no lower form is always in
+  Fifth Normal Form, so its rows need no test for that.
+- **"Not judged"** stands in place of a form, with the reason: no rows, no unique
+  key, or rows that neither show nor rule out a single
+  dependency.
+- **A finding is a fact about today's rows**, not a rule of the business. A
+  copied price that keeps what a customer paid is right to differ later, and the
+  report says so when some rows already do.
+
+Luck is ruled out when the chance of it is at most 1 in 1,000:
+
+- **One column decides another:** within each group of equal deciding values, the
+  rows after the first must agree. Each does so by luck at most as often as the
+  most frequent value occurs, empty included. So 15 rows in 5 groups are enough
+  when values vary, and a note filled in one row of 1,000 proves nothing. Each
+  deciding value must stand in 2 rows or more on average.
+- **Smaller tables that join to the whole:** most rows must share each of their
+  parts with another row, and each row whose parts are all in earlier rows counts
+  as an even chance.
+- **Across tables:** each row agrees by luck as often as the most frequent value
+  to match occurs. So 4 of 7 rows that match a parent's value are not reported,
+  and 7 of 7 may be.
+
+### What is not tested
+
+Whatever a run leaves out is under "Not tested", with the reason: views,
+materialized views, foreign tables, DuckLake tables, tables that the login cannot
+read in full, empty tables, and columns of types that Postgres cannot compare,
+such as `json` and `point`. Beyond that:
+
+- **Time limits:** each query may take 60 seconds and wait 5 seconds for a lock,
+  and all tests of one table share 2 minutes. Foreign keys are tested first, then
+  single columns, then pairs, then joins.
+- **Disk space:** a test that needs more temporary files than the server's
+  `temp_file_limit` allows is listed, and ends the tests of its table.
+- **Large tables:** over 1,000,000 rows, a sample is tested, which shows no
+  partially denormalized dependency and no join. In tables over 100,000 rows a
+  small sample first rules out what is clearly false, so a partial one can be
+  missed.
+- **Determining columns:** timestamps, floating-point numbers, vectors, and JSON
+  are never tried as the column that decides others. Pairs of columns are tried in
+  tables with up to 20 such columns, and three or more only as part of a key of up
+  to 6. `boolean` columns are tried only as part of a key: flags set from one
+  default agree without a rule.
+- **Fourth and Fifth Normal Form** are tested in tables of up to 6 columns whose
+  key has several columns and leaves at most one out. Where a key leaves out two
+  or more, no rows can tell. A table with a full dependency is tested only once
+  that is split off.
+- **Audit columns** of the shared base entities, such as `created_at`, are ignored.
+- **`id`, `position`, and `rank`** are never copies of a parent's: each names or
+  places a row among its own, so equal ones repeat nothing.
+- **TypeORM's own tables**, `migrations` and `typeorm_metadata`, appear nowhere in
+  the report, not even here.
+
+A run keeps one connection and at most one processor of the server busy, in
+transactions that are read-only and always rolled back. Each query gives its table
+locks back as soon as it ends, so a migration waits for one query at most. A table
+that is truncated or dropped meanwhile is listed as not tested.
+
 ## Moving data between databases
 
 The package is also a command line, `database`, that copies selected tables
@@ -1272,14 +1403,14 @@ pnpm exec nx run persistence:start --args="ingest-analytical-data --project cael
 pnpm exec nx run persistence:start --args="ingest-analytical-data --project caelundas --environment local --schema calendar --table calendar_event_attributes --replace"
 ```
 
-| Option                | Does                                                                                                                                                |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--project <name>`    | Required. The project whose database to ingest; `local` reads its `<PROJECT>_POSTGRES_*` variables                                                  |
-| `--environment <env>` | Required. Where to ingest: `local`, `production`, or `staging`                                                                                      |
-| `--schema <name>`     | Required. The source schema; its analytical tables live in `<schema>_analytical`                                                                    |
-| `--table <name>`      | Repeatable. A table to copy into `<schema>_analytical` from the schema's table or a `<table>_source` view. Default: every table there with either   |
-| `--replace`           | Rebuild each table's DuckLake data from the source, rather than only refreshing it                                                                  |
-| `--dry-run`           | Connect and read: print each table and the rows it would copy, and write nothing                                                                    |
+| Option                | Does                                                                                                                                              |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--project <name>`    | Required. The project whose database to ingest; `local` reads its `<PROJECT>_POSTGRES_*` variables                                                |
+| `--environment <env>` | Required. Where to ingest: `local`, `production`, or `staging`                                                                                    |
+| `--schema <name>`     | Required. The source schema; its analytical tables live in `<schema>_analytical`                                                                  |
+| `--table <name>`      | Repeatable. A table to copy into `<schema>_analytical` from the schema's table or a `<table>_source` view. Default: every table there with either |
+| `--replace`           | Rebuild each table's DuckLake data from the source, rather than only refreshing it                                                                |
+| `--dry-run`           | Connect and read: print each table and the rows it would copy, and write nothing                                                                  |
 
 A bad option, or a `--table` with no analytical twin, fails before anything is
 written. There is no confirmation, so run `--dry-run` first.

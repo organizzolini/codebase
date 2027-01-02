@@ -12,16 +12,22 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **cainfo**: The certificate-authority file apt or git trusts, apt's `Acquire::https::CaInfo` and git's `GIT_SSL_CAINFO`, set by `infrastructure/docker/trust-ca-bundle.sh` only while a build step has the `ca-bundle` secret.
 - **cardinality**: The relation category that distinguishes one-to-one, one-to-many, many-to-one, and many-to-many links in the ERD model.
 - **cert**: Certificate, as in `SSL_CERT_FILE`: the file of certificate authorities a build trusts behind a gateway that re-signs TLS.
+- **certainty**: A part of the normalization report: fully, partially, or possibly denormalized, as `POSTGRES_NORMALIZATION_CERTAINTIES` lists them.
+- **city**: A place that sites belong to in the normalization links test, and the value a `zip` determines in the dependencies test.
 - **cloth**: A link value of the query SQL fixture that no record holds, in `query-sql.fixtures.ts`.
 - **clover**:
 - **collation**: The `collate "C"` clause `compileFacet` puts on a text column's heading order, so Postgres sorts by bytes as DuckDB does.
 - **collide**: A new source row, matched on the match key, taking a primary key another target row already holds; `PostgresqlMergeRowsService` refuses it with `primaryKeyCollisionMessage`.
+- **commonest**: How many of the rows compared reach the parent's value seen most often, which agreement must beat, in `PostgresqlNormalizationLinksService`; for a dependency, the share of its rows holding the dependent's most frequent value, empty included.
+- **contradict**: Said of rows that disagree with a candidate, such as one `zip` with two cities, too often for the finding to be almost true.
+- **course**: The fixture table `courses` in the normalization command test, whose teachers' courses and books are independent lists.
 - **creatable**: The entity base layer that adds create-time columns, sitting second in the identifiable, creatable, updatable, deletable chain.
 - **db**: A stray fragment for database; this package's code and docs use the full word, so the headword carries no local role.
 - **degree**:
 - **deletable**: The entity base layer that adds soft-delete support, last in the identifiable, creatable, updatable, deletable chain.
 - **department**: A fixture entity with a customized table name and nullable text column, defined by `ErdDepartment` in `department.entities.ts`.
 - **describable**:
+- **determinant**: The columns whose value settles the value of others, named `determinant` on a `PostgresNormalizationCandidate`.
 - **district**:
 - **duck**:
 - **duckdb**:
@@ -30,18 +36,27 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **employee**: A fixture entity with an inherited identifier and a many-to-one department relation, defined by `ErdEmployee` in `employee.entities.ts`.
 - **entrypoint**: The Postgres image's startup script, which runs `/docker-entrypoint-initdb.d` on an empty volume; `databases.sh` there creates the project databases, and `recreate-database.sh` runs it again for one.
 - **errand**: A root in the render tests' sample tree, the fixture label `--page` tests draw alone.
+- **estimate**: A table's row count as `estimatedRows`: the planner's from `PostgresqlNormalizationCatalogService`, zero before the first analyze, then the real one once `PostgresqlNormalizationTablesService` has counted the rows, up to a limit. In a report, a count scaled up from a sample.
+- **excess**: The dependent values beyond the first within each group of a determinant, summed as `excess` on a `PostgresNormalizationMeasure`; 0 when the dependency holds exactly.
+- **family**: The fixture table `families` in the normalization links test, whose two-valued column its child tables copy.
+- **few**: In the normalization links test, a fixture with too few rows to tell agreement from luck: `children_few`, `lines_few`, and `products_few`.
 - **filetree**:
+- **finger**: The fixture table `fingers` in the normalization report tests, whose key settles the planet columns of `fingerings`.
 - **forest**: The rows of a tree table taken together, whose roots `--limit` and `--page` count and page.
 - **gamma**: A placeholder project name in the extractor's unit test fixtures, with no meaning beyond the test.
 - **gap**:
-- **grade**: The property of the query SQL fixture's entities that is stored as a linked number, 0 where none is linked, in `query-sql.fixtures.ts`.
+- **grade**: How sure a normalization finding is, from `declared` to `suspected`, as `PostgresNormalizationGrade`; also the property of the query SQL fixture's entities that is stored as a linked number, 0 where none is linked, in `query-sql.fixtures.ts`.
 - **guid**: Zod's name for text shaped as a UUID of any version, which `QUERY_SQL_VALUE_SCHEMAS` accepts for a `uuid` value.
 - **hardness**: The attribute of the query SQL fixture that is stored as a linked number, 0 where none is linked, in `query-sql.fixtures.ts`.
 - **heavy**: A `heft` flag of the query SQL fixture's entities, for a weight of 6 or more, in `query-sql.fixtures.ts`.
 - **heft**: The property of the query SQL fixture's entities that is stored as flags, `light` or `heavy`, in `query-sql.fixtures.ts`.
+- **how**: Of `howMuch`, the cell beside a fact in a normalization report: how often it repeats.
 - **identifiable**: The entity base layer that adds a primary id, first in the identifiable, creatable, updatable, deletable chain.
+- **imply**: Said of a dependency that one with fewer determining columns already shows, and so is not tested, or that a path of foreign keys always keeps.
+- **incomparable**: A column whose type Postgres cannot sort, such as `json` or `point`, so `listIncomparable` finds it and no test reads it.
 - **ingest**: Copying a schema's tables into their DuckLake analytical twins, by the procedure `AnalyticalIngestService.install` creates and schedules with pg_cron; `ingest-analytical-data` runs it on demand.
 - **initdb**:
+- **introduction**: The paragraphs that open the Markdown normalization report, kept as `POSTGRES_NORMALIZATION_INTRODUCTION`.
 - **isready**:
 - **jobid**: The id pg_cron gives a scheduled job, in `cron.job` and `cron.job_run_details`, which the DuckLake tests poll and then unschedule.
 - **jobname**: The name a pg_cron job is scheduled under, unique per role, which the scheduling test reads back from `cron.job`.
@@ -49,13 +64,18 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **kid**:
 - **kin**: The property of the query SQL fixture's entities that is stored as links, `near` or `far`, in `query-sql.fixtures.ts`.
 - **lake**: The DuckLake fixture table in the test schema, as in `lake_a`, which copies from the plain Postgres table of the same letter.
+- **large**: The fixture table of 120,000 rows in the normalization dependencies test, big enough to be read through a small sample first.
 - **launcher**: pg_cron's background process that starts, watches and cancels job runs; `pauseCronJob` allows for its lag.
 - **letter**:
+- **luck**: The chance that rows agree without a rule behind them. While that chance is over `POSTGRES_NORMALIZATION_MAXIMUM_LUCK`, what holds in every row is no confirmed finding: a link stays suspected, and a dependency or a join undecided.
+- **maintain**: Kept in step by Postgres or TypeORM, as `maintained` says of a generated column or closure table.
 - **maintenance**: DuckLake's background upkeep, which flushes, compacts and expires a table's files; off in test containers.
 - **material**: The link attribute of the query SQL fixture, whose values such as `wood` stand for entities, in `query-sql.fixtures.ts`.
 - **mem**: A stray fragment for memory; the one place it appears is the Compose service's `mem_limit` key, and the docs use the full word, so the headword carries no local role.
+- **membership**: The fixture table `memberships` in the normalization links test, whose key to `teams` has two columns.
 - **migrator**:
 - **mislabelled**:
+- **much**: Of `howMuch`, the cell beside a fact in a normalization report: how often it repeats.
 - **nameable**:
 - **neighborhood**: One weakly connected group of nodes in a drawn graph, each tree of a forest or connected group, which gets its own Mermaid subgraph when the diagram has two or more.
 - **nullability**: Whether a database column accepts SQL `NULL`; the
@@ -64,9 +84,12 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **oak**: A link value of the query SQL fixture that implies `wood`, in `query-sql.fixtures.ts`.
 - **pause**: Deactivating a pg_cron job, which cancels its current run, before a test runs the job's command; `pauseCronJob` does it.
 - **pgsslmode**: The variable naming whether a Postgres client tool connects over TLS; `disable` through the forward, whose tunnel `kubectl` already encrypts. Set by `postgresProcessEnvironment` in `postgresql-credentials.service.ts`.
+- **plot**: The fixture table `plots` in the normalization links test, whose composite shortcut shares `tenant` with the key its path starts from.
 - **predicate**: A `--filter` once its column is resolved, the comparison of one column with one value that becomes one WHERE term.
+- **product**: The fixture table `products` in the normalization links test, whose columns its child table `lines` copies.
 - **provenance**:
 - **psql**:
+- **purity**: The chance that two rows alike in a determinant agree in the dependent, pdep(X→Y), from which `TableDependenciesService` scores a near dependency.
 - **qualifier**: The schema a `schema.table` name carries before its dot, which `--table` checks against `--schema`.
 - **quit**: The psql command that stops a sourced extension script, so `cron_scheduler--1.0.sql` loads only through `CREATE EXTENSION`.
 - **race**: The throwaway project the migration concurrency test names, whose two instances start together on a fresh database.
@@ -74,16 +97,21 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **recycle**: Restarting a session's DuckDB with `ducklake.recycle_ddb()`, which reloads the DuckLake catalogue that a rollback wiped.
 - **redeclared**: A subclass property that repeats a base class's endpoint name, which counts once rather than as a second endpoint.
 - **redeclaring**: A subclass property that gives a base class's endpoint a new name, which leaves two endpoints for one role.
+- **refute**: To note a candidate that the rows contradict under `refuted`, which no report lists. A candidate neither found nor refuted was left undecided.
 - **relabelled**:
 - **repair**: Rolling back a failed analytical query and recycling its session, so the pooled connection answers again.
 - **routine**:
+- **sale**: The fixture table `sales` in the normalization command test, whose price nearly copies its product's.
+- **scatter**: The fixture table `scattered` in the normalization dependencies test, whose equal values lie far apart, so a sample rarely holds two.
 - **scheduler**: The `cron_scheduler` role and the extension that creates it, whose members may schedule pg_cron jobs as themselves; every project's role joins it.
 - **serial**: A PostgreSQL integer type that supplies sequential values, mapped
   to Mermaid `int` by `POSTGRESQL_ERD_TYPE_MAP` in
   `postgresql-erd.constants.ts`.
 - **shelf**:
 - **shm**: `/dev/shm`, a build step's own memory, where `trust-ca-bundle.sh` writes apt's setting so no image layer keeps it.
+- **shrink**: Leaves out of a join dependency's parts what the join holds without, in `PostgresqlNormalizationJoinsService`.
 - **sixteen**:
+- **skew**: The fixture table `skewed` in the normalization dependencies test, one of whose groups holds every contradicting row.
 - **sluggable**:
 - **slugger**:
 - **smallint**: A PostgreSQL two-byte integer type, mapped to Mermaid `int` by
@@ -95,24 +123,34 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **subgraph**: Part of a graph as its nodes and edges, such as a path or a connected component (`GraphSubgraph`); in a drawn diagram, the Mermaid block that groups one neighborhood's nodes and edges under a title, written `subgraph nb0["Title"]` and closed by `end`.
 - **subscriber**:
 - **superuser**:
+- **suspect**: To report what the schema hints at without confirming it, graded `suspected`, since no rows could tell or luck explains what they show. Never a dependency or a join, which only rows show.
 - **symbolizable**:
 - **tangle**:
+- **team**: The fixture table `teams` in the normalization links test, referenced by the two columns of its key.
+- **tenant**: The column of the normalization fixtures that two-column foreign keys share, so that it reaches a target by two paths unchanged.
 - **texted**:
+- **tiny**: The fixture table of 200 rows in the normalization dependencies test, so few pages that a sample of it is empty.
 - **translatable**: A foreign key `PostgresqlMergeLinksService` can rewrite from source ids to target ids: one column to a known one-column primary key, which gets an id map.
 - **twin**:
+- **uncounted**: What a normalization report says in place of a count that no rows gave, `POSTGRES_NORMALIZATION_UNCOUNTED`.
+- **undecided**: Of a dependency or a join: neither found nor refuted, whatever the cause: luck explains what the rows show, too few values repeat, or its test was left untested. No report lists it, but a table with all of them undecided gets no normal form, nor does one whose column types leave none to try.
 - **under**:
 - **undirected**: A graph marked `@Graph({ directed: false })`, whose edges have no direction.
 - **uninstall**:
+- **unjudged**: Why the normalization report names no normal form for a table, as `PostgresNormalizationUnjudged`.
 - **unmarked**:
 - **unnamed**: An entity with no `@Entity` name in the `expectNaturalKeys` fixtures, so TypeORM's naming strategy names its table and its `_natural_key` constraint.
 - **unplaced**: A row that a sort rank does not name, which keeps its place after every ranked row.
 - **unquoted**: A schema name written bare in SQL, which only names matching `PROJECT_NAME_PATTERN` can be; `postgresSearchPathOption` and `postgresSetLocalSearchPath` refuse any other.
 - **unreached**: A row no root's walk reaches, such as one in a cycle, which the batched loader reads by id.
+- **unrepeated**: A determinant whose values a sample repeats too little to confirm what they determine, listed once per table as skipped.
+- **untested**: Of a normalization candidate: one whose test could not run, for a canceled query, a lock, a type that cannot be compared, a table that changed or is empty, or its table's 2 minutes being up, raised as `PostgresNormalizationUntestedError` and listed as skipped; also one that no rows can test, which `listUntested` reports only where the schema hints at it.
 - **untold**: The property of the query SQL fixture's entities that has no sort key, so sorting by it is refused, in `query-sql.fixtures.ts`.
 - **updatable**: The entity base layer that adds update tracking columns, third in the identifiable, creatable, updatable, deletable chain.
 - **verb**: The verb in a log message that the export log convention test expects after the subject emoji, such as exists.
 - **vertex**: A node in the cycle search of a directed acyclic graph's edges, which holds its visit order and the nodes its edges reach.
 - **via**: The node a cap walk first reached another node from, kept as `GraphEdgesWalk.via` in `render-edges.types.ts` and set by `walkEdges` in `render-edges-limits.utilities.ts`; roots have none. Everyday "via" means "by way of"; here it is the discovery parent, which an undirected walk uses so a node is not drawn back to where it came from.
+- **window**: A window function in the SQL that counts how often rows share the parts of a join, in `PostgresqlNormalizationJoinsService`.
 - **wood**: A link value of the query SQL fixture, held by its own tag or by `oak`'s, in `query-sql.fixtures.ts`.
 - **writer**: The session that opens a transaction, writes the DuckLake tables, and commits, while a reader session checks what it can see.
 

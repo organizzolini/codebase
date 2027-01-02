@@ -15,6 +15,7 @@ atttypmod
 atttypid
 bitnami
 borchero
+Boyce
 buildcache
 buildkit
 buildx
@@ -22,11 +23,13 @@ bullmq
 burstable
 bytea
 classoid
+Codd
 configmap
 confkey
 confrelid
 conkey
 conname
+conparentid
 conrelid
 constraintdef
 contype
@@ -63,6 +66,7 @@ gotoolchain
 gtrgm
 halfvec
 hashtext
+hashtextextended
 healthcheck
 healthz
 hnsw
@@ -75,6 +79,8 @@ indisvalid
 indnkeyatts
 indnullsnotdistinct
 indpred
+inhparent
+inhrelid
 initcap
 isready
 jobid
@@ -99,6 +105,7 @@ objoid
 objsubid
 opencontainers
 openrouter
+ordinality
 orioledb
 paramgen
 pgaudit
@@ -148,6 +155,7 @@ relkind
 reloptions
 relowner
 regtype
+relispartition
 reltuples
 resolv
 retag
@@ -157,6 +165,7 @@ rolsuper
 rulename
 runid
 ryuk
+savepoint
 schemaname
 SEARCHPATH
 seccomp
@@ -174,6 +183,7 @@ subresource
 subvector
 superkey
 tablename
+tablesample
 textlocal
 tflint
 tfstate
