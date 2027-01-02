@@ -7,12 +7,3 @@ sources:
     tables:
       - name: calendar_events
       - name: calendar_event_attributes
-      - name: attributes
-      - name: attribute_trees
-  - name: transactional
-    description: The Postgres tables, read only by tests.
-    schema: caelundas
-    tables:
-      - name: calendar_events
-      - name: calendar_event_attributes
-      - name: attribute_trees

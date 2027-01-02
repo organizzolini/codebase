@@ -1,20 +1,9 @@
 version: 2
 
 models:
-  - name: attribute_days
-    description: Events starting on each local day, for every attribute and its ancestors.
-    columns:
-      - name: day
-        data_tests: [not_null]
-      - name: attribute_id
-        data_tests: [not_null]
-  - name: attribute_months
-    description: attribute_days added up by month.
-    columns:
-      - name: month
-        data_tests: [not_null]
-  - name: attribute_history
-    description: Each attribute's totals over time, one row per change a run found.
-    columns:
-      - name: recorded_at
-        data_tests: [not_null]
+  - name: facet_entity_sets
+    description: Each event with the id of its exact set of attribute values.
+  - name: facet_sets
+    description: The values in each set.
+  - name: facet_measures
+    description: The events of each set added up by month.

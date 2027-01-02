@@ -1,8 +1,11 @@
-# PROTOTYPE: rollups and history over the caelundas DuckLake copies. See README.md.
+# PROTOTYPE: rollups over the caelundas DuckLake copies. See README.md.
 name: caelundas
 version: "0.0.0"
 config-version: 2
 profile: caelundas
+
+# The rollups are written once, in persistence, for every project with EAV data.
+macro-paths: ["macros", "../../../common/persistence/dbt/macros"]
 
 vars:
   # The schema holding the DuckLake copies the models read.
@@ -18,6 +21,4 @@ models:
     staging:
       +materialized: ephemeral
     rollups:
-      +materialized: ducklake
-    history:
       +materialized: ducklake
