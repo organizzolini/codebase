@@ -4,12 +4,14 @@ Written by the `postgresql-normalization` command, so do not edit it by hand.
 
 It lists where tables repeat facts. A normal form is a ceiling, not a certificate: no violation was found up to it. Counts are rounded to two digits.
 
+What is listed under low confidence rests on free text or on empty strings. It counts toward neither the repeated cells nor the normal form.
+
 ## Summary
 
 | Table                               | Normal form                          | Repeated cells | Findings    |
 | ----------------------------------- | ------------------------------------ | -------------- | ----------- |
-| `sempientor.coinage_parts`          | not judged, only the schema was read | not tested     | 4 suspected |
-| `sempientor.coinages`               | not judged, only the schema was read | not tested     | 3 suspected |
+| `sempientor.coinage_parts`          | not judged, only the schema was read | not tested     | 2 suspected |
+| `sempientor.coinages`               | not judged, only the schema was read | not tested     | 2 suspected |
 | `sempientor.corpus_frequencies`     | not judged, only the schema was read | not tested     | none        |
 | `sempientor.morpheme_sense_members` | not judged, only the schema was read | not tested     | none        |
 | `sempientor.morpheme_senses`        | not judged, only the schema was read | not tested     | 1 suspected |
@@ -22,25 +24,24 @@ It lists where tables repeat facts. A normal form is a ceiling, not a certificat
 | `sempientor.semantic_gaps`          | not judged, only the schema was read | not tested     | 1 suspected |
 | `sempientor.senses`                 | not judged, only the schema was read | not tested     | 1 suspected |
 | `sempientor.surveys`                | not judged, only the schema was read | not tested     | 1 suspected |
-| `sempientor.word_morphemes`         | not judged, only the schema was read | not tested     | 3 suspected |
+| `sempientor.word_morphemes`         | not judged, only the schema was read | not tested     | 2 suspected |
 | `sempientor.words`                  | not judged, only the schema was read | not tested     | 1 suspected |
 
 ## `sempientor.coinage_parts`
 
 Suspected:
 
-- `morpheme_id` may lead to the same row of `sempientor.morphemes` as `coinage_id` through `last_sense_id` of `sempientor.coinages` and `morpheme_id` of `sempientor.morpheme_senses`.
-- `morpheme_id` may lead to the same row of `sempientor.morphemes` as `sense_id` through `morpheme_id` of `sempientor.morpheme_senses`.
-- `sense_id` may lead to the same row of `sempientor.morpheme_senses` as `coinage_id` through `last_sense_id` of `sempientor.coinages`.
-- `morpheme_id` may match `morpheme_id` of the row of `sempientor.morpheme_senses` that `sense_id` leads to.
+- `morpheme_id` may follow from any of these:
+  - `coinage_id` through `last_sense_id` of `sempientor.coinages` and `morpheme_id` of `sempientor.morpheme_senses`
+  - `sense_id` through `morpheme_id` of `sempientor.morpheme_senses`
+- `sense_id` may follow from `coinage_id` through `last_sense_id` of `sempientor.coinages`.
 
 ## `sempientor.coinages`
 
 Suspected:
 
-- `nearest_word_id` may lead to the same row of `sempientor.words` as `last_sense_id` through `morpheme_id` of `sempientor.morpheme_senses` and `word_id` of `sempientor.morphemes`.
-- `word_id` may lead to the same row of `sempientor.words` as `last_sense_id` through `morpheme_id` of `sempientor.morpheme_senses` and `word_id` of `sempientor.morphemes`.
-- `definition` may match `definition` of the row of `sempientor.morpheme_senses` that `last_sense_id` leads to.
+- `nearest_word_id` and `word_id` may follow from `last_sense_id` through `morpheme_id` of `sempientor.morpheme_senses` and `word_id` of `sempientor.morphemes`.
+- `definition` may follow from `last_sense_id` through `definition` of `sempientor.morpheme_senses`.
 
 ## `sempientor.morpheme_senses`
 
@@ -52,13 +53,13 @@ Suspected:
 
 Suspected:
 
-- `word_count` may match `word_count` of the row of `sempientor.morphemes` that `morpheme_id` leads to.
+- `word_count` may follow from `morpheme_id` through `word_count` of `sempientor.morphemes`.
 
 ## `sempientor.morphemes`
 
 Suspected:
 
-- `language` may match `language` of the row of `sempientor.words` that `word_id` leads to.
+- `language` may follow from `word_id` through `language` of `sempientor.words`.
 
 ## `sempientor.semantic_gaps`
 
@@ -82,9 +83,8 @@ Suspected:
 
 Suspected:
 
-- `word_id` may lead to the same row of `sempientor.words` as `morpheme_id` through `word_id` of `sempientor.morphemes`.
-- `in_wiktionary` may match `in_wiktionary` of the row of `sempientor.morphemes` that `morpheme_id` leads to.
-- `word_id` may match `word_id` of the row of `sempientor.morphemes` that `morpheme_id` leads to.
+- `word_id` may follow from `morpheme_id` through `word_id` of `sempientor.morphemes`.
+- `in_wiktionary` may follow from `morpheme_id` through `in_wiktionary` of `sempientor.morphemes`.
 
 ## `sempientor.words`
 
