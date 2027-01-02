@@ -117,36 +117,16 @@ describe("caelundas-api end-to-end suite", () => {
       });
     });
 
-    it("answers each of several queries sent as one request, a bad one alone", async () => {
+    it("refuses a list of queries, as one query reads every opened group", async () => {
       expect.hasAssertions();
 
       const response = await fetch(url, {
-        body: JSON.stringify([{ query: "{ health }" }, { query: "{ nope }" }]),
+        body: JSON.stringify([{ query: "{ health }" }]),
         headers: { "content-type": "application/json" },
         method: "POST",
       });
 
-      await expect(response.json()).resolves.toStrictEqual([
-        { data: { health: true } },
-        expect.objectContaining({ errors: [expect.anything()] }),
-      ]);
-    });
-
-    it.each([
-      [10, 200],
-      [11, 400],
-    ])("answers a list of %i with status %i", async (length, status) => {
-      expect.hasAssertions();
-
-      const response = await fetch(url, {
-        body: JSON.stringify(
-          Array.from({ length }, () => ({ query: "{ health }" })),
-        ),
-        headers: { "content-type": "application/json" },
-        method: "POST",
-      });
-
-      expect(response.status).toBe(status);
+      expect(response.status).toBe(400);
     });
 
     it("withholds the cross-origin headers from an origin that is not allowed", async () => {
