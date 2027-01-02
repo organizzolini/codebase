@@ -6,8 +6,8 @@ Call stacks traced through `projects/enumerrans/enumerrans-db`, deepest first. E
 
 | Measure | Value |
 | --- | --- |
-| Callables | 21 |
-| Files | 20 |
+| Callables | 23 |
+| Files | 21 |
 | Calls traced | 2 |
 | Call stacks | 2 |
 | Deepest stack | 2 |

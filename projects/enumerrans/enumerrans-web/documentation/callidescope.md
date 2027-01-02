@@ -6,13 +6,13 @@ Call stacks traced through `projects/enumerrans/enumerrans-web`, deepest first. 
 
 | Measure | Value |
 | --- | --- |
-| Callables | 89 |
+| Callables | 90 |
 | Files | 45 |
-| Calls traced | 66 |
-| Call stacks | 19 |
+| Calls traced | 69 |
+| Call stacks | 20 |
 | Deepest stack | 5 |
 | Stacks through recursion | 0 |
-| Unfollowable calls | 18 |
+| Unfollowable calls | 24 |
 
 ### Limits
 
@@ -30,7 +30,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 NumbersPage(properties: Readonly<NumbersPageProperties>): ReactNode [projects/enumerrans/enumerrans-web/src/components/numbers-page/numbers-page.tsx:37]
    ↳ Renders the query bar over one table, or cards, of the numbers it describes, under lazy headings when grouped.
-  └─> useNumbersQuery(…): UseNumbersQueryResult [projects/enumerrans/enumerrans-web/src/components/numbers-page/hooks/use-numbers-query/use-numbers-query.ts:22]
+  └─> useNumbersQuery(…): UseNumbersQueryResult [projects/enumerrans/enumerrans-web/src/components/numbers-page/hooks/use-numbers-query/use-numbers-query.ts:21]
      ↳ The link's query as the page shows it, and a change to it as the link keeps it.
     └─> useResults(noun: string, value: QueryState): UseResultsResult [projects/common/presentation/src/components/querying/query-results/hooks/use-results/use-results.ts:19]
        ↳ What a page of results remembers, and the total of the query it shows: on the first drawing too, if the client holds it.
@@ -43,13 +43,12 @@ What this project is judged against, as declared in its own `callidescope.config
 **2. `toShown`** — depth ≥ 4 · orphan-root
 
 ```text
-🚀 toShown(…): { columns: Columns; defaults: QueryDefaults; headers: QueryCatalogOption[]; shown: QueryState; } [projects/enumerrans/enumerrans-web/src/components/numbers-page/components/numbers-query-bar/hooks/use-numbers-shape/use-numbers-shape.ts:81]
-   ↳ The query drawn and read, its defaults filled in, and its columns.
-  └─> toQueryDefaults(catalog: NumbersCatalog, value: QueryState): QueryDefaults [projects/enumerrans/enumerrans-web/src/components/numbers-page/components/numbers-query-bar/hooks/use-numbers-shape/use-numbers-shape.ts:66]
-     ↳ The facets and selection a query takes, its view's before the defaults.
-    └─> toGroupingFacets(catalog: NumbersCatalog, value: QueryState): readonly string[] [projects/enumerrans/enumerrans-web/src/components/numbers-page/components/numbers-query-bar/hooks/use-numbers-shape/use-numbers-shape.ts:54]
-       ↳ The facets headings nest by: the query's own, else its view's, as the API resolves them.
-      └─> find(…)(view: NumbersCatalogView): boolean [projects/enumerrans/enumerrans-web/src/components/numbers-page/components/numbers-query-bar/hooks/use-numbers-shape/use-numbers-shape.ts:60]
+🚀 toShown(…): { columns: Columns; depth: number; headers: QueryCatalogOption[]; shown: QueryState; } [projects/enumerrans/enumerrans-web/src/components/numbers-page/hooks/use-numbers-shape/use-numbers-shape.ts:47]
+  └─> toShown(…): { columns: Columns; depth: number; headers: QueryCatalogOption[]; shown: QueryState; } [projects/enumerrans/enumerrans-web/src/components/numbers-page/hooks/use-numbers-shape/use-numbers-shape.ts:99]
+     ↳ The query drawn and read, its defaults filled in, and its columns.
+    └─> toViewed(views: NumbersCatalog["views"], value: QueryState): QueryState [projects/enumerrans/enumerrans-web/src/components/numbers-page/hooks/use-numbers-shape/use-numbers-shape.ts:160]
+       ↳ The link's query, with what its view sets where it names nothing itself.
+      └─> find(…)({ slug }: QueryCatalogOption): boolean [projects/enumerrans/enumerrans-web/src/components/numbers-page/hooks/use-numbers-shape/use-numbers-shape.ts:164]
 ```
 
 **3. `readFacet`** — depth 4 · orphan-root
@@ -57,8 +56,8 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 readFacet(…): Promise<QueryFacetAnswer> [projects/enumerrans/enumerrans-web/src/components/numbers-page/hooks/use-numbers-reads/use-numbers-reads.ts:39]
    ↳ One page of the headings at a path, with the metrics selected.
-  └─> toApiQuery(views: readonly NumbersCatalogView[], state: QueryState): QueryInput [projects/enumerrans/enumerrans-web/src/components/numbers-page/hooks/use-numbers-reads/use-numbers-reads.ts:104]
-     ↳ The API's query for a page: the state without layout or display, and what its view sets resolved.
+  └─> toApiQuery({ viewing: _viewing, ...state }: QueryState): QueryInput [projects/enumerrans/enumerrans-web/src/components/numbers-page/hooks/use-numbers-reads/use-numbers-reads.ts:82]
+     ↳ The API's query for a page: the state without its view, layout or display.
     └─> toQueryInput(state: QueryState, pageSizes?: readonly number[]): QueryInputShape [projects/common/presentation/src/components/querying/query-bar/query-bar.utilities.ts:68]
        ↳ The query as the API takes it: no layout or display, the page named, and the slices copied as plain mutable lists.
       └─> listSortFacets(facets: readonly QuerySortFacet[], isScored: boolean): QuerySortFacet[] [projects/common/presentation/src/components/querying/query-bar/query-bar.utilities.ts:44]
@@ -66,15 +65,15 @@ What this project is judged against, as declared in its own `callidescope.config
 ```
 
 <details>
-<summary>16 more call stacks</summary>
+<summary>17 more call stacks</summary>
 
 **4. `readRows`** — depth 4 · orphan-root
 
 ```text
-🚀 readRows(…): Promise<QueryRowsAnswer<{ tags: Array<string>; value: number; fields: Array<{ slug: string; value: number | null; }>; }>> [projects/enumerrans/enumerrans-web/src/components/numbers-page/hooks/use-numbers-reads/use-numbers-reads.ts:66]
+🚀 readRows(…): Promise<QueryRowsAnswer<{ tags: Array<string>; value: number; fields: Array<{ slug: string; value: number | null; }>; }>> [projects/enumerrans/enumerrans-web/src/components/numbers-page/hooks/use-numbers-reads/use-numbers-reads.ts:65]
    ↳ One page of the numbers at a path.
-  └─> toApiQuery(views: readonly NumbersCatalogView[], state: QueryState): QueryInput [projects/enumerrans/enumerrans-web/src/components/numbers-page/hooks/use-numbers-reads/use-numbers-reads.ts:104]
-     ↳ The API's query for a page: the state without layout or display, and what its view sets resolved.
+  └─> toApiQuery({ viewing: _viewing, ...state }: QueryState): QueryInput [projects/enumerrans/enumerrans-web/src/components/numbers-page/hooks/use-numbers-reads/use-numbers-reads.ts:82]
+     ↳ The API's query for a page: the state without its view, layout or display.
     └─> toQueryInput(state: QueryState, pageSizes?: readonly number[]): QueryInputShape [projects/common/presentation/src/components/querying/query-bar/query-bar.utilities.ts:68]
        ↳ The query as the API takes it: no layout or display, the page named, and the slices copied as plain mutable lists.
       └─> listSortFacets(facets: readonly QuerySortFacet[], isScored: boolean): QuerySortFacet[] [projects/common/presentation/src/components/querying/query-bar/query-bar.utilities.ts:44]
@@ -94,7 +93,25 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ How long text is once written into a link's search.
 ```
 
-**6. `NumberEntry`** — depth ≥ 3 · orphan-root
+**6. `handleLinked`** — depth ≥ 3 · orphan-root
+
+```text
+🚀 handleLinked(catalog: NumbersCatalog, next: QueryState): QueryState [projects/enumerrans/enumerrans-web/src/components/numbers-page/hooks/use-numbers-shape/use-numbers-shape.ts:32]
+  └─> keepViewOrQuery(…): QueryState [projects/enumerrans/enumerrans-web/src/components/numbers-page/hooks/use-numbers-shape/use-numbers-shape.ts:57]
+     ↳ A changed query as the link keeps it: its view alone while it shows all the view sets, else no view.
+    └─> find(…)({ slug }: QueryCatalogOption): boolean [projects/enumerrans/enumerrans-web/src/components/numbers-page/hooks/use-numbers-shape/use-numbers-shape.ts:63]
+```
+
+**7. `toUnknownError`** — depth ≥ 3 · orphan-root
+
+```text
+🚀 toUnknownError(catalog: NumbersCatalog, value: QueryState): ApiError | undefined [projects/enumerrans/enumerrans-web/src/components/numbers-page/hooks/use-numbers-shape/use-numbers-shape.ts:48]
+  └─> toUnknownError(…): ApiError | undefined [projects/enumerrans/enumerrans-web/src/components/numbers-page/hooks/use-numbers-shape/use-numbers-shape.ts:142]
+     ↳ A slug the query names that the catalog lacks, as the API's error.
+    └─> some(…)({ slug }: QueryCatalogOption): boolean [projects/enumerrans/enumerrans-web/src/components/numbers-page/hooks/use-numbers-shape/use-numbers-shape.ts:149]
+```
+
+**8. `NumberEntry`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 NumberEntry(properties: Readonly<NumberEntryProperties>): ReactNode [projects/enumerrans/enumerrans-web/src/components/numbers-page/components/number-entry/number-entry.tsx:40]
@@ -103,18 +120,18 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> find(…)(field: { slug: string; value: number | null; }): boolean [projects/enumerrans/enumerrans-web/src/components/numbers-page/components/number-entry/number-entry.tsx:79]
 ```
 
-**7. `IndexPage`** — depth ≥ 3 · orphan-root
+**9. `IndexPage`** — depth ≥ 3 · orphan-root
 
 ```text
-🚀 IndexPage(): ReactNode [projects/enumerrans/enumerrans-web/src/routes/index.tsx:59]
+🚀 IndexPage(): ReactNode [projects/enumerrans/enumerrans-web/src/routes/index.tsx:61]
    ↳ Renders the landing page's heading.
-  └─> useCatalogQuery(…): TCatalog [projects/common/presentation/src/components/querying/query-link/hooks/use-catalog-query/use-catalog-query.ts:13]
-     ↳ The bar's catalog: what the query names until the attributes are read, then all. Throws a failed read to the route.
-    └─> useLoadingCatalog(): UseLoadingCatalogResult [projects/common/presentation/src/components/querying/query-link/hooks/use-loading-catalog/use-loading-catalog.ts:32]
-       ↳ Makes the catalog of a query whose attributes are unread, so that its bar shows and changes it meanwhile.
+  └─> useNumbersShape(): UseNumbersShapeResult [projects/enumerrans/enumerrans-web/src/components/numbers-page/hooks/use-numbers-shape/use-numbers-shape.ts:23]
+     ↳ Shapes what the numbers' results read and show.
+    └─> useQueryCatalog(): UseQueryCatalogResult [projects/common/presentation/src/components/querying/query-link/hooks/use-query-catalog/use-query-catalog.ts:34]
+       ↳ Reads the catalog and writes slices of the query.
 ```
 
-**8. `NumberSequence`** — depth ≥ 3 · orphan-root
+**10. `NumberSequence`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 NumberSequence(properties: Readonly<NumberSequenceProperties>): ReactNode [projects/enumerrans/enumerrans-web/src/components/number-page/components/number-sequence/number-sequence.tsx:24]
@@ -123,7 +140,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> filter(…)(earlier: number): boolean [projects/enumerrans/enumerrans-web/src/components/number-page/components/number-sequence/number-sequence.tsx:36]
 ```
 
-**9. `NumberPage`** — depth ≥ 3 · orphan-root
+**11. `NumberPage`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 NumberPage(properties: Readonly<NumberPageProperties>): ReactNode [projects/enumerrans/enumerrans-web/src/components/number-page/number-page.tsx:36]
@@ -132,7 +149,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> find(…)(option: { slug: string; value: number | null; }): boolean [projects/enumerrans/enumerrans-web/src/components/number-page/number-page.tsx:78]
 ```
 
-**10. `loader`** — depth 3 · orphan-root
+**12. `loader`** — depth 3 · orphan-root
 
 ```text
 🚀 loader(…): Promise<{ attributes: NumberAttributesQuery["attributes"]["attributes"]; page: NumberQuery["number"]; }> [projects/enumerrans/enumerrans-web/src/routes/numbers/$value.tsx:27]
@@ -141,7 +158,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> then(…)(…): { divisors: Array<number>; partners: Array<number>; tags: Array<string>; value: number; fields: Array<{ slug: string; value: number | null; }>; sequences: Array<{ ending: string; kind: string; terms: Array<number>; }>; } [projects/enumerrans/enumerrans-web/src/components/number-page/number-page.utilities.ts:46]
 ```
 
-**11. `orderFields`** — depth 2 · orphan-root
+**13. `orderFields`** — depth 2 · orphan-root
 
 ```text
 🚀 orderFields(…): readonly TField[] [projects/enumerrans/enumerrans-web/src/components/numbers-page/hooks/use-field-order/use-field-order.ts:24]
@@ -149,7 +166,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> toSorted(…)(left: TField, right: TField): number [projects/enumerrans/enumerrans-web/src/components/numbers-page/hooks/use-field-order/use-field-order.ts:31]
 ```
 
-**12. `NumberFields`** — depth ≥ 2 · orphan-root
+**14. `NumberFields`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 NumberFields(properties: Readonly<NumberFieldsProperties>): ReactNode [projects/enumerrans/enumerrans-web/src/components/numbers-page/components/number-entry/components/number-fields/number-fields.tsx:28]
@@ -158,15 +175,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Words and lays out what the results draw.
 ```
 
-**13. `toUnknownError`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 toUnknownError(…): ApiError | undefined [projects/enumerrans/enumerrans-web/src/components/numbers-page/components/numbers-query-bar/hooks/use-numbers-shape/use-numbers-shape.ts:125]
-   ↳ A slug the query names that the catalog lacks, as the API's error.
-  └─> some(…)({ slug }: NumbersCatalogView): boolean [projects/enumerrans/enumerrans-web/src/components/numbers-page/components/numbers-query-bar/hooks/use-numbers-shape/use-numbers-shape.ts:132]
-```
-
-**14. `RouteFailure`** — depth ≥ 2 · orphan-root
+**15. `RouteFailure`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 RouteFailure(properties: Readonly<RouteFailureProperties>): ReactNode [projects/enumerrans/enumerrans-web/src/components/route-failure/route-failure.tsx:22]
@@ -175,14 +184,14 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Words an unknown number read and offers a way back.
 ```
 
-**15. `loader`** — depth 2 · orphan-root
+**16. `loader`** — depth 2 · orphan-root
 
 ```text
-🚀 loader(…): void [projects/enumerrans/enumerrans-web/src/routes/index.tsx:36]
-  └─> catch(…)(): void [projects/enumerrans/enumerrans-web/src/routes/index.tsx:38]
+🚀 loader(…): void [projects/enumerrans/enumerrans-web/src/routes/index.tsx:38]
+  └─> catch(…)(): void [projects/enumerrans/enumerrans-web/src/routes/index.tsx:40]
 ```
 
-**16. `NumberList`** — depth 2 · orphan-root
+**17. `NumberList`** — depth 2 · orphan-root
 
 ```text
 🚀 NumberList(properties: Readonly<NumberListProperties>): ReactNode [projects/enumerrans/enumerrans-web/src/components/number-page/components/number-list/number-list.tsx:20]
@@ -190,7 +199,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> map(…)(value: number): JSX.Element [projects/enumerrans/enumerrans-web/src/components/number-page/components/number-list/number-list.tsx:42]
 ```
 
-**17. `failMissingNumber`** — depth 2 · orphan-root
+**18. `failMissingNumber`** — depth 2 · orphan-root
 
 ```text
 🚀 failMissingNumber(error: unknown): never [projects/enumerrans/enumerrans-web/src/components/number-page/number-page.utilities.ts:83]
@@ -199,7 +208,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Makes the router answer not found, so the route renders its not-found view.
 ```
 
-**18. `NumberNotFound`** — depth 2 · orphan-root
+**19. `NumberNotFound`** — depth 2 · orphan-root
 
 ```text
 🚀 NumberNotFound(): ReactNode [projects/enumerrans/enumerrans-web/src/routes/numbers/$value.tsx:38]
@@ -208,7 +217,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The number a route's parameter names, or undefined when it names none the page serves.
 ```
 
-**19. `getRouter`** — depth 2 · orphan-root
+**20. `getRouter`** — depth 2 · orphan-root
 
 ```text
 🚀 getRouter(): Router<typeof routeTree> [projects/enumerrans/enumerrans-web/src/router.tsx:12]
@@ -223,38 +232,41 @@ What this project is judged against, as declared in its own `callidescope.config
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
-| `useNumbersQuery` | 5 | `useQueryCatalog`, `useQuerySlices`, `useNumbersShape`, `useResults`, `useOpenPaths` | `projects/enumerrans/enumerrans-web/src/components/numbers-page/hooks/use-numbers-query/use-numbers-query.ts:22` |
 | `NumberPage` | 5 | `useResultFormat`, `useQueryCatalog`, `map(…)`, `map(…)`, `map(…)` | `projects/enumerrans/enumerrans-web/src/components/number-page/number-page.tsx:36` |
+| `toShown` | 4 | `toViewed`, `toColumns`, `expandFacets`, `toTableColumns` | `projects/enumerrans/enumerrans-web/src/components/numbers-page/hooks/use-numbers-shape/use-numbers-shape.ts:99` |
 | `NumberFields` | 4 | `useResultFormat`, `useQueryCatalog`, `useFieldOrder`, `map(…)` | `projects/enumerrans/enumerrans-web/src/components/numbers-page/components/number-entry/components/number-fields/number-fields.tsx:28` |
 
 <details>
-<summary>28 more callables</summary>
+<summary>31 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
 | `NumberEntry` | 4 | `useResultFormat`, `useQueryCatalog`, `map(…)`, `map(…)` | `projects/enumerrans/enumerrans-web/src/components/numbers-page/components/number-entry/number-entry.tsx:40` |
-| `toQueryDefaults` | 3 | `find(…)`, `expandFacets`, `toGroupingFacets` | `projects/enumerrans/enumerrans-web/src/components/numbers-page/components/numbers-query-bar/hooks/use-numbers-shape/use-numbers-shape.ts:66` |
-| `toShown` | 3 | `toQueryDefaults`, `toColumns`, `toTableColumns` | `projects/enumerrans/enumerrans-web/src/components/numbers-page/components/numbers-query-bar/hooks/use-numbers-shape/use-numbers-shape.ts:81` |
+| `useNumbersQuery` | 4 | `useQuerySlices`, `useNumbersShape`, `useResults`, `useOpenPaths` | `projects/enumerrans/enumerrans-web/src/components/numbers-page/hooks/use-numbers-query/use-numbers-query.ts:21` |
+| `useNumbersShape` | 3 | `useQueryCatalog`, `useQuerySlices`, `useShownView` | `projects/enumerrans/enumerrans-web/src/components/numbers-page/hooks/use-numbers-shape/use-numbers-shape.ts:23` |
 | `NumbersPage` | 3 | `useNumbersFailure`, `useNumbersReads`, `useNumbersQuery` | `projects/enumerrans/enumerrans-web/src/components/numbers-page/numbers-page.tsx:37` |
 | `validateNumbersSearch` | 3 | `readQuery`, `map(…)`, `latestSortFacets` | `projects/enumerrans/enumerrans-web/src/components/numbers-page/numbers-page.utilities.ts:38` |
 | `latestSortFacets` | 3 | `findLastIndex(…)`, `findLastIndex(…)`, `filter(…)` | `projects/enumerrans/enumerrans-web/src/components/numbers-page/numbers-page.utilities.ts:54` |
+| `IndexPage` | 3 | `useNumbersShape`, `useCatalogQuery`, `toCatalogOptions` | `projects/enumerrans/enumerrans-web/src/routes/index.tsx:61` |
 | `NumberSequence` | 3 | `useStoredNumber`, `map(…)`, `map(…)` | `projects/enumerrans/enumerrans-web/src/components/number-page/components/number-sequence/number-sequence.tsx:24` |
-| `toUnknownError` | 2 | `some(…)`, `ApiError.constructor` | `projects/enumerrans/enumerrans-web/src/components/numbers-page/components/numbers-query-bar/hooks/use-numbers-shape/use-numbers-shape.ts:125` |
-| `toApiQuery` | 2 | `toQueryInput`, `resolveView` | `projects/enumerrans/enumerrans-web/src/components/numbers-page/hooks/use-numbers-reads/use-numbers-reads.ts:104` |
+| `toUnknownError` | 2 | `some(…)`, `ApiError.constructor` | `projects/enumerrans/enumerrans-web/src/components/numbers-page/hooks/use-numbers-shape/use-numbers-shape.ts:142` |
 | `RouteFailure` | 2 | `useNumbersFailure`, `toError` | `projects/enumerrans/enumerrans-web/src/components/route-failure/route-failure.tsx:22` |
-| `loader` | 2 | `catch(…)`, `toCatalogOptions` | `projects/enumerrans/enumerrans-web/src/routes/index.tsx:36` |
-| `IndexPage` | 2 | `useCatalogQuery`, `toCatalogOptions` | `projects/enumerrans/enumerrans-web/src/routes/index.tsx:59` |
+| `loader` | 2 | `catch(…)`, `toCatalogOptions` | `projects/enumerrans/enumerrans-web/src/routes/index.tsx:38` |
 | `readNumberPage` | 2 | `then(…)`, `then(…)` | `projects/enumerrans/enumerrans-web/src/components/number-page/number-page.utilities.ts:32` |
 | `readValueParameter` | 2 | `toNumberValue`, `failNotFound` | `projects/enumerrans/enumerrans-web/src/components/number-page/number-page.utilities.ts:63` |
 | `failMissingNumber` | 2 | `failNotFound`, `toError` | `projects/enumerrans/enumerrans-web/src/components/number-page/number-page.utilities.ts:83` |
 | `loader` | 2 | `readNumberPage`, `readValueParameter` | `projects/enumerrans/enumerrans-web/src/routes/numbers/$value.tsx:27` |
+| `handleLinked` | 1 | `keepViewOrQuery` | `projects/enumerrans/enumerrans-web/src/components/numbers-page/hooks/use-numbers-shape/use-numbers-shape.ts:32` |
+| `toShown` | 1 | `toShown` | `projects/enumerrans/enumerrans-web/src/components/numbers-page/hooks/use-numbers-shape/use-numbers-shape.ts:47` |
+| `toUnknownError` | 1 | `toUnknownError` | `projects/enumerrans/enumerrans-web/src/components/numbers-page/hooks/use-numbers-shape/use-numbers-shape.ts:48` |
+| `keepViewOrQuery` | 1 | `find(…)` | `projects/enumerrans/enumerrans-web/src/components/numbers-page/hooks/use-numbers-shape/use-numbers-shape.ts:57` |
+| `toTableColumns` | 1 | `map(…)` | `projects/enumerrans/enumerrans-web/src/components/numbers-page/hooks/use-numbers-shape/use-numbers-shape.ts:126` |
+| `toViewed` | 1 | `find(…)` | `projects/enumerrans/enumerrans-web/src/components/numbers-page/hooks/use-numbers-shape/use-numbers-shape.ts:160` |
 | `orderFields` | 1 | `toSorted(…)` | `projects/enumerrans/enumerrans-web/src/components/numbers-page/hooks/use-field-order/use-field-order.ts:24` |
 | `map(…)` | 1 | `find(…)` | `projects/enumerrans/enumerrans-web/src/components/numbers-page/components/number-entry/number-entry.tsx:73` |
-| `toGroupingFacets` | 1 | `find(…)` | `projects/enumerrans/enumerrans-web/src/components/numbers-page/components/numbers-query-bar/hooks/use-numbers-shape/use-numbers-shape.ts:54` |
-| `toTableColumns` | 1 | `map(…)` | `projects/enumerrans/enumerrans-web/src/components/numbers-page/components/numbers-query-bar/hooks/use-numbers-shape/use-numbers-shape.ts:109` |
 | `readFacet` | 1 | `toApiQuery` | `projects/enumerrans/enumerrans-web/src/components/numbers-page/hooks/use-numbers-reads/use-numbers-reads.ts:39` |
-| `readRows` | 1 | `toApiQuery` | `projects/enumerrans/enumerrans-web/src/components/numbers-page/hooks/use-numbers-reads/use-numbers-reads.ts:66` |
-| `resolveView` | 1 | `find(…)` | `projects/enumerrans/enumerrans-web/src/components/numbers-page/hooks/use-numbers-reads/use-numbers-reads.ts:84` |
+| `readRows` | 1 | `toApiQuery` | `projects/enumerrans/enumerrans-web/src/components/numbers-page/hooks/use-numbers-reads/use-numbers-reads.ts:65` |
+| `toApiQuery` | 1 | `toQueryInput` | `projects/enumerrans/enumerrans-web/src/components/numbers-page/hooks/use-numbers-reads/use-numbers-reads.ts:82` |
 | `NumberList` | 1 | `map(…)` | `projects/enumerrans/enumerrans-web/src/components/number-page/components/number-list/number-list.tsx:20` |
 | `map(…)` | 1 | `filter(…)` | `projects/enumerrans/enumerrans-web/src/components/number-page/components/number-sequence/number-sequence.tsx:34` |
 | `map(…)` | 1 | `find(…)` | `projects/enumerrans/enumerrans-web/src/components/number-page/number-page.tsx:71` |
