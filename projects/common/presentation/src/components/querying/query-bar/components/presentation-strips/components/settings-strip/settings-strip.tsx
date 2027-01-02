@@ -64,6 +64,9 @@ export function SettingsStrip(
         facets: [],
         icon,
         menu: {
+          columns: [...items, ...added].some(
+            ({ children }) => children !== undefined,
+          ),
           items,
           multiple: true,
           onValueChange: handleChange,

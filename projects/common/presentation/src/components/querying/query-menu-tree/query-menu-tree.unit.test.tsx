@@ -1072,6 +1072,65 @@ describe(QueryMenuTree, () => {
     expect(screen.getByRole("tree").textContent).toBe("Prime");
   });
 
+  describe("a row with an action", () => {
+    /** Renders a picked leaf beside an action, and returns what each calls. */
+    function renderAction(disabled = false): {
+      onPress: () => void;
+      onValueChange: (value: string[]) => void;
+    } {
+      const onPress = vi.fn<() => void>();
+      const onValueChange = vi.fn<(value: string[]) => void>();
+
+      render(
+        <QueryMenuTree
+          items={[
+            {
+              checkable: "leaves",
+              children: [
+                { label: "Stars", value: "stars" },
+                { disabled, label: "Save", onPress, value: "save" },
+              ],
+              defaultOpen: true,
+              label: "Sky",
+              value: "sky",
+            },
+          ]}
+          onValueChange={onValueChange}
+          value={["stars"]}
+          multiple
+        />,
+      );
+
+      return { onPress, onValueChange };
+    }
+
+    it("runs on a click or Enter, and picks nothing", () => {
+      const { onPress, onValueChange } = renderAction();
+
+      fireEvent.click(row(/^Save/));
+      fireEvent.keyDown(row(/^Save/), { key: "Enter" });
+
+      expect(onPress).toHaveBeenCalledTimes(2);
+      expect(onValueChange).not.toHaveBeenCalled();
+    });
+
+    it("has no box, and counts toward no branch", () => {
+      renderAction();
+
+      expect(row(/^Save/).hasAttribute("aria-checked")).toBe(false);
+      expect(row(/^Sky/).getAttribute("aria-checked")).toBe("true");
+      expect(screen.getByTestId("query-option-counts").textContent).toBe("1/1");
+    });
+
+    it("does nothing while disabled", () => {
+      const { onPress } = renderAction(true);
+
+      fireEvent.click(row(/^Save/));
+
+      expect(onPress).not.toHaveBeenCalled();
+    });
+  });
+
   describe("in columns", () => {
     it("opens on the pick, beside the branch that holds it", () => {
       renderColumns(["dome"]);

@@ -39,7 +39,7 @@ export function QueryOption(
   const { node } = row;
 
   // 🪝 Hooks
-  const { hasBox, toChecked, toCounts } = useMenuValues();
+  const { canPick, hasBox, toChecked, toCounts } = useMenuValues();
   const { toRowId } = useMenuRows();
   const labelId = useId();
 
@@ -68,6 +68,7 @@ export function QueryOption(
   return (
     <div
       {...toAttributes(row, checked, {
+        canPick,
         hasBox,
         multiple: tree.multiple,
         ownsColumn: tree.columns === true && (node.children ?? []).length > 0,
@@ -78,7 +79,7 @@ export function QueryOption(
       aria-labelledby={labelId}
       aria-level={row.depth + 1}
       aria-selected={
-        row.isBranch || tree.multiple || hasInput ? undefined : isPicked
+        row.isBranch || tree.multiple || !canPick(node) ? undefined : isPicked
       }
       className={cn(
         "[&:focus-visible>div:first-child]:ring-ring outline-none [&:focus-visible>div:first-child]:ring-2",
@@ -127,12 +128,14 @@ function toAttributes(
   row: QueryMenuRow,
   checked: "mixed" | boolean,
   {
+    canPick,
     hasBox,
     multiple,
     ownsColumn,
     prefix,
     toRowId,
   }: Readonly<{
+    canPick: UseMenuValuesResult["canPick"];
     hasBox: UseMenuValuesResult["hasBox"];
     multiple: boolean;
     /** Whether the rows it opens are in the next column, not beneath it. */
@@ -143,7 +146,7 @@ function toAttributes(
 ): Record<string, boolean | string> {
   const isCheckable = row.isBranch
     ? hasBox(row.node, multiple)
-    : row.node.input === undefined;
+    : canPick(row.node);
   const box = multiple && isCheckable ? { "aria-checked": checked } : {};
   const own = { id: toRowId(prefix, row.key), ...box };
 
