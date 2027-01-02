@@ -1,3 +1,9 @@
+## 0.0.140 (2027-01-02)
+
+### 🚀 Features
+
+- **caelundas,presentation:** ✨ export events as ICS, CSV and JSON ([#4600](https://github.com/organizzolini/codebase/pull/4600), [#4597](https://github.com/organizzolini/codebase/issues/4597))
+
 ## 0.0.138 (2027-01-02)
 
 ### 🚀 Features

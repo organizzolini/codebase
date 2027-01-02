@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.47.0](https://github.com/organizzolini/codebase/compare/v8.46.0...v8.47.0) (2027-01-02)
+
+### ✨ Features
+
+* **caelundas,presentation:** ✨ export events as ICS, CSV and JSON ([#4600](https://github.com/organizzolini/codebase/issues/4600)) ([c3ed9df](https://github.com/organizzolini/codebase/commit/c3ed9dfa6b9e8aba5d91bb0c523bba441061c501)), closes [#4597](https://github.com/organizzolini/codebase/issues/4597), references [#4599](https://github.com/organizzolini/codebase/issues/4599)
+
 ## [8.46.0](https://github.com/organizzolini/codebase/compare/v8.45.0...v8.46.0) (2027-01-02)
 
 ### ✨ Features
