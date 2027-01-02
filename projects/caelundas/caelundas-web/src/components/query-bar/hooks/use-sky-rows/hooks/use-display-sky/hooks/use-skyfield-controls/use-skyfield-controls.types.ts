@@ -38,7 +38,7 @@ export interface UseSkyfieldControlsResult {
    */
   toLinesChange: (visible: boolean) => SkySearchChange;
   /**
-   * The change the Default button makes: every key the menu sets, removed.
+   * The change the Default skyfield row makes: every key the menu sets, removed.
    */
   toResetChange: () => SkySearchChange;
   /**

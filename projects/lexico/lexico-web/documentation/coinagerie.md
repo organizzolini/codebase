@@ -16,6 +16,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **fire**: Test verb: fireEvent dispatches a DOM event, such as click or focus, on an element rendered under test.
 - **grammar**: Word in code comments naming grammar-book conventions, such as the short labels and case order in form tables.
 - **groupable**: Interface's [groupable](../../../common/interface/documentation/coinagerie.md), as `isGroupable` in the generated types.
+- **horizontal**: Lucide's `SlidersHorizontalIcon`, drawn on the reader's Settings button in `font-size-control.tsx`.
 - **htmlu**:
 - **imperial**:
 - **imply**: Interface's [imply](../../../common/interface/documentation/coinagerie.md), as `implies` in the generated types.

@@ -6,10 +6,8 @@ import { useAttributeIndex } from "../../../../../attribute-index/hooks/use-attr
 import { PickedCount } from "../../../../../attribute-row/components/picked-count/picked-count";
 import { AttributeTree } from "../../../../../attribute-tree/attribute-tree";
 
-import type {
-  QueryCatalogLimits,
-  QueryState,
-} from "../../../../../../../../query-bar.types";
+import type { QueryState } from "../../../../../../../../../query-link/components/query-language/query-language.types";
+import type { QueryCatalogLimits } from "../../../../../../../../query-bar.types";
 import type { AttributeView } from "../../../../../../attribute-menu.types";
 import type { OptionGroupBinding } from "../../hooks/use-option-groups/use-option-groups.types";
 import type { ReactNode } from "react";

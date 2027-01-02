@@ -300,6 +300,13 @@ module "caelundas_database" {
   registry_token     = var.ghcr_pull_token
 }
 
+# The key the API signs push notifications with.
+module "caelundas_push_key" {
+  source = "../../projects/caelundas/caelundas-api/infrastructure/terraform/push-key"
+
+  namespace = module.caelundas_database.namespace
+}
+
 module "enumerrans_database" {
   source = "../../projects/enumerrans/enumerrans-db/infrastructure/terraform/database"
 

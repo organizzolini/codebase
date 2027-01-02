@@ -2,7 +2,7 @@ import type {
   QueryFilterRule,
   QuerySortFacet,
   QueryState,
-} from "../../../../query-bar.types";
+} from "../../../../../query-link/components/query-language/query-language.types";
 import type {
   AttributeIndex,
   AttributePick,

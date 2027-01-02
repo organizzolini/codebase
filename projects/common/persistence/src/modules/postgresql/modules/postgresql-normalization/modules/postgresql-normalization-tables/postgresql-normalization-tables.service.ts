@@ -2,7 +2,6 @@ import { Injectable } from "@nestjs/common";
 
 import { POSTGRES_NORMALIZATION_TABLE_MILLISECONDS } from "../../postgresql-normalization.constants";
 
-import { PostgresqlNormalizationDependenciesService } from "./modules/postgresql-normalization-dependencies/postgresql-normalization-dependencies.service";
 import { PostgresqlNormalizationJoinsService } from "./modules/postgresql-normalization-joins/postgresql-normalization-joins.service";
 import { PostgresqlNormalizationLinksService } from "./modules/postgresql-normalization-links/postgresql-normalization-links.service";
 import {
@@ -12,6 +11,7 @@ import {
   PostgresNormalizationUntestedError,
 } from "./modules/postgresql-normalization-query/postgresql-normalization-query.constants";
 import { PostgresqlNormalizationQueryService } from "./modules/postgresql-normalization-query/postgresql-normalization-query.service";
+import { TableDependenciesService } from "./modules/table-dependencies/table-dependencies.service";
 import { POSTGRES_NORMALIZATION_PROGRESS_MILLISECONDS } from "./postgresql-normalization-tables.constants";
 
 import type { PostgresQuery } from "../../../../../postgresql-utilities/postgresql-utilities.types";
@@ -36,7 +36,7 @@ export class PostgresqlNormalizationTablesService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly dependencies: PostgresqlNormalizationDependenciesService,
+    private readonly dependencies: TableDependenciesService,
     private readonly joins: PostgresqlNormalizationJoinsService,
     private readonly links: PostgresqlNormalizationLinksService,
     private readonly queries: PostgresqlNormalizationQueryService,

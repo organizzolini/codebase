@@ -15,7 +15,7 @@ import { FacetMenu } from "./components/facet-menu/facet-menu";
 import { MOVES } from "./facet-actions.constants";
 import { useFacetEdits } from "./hooks/use-facet-edits/use-facet-edits";
 
-import type { QueryState } from "../../query-bar.types";
+import type { QueryState } from "../../../query-link/components/query-language/query-language.types";
 import type {
   FacetMenuItem,
   FacetMenuProperties,

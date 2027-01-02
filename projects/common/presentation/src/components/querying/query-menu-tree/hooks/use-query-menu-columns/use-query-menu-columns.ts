@@ -9,22 +9,22 @@ import type { UseQueryMenuColumnsResult } from "./use-query-menu-columns.types";
 // 🧩 Hook
 
 /**
- * Holds the one branch open in each column: the pick's at first, else the first there is.
+ * Holds the one branch open in each column: at first the pick's, else one open by default, else the first there is.
  */
 export function useQueryMenuColumns(
   items: readonly QueryMenuNode[],
   picked: readonly string[],
 ): UseQueryMenuColumnsResult {
   // 🪝 Hooks
-  const { listPickedBranches } = useMenuRows();
-  const [shown, setShown] = useState<string>();
+  const { listDefaultOpen, listPickedBranches } = useMenuRows();
+  // Settled on mount, so that ticking a row never changes the column it is in.
+  const [shown, setShown] = useState(
+    toDeepest(listPickedBranches(items, picked)) ??
+      toDeepest(listDefaultOpen(items).map(({ key }) => key)),
+  );
 
   // 🏗 Setup
-  const open = listPath(
-    shown ??
-      toDeepest(listPickedBranches(items, picked)) ??
-      findFirstBranch(items),
-  );
+  const open = listPath(shown ?? findFirstBranch(items));
 
   // 💪 Handlers
   const toggle: UseQueryMenuColumnsResult["toggle"] = (row) => {

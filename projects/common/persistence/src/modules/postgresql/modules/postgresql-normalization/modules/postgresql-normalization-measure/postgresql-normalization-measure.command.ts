@@ -91,14 +91,9 @@ export class PostgresqlNormalizationMeasureCommand extends CommandRunner {
     return data;
   }
 
-  /** Writes a file, unless it is up to date, and says so. */
+  /** Writes a file, and says so. */
   private writeFile(file: string, contents: string): void {
-    const target = path.resolve(file);
-    if (fs.existsSync(target) && fs.readFileSync(target, "utf8") === contents) {
-      process.stderr.write(`📝 ${file} is up to date\n`);
-      return;
-    }
-    fs.writeFileSync(target, contents);
+    fs.writeFileSync(path.resolve(file), contents);
     process.stderr.write(`📝 Wrote ${file}\n`);
   }
 

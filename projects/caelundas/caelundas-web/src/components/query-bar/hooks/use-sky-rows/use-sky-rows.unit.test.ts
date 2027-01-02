@@ -86,6 +86,16 @@ async function render(
   return { getHistoryLength, getSearch, result };
 }
 
+/**
+ * Puts every setting back, as a press of its row does.
+ */
+async function reset(result: { current: UseSkyRowsResult }): Promise<void> {
+  await act(async () => {
+    find(result.current.items, "sky:reset")?.onPress?.();
+    await Promise.resolve();
+  });
+}
+
 describe(useSkyRows, () => {
   it("returns its result", async () => {
     const { wrapper } = await createSearchWrapper({ layout: "table" });
@@ -195,7 +205,7 @@ describe(useSkyRows, () => {
         "skyfield.top": "#ff0000",
       });
 
-      await pick(result, "sky:reset");
+      await reset(result);
 
       expect(getSearch()).not.toHaveProperty("skyfield.boundaries");
       expect(getSearch()).not.toHaveProperty("skyfield.lines");
@@ -320,8 +330,8 @@ describe(useSkyRows, () => {
 
     it.each([
       ["stereographic", []],
-      ["azimuthalEquidistant", ["branch:pole"]],
-      ["lambertEqualArea", ["branch:pole"]],
+      ["azimuthalEquidistant", []],
+      ["lambertEqualArea", []],
       ["orthographic", []],
       ["gnomonic", []],
       ["equirectangular", ["skyfield.standardParallel"]],
@@ -337,16 +347,22 @@ describe(useSkyRows, () => {
 
         expect(listValues(result, "branch:sky")).toStrictEqual([
           "sky:visible",
-          "sky:reset",
-          "skyfield.opacity",
-          "skyfield.pixelsPerSecond",
-          "skyfield.lon",
-          "skyfield.vFov",
           "branch:projection",
+          ...(projection === "azimuthalEquidistant" ||
+          projection === "lambertEqualArea"
+            ? ["branch:pole"]
+            : []),
           "sky:stars",
-          "branch:lines-constellations",
           "sky:ecliptic",
           "branch:background",
+          "sky:reset",
+          "branch:constellations-zodiac",
+          "branch:constellations-northern",
+          "branch:constellations-equatorial",
+          "branch:constellations-southern",
+          "branch:constellations-south-polar",
+          "sky:lines",
+          "sky:boundaries",
         ]);
         expect(
           listValues(result, "branch:projection").slice(0, -9),
@@ -427,7 +443,7 @@ describe(useSkyRows, () => {
         "skyfield.standardParallel": 40,
       });
 
-      await pick(result, "sky:reset");
+      await reset(result);
 
       expect(getSearch()).toStrictEqual({ layout: "table" });
     });

@@ -1,4 +1,4 @@
-import type { NumberRow, NumbersCatalogView } from "../../numbers-page.types";
+import type { NumberRow } from "../../numbers-page.types";
 import type {
   QueryFacetAnswer,
   QueryRowsAnswer,
@@ -11,13 +11,11 @@ import type {
 export interface UseNumbersReadsResult {
   /** Read facet. */
   readFacet: (
-    views: readonly NumbersCatalogView[],
     asked: Readonly<{ path: readonly string[]; query: QueryState }>,
     read?: Readonly<{ signal?: AbortSignal }>,
   ) => Promise<QueryFacetAnswer>;
   /** Read rows. */
   readRows: (
-    views: readonly NumbersCatalogView[],
     asked: Readonly<{ path: readonly string[]; query: QueryState }>,
     read?: Readonly<{ signal?: AbortSignal }>,
   ) => Promise<QueryRowsAnswer<NumberRow>>;

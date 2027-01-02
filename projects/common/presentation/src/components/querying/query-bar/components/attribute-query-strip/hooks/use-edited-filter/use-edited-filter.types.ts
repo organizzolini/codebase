@@ -1,4 +1,4 @@
-import type { QueryFilterRule } from "../../../../query-bar.types";
+import type { QueryFilterRule } from "../../../../../query-link/components/query-language/query-language.types";
 import type { EditedFilter } from "../../attribute-query-strip.types";
 import type { RefObject as ReferenceObject } from "react";
 

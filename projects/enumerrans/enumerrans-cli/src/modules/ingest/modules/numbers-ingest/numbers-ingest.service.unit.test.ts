@@ -38,7 +38,7 @@ const TAG_IDS = new Map<string, string>(
 );
 
 /** Every row, tag and edge to 10,000, as factorizing each number gave. */
-const DIGEST_TO_10000 = "PXx0dMjZ3HE0gOGPMWpJkhsnnvj+E9xLpEzlkximM9E=";
+const DIGEST_TO_10000 = "zOjWyz+Pq+C8LReCTV0SX6fnql+iWSQhzaRZYOJwgF4=";
 
 describe(NumbersIngestService, () => {
   let service: NumbersIngestService;

@@ -164,20 +164,17 @@ describe(PostgresqlNormalizationMeasureCommand, () => {
       });
     });
 
-    it("is saved instead, unless the file already says so", async () => {
-      const first = await measure("--output=report.md");
-      const contents = fs.readFileSync(path.resolve("report.md"), "utf8");
-      const second = await measure("--output=report.md", "--format=markdown");
+    it("is saved instead, over what the file said", async () => {
+      fs.writeFileSync(path.resolve("report.md"), "# Earlier\n");
+      const result = await measure("--output=report.md");
 
-      expect(first).toMatchObject({
+      expect(result).toMatchObject({
         stderr: "📝 Wrote report.md\n",
         stdout: "",
       });
-      expect(contents).toMatch(/^# Normalization\n/u);
-      expect(second).toMatchObject({
-        stderr: "📝 report.md is up to date\n",
-        stdout: "",
-      });
+      expect(fs.readFileSync(path.resolve("report.md"), "utf8")).toMatch(
+        /^# Normalization\n/u,
+      );
     });
 
     it("is empty when nothing was analyzed", async () => {
@@ -191,22 +188,15 @@ describe(PostgresqlNormalizationMeasureCommand, () => {
   });
 
   describe("with a recorded report", () => {
-    it("is created by --write, and left alone when it would say the same", async () => {
-      const first = await measure("--write");
-      const past = new Date(0);
-      fs.utimesSync(path.resolve(RECORD), past, past);
-      const second = await measure("--write");
-
-      expect(first).toMatchObject({
+    it("is written by --write", async () => {
+      await expect(measure("--write")).resolves.toMatchObject({
         exitCode: 0,
         stderr: `📝 Wrote ${RECORD}\n`,
         stdout: "",
       });
-      expect(second).toMatchObject({
-        stderr: `📝 ${RECORD} is up to date\n`,
-        stdout: "",
-      });
-      expect(fs.statSync(path.resolve(RECORD)).mtimeMs).toBe(0);
+      expect(fs.readFileSync(path.resolve(RECORD), "utf8")).toMatch(
+        /^# Normalization\n/u,
+      );
     });
 
     it.each([[[]], [["--check"]]])(

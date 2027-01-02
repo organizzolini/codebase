@@ -2,8 +2,8 @@ import type { Attribute } from "../query-bar/components/attribute-menu/attribute
 import type {
   QueryCatalogOption,
   QueryNavigationOptions,
-  QueryState,
 } from "../query-bar/query-bar.types";
+import type { QueryState } from "../query-link/components/query-language/query-language.types";
 import type { CardWidths } from "./components/result-cards/hooks/use-card-widths/use-card-widths.types";
 import type { ResultCardsLayout } from "./components/result-cards/result-cards.types";
 import type { ReactNode } from "react";

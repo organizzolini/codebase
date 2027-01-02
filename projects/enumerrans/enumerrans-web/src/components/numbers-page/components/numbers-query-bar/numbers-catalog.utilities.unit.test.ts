@@ -27,8 +27,14 @@ describe("numbers-catalog utilities", () => {
 
       expect(catalog.limits).toStrictEqual(api.limits);
       expect(toSlugs(catalog.views)).toStrictEqual([
+        "census",
         "perfect-family",
+        "divisor-rich-numbers",
+        "friendly-and-solitary",
         "aliquot-fates",
+        "loops-and-pairs",
+        "quasi-aliquot-fates",
+        "untouchable-numbers",
       ]);
     });
 

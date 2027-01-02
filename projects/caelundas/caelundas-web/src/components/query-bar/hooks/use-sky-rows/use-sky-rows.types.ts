@@ -12,15 +12,14 @@ import type { QueryMenuNode } from "@codebase/presentation";
  */
 export type SkyOption =
   | { control: SkyColorControl; kind: "color" }
-  | { control: SkySliderControl; kind: "slider" }
-  | { kind: "checkbox"; label: string; value: string };
+  | { control: SkySliderControl; kind: "slider" };
 
 /** The layout shown. */
 export interface UseSkyRowsProperties {
   layout: LayoutName;
 }
 
-/** The sky's rows of the Display strip. */
+/** The sky's rows of the Settings strip. */
 export interface UseSkyRowsResult {
   /**
    * The rows added after the catalog's.

@@ -1,0 +1,36 @@
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
+/** What ends each line of an ICS or CSV file. */
+export const LINE_END = "\r\n";
+
+/** The most bytes an ICS line holds before its end. */
+export const MAXIMUM_LINE_BYTES = 75;
+
+/** Tells Excel the text is UTF-8, so symbols survive. */
+export const BYTE_ORDER_MARK = "\uFEFF";
+
+/** The spreadsheet's columns before the attributes'. */
+export const EVENT_HEADINGS = [
+  "Name",
+  "Start (UTC)",
+  "End (UTC)",
+  "Duration (minutes)",
+  "Note",
+] as const;
+
+/** What an ICS file says before its events. */
+export const CALENDAR_HEADER = [
+  "BEGIN:VCALENDAR",
+  "VERSION:2.0",
+  "PRODID:-//Caelundas//Events//EN",
+  "CALSCALE:GREGORIAN",
+  "X-WR-CALNAME:Caelundas",
+] as const;
+
+/** What an event says whose start or end is beyond the data. */
+export const OPEN_EDGE_NOTES = {
+  end: "Ends after the last date Caelundas covers.",
+  start: "Starts before the first date Caelundas covers.",
+} as const;

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { useOpenFacets } from "./use-open-facets";
 
-import type { QueryState } from "../../../../../query-bar/query-bar.types";
+import type { QueryState } from "../../../../components/query-language/query-language.types";
 
 const { withHeadingPagination } = renderHook(() => useOpenFacets()).result
   .current;

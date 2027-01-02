@@ -18,8 +18,8 @@ export interface SheetSettingProperties extends Pick<
   "catalog" | "menus" | "onChange" | "total" | "value"
 > {
   className?: string | undefined;
-  displayRows?: ArrangementSheetProperties["displayRows"];
   setting: SheetSettingName;
+  settingsRows?: ArrangementSheetProperties["settingsRows"];
 }
 
 // 🧩 Component
@@ -32,8 +32,8 @@ export function SheetSetting(
 ): ReactNode {
   const {
     className = TOUCH_SIZED,
-    displayRows,
     setting,
+    settingsRows,
     ...bound
   } = properties;
 
@@ -67,8 +67,8 @@ export function SheetSetting(
     return (
       <PresentationStrips
         {...strip}
-        displayRows={displayRows}
         only={setting}
+        settingsRows={settingsRows}
       />
     );
   }

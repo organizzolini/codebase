@@ -21,6 +21,7 @@ export function useMenuValues(): UseMenuValuesResult {
 
   // 🎁 Result
   return {
+    canPick,
     hasBox,
     listLeaves,
     listValues,
@@ -32,6 +33,11 @@ export function useMenuValues(): UseMenuValuesResult {
 }
 
 // 🔏 Private Functions
+
+/** Whether a leaf is picked by a press, as no input or action takes it. */
+function canPick(node: QueryMenuNode): boolean {
+  return node.input === undefined && node.onPress === undefined;
+}
 
 /** Whether a branch draws a box; one standing for its leaves needs multiple picks. */
 function hasBox(node: QueryMenuNode, multiple: boolean): boolean {
@@ -60,6 +66,7 @@ function listLeaves(node: QueryMenuNode, counted = false): QueryMenuNode[] {
 
     if (
       next.input === undefined &&
+      next.onPress === undefined &&
       (!isBranchNode || (counted && next.checkable === true))
     ) {
       leaves.push(next);

@@ -1,11 +1,11 @@
 import { isRelativePeriod } from "../../../query-bar/components/date-facet/components/date-picker/date-picker.utilities";
-import { DATE_FIELD } from "../../query-link.constants";
+import { DATE_FIELD } from "../../components/query-language/query-language.constants";
 import { readRules } from "../../query-rules.utilities";
 
 import type {
   QueryFilterRule,
   QueryState,
-} from "../../../query-bar/query-bar.types";
+} from "../../components/query-language/query-language.types";
 import type { LinkDays, UseDateRulesResult } from "./use-date-rules.types";
 
 // 🧩 Hook

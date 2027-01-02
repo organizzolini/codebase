@@ -7,7 +7,7 @@ import { useFacetReads } from "../use-query-read/hooks/use-facet-reads/use-facet
 
 import { useHeldReads } from "./hooks/use-held-reads/use-held-reads";
 
-import type { QueryState } from "../../../query-bar/query-bar.types";
+import type { QueryState } from "../../../query-link/components/query-language/query-language.types";
 import type { QueryResultsMemory } from "../../query-results.types";
 import type { UseResultsResult } from "./use-results.types";
 

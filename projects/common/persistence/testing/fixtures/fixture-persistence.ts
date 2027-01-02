@@ -1,6 +1,6 @@
 import { DataSource } from "typeorm";
 
-import { startPostgresContainer } from "@codebase/persistence/testing";
+import { startPostgresContainer } from "../../src/modules/postgresql/modules/postgresql-container/postgresql-container.utilities";
 
 import { CreateWidgets1767225600000 } from "./migrations/1767225600000-create-widgets";
 import { CreateParts1767225600001 } from "./migrations/1767225600001-create-parts";

@@ -85,6 +85,8 @@ export function QueryMenuPopover(
           "max-h-(--available-height) w-[min(32rem,calc(100vw-2rem))] max-w-none overflow-y-auto p-0",
           // The attribute menu is as wide as the columns it draws.
           "has-data-[slot=attribute-menu]:w-fit has-data-[slot=attribute-menu]:max-w-[min(49rem,calc(100vw-2rem))]",
+          // So is a menu in columns, though never narrower than one without.
+          "has-data-[slot=menu-column]:w-fit has-data-[slot=menu-column]:max-w-[min(49rem,calc(100vw-2rem))] has-data-[slot=menu-column]:min-w-[min(32rem,calc(100vw-2rem))]",
           className,
         )}
       >

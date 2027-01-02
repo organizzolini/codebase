@@ -3,10 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 
 import { useHeadingPaging } from "./use-heading-paging";
 
-import type {
-  QueryNavigationOptions,
-  QueryState,
-} from "../../../query-bar/query-bar.types";
+import type { QueryNavigationOptions } from "../../../query-bar/query-bar.types";
+import type { QueryState } from "../../components/query-language/query-language.types";
 import type { UseHeadingPagingResult } from "./use-heading-paging.types";
 
 const VALUE: QueryState = { display: [], layout: "grid" };
