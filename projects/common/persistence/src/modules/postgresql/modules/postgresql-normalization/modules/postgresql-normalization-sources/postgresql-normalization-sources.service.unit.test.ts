@@ -238,10 +238,8 @@ describe(PostgresqlNormalizationSourcesService, () => {
   it("reads no rows of a project without a seed command, and says so", async () => {
     const sources = await open();
 
-    expect(sources).toMatchObject({
-      project: "fixture",
-      schemas: [expect.anything()],
-    });
+    expect(sources.project).toBe("fixture");
+    expect(sources.schemas).toHaveLength(1);
     expect(sources).not.toHaveProperty("rows");
     expect(containers.start).toHaveBeenCalledExactlyOnceWith({
       extensions: ["vector"],

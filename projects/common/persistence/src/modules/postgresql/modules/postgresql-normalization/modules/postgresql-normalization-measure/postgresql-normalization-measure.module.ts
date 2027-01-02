@@ -2,7 +2,7 @@ import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
 
-import { PostgresqlNormalizationAnalysisModule } from "../postgresql-normalization-analysis/postgresql-normalization-analysis.module";
+import { PostgresqlNormalizationModule } from "../../postgresql-normalization.module";
 import { PostgresqlNormalizationComparisonModule } from "../postgresql-normalization-comparison/postgresql-normalization-comparison.module";
 import { PostgresqlNormalizationReportModule } from "../postgresql-normalization-report/postgresql-normalization-report.module";
 
@@ -16,7 +16,7 @@ import { PostgresqlNormalizationMeasureCommand } from "./postgresql-normalizatio
   exports: [PostgresqlNormalizationMeasureCommand],
   imports: [
     LoggerModule,
-    PostgresqlNormalizationAnalysisModule,
+    PostgresqlNormalizationModule,
     PostgresqlNormalizationComparisonModule,
     PostgresqlNormalizationReportModule,
   ],

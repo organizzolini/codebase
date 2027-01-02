@@ -17,6 +17,15 @@ import type {
   PostgresNormalizationSkip,
 } from "../../postgresql-normalization.types";
 
+const PROVIDERS = [
+  FindingSentencesService,
+  PostgresqlNormalizationFactsService,
+  PostgresqlNormalizationFormService,
+  PostgresqlNormalizationReferencesService,
+  PostgresqlNormalizationRenderService,
+  PostgresqlNormalizationReportService,
+];
+
 const TABLE = "shop.addresses";
 
 const find = (
@@ -60,23 +69,19 @@ describe(PostgresqlNormalizationComparisonService, () => {
   beforeAll(async () => {
     const { instance, module } = await buildTestingModule(
       PostgresqlNormalizationComparisonService,
-      {
-        providers: [
-          FindingSentencesService,
-          PostgresqlNormalizationFactsService,
-          PostgresqlNormalizationFormService,
-          PostgresqlNormalizationReferencesService,
-          PostgresqlNormalizationRenderService,
-          PostgresqlNormalizationReportService,
-        ],
-      },
+      { providers: PROVIDERS },
     );
     service = instance;
     reports = module.get(PostgresqlNormalizationReportService);
   });
 
-  it("resolves with its dependencies", () => {
-    expect(service).toBeInstanceOf(PostgresqlNormalizationComparisonService);
+  it("resolves with its dependencies", async () => {
+    const { instance } = await buildTestingModule(
+      PostgresqlNormalizationComparisonService,
+      { providers: PROVIDERS },
+    );
+
+    expect(instance).toBeInstanceOf(PostgresqlNormalizationComparisonService);
   });
 
   it("says what is new and gone, by table and by how sure it is", () => {

@@ -1,21 +1,26 @@
 import { Module } from "@nestjs/common";
 
-import { PostgresqlNormalizationCompareModule } from "./modules/postgresql-normalization-compare/postgresql-normalization-compare.module";
-import { PostgresqlNormalizationMeasureModule } from "./modules/postgresql-normalization-measure/postgresql-normalization-measure.module";
+import { PostgresqlNormalizationCandidatesModule } from "./modules/postgresql-normalization-candidates/postgresql-normalization-candidates.module";
+import { PostgresqlNormalizationSourcesModule } from "./modules/postgresql-normalization-sources/postgresql-normalization-sources.module";
+import { PostgresqlNormalizationTablesModule } from "./modules/postgresql-normalization-tables/postgresql-normalization-tables.module";
+
+import { PostgresqlNormalizationCatalogModule } from "./modules/postgresql-normalization-catalog/postgresql-normalization-catalog.module";
+import { PostgresqlNormalizationDeploymentModule } from "./modules/postgresql-normalization-catalog/modules/postgresql-normalization-deployment/postgresql-normalization-deployment.module";
+import { PostgresqlNormalizationService } from "./postgresql-normalization.service";
 
 /**
- * Registers the commands that report how far a database is normalized, and how a branch changes that.
+ * Provides `PostgresqlNormalizationService`, which finds how far a schema is normalized.
  */
 @Module({
   controllers: [],
-  exports: [
-    PostgresqlNormalizationCompareModule,
-    PostgresqlNormalizationMeasureModule,
-  ],
+  exports: [PostgresqlNormalizationService],
   imports: [
-    PostgresqlNormalizationCompareModule,
-    PostgresqlNormalizationMeasureModule,
+    PostgresqlNormalizationCandidatesModule,
+    PostgresqlNormalizationCatalogModule,
+    PostgresqlNormalizationDeploymentModule,
+    PostgresqlNormalizationSourcesModule,
+    PostgresqlNormalizationTablesModule,
   ],
-  providers: [],
+  providers: [PostgresqlNormalizationService],
 })
 export class PostgresqlNormalizationModule {}
