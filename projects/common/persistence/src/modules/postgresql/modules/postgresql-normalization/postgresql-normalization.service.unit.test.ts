@@ -4,20 +4,19 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { PostgresqlNormalizationCandidatesService } from "./modules/postgresql-normalization-candidates/postgresql-normalization-candidates.service";
+import { PostgresqlNormalizationDeploymentService } from "./modules/postgresql-normalization-catalog/modules/postgresql-normalization-deployment/postgresql-normalization-deployment.service";
+import { PostgresqlNormalizationCatalogService } from "./modules/postgresql-normalization-catalog/postgresql-normalization-catalog.service";
 import { PostgresqlNormalizationSourcesService } from "./modules/postgresql-normalization-sources/postgresql-normalization-sources.service";
 import { PostgresqlNormalizationTablesService } from "./modules/postgresql-normalization-tables/postgresql-normalization-tables.service";
-
-import { PostgresqlNormalizationCatalogService } from "./modules/postgresql-normalization-catalog/postgresql-normalization-catalog.service";
-import { PostgresqlNormalizationDeploymentService } from "./modules/postgresql-normalization-catalog/modules/postgresql-normalization-deployment/postgresql-normalization-deployment.service";
 import { PostgresqlNormalizationService } from "./postgresql-normalization.service";
 
+import type { PostgresNormalizationAnalysis } from "./modules/postgresql-normalization-report/postgresql-normalization-report.types";
+import type { PostgresNormalizationSources } from "./modules/postgresql-normalization-sources/postgresql-normalization-sources.types";
 import type {
   PostgresNormalizationCandidate,
   PostgresNormalizationCatalog,
   PostgresNormalizationScope,
 } from "./postgresql-normalization.types";
-import type { PostgresNormalizationAnalysis } from "./modules/postgresql-normalization-report/postgresql-normalization-report.types";
-import type { PostgresNormalizationSources } from "./modules/postgresql-normalization-sources/postgresql-normalization-sources.types";
 import type { DataSource, QueryRunner } from "typeorm";
 
 const MOCKS = [
