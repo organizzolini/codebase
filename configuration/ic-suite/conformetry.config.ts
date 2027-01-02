@@ -24,8 +24,8 @@ const EXCLUDED_ENTITY_FILES = [
   "projects/affirmancy/affirmancy-db/src/modules/subject/modules/symbolic/*",
   "projects/enumerrans/enumerrans-db/src/modules/database/modules/catalog-entity/catalog-entity.entities.ts",
   "projects/enumerrans/enumerrans-db/src/modules/database/modules/tag/tag-tree.entities.ts",
+  "projects/lexico/lexico-db/src/modules/dictionary/modules/form/modules/*/*.entities.ts",
   "projects/lexico/lexico-db/src/modules/dictionary/modules/inflection/*-inflection.entities.ts",
-  "projects/lexico/lexico-db/src/modules/dictionary/modules/inflection/uninflected.entities.ts",
 ];
 
 export const CONFORMETRY_PATTERNS = [
