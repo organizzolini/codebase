@@ -37,11 +37,15 @@ export interface QueryStripProperties {
    */
   caller?: Parameters<UseMenuNodesResult["toCallerMenu"]>[1] | undefined;
   className?: string | undefined;
+  /** Opens the opener's menu from outside, until `onClose`. */
+  isOpen?: boolean | undefined;
   /**
    * How every menu of the strip searches and opens.
    */
   menus?: QueryMenuOptions | undefined;
   model: QueryStripModel;
+  /** Told as a menu opened from outside closes. */
+  onClose?: (() => void) | undefined;
   /** Draws the opener's menu in place of the strip. */
   renderInPlace?: RenderStripInPlace | undefined;
 }
@@ -132,7 +136,12 @@ export function QueryStrip(
               >
                 <QueryMenuPopover
                   closeOnPick={closeOnPick === true}
+                  isOpen={properties.isOpen === true ? true : undefined}
                   menu={opened && { ...menus, ...opened }}
+                  onOpenChange={
+                    // It is open, so all it asks for is to close.
+                    properties.isOpen === true ? properties.onClose : undefined
+                  }
                   panel={panel}
                   title={title}
                   trigger={

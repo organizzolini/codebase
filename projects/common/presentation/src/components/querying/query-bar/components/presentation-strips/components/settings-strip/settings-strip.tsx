@@ -15,7 +15,10 @@ import type { ReactNode } from "react";
  */
 export function SettingsStrip(
   properties: Readonly<
-    Pick<QueryBarPickStripProperties, "items" | "onPick" | "picked"> &
+    Pick<
+      QueryBarPickStripProperties,
+      "isOpen" | "items" | "onClose" | "onPick" | "picked"
+    > &
       QueryBarStripProperties
   >,
 ): ReactNode {
@@ -59,6 +62,7 @@ export function SettingsStrip(
       added={properties.facets}
       caller={{ items: added, onPick, picked }}
       className={className}
+      isOpen={properties.isOpen}
       menus={{ ...STRIP_MENUS.settings, ...properties.menus }}
       model={{
         facets: [],
@@ -74,6 +78,7 @@ export function SettingsStrip(
         },
         title: "Settings",
       }}
+      onClose={properties.onClose}
       renderInPlace={properties.renderInPlace}
     />
   );

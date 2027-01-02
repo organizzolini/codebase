@@ -62,6 +62,14 @@ export interface QuerySheetEntry {
   value?: ReactNode;
 }
 
+/** An entry drawn because something outside the bar asked for it. */
+export interface QuerySheetOpened {
+  /** The entry's label. */
+  entry: string;
+  /** Told as the sheet turns from it or closes. */
+  onClose: (() => void) | undefined;
+}
+
 /** One strip, as the bar's button and the list's row draw it. */
 export interface QuerySheetRow extends Pick<
   QuerySheetEntry,

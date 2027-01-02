@@ -36,6 +36,10 @@ export interface QueryBarInputStripProperties extends QueryBarStripProperties {
 
 /** A strip whose menu also ticks the caller's own rows. */
 export interface QueryBarPickStripProperties extends QueryBarInputStripProperties {
+  /** Opens the strip's menu, or a sheet at it, from outside until `onClose`. */
+  isOpen?: boolean | undefined;
+  /** Told as a menu opened from outside closes. */
+  onClose?: (() => void) | undefined;
   /**
    * Told of the caller's rows one menu change ticks or clears.
    */

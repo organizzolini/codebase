@@ -100,6 +100,7 @@ export function QueryOptionLine(
                 name={node.label}
               />
             ) : null}
+            {node.input.kind === "content" ? node.input.content : null}
             {node.input.kind === "slider" ? (
               <QueryOptionSlider
                 input={node.input}

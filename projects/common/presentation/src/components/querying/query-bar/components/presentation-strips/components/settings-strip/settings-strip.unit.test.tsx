@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { CATALOG, EMPTY_QUERY } from "../../../../query-bar.fixtures";
@@ -7,6 +13,7 @@ import { SettingsStrip } from "./settings-strip";
 
 import type { QueryState } from "../../../../../query-link/components/query-language/query-language.types";
 import type { QueryMenuNode } from "../../../../../query-menu-tree/query-menu-tree.types";
+import type { ReactNode } from "react";
 
 // 🔐 Private Constants
 
@@ -114,6 +121,32 @@ describe(SettingsStrip, () => {
       display: ["compact", "notes"],
     });
     expect(onPick).not.toHaveBeenCalled();
+  });
+
+  it("opens from outside, until it is told to close", async () => {
+    const onClose = vi.fn<() => void>();
+    const draw = (isOpen: boolean): ReactNode => (
+      <SettingsStrip
+        catalog={CATALOG}
+        isOpen={isOpen}
+        items={ITEMS}
+        onChange={vi.fn<(next: QueryState) => void>()}
+        onClose={onClose}
+        value={EMPTY_QUERY}
+      />
+    );
+    const { rerender } = render(draw(true));
+
+    await screen.findByRole("tree");
+    fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+
+    rerender(draw(false));
+
+    await waitFor(() => {
+      expect(screen.queryByRole("tree")).toBeNull();
+    });
   });
 
   it("leaves a row holding an input to its input", async () => {

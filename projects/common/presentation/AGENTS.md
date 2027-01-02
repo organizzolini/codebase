@@ -285,6 +285,8 @@ its opener's menu; only the catalog's picks reach the query. It
 ticks the rows in `picked` and hands `onPick` every one a menu change toggles. A
 strip of your own does the same by giving `QueryStrip` those three as `caller`.
 The settings strip ticks its picks in its menu alone, with no facet of its own.
+With `isOpen` its menu, or the sheet at Settings, opens from outside until `onClose`,
+as for a link that leads there; a row's `defaultOpen` then says which branch.
 
 The layout, settings and view strips take `menus`, over `STRIP_MENUS`: a search `placeholder`,
 `revealPicks` (open the branches leading to a pick), `noteBranches` (tell apart
@@ -294,8 +296,8 @@ for its rows, which scroll by themselves unless what holds them does, as the she
 
 With `columns`, a `QueryMenuTree` draws an open branch's rows in a column beside it,
 as the attribute menu does. At most one branch is open in each column: those
-leading to the pick at first, else the first with rows, whatever `defaultOpen` and
-`revealPicks` say. Until something is typed, Down goes from the search box into the
+leading to the one pick at first, else one with `defaultOpen`, else the first with rows,
+whatever `revealPicks` says. Until something is typed, Down goes from the search box into the
 open row, where the arrows move between rows and columns; a search lists its matches
 in one list, with the keys below. The Layout strip sets it when a layout has `children`,
 in its opener's menu and its facet's, and the Settings strip when any of its rows does;
@@ -312,7 +314,7 @@ a box included, and opens any other branch. Right opens with the caret at the
 end, and Left closes while nothing is typed; else they move the caret. Tab
 enters the tree. `pickOnEnter` highlights the first match as it is typed.
 
-**Menu rows** (`QueryMenuNode`) may hold an `input` (buttons, color or slider), an
+**Menu rows** (`QueryMenuNode`) may hold an `input` (buttons, color, slider or `content` of the caller's), an
 `icon`, `trailing` text, a `render` element (a router's link), `radio`,
 `disabled`, `defaultOpen`, and may sit under several branches. A leaf with `onPress`
 is an action: a press runs it, and it has no box, is never picked and counts toward

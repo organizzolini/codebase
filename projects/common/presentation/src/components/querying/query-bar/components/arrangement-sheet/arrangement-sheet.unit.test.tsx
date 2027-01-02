@@ -119,6 +119,20 @@ describe(ArrangementSheet, () => {
     ]);
   });
 
+  it("opens at Settings from outside, which turning to the list ends", async () => {
+    const onClose = vi.fn<() => void>();
+
+    draw({ settingsRows: { isOpen: true, onClose } });
+
+    await expect(
+      screen.findByRole("treeitem", { name: "Notes" }),
+    ).resolves.toBeDefined();
+
+    fireEvent.click(screen.getByRole("button", { name: "All options" }));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
   it("adds a page's own rows to Settings alone", async () => {
     const onPick = vi.fn<(slugs: readonly string[]) => void>();
     draw({

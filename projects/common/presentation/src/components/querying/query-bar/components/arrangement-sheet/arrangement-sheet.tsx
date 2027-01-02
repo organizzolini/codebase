@@ -90,6 +90,11 @@ export function ArrangementSheet(
     ),
   );
 
+  const opened =
+    settingsRows?.isOpen === true
+      ? listed.find(({ strip }) => strip === "settings")
+      : undefined;
+
   // 💪 Handlers
 
   // ♻️ Lifecycle
@@ -115,6 +120,7 @@ export function ArrangementSheet(
       onCollapseAll={properties.onCollapseAll}
       onExpandAll={properties.onExpandAll}
       onLoadOptions={properties.onLoadOptions}
+      opened={opened && { entry: opened.label, onClose: settingsRows?.onClose }}
       renderValuePanel={properties.renderValuePanel}
       strips={toStrips(hidden)}
       value={value}
