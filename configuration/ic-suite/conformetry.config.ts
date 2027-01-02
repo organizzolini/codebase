@@ -13,7 +13,11 @@ const PARENT_INPUT = UNIT_NAME.optional().describe(
 
 /** What a new entity calls and says about its table. */
 const TABLE_INPUTS = {
-  tableComment: z.string().describe("What one row of the table is"),
+  tableComment: z
+    .string()
+    // Written between double quotes, so nothing that would end or escape them.
+    .regex(/^[^"\\\r\n]+$/u)
+    .describe("What one row of the table is, without double quotes"),
   tableName: z
     .string()
     .regex(/^[a-z][a-z0-9_]*$/u)
@@ -40,8 +44,12 @@ const EXCLUDED_ENTITY_FILES = [
 const NATURAL_PRIMARY_KEY_FILES = [
   // Conformetry names an entity by what a wildcard matched, so each pattern has one.
   "projects/caelundas/caelundas-db/src/modules/database/modules/calendar-event/modules/calendar-event-attribute/calendar-event-attribute*.entities.ts",
-  "projects/caelundas/caelundas-db/src/modules/database/modules/constellation/*.entities.ts",
-  "projects/enumerrans/enumerrans-db/src/modules/database/modules/number-entity/*.entities.ts",
+  "projects/caelundas/caelundas-db/src/modules/database/modules/constellation/constellation*.entities.ts",
+  "projects/caelundas/caelundas-db/src/modules/database/modules/constellation/star*.entities.ts",
+  "projects/enumerrans/enumerrans-db/src/modules/database/modules/number-entity/aliquot-edge*.entities.ts",
+  "projects/enumerrans/enumerrans-db/src/modules/database/modules/number-entity/divisor-edge*.entities.ts",
+  "projects/enumerrans/enumerrans-db/src/modules/database/modules/number-entity/number-entity*.entities.ts",
+  "projects/enumerrans/enumerrans-db/src/modules/database/modules/number-entity/number-tag*.entities.ts",
   "projects/enumerrans/enumerrans-db/src/modules/database/modules/tag/*oeis-sequence*.entities.ts",
 ];
 
