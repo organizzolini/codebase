@@ -349,25 +349,22 @@ const generators: ConformetryNxConfiguration["generators"] = [
     templatePath:
       "configuration/ic-suite/conformetry-templates/nestjs-graphql-module",
   },
+  // A folder is measured against every template it fully matches, whatever its project's
+  // tags, GraphQL entities included. Only generation supplies `project`, so validation asks
+  // for the banner alone here and `nestjs-entity-file` asks for the TypeORM class.
   {
     description:
       "An entity module template — a folder holding one TypeORM entities file — for an existing NestJS database project",
     inputs: defineInputs({
       abstract: ABSTRACT_INPUT,
-      className: CLASS_NAME_INPUT,
       name: z.string().describe("Entity module name in kebab-case"),
       parent: PARENT_INPUT,
       project: z.string().describe("Parent project name in kebab-case"),
     }),
     instances: [
       {
-        exclude: ABSTRACT_ENTITY_FOLDERS,
         patterns: ["src/modules/*", "src/modules/**/modules/*"],
         tags: ["framework:nestjs", "framework:typeorm"],
-      },
-      {
-        patterns: ABSTRACT_ENTITY_FOLDERS,
-        substitutions: { abstract: "true" },
       },
     ],
     name: "nestjs-entity-module",
