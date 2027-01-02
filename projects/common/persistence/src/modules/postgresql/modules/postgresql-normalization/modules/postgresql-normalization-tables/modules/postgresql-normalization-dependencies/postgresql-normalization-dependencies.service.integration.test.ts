@@ -841,6 +841,20 @@ describe(PostgresqlNormalizationDependenciesService, () => {
       ]);
     });
 
+    it("joins no table of which a column hardly repeats", async () => {
+      expect.hasAssertions();
+
+      const statements: string[] = [];
+      const candidate = join("crossed_once", "teacher", "course", "book");
+      await runTest([candidate], undefined, (query) => async (sql, rows) => {
+        statements.push(sql);
+        return query(sql, rows);
+      });
+
+      expect(statements.join("\n")).toContain("isRepeating");
+      expect(statements.join("\n")).not.toContain("JOIN");
+    });
+
     it("does not judge them from a sample", async () => {
       expect.hasAssertions();
 
