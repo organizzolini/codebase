@@ -216,11 +216,17 @@ projects/common/persistence/scripts/upgrade-postgres-major.sh finish
 ```
 
 - `prepare` takes a backup, pauses the pg_cron jobs, and drops the DuckLake tables, keeping the statements that rebuild them in each database's `major_upgrade` schema.
-- `switch` upgrades the server with the DuckDB libraries unloaded. Starting Argo CD loads them again, which is a second restart; `finish` refuses to run before it.
+- `switch` restarts Postgres without the DuckDB libraries, then upgrades it. It gives up waiting after a while and says what it was waiting for; run it again to go on. Starting Argo CD loads the libraries again, a third restart, and `finish` refuses to run before it.
 - `finish` rebuilds the tables, restarts the jobs, gathers statistics, and takes the new major's first backup. The next minute's ingest fills the tables.
 - When `pg_upgrade` warns about an index, reindex it after `finish`. For 18 to 19 that is `reindex index concurrently lexico.translations_data_trigram_index` in `lexico_production` and `lexico_staging`.
 
-**Going back**: after `prepare`, `finish` alone restores everything. When `switch` fails, run `rollback`, then `finish`, and revert the pull request on `main` before starting Argo CD. Once `switch` succeeds there is only the backup `prepare` took, without any later write: restore it into a new `Cluster` whose `serverName` is the old one.
+Every step can run again after a failure.
+
+**Going back**: the chart on `main` must name the old version before Argo CD starts again, or it starts the upgrade itself. Revert the pull request and wait for the revert's own release commit, since the release, not the pull request, writes the `image.tag` of the matching extension image.
+
+- After `prepare` alone, revert, start Argo CD, and run `finish`.
+- When `switch` fails, read the upgrade Job's log first. If it stopped before `Linking user relation files`, the old data is whole: run `rollback`, then the steps above. After that line the old data files are no longer safe to start, so restore the backup.
+- Once `switch` succeeds only the backup `prepare` took is left, and later writes are lost. Restore it into a new `Cluster` that recovers from the folder `postgres` (the `serverName` of every backup before 19) and archives to a new, unused `serverName`.
 
 Each major keeps its backups in its own folder of the bucket, `backup.serverName`, since a restore cannot cross majors. The retention policy no longer reaches the old folder, so delete that by hand once 30 days have passed.
 
