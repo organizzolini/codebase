@@ -1,5 +1,6 @@
 import type { AttributeFieldsFragment } from "../../../../graphql/generated/operations";
 import type { ValuedAttribute } from "../../../calendar-frame/events-api.types";
+import type { UseLayoutNamesResult } from "../../../layouts-skeleton/hooks/use-index-parts/hooks/use-layout-names/use-layout-names.types";
 import type { CalendarSearch } from "../use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type { LayoutName } from "../use-layout-parameters/layout-names.types";
 import type { QueryFacetModel, QueryState } from "@codebase/presentation";
@@ -36,7 +37,9 @@ export interface UseCalendarQueryResult {
   onPageChange: (pagination: NonNullable<QueryState["pagination"]>) => void;
   /** The table's page and page size the link holds. */
   pagination: NonNullable<QueryState["pagination"]>;
-  /** The Display strip's symbols facet. */
+  /** The layout that a state's `layout` names. */
+  readLayoutOption: UseLayoutNamesResult["readLayoutOption"];
+  /** The Settings strip's symbols facet. */
   symbolsFacet: QueryFacetModel;
   /** The link a state would write over the previous one. */
   toSearch: (next: QueryState, previous: CalendarSearch) => CalendarSearch;

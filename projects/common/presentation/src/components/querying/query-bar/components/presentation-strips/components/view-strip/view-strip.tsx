@@ -11,11 +11,11 @@ import {
 
 import { useShownView } from "./hooks/use-shown-view/use-shown-view";
 
+import type { QueryState } from "../../../../../query-link/components/query-language/query-language.types";
 import type { QueryMenuModel } from "../../../../../query-strip/query-strip.types";
 import type {
   QueryBarStripProperties,
   QueryCatalogOption,
-  QueryState,
 } from "../../../../query-bar.types";
 import type { ReactNode } from "react";
 

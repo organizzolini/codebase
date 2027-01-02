@@ -17,7 +17,7 @@ import {
 
 import { QuerySheet } from "./query-sheet";
 
-import type { QueryState } from "../../query-bar.types";
+import type { QueryState } from "../../../query-link/components/query-language/query-language.types";
 import type { Attribute } from "../attribute-menu/attribute-menu.types";
 import type { FilterDateRange } from "../date-facet/date-facet.types";
 import type { QuerySheetProperties } from "./query-sheet";

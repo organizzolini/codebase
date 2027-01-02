@@ -5,7 +5,7 @@ import { serveReads, toSettings } from "../../../../query-results.fixtures";
 
 import { HeadingList } from "./heading-list";
 
-import type { QueryState } from "../../../../../query-bar/query-bar.types";
+import type { QueryState } from "../../../../../query-link/components/query-language/query-language.types";
 import type { ReactNode } from "react";
 
 const VALUE: QueryState = {

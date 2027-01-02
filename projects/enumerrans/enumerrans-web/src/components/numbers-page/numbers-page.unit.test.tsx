@@ -574,6 +574,86 @@ describe(NumbersPage, () => {
     expect(api.numbersRequests.at(-1)?.query).not.toHaveProperty("viewing");
   });
 
+  it("shows a view's filter, and keeps the rest as the reader's own once it is removed", async () => {
+    const api = serveNumbersApi();
+    const onChange = vi.fn<(next: QueryState) => void>();
+    render(
+      <NumbersPage
+        catalog={CATALOG}
+        onChange={onChange}
+        value={{
+          display: [],
+          layout: "list",
+          viewing: { view: "weird-numbers" },
+        }}
+      />,
+      { wrapper: RouterWrapper },
+    );
+
+    await screen.findAllByTestId("heading-item");
+
+    expect(api.facetRequests[0]?.query.filtering).toStrictEqual({
+      root: {
+        and: [
+          {
+            condition: {
+              field: "abundant-type",
+              operator: "IS",
+              values: ["weird"],
+            },
+          },
+        ],
+      },
+    });
+
+    fireEvent.click(
+      within(screen.getByRole("group", { name: "Filter" })).getByRole(
+        "button",
+        { name: /^Abundant/u },
+      ),
+    );
+    fireEvent.click(await screen.findByRole("menuitem", { name: /^Remove/u }));
+
+    expect(onChange.mock.lastCall?.[0]).toStrictEqual({
+      display: [],
+      filtering: { rules: [] },
+      grouping: { facets: ["parity"] },
+      layout: "list",
+    });
+  });
+
+  it("puts only a picked view's name in the link", async () => {
+    serveNumbersApi();
+    const onChange = vi.fn<(next: QueryState) => void>();
+    render(
+      <NumbersPage
+        catalog={CATALOG}
+        onChange={onChange}
+        value={{
+          display: [],
+          grouping: { facets: ["size"] },
+          layout: "list",
+        }}
+      />,
+      { wrapper: RouterWrapper },
+    );
+
+    fireEvent.click(
+      within(screen.getByRole("group", { name: "View" })).getByRole("button", {
+        name: "Custom",
+      }),
+    );
+    fireEvent.click(
+      await screen.findByRole("treeitem", { name: "Weird numbers" }),
+    );
+
+    expect(onChange.mock.lastCall?.[0]).toStrictEqual({
+      display: [],
+      layout: "list",
+      viewing: { view: "weird-numbers" },
+    });
+  });
+
   it("draws one table with a column for each selected field", async () => {
     serveNumbersApi();
     renderPage({

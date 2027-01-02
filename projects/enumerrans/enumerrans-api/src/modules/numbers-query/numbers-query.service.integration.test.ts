@@ -527,21 +527,21 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
       ).resolves.toStrictEqual(expected);
     });
 
-    it("starts powers of ten after each bound, over one below 1", async () => {
+    it("starts each bucket at a power of ten, over one below 1", async () => {
       expect.hasAssertions();
 
       const expected = countsBy((value) => {
         const sum = sigma(value) - value;
         if (sum < 1) return "below-1";
-        if (sum < 11) return "1";
+        if (sum < 10) return "1";
 
-        return sum < 101 ? "11" : "101";
+        return sum < 100 ? "10" : "100";
       });
 
       await expect(
         headings({ facets: ["aliquot-sum-by-magnitude"] }),
       ).resolves.toStrictEqual(
-        ["below-1", "1", "11", "101"].map((slug) => [
+        ["below-1", "1", "10", "100"].map((slug) => [
           slug,
           new Map(expected).get(slug),
         ]),
@@ -622,7 +622,7 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
       ]),
       [
         "magnitude",
-        "case when n.magnitude_1_10 then 0 when n.magnitude_11_100 then 1 when n.magnitude_101_1000 then 2 end",
+        "case when n.magnitude_1_9 then 0 when n.magnitude_10_99 then 1 when n.magnitude_100_999 then 2 end",
       ],
       [
         "abundance",

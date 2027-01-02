@@ -460,6 +460,80 @@ type MetricValue {
   value: Float
 }
 
+type Mutation {
+  """
+  Notifies a browser of a query, in place of any other, and sends it a first notification.
+  """
+  subscribeToNotifications(subscription: NotificationSubscriptionInput!): NotificationSubscription!
+
+  """Forgets a browser and its query; whether it was known."""
+  unsubscribeFromNotifications(endpoint: String!): Boolean!
+}
+
+"""
+What of an event to be notified of: that an instant one happens, or that a lasting one starts or ends.
+"""
+enum NotificationMoment {
+  END
+  HAPPEN
+  START
+}
+
+type NotificationSubscription {
+  """The query's first day, as YYYY-MM-DD; null when it is open."""
+  firstDay: String
+
+  """The query's last day, as YYYY-MM-DD; null when it is open."""
+  lastDay: String
+
+  """The query string that opens the query on the site."""
+  link: String!
+  moments: [NotificationMoment!]!
+
+  """
+  When to sum up the query's ongoing events each day, as HH:mm; null for never.
+  """
+  summaryTime: String
+
+  """The IANA zone of that time, such as America/New_York."""
+  summaryZone: String
+}
+
+input NotificationSubscriptionInput {
+  """The browser's auth key."""
+  authenticationSecret: String!
+
+  """
+  The address of the browser at its push service. It holds one query, so a new one replaces it.
+  """
+  endpoint: String!
+
+  """
+  The query, as the query string that opens it on the site: its filter says which events to notify of, and its dates when.
+  """
+  link: String!
+  moments: [NotificationMoment!]!
+
+  """The browser's p256dh key."""
+  publicKey: String!
+
+  """
+  When to sum up the query's ongoing events each day, as HH:mm; null for never.
+  """
+  summaryTime: String
+
+  """The IANA zone of that time, such as America/New_York."""
+  summaryZone: String
+}
+
+type Notifications {
+  """The key a browser subscribes with; null while notifications are off."""
+  publicKey: String
+
+  """The query the browser is notified of, if any."""
+  subscription: NotificationSubscription
+}
+
 """Where a numbered page sits among the pages."""
 type NumberedPageInfo {
   """How many pages the whole list takes: at least one."""
@@ -527,6 +601,21 @@ type Query {
   The metrics a calendarEvents query may name by slug, with each one's name, icon, note, unit and whether its groups add up to their parent, and the measures they are built from. Read from the metrics and measures tables.
   """
   metrics: MetricCatalog!
+
+  """
+  How many notifications a query would send in its first 30 days from now on, moments in one minute sharing one.
+  """
+  notificationEstimate(
+    """The query string that opens the query on the site."""
+    link: String!
+    moments: [NotificationMoment!]!
+  ): Int!
+
+  """The key to subscribe with, and the query a browser is notified of."""
+  notifications(
+    """The address of the browser at its push service."""
+    endpoint: String
+  ): Notifications!
 
   """The real sky for a place and a moment, as equatorial coordinates."""
   skyfield(input: SkyfieldInput!): Skyfield!

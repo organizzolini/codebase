@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef as useReference } from "react";
+import { Fragment } from "react";
 
 import { useMenuRows } from "../../hooks/use-menu-rows/use-menu-rows";
 import { QueryMenuHeading } from "../query-menu-heading/query-menu-heading";
@@ -23,40 +23,22 @@ export interface QueryMenuColumnsProperties {
 // 🧩 Component
 
 /**
- * Renders a menu's rows in columns, each open branch's beside it, scrolling sideways inside itself so the page never does.
+ * Renders a menu's rows in columns, each open branch's beside it, sharing a narrow menu's width so that it never scrolls sideways.
  */
 export function QueryMenuColumns(
   properties: Readonly<QueryMenuColumnsProperties>,
 ): ReactNode {
-  const {
-    className = "flex overflow-x-auto",
-    rows,
-    tree,
-    treeReference,
-  } = properties;
+  const { className = "flex", rows, tree, treeReference } = properties;
 
   // 🪝 Hooks
   const { listColumns, toRowId } = useMenuRows();
 
   // 🏗 Setup
   const columns = listColumns(rows);
-  const last = columns.at(-1)?.branch?.key;
-  /** The branch last opened, when last drawn. */
-  const shown = useReference(last);
 
   // 💪 Handlers
 
   // ♻️ Lifecycle
-  // The column just opened is the last, which a narrow menu has to reach; a
-  // menu starts from its first.
-  useEffect(() => {
-    const element = treeReference.current;
-    const isOpened = shown.current !== last;
-
-    shown.current = last;
-
-    if (isOpened && element !== null) element.scrollLeft = element.scrollWidth;
-  }, [last, shown, treeReference]);
 
   // 🏁 Early Returns
 
@@ -75,7 +57,7 @@ export function QueryMenuColumns(
         <div
           key={branch?.key ?? ""}
           aria-label={branch?.node.label}
-          className="max-h-[min(40rem,75vh)] w-64 max-w-[85vw] shrink-0 grow overflow-y-auto border-s p-1 first:border-s-0"
+          className="max-h-[min(40rem,75vh)] w-64 min-w-0 grow overflow-y-auto border-s p-1 first:border-s-0"
           data-slot="menu-column"
           id={branch && `${toRowId(tree.idPrefix, branch.key)}-column`}
           role={branch && "group"}

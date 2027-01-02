@@ -1,8 +1,8 @@
+import { RELEVANCE_SORT } from "../../../../../query-link/components/query-language/query-language.constants";
 import {
   BARE_ATTRIBUTE,
   METRIC_PREFIX,
   RELEVANCE_OPTION,
-  RELEVANCE_SORT,
 } from "../../../../query-bar.constants";
 import { expandFacets } from "../../../attribute-menu/components/attribute-index/attribute-index.utilities";
 import {

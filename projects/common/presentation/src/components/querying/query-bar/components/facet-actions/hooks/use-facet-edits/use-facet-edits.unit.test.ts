@@ -8,7 +8,10 @@ import { useAttributePicks } from "../../../attribute-menu/hooks/use-attribute-p
 
 import { useFacetEdits } from "./use-facet-edits";
 
-import type { QueryFilterRule, QueryState } from "../../../../query-bar.types";
+import type {
+  QueryFilterRule,
+  QueryState,
+} from "../../../../../query-link/components/query-language/query-language.types";
 
 const { indexAttributes } = renderHook(() => useAttributeIndex()).result
   .current;

@@ -3,10 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 
 import { useOpenPaths } from "./use-open-paths";
 
-import type {
-  QueryNavigationOptions,
-  QueryState,
-} from "../../../query-bar/query-bar.types";
+import type { QueryNavigationOptions } from "../../../query-bar/query-bar.types";
+import type { QueryState } from "../../components/query-language/query-language.types";
 import type { UseOpenPathsResult } from "./use-open-paths.types";
 
 /** A query with no room for another heading. */

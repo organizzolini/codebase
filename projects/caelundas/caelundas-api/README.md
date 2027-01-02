@@ -8,6 +8,12 @@ nx run caelundas-api:start
 
 The web app calls the API from another origin, so the API answers cross-origin requests, including the `OPTIONS` preflight of a GraphQL POST. `CAELUNDAS_API_CORS_ORIGINS` lists the allowed origins, comma separated; `.env.default` allows the web app's dev server on port 8967, and leaving it unset allows no origin.
 
+Push notifications are off until `CAELUNDAS_API_VAPID_PRIVATE_KEY` holds a key. To try them, put one in `.env`, in quotes:
+
+```bash
+openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256
+```
+
 ## Test
 
 ```bash

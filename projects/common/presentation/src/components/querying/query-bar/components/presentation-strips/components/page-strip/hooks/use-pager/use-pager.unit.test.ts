@@ -6,7 +6,7 @@ import { CATALOG, EMPTY_QUERY } from "../../../../../../query-bar.fixtures";
 
 import { usePager } from "./use-pager";
 
-import type { QueryState } from "../../../../../../query-bar.types";
+import type { QueryState } from "../../../../../../../query-link/components/query-language/query-language.types";
 
 const { toPager: toPagerWith } = renderHook(() => usePager()).result.current;
 const { setSlice } = renderHook(() => useQueryCatalog()).result.current;

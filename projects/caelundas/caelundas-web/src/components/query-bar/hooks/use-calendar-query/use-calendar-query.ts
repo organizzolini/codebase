@@ -63,7 +63,7 @@ export function useCalendarQuery(
   }, [attributes, isUnread, layout, metricCatalog, valuedAttributes]);
   const { toCalendarQuery, toColumnsSearch, toQueryString } = useQueryLink();
   const { readTimelineScale } = useCalendarDays();
-  const { toLayoutOptionSlug } = useLayoutNames();
+  const { readLayoutOption, toLayoutOptionSlug } = useLayoutNames();
 
   // 🏗 Setup
   const value = {
@@ -136,6 +136,7 @@ export function useCalendarQuery(
     onColumnsChange,
     onPageChange,
     pagination: search.pagination ?? defaultPage(),
+    readLayoutOption,
     symbolsFacet: toSymbolsFacet(value, onChange),
     toSearch,
     value,
@@ -163,7 +164,7 @@ function toEntry({
   return [filtering?.rules ?? [], grouping, selecting, sorting, viewing];
 }
 
-/** The Display strip's one facet: which symbols are drawn, a press switching them. */
+/** The Settings strip's one facet: which symbols are drawn, a press switching them. */
 function toSymbolsFacet(
   value: QueryState,
   onChange: UseCalendarQueryResult["onChange"],

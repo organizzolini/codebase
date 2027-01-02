@@ -16,7 +16,7 @@ the roots, attributes, tags, buckets, fields, measures, metrics and OEIS sequenc
 | `divisors`     | Divisor sums and counts, plain, unitary, bi-unitary, infinitary       |
 | `friendliness` | Friendly and solitary numbers                                         |
 | `sequences`    | Aliquot and quasi-aliquot sequences and their fates                   |
-| `sieves`       | Divisor tables, semi-perfect numbers and the untouchable search       |
+| `sieves`       | Divisor tables, semiperfect numbers and the untouchable search        |
 
 ## Cost
 

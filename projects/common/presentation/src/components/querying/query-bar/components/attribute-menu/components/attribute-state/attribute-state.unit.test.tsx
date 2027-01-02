@@ -13,7 +13,7 @@ import { useAttributeIndex } from "../attribute-index/hooks/use-attribute-index/
 
 import { AttributeState } from "./attribute-state";
 
-import type { QueryState } from "../../../../query-bar.types";
+import type { QueryState } from "../../../../../query-link/components/query-language/query-language.types";
 
 const { indexAttributes } = renderHook(() => useAttributeIndex()).result
   .current;

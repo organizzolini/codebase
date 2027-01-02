@@ -6,7 +6,7 @@ import { useAttributeIndex } from "../../../../../attribute-menu/components/attr
 
 import { PickedList } from "./picked-list";
 
-import type { QueryState } from "../../../../../../query-bar.types";
+import type { QueryState } from "../../../../../../../query-link/components/query-language/query-language.types";
 import type { FilterDateRange } from "../../../../../date-facet/date-facet.types";
 
 const { indexAttributes } = renderHook(() => useAttributeIndex()).result

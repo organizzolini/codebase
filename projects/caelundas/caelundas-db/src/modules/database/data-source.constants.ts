@@ -12,6 +12,7 @@ import {
 import { Attribute, AttributeTree } from "./modules/facets/facets.entities";
 import { Measure } from "./modules/measures/measures.entities";
 import { Metric, MetricExpression } from "./modules/metrics/metrics.entities";
+import { PushSubscription } from "./modules/push-subscriptions/push-subscriptions.entities";
 import {
   Constellation,
   ConstellationBoundary,
@@ -30,6 +31,7 @@ export const DATABASE_ENTITIES = [
   Measure,
   Metric,
   MetricExpression,
+  PushSubscription,
   Constellation,
   ConstellationBoundary,
   ConstellationEdge,

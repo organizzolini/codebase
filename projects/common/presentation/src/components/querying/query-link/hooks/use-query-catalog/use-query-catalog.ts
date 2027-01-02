@@ -1,16 +1,18 @@
 import { expandFacets } from "../../../query-bar/components/attribute-menu/components/attribute-index/attribute-index.utilities";
 import {
-  DEFAULT_PAGE_SIZE,
   METRIC_PREFIX,
   PAGE_KEEPING_SLICES,
   PICKING_OPERATORS,
-  VALUE_OPTIONAL_OPERATORS,
 } from "../../../query-bar/query-bar.constants";
 import {
   hasScoredRule,
   listSortFacets,
   toSentValues,
 } from "../../../query-bar/query-bar.utilities";
+import {
+  DEFAULT_PAGE_SIZE,
+  VALUE_OPTIONAL_OPERATORS,
+} from "../../components/query-language/query-language.constants";
 
 import type {
   AttributeIndex,
@@ -20,10 +22,12 @@ import type {
   QueryCatalog,
   QueryCatalogLimits,
   QueryCatalogOption,
-  QueryFilterRule,
   QuerySliceKey,
-  QueryState,
 } from "../../../query-bar/query-bar.types";
+import type {
+  QueryFilterRule,
+  QueryState,
+} from "../../components/query-language/query-language.types";
 import type { UseQueryCatalogResult } from "./use-query-catalog.types";
 
 // 🧩 Hook

@@ -1,5 +1,5 @@
 import type { Attribute } from "../query-bar/components/attribute-menu/attribute-menu.types";
-import type { QueryState } from "../query-bar/query-bar.types";
+import type { QueryState } from "./components/query-language/query-language.types";
 
 // 🏷️ Types
 

@@ -7,7 +7,8 @@ import { useAttributeStrip } from "../use-attribute-strip/use-attribute-strip";
 
 import { useMenuAttributes } from "./use-menu-attributes";
 
-import type { QueryCatalog, QueryState } from "../../../../query-bar.types";
+import type { QueryState } from "../../../../../query-link/components/query-language/query-language.types";
+import type { QueryCatalog } from "../../../../query-bar.types";
 
 const { toDrawing: toDrawingWith } = renderHook(() => useAttributeStrip())
   .result.current;

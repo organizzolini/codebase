@@ -6,10 +6,8 @@ import { useQuerySlices } from "../use-query-slices/use-query-slices";
 
 import { useLoadingCatalog } from "./use-loading-catalog";
 
-import type {
-  QueryCatalog,
-  QueryState,
-} from "../../../query-bar/query-bar.types";
+import type { QueryCatalog } from "../../../query-bar/query-bar.types";
+import type { QueryState } from "../../components/query-language/query-language.types";
 
 const { toLoadingCatalog } = renderHook(() => useLoadingCatalog()).result
   .current;

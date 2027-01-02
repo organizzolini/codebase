@@ -14,10 +14,10 @@ import {
 import { useShownView } from "./use-shown-view";
 
 import type {
-  QueryCatalogOption,
   QueryFilterRule,
   QueryState,
-} from "../../../../../../query-bar.types";
+} from "../../../../../../../query-link/components/query-language/query-language.types";
+import type { QueryCatalogOption } from "../../../../../../query-bar.types";
 
 const { findRequired } = renderHook(() => useQuerySlices()).result.current;
 const {

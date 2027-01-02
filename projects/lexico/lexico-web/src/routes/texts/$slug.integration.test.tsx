@@ -414,7 +414,7 @@ describe("$slug", () => {
   it("remembers the font size chosen in this browser", async () => {
     await renderRoute(getRouter(), "/texts/vergil-aeneid-1");
 
-    fireEvent.click(await screen.findByRole("button", { name: "Display" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Settings" }));
     fireEvent.click(
       await screen.findByRole("menuitem", { name: "Larger text" }),
     );

@@ -19,6 +19,7 @@ import {
   STRIP_ICONS,
 } from "./query-bar.constants";
 
+import type { QueryState } from "../query-link/components/query-language/query-language.types";
 import type { ArrangementSheetProperties } from "./components/arrangement-sheet/arrangement-sheet";
 import type { RenderValuePanel } from "./components/attribute-menu/attribute-menu.types";
 import type { PresentationStripsProperties } from "./components/presentation-strips/presentation-strips";
@@ -26,7 +27,6 @@ import type {
   QueryBarIcons,
   QueryBarStripProperties,
   QueryCatalog,
-  QueryState,
 } from "./query-bar.types";
 import type { ReactNode } from "react";
 
@@ -44,11 +44,11 @@ export interface QueryBarProperties
       | "canCollapse"
       | "canExpand"
       | "date"
-      | "displayRows"
       | "entries"
       | "hidden"
       | "hint"
       | "locked"
+      | "settingsRows"
     > {
   /** What the strips offer. */
   catalog: QueryCatalog;
@@ -167,12 +167,12 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
   // What either drawing takes beside them.
   const extras = {
     date,
-    displayRows: properties.displayRows,
     hidden,
     hint: properties.hint,
     icons: drawn,
     locked: properties.locked,
     renderValuePanel,
+    settingsRows: properties.settingsRows,
     total,
   };
 
@@ -232,12 +232,12 @@ function useBarStrips(): {
   const drawStrips = (properties: BarStripsProperties): ReactNode => {
     const {
       date,
-      displayRows,
       hidden = [],
       hint,
       icons,
       locked,
       ownStrips,
+      settingsRows,
       toHref,
       total,
       ...arranging
@@ -256,9 +256,9 @@ function useBarStrips(): {
       <>
         <PresentationStrips
           {...strip}
-          displayRows={displayRows}
           hidden={hidden}
           icons={icons}
+          settingsRows={settingsRows}
           toHref={toHref}
         />
         {ARRANGEMENT_STRIPS.filter((name) => !hidden.includes(name)).map(

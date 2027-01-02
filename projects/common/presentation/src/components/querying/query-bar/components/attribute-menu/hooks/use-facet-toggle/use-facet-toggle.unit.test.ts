@@ -7,7 +7,7 @@ import { useAttributePicks } from "../use-attribute-picks/use-attribute-picks";
 
 import { useFacetToggle } from "./use-facet-toggle";
 
-import type { QueryState } from "../../../../query-bar.types";
+import type { QueryState } from "../../../../../query-link/components/query-language/query-language.types";
 import type { AttributeStrip } from "../../attribute-menu.types";
 
 const { pickedSlugs, toFacets } = renderHook(() => useAttributePicks()).result

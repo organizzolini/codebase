@@ -126,7 +126,7 @@ function toLinesChange(visible: boolean): SkySearchChange {
 }
 
 /**
- * The change the Default button makes: every key the menu sets, removed.
+ * The change the Default skyfield row makes: every key the menu sets, removed.
  */
 function toResetChange(): SkySearchChange {
   return Object.fromEntries(RESET_SKY_KEYS.map((key) => [key, undefined]));

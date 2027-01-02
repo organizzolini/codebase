@@ -15,7 +15,10 @@ import { useAttributeIndex } from "../attribute-menu/components/attribute-index/
 
 import { FacetActions } from "./facet-actions";
 
-import type { QueryFilterRule, QueryState } from "../../query-bar.types";
+import type {
+  QueryFilterRule,
+  QueryState,
+} from "../../../query-link/components/query-language/query-language.types";
 import type { QueryFacetSource } from "./facet-actions.types";
 import type { ReactNode } from "react";
 

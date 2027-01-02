@@ -6,7 +6,7 @@
 # The install every image shares, so a release that builds them all installs once: BuildKit runs identical stages of concurrent builds a single time.
 # Keep this stage the same, word for word, in the api, cli and web Dockerfiles, with no argument of one image in it.
 # The full (not slim) Node image carries the toolchain a native addon compiles with (g++, make, python3), and this stage never ships.
-FROM node:26.15.0-trixie AS install
+FROM node:26.15.1-trixie AS install
 WORKDIR /workspace
 COPY . .
 # An optional CA bundle (the `ca-bundle` secret, empty when unset) lets the install trust a TLS-inspecting proxy; it is never baked in.

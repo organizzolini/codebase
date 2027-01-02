@@ -51,6 +51,13 @@ describe(useQueryMenuColumns, () => {
     expect(result.current.open).toStrictEqual(["b", "b\u001Fc"]);
   });
 
+  it("opens the branch open by default where nothing is picked", () => {
+    const items = [...ITEMS, { ...DEEP, defaultOpen: true, value: "f" }];
+    const { result } = renderHook(() => useQueryMenuColumns(items, []));
+
+    expect(result.current.open).toStrictEqual(["f"]);
+  });
+
   it("opens nothing where nothing nests", () => {
     const { result } = renderHook(() =>
       useQueryMenuColumns([{ label: "E", value: "e" }], ["e"]),

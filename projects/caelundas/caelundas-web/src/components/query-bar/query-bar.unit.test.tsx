@@ -68,9 +68,12 @@ function listGroups(): string[] {
 
 async function openDisplay(): Promise<void> {
   fireEvent.click(
-    within(screen.getByRole("group", { name: "Display" })).getByRole("button", {
-      name: "Display",
-    }),
+    within(screen.getByRole("group", { name: "Settings" })).getByRole(
+      "button",
+      {
+        name: "Settings",
+      },
+    ),
   );
   await screen.findByRole("tree");
 }
@@ -122,8 +125,8 @@ describe(QueryBar, () => {
     await renderBar();
 
     expect(listGroups()).toStrictEqual([
+      "Settings",
       "Layout",
-      "Display",
       "View",
       "Group",
       "Sort",
@@ -143,12 +146,12 @@ describe(QueryBar, () => {
     expect(screen.getByRole("group", { name: "Select" })).toBeDefined();
   });
 
-  it("draws Layout, Display, View, Filter, and Skyfield strips in the skyfield layout", async () => {
+  it("draws Settings, Layout, View, Filter, and Skyfield strips in the skyfield layout", async () => {
     await renderBar({ layout: "skyfield" });
 
     expect(listGroups()).toStrictEqual([
+      "Settings",
       "Layout",
-      "Display",
       "View",
       "Filter",
       "Altitude",
@@ -173,8 +176,8 @@ describe(QueryBar, () => {
       );
 
       expect(listGroups()).toStrictEqual([
+        "Settings",
         "Layout",
-        "Display",
         "View",
         "Select",
         "Group",
@@ -239,8 +242,8 @@ describe(QueryBar, () => {
 
     // The shared Page strip groups its arrows apart.
     expect(listGroups()).toStrictEqual([
+      "Settings",
       "Layout",
-      "Display",
       "View",
       "Select",
       "Group",
@@ -356,8 +359,8 @@ describe(QueryBar, () => {
         "Sort",
         "Group",
         "View",
-        "Display",
         "Layout",
+        "Settings",
       ]);
     });
 
@@ -381,8 +384,8 @@ describe(QueryBar, () => {
         "Skyfield",
         "Filter",
         "View",
-        "Display",
         "Layout",
+        "Settings",
       ]);
 
       fireEvent.click(screen.getByRole("button", { name: /^Skyfield/u }));
@@ -499,9 +502,9 @@ describe(QueryBar, () => {
   describe("display", () => {
     it("draws one facet, the symbols, which a press switches and no menu or ellipsis joins", async () => {
       const { getSearch } = await renderBar({ layout: "table" });
-      const strip = screen.getByRole("group", { name: "Display" });
+      const strip = screen.getByRole("group", { name: "Settings" });
 
-      expect(strip.textContent).toBe("DisplayGlyphs");
+      expect(strip.textContent).toBe("SettingsGlyphs");
       expect(within(strip).getAllByRole("button")).toHaveLength(2);
 
       fireEvent.click(within(strip).getByRole("button", { name: /^Glyphs/u }));
@@ -510,13 +513,13 @@ describe(QueryBar, () => {
         expect(getSearch().display).toStrictEqual(["colors", "emojis"]);
       });
 
-      expect(strip.textContent).toBe("DisplayEmojis");
+      expect(strip.textContent).toBe("SettingsEmojis");
       expect(screen.queryByRole("tree")).toBeNull();
 
       fireEvent.click(within(strip).getByRole("button", { name: /^Emojis/u }));
 
       await waitFor(() => {
-        expect(strip.textContent).toBe("DisplayGlyphs");
+        expect(strip.textContent).toBe("SettingsGlyphs");
       });
     });
 
@@ -554,6 +557,8 @@ describe(QueryBar, () => {
       const { getSearch } = await renderBar({ layout: "skyfield" });
 
       await openDisplay();
+      fireEvent.click(row(/^Skyfield/u));
+      await screen.findByRole("treeitem", { name: /^Stars/u });
       fireEvent.click(within(row(/^Stars/u)).getByTestId("query-option-box"));
 
       await waitFor(() => {
@@ -563,10 +568,12 @@ describe(QueryBar, () => {
       expect(getSearch().display).toBeUndefined();
     });
 
-    it("opens the Skyfield to its opacity slider, color pickers and figure boxes", async () => {
+    it("opens the Skyfield to its opacity slider and color pickers", async () => {
       await renderBar({ layout: "table" });
       await openDisplay();
       fireEvent.click(row(/^Skyfield/u));
+      await screen.findByRole("treeitem", { name: /^Backdrop/u });
+      fireEvent.click(row(/^Backdrop/u));
 
       const opacity = await screen.findByRole("treeitem", { name: /Opacity/u });
 

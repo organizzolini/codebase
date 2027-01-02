@@ -18,10 +18,17 @@ export const Route = createRootRoute<
   { queryClient: QueryClient }
 >({
   head: () => ({
-    links: [{ href: applicationCss, rel: "stylesheet" }],
+    links: [
+      { href: applicationCss, rel: "stylesheet" },
+      { href: "/manifest.json", rel: "manifest" },
+      { href: "/icon-192.png", rel: "icon", type: "image/png" },
+      // An iPhone takes its Home Screen picture from here alone.
+      { href: "/apple-touch-icon.png", rel: "apple-touch-icon" },
+    ],
     meta: [
       { charSet: "utf8" },
       { content: "width=device-width, initial-scale=1", name: "viewport" },
+      { content: "#0a0a0a", name: "theme-color" },
       { title: "CaelundasWeb" },
     ],
   }),

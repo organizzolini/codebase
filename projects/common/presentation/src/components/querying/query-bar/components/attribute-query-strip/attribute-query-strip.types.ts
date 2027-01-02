@@ -1,8 +1,8 @@
 import type {
-  QueryCatalog,
   QuerySortFacet,
   QueryState,
-} from "../../query-bar.types";
+} from "../../../query-link/components/query-language/query-language.types";
+import type { QueryCatalog } from "../../query-bar.types";
 import type { AttributeStrip } from "../attribute-menu/attribute-menu.types";
 import type {
   FacetName,
