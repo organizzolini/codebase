@@ -36,7 +36,7 @@ const EXCLUDED_ENTITY_FILES = [
   "projects/lexico/lexico-db/src/modules/dictionary/modules/inflection/*-inflection.entities.ts",
 ];
 
-/** Entity files whose primary key is the natural key, so they declare no other. */
+/** Entity files whose primary key is already the natural key. */
 const NATURAL_PRIMARY_KEY_FILES = [
   // Conformetry names an entity by what a wildcard matched, so each pattern has one.
   "projects/caelundas/caelundas-db/src/modules/database/modules/calendar-event/modules/calendar-event-attribute/calendar-event-attribute*.entities.ts",
