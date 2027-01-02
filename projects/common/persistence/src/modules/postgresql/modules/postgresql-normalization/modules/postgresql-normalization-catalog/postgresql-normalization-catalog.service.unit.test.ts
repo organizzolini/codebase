@@ -4,7 +4,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { PostgresqlNormalizationCatalogService } from "./postgresql-normalization-catalog.service";
 
-import type { PostgresQuery } from "../../../../../../../postgresql-utilities/postgresql-utilities.types";
+import type { PostgresQuery } from "../../../../../postgresql-utilities/postgresql-utilities.types";
 
 const ID = { generated: false, name: "id", type: "integer" };
 

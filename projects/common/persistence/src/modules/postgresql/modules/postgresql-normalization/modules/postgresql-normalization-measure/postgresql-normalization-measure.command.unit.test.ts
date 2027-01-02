@@ -8,7 +8,7 @@ import { createFileTree, useWorkingDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { runCliCommandLine } from "../../../../../../../testing/command-line-runner";
-import { PostgresqlNormalizationAnalysisService } from "../postgresql-normalization-analysis/postgresql-normalization-analysis.service";
+import { PostgresqlNormalizationService } from "../../postgresql-normalization.service";
 import { PostgresqlNormalizationReportService } from "../postgresql-normalization-report/postgresql-normalization-report.service";
 
 import { PostgresqlNormalizationMeasureCommand } from "./postgresql-normalization-measure.command";
@@ -17,7 +17,7 @@ import type { PostgresNormalizationOutcome } from "../postgresql-normalization-r
 import type { MockInstance } from "vitest";
 
 const MOCKS = [
-  PostgresqlNormalizationAnalysisService,
+  PostgresqlNormalizationService,
   PostgresqlNormalizationReportService,
 ];
 
@@ -66,11 +66,11 @@ const measure = async (
   runCliCommandLine({ argv: ["postgresql-normalization-measure", ...argv] });
 
 describe(PostgresqlNormalizationMeasureCommand, () => {
-  let analyze: MockInstance<PostgresqlNormalizationAnalysisService["analyze"]>;
+  let analyze: MockInstance<PostgresqlNormalizationService["analyze"]>;
 
   beforeEach(() => {
     analyze = vi
-      .spyOn(PostgresqlNormalizationAnalysisService.prototype, "analyze")
+      .spyOn(PostgresqlNormalizationService.prototype, "analyze")
       .mockResolvedValue(outcome("zip"));
     useWorkingDirectory(createFileTree({ "documentation/README.md": "" }));
   });

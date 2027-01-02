@@ -4,27 +4,27 @@ import {
   POSTGRES_NORMALIZATION_BEGIN_SQL,
   POSTGRES_NORMALIZATION_MAXIMUM_ROWS,
   POSTGRES_NORMALIZATION_ROWS_SCHEMA,
-} from "../../postgresql-normalization.constants";
-import { PostgresqlNormalizationCandidatesService } from "../postgresql-normalization-candidates/postgresql-normalization-candidates.service";
-import { PostgresqlNormalizationSourcesService } from "../postgresql-normalization-sources/postgresql-normalization-sources.service";
-import { PostgresqlNormalizationTablesService } from "../postgresql-normalization-tables/postgresql-normalization-tables.service";
+} from "./postgresql-normalization.constants";
+import { PostgresqlNormalizationCandidatesService } from "./modules/postgresql-normalization-candidates/postgresql-normalization-candidates.service";
+import { PostgresqlNormalizationSourcesService } from "./modules/postgresql-normalization-sources/postgresql-normalization-sources.service";
+import { PostgresqlNormalizationTablesService } from "./modules/postgresql-normalization-tables/postgresql-normalization-tables.service";
 
 import { PostgresqlNormalizationCatalogService } from "./modules/postgresql-normalization-catalog/postgresql-normalization-catalog.service";
 
-import type { PostgresQuery } from "../../../../../postgresql-utilities/postgresql-utilities.types";
+import type { PostgresQuery } from "../../../postgresql-utilities/postgresql-utilities.types";
 import type {
   PostgresNormalizationCandidate,
   PostgresNormalizationFinding,
-} from "../../postgresql-normalization.types";
-import type { PostgresNormalizationOutcome } from "../postgresql-normalization-report/postgresql-normalization-report.types";
-import type { PostgresNormalizationSourcePlan } from "../postgresql-normalization-sources/postgresql-normalization-sources.types";
+} from "./postgresql-normalization.types";
+import type { PostgresNormalizationOutcome } from "./modules/postgresql-normalization-report/postgresql-normalization-report.types";
+import type { PostgresNormalizationSourcePlan } from "./modules/postgresql-normalization-sources/postgresql-normalization-sources.types";
 import type { DataSource } from "typeorm";
 
 /**
  * Finds what a normalization report says: it opens the databases, reads a schema, lists what may repeat, and tests that on the rows, in transactions that cannot write.
  */
 @Injectable()
-export class PostgresqlNormalizationAnalysisService {
+export class PostgresqlNormalizationService {
   // 🏗 Dependency Injection
 
   constructor(

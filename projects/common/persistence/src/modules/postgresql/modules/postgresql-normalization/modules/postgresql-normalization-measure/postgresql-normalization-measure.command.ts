@@ -7,7 +7,7 @@ import { Command, CommandRunner, Option } from "nest-commander";
 import { LoggerService } from "@codebase/observability";
 
 import { PostgresqlNormalizationOptionsError } from "../../postgresql-normalization.constants";
-import { PostgresqlNormalizationAnalysisService } from "../postgresql-normalization-analysis/postgresql-normalization-analysis.service";
+import { PostgresqlNormalizationService } from "../../postgresql-normalization.service";
 import { PostgresqlNormalizationReportService } from "../postgresql-normalization-report/postgresql-normalization-report.service";
 
 import { POSTGRESQL_NORMALIZATION_MEASURE_SCHEMA } from "./postgresql-normalization-measure.constants";
@@ -27,7 +27,7 @@ export class PostgresqlNormalizationMeasureCommand extends CommandRunner {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly analysis: PostgresqlNormalizationAnalysisService,
+    private readonly analysis: PostgresqlNormalizationService,
     private readonly reports: PostgresqlNormalizationReportService,
     private readonly logger: LoggerService,
   ) {

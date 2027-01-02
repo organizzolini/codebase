@@ -3,19 +3,19 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { PostgresqlNormalizationCandidatesService } from "../postgresql-normalization-candidates/postgresql-normalization-candidates.service";
-import { PostgresqlNormalizationSourcesService } from "../postgresql-normalization-sources/postgresql-normalization-sources.service";
-import { PostgresqlNormalizationTablesService } from "../postgresql-normalization-tables/postgresql-normalization-tables.service";
+import { PostgresqlNormalizationCandidatesService } from "./modules/postgresql-normalization-candidates/postgresql-normalization-candidates.service";
+import { PostgresqlNormalizationSourcesService } from "./modules/postgresql-normalization-sources/postgresql-normalization-sources.service";
+import { PostgresqlNormalizationTablesService } from "./modules/postgresql-normalization-tables/postgresql-normalization-tables.service";
 
 import { PostgresqlNormalizationCatalogService } from "./modules/postgresql-normalization-catalog/postgresql-normalization-catalog.service";
-import { PostgresqlNormalizationAnalysisService } from "./postgresql-normalization-analysis.service";
+import { PostgresqlNormalizationService } from "./postgresql-normalization.service";
 
 import type {
   PostgresNormalizationCandidate,
   PostgresNormalizationCatalog,
-} from "../../postgresql-normalization.types";
-import type { PostgresNormalizationOutcome } from "../postgresql-normalization-report/postgresql-normalization-report.types";
-import type { PostgresNormalizationSources } from "../postgresql-normalization-sources/postgresql-normalization-sources.types";
+} from "./postgresql-normalization.types";
+import type { PostgresNormalizationOutcome } from "./modules/postgresql-normalization-report/postgresql-normalization-report.types";
+import type { PostgresNormalizationSources } from "./modules/postgresql-normalization-sources/postgresql-normalization-sources.types";
 import type { DataSource, QueryRunner } from "typeorm";
 
 const MOCKS = [
@@ -87,14 +87,14 @@ const createDatabase = (): {
   };
 };
 
-describe(PostgresqlNormalizationAnalysisService, () => {
+describe(PostgresqlNormalizationService, () => {
   let candidates: ReturnType<
     typeof vi.mocked<PostgresqlNormalizationCandidatesService>
   >;
   let catalogs: ReturnType<
     typeof vi.mocked<PostgresqlNormalizationCatalogService>
   >;
-  let service: PostgresqlNormalizationAnalysisService;
+  let service: PostgresqlNormalizationService;
   let sources: ReturnType<
     typeof vi.mocked<PostgresqlNormalizationSourcesService>
   >;
@@ -116,7 +116,7 @@ describe(PostgresqlNormalizationAnalysisService, () => {
 
   beforeEach(async () => {
     const { instance, module } = await buildTestingModule(
-      PostgresqlNormalizationAnalysisService,
+      PostgresqlNormalizationService,
       {
         mocks: MOCKS,
       },
@@ -138,13 +138,13 @@ describe(PostgresqlNormalizationAnalysisService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(
-      PostgresqlNormalizationAnalysisService,
+      PostgresqlNormalizationService,
       {
         mocks: MOCKS,
       },
     );
 
-    expect(instance).toBeInstanceOf(PostgresqlNormalizationAnalysisService);
+    expect(instance).toBeInstanceOf(PostgresqlNormalizationService);
   });
 
   it("reads the schema and the rows where each is, limited, and then rolls back and lets go", async () => {

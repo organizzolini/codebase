@@ -47,10 +47,10 @@ src/
       modules/analytical-ingest/    # AnalyticalIngestService: a migration's DuckLake path, change triggers, ingest procedure, and pg_cron job, and the queries on the copies
         modules/analytical-answers/  # AnalyticalAnswersService: keeps an answer from the copies until they change, built as the application starts
       modules/postgresql-connection/  # postgresEnvironmentSchema, postgresDataSourceOptions, createDataSource, variable names
-      modules/postgresql-normalization/  # How far a database is normalized, as a Markdown report with names and rounded counts alone
+      modules/postgresql-normalization/  # How far a database is normalized, as a Markdown report with names and rounded counts alone; its service runs the steps in transactions that cannot write
         modules/postgresql-normalization-measure/     # The postgresql-normalization-measure command: gives the report of one database
         modules/postgresql-normalization-sources/     # Opens the database of --source-uri
-        modules/postgresql-normalization-analysis/    # Runs the steps in transactions that cannot write; its catalog module reads tables, keys, and columns, and every relation skipped
+        modules/postgresql-normalization-catalog/     # Reads tables, keys, and columns, and every relation skipped
         modules/postgresql-normalization-candidates/  # Lists what a schema may repeat, from the catalog alone; its references module lists what crosses tables
         modules/postgresql-normalization-tables/      # Tests one table after another: links across tables, then dependencies, then joins, each query through its query module
         modules/postgresql-normalization-report/      # Judges normal forms (form), joins findings that state one fact (facts), and writes them in Markdown (render)
