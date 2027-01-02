@@ -106,7 +106,7 @@ with a value that fails these shows the error screen, as does a filter of more t
 only says how events nest; `filtering` alone narrows them. `sorting` is
 `{"facets":[{"field","order"}]}`, and `selecting` is `{"attributes":[],"metrics":[]}`.
 
-`notifications=open` opens the notifications dialog over the page.
+`notifications=open` opens the Settings menu at Notifications.
 
 ## Exporting events
 

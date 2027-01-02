@@ -106,10 +106,9 @@ const slug = (name: string): string =>
 /** The hook's catalog of the sample rows, under a metric catalog. */
 function toCatalog(
   {
-    grouping,
     layout = "timeline",
+    query,
     selected,
-    sorting,
     valuedAttributes = [],
   }: Readonly<
     Partial<UseCalendarCatalogProperties> & { selected?: readonly string[] }
@@ -120,10 +119,13 @@ function toCatalog(
     () =>
       useCalendarCatalog({
         attributes: SAMPLE_ROWS,
-        grouping,
         layout,
-        selecting: selected && { attributes: [], metrics: selected },
-        sorting,
+        query: {
+          ...query,
+          ...(selected && {
+            selecting: { attributes: [], metrics: selected },
+          }),
+        },
         valuedAttributes,
       }),
     {
@@ -158,6 +160,23 @@ describe(useCalendarCatalog, () => {
         isRanked: false,
       }),
     });
+  });
+
+  it("names what the query names while the attributes are unread", () => {
+    const { result } = renderHook(() =>
+      useCalendarCatalog({
+        attributes: [],
+        isUnread: true,
+        layout: "table",
+        query: { grouping: { facets: ["sign"] } },
+        valuedAttributes: [],
+      }),
+    );
+
+    expect(result.current.catalog.isLoading).toBe(true);
+    expect(result.current.catalog.attributes.map(({ name }) => name)).toContain(
+      "Sign",
+    );
   });
 
   describe("its preset views", () => {
@@ -277,7 +296,9 @@ describe(useCalendarCatalog, () => {
       expect(
         sorts({
           layout: "charts",
-          sorting: [{ field: "count", order: "ASCENDING" }],
+          query: {
+            sorting: { facets: [{ field: "count", order: "ASCENDING" }] },
+          },
         }),
       ).toStrictEqual(["group", "name", "count"]);
     });
@@ -305,8 +326,8 @@ describe(useCalendarCatalog, () => {
 
     it("offers the layout's displays, comparing disabled while grouped by dates", () => {
       const compare = toCatalog({
-        grouping: { facets: ["end-day"] },
         layout: "charts",
+        query: { grouping: { facets: ["end-day"] } },
       }).displays[2];
 
       expect(compare).toMatchObject({ disabled: true, slug: "compare" });

@@ -178,8 +178,8 @@ or empty) selects the figures, `skyfield.lines` (drawn unless `false`, which the
 writes when hidden) their lines, `skyfield.boundaries` (likewise) the constellation borders
 with `skyfield.boundaryColor`, `skyfield.boundaryOpacity` and `skyfield.boundaryWidth`
 (`ffffff`, `0.24`, `0.8`), and `skyfield.ecliptic` with its three style keys
-the ecliptic, all drawn on the canvas. The skyfield controls (`src/components/query-bar/hooks/use-settings-rows/hooks/use-display-sky/hooks/use-skyfield-controls/`)
-are in the query bar's Settings strip (`useSettingsRows`), under its Skyfield branch: each
+the ecliptic, all drawn on the canvas. The skyfield controls (`src/components/query-bar/hooks/use-sky-rows/hooks/use-display-sky/hooks/use-skyfield-controls/`)
+are in the query bar's Settings strip (`useSkyRows`), under its Skyfield branch: each
 number is a slider over the range its control declares (`minimum`, `maximum`, `step`; the
 opacities step by 0.05), each color the ReUI color picker writing the same six-digit
 hexadecimal the link always held, and each option's label says what it sets ("Skyfield
@@ -188,7 +188,7 @@ is the zodiac everywhere: `useSkyfieldSettings` reads the keys through
 `readSkyfieldOverrides` and writes them with `navigate({ replace: true })`, the
 `use-skyfield-controls` mappings remove a key set back to its default, and the
 Default skyfield row removes them all but `skyfield.debug`. The strip's rows are
-data (`use-settings-rows.constants.ts`): checkbox, slider or color
+data (`use-sky-rows.constants.ts`): checkbox, slider or color
 picker, drawn by the shared query menu tree's input parts and written to the link as a
 drag or pick goes, a slider on each step its thumb reaches.
 
@@ -799,20 +799,26 @@ and the last metric cannot be removed.
 
 ### Notifications
 
-The Settings menu's Notifications row opens a dialog that subscribes this browser to the page's
-query, one query a browser ([API](../caelundas-api/AGENTS.md#notifications)). The link key
-`notifications=open` holds the dialog open, so a warning can open the query and the dialog together;
-changing it reads nothing again.
+The Settings menu's Notifications branch subscribes this browser to the page's query, one query a
+browser ([API](../caelundas-api/AGENTS.md#notifications)). Its options are columns beside it, as
+nodes from `useNotificationsRow`; there is no dialog. The link key `notifications=open` opens the
+menu at that branch, in a phone's sheet too, so a warning can open the query and its options
+together; closing the menu clears it, and changing it reads nothing again.
+
+- **Ticks save at once** while the page's query is on, as every other menu's do. While it is off they
+  are a choice kept until it is ticked (`useNotificationChoice`). Changes are sent one at a time, and
+  the time field tells of a time only as it is left, since a browser reports each digit.
+- **The estimate is a component of its own row**, so it is asked for only while that row is drawn.
 
 - **The browser's side** is `usePushBrowser`, and `useNotifications` joins it to the API. The row
   hides where the browser or the server cannot notify, and loses its tick once the last day is over. An
   address made with an earlier server key counts as not subscribed. An iPhone or iPad takes notifications only in
-  a Home Screen app, so there the dialog says how to install one. `public/manifest.json` has no
+  a Home Screen app, so there the branch says how to install one. `public/manifest.json` has no
   `start_url` on purpose: the app then opens the query it was installed from.
 - **What is sent** is the page's link alone (`useNotificationQuery`), which the API reads with
   `readLinkFiltering` too. A word such as `this-month` counts as no days, so it never runs out.
 - **The daily summary** is sent at the time entered in the browser's own time zone, which goes with it
-  (`useNotificationChoice`). In another zone the dialog offers to save it again.
+  (`useNotificationChoice`). In another zone the branch offers to use that zone.
 - **Extending** subscribes again with a later last day, counted from the last one or from today
   once it is past. The page's own link follows when it is the subscribed query.
 - **`public/service-worker.js`** only shows what the API sends and opens it when pressed. It caches
