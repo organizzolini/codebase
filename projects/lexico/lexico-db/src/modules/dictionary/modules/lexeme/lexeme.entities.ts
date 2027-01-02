@@ -5,14 +5,16 @@ import { Column, Entity, Index, OneToMany, OneToOne, Unique } from "typeorm";
 import { PostgresqlDeletableEntity } from "@codebase/persistence";
 
 import { BIGINT_NUMBER_TRANSFORMER } from "../../../database/database.constants";
+import { partsOfSpeech } from "../../dictionary.constants";
 import { Form } from "../form/form.entities";
 import { Inflection } from "../inflection/inflection.entities";
 import { WordLexeme } from "../word/word-lexeme.entities";
 
-import { type PartOfSpeech, partsOfSpeech } from "./part-of-speech.entities";
 import { PrincipalPart } from "./principal-part.entities";
 import { Pronunciation } from "./pronunciation.entities";
 import { Translation } from "./translation.entities";
+
+import type { PartOfSpeech } from "../../dictionary.types";
 
 // 🧬 Entities
 

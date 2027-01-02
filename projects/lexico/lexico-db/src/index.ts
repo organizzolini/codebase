@@ -27,6 +27,7 @@ export {
   inflectionDeclensionValues,
   nounDeclensionValues,
   nounGenders,
+  partsOfSpeech as partOfSpeechEnumValues,
   prepositionCases,
   verbConjugationValues,
 } from "./modules/dictionary/dictionary.constants";
@@ -48,6 +49,7 @@ export type {
   FormVoice,
   NounDeclension,
   NounGender,
+  PartOfSpeech,
   PrepositionCase,
   VerbConjugation,
 } from "./modules/dictionary/dictionary.types";
@@ -67,16 +69,16 @@ export {
   ParticipleForm,
   SupineForm,
 } from "./modules/dictionary/modules/form/form.entities";
-export { AdjectiveInflection } from "./modules/dictionary/modules/inflection/adjective-inflection.entities";
-export { AdverbInflection } from "./modules/dictionary/modules/inflection/adverb-inflection.entities";
-export { Inflection } from "./modules/dictionary/modules/inflection/inflection.entities";
-export { NounInflection } from "./modules/dictionary/modules/inflection/noun-inflection.entities";
-export { PrepositionInflection } from "./modules/dictionary/modules/inflection/preposition-inflection.entities";
-export { UninflectedInflection } from "./modules/dictionary/modules/inflection/uninflected.entities";
-export { VerbInflection } from "./modules/dictionary/modules/inflection/verb-inflection.entities";
+export {
+  AdjectiveInflection,
+  AdverbInflection,
+  Inflection,
+  NounInflection,
+  PrepositionInflection,
+  UninflectedInflection,
+  VerbInflection,
+} from "./modules/dictionary/modules/inflection/inflection.entities";
 export { Lexeme } from "./modules/dictionary/modules/lexeme/lexeme.entities";
-export type { PartOfSpeech } from "./modules/dictionary/modules/lexeme/part-of-speech.entities";
-export { partsOfSpeech as partOfSpeechEnumValues } from "./modules/dictionary/modules/lexeme/part-of-speech.entities";
 export { PrincipalPart } from "./modules/dictionary/modules/lexeme/principal-part.entities";
 export {
   Pronunciation,

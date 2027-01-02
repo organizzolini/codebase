@@ -209,3 +209,31 @@ export const prepositionCase = {
 /** Grammatical case governed by a Latin preposition. */
 
 export const prepositionCases = Object.values(prepositionCase);
+
+export const partOfSpeech = {
+  abbreviation: "abbreviation",
+  adjective: "adjective",
+  adverb: "adverb",
+  circumfix: "circumfix",
+  conjunction: "conjunction",
+  determiner: "determiner",
+  idiom: "idiom",
+  inflection: "inflection",
+  interfix: "interfix",
+  interjection: "interjection",
+  noun: "noun",
+  numeral: "numeral",
+  participle: "participle",
+  particle: "particle",
+  phrase: "phrase",
+  prefix: "prefix",
+  preposition: "preposition",
+  pronoun: "pronoun",
+  properNoun: "properNoun",
+  proverb: "proverb",
+  suffix: "suffix",
+  verb: "verb",
+} as const;
+
+/** Part of speech of a Latin lexeme. */
+export const partsOfSpeech = Object.values(partOfSpeech);
