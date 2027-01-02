@@ -1,3 +1,13 @@
+## 0.0.124 (2027-01-02)
+
+### 🚀 Features
+
+- **caelundas,infrastructure:** ✨ notify a browser of one query's events by web push ([#4603](https://github.com/organizzolini/codebase/pull/4603), [#4596](https://github.com/organizzolini/codebase/issues/4596))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.59
+
 ## 0.0.123 (2027-01-02)
 
 ### 🧱 Updated Dependencies

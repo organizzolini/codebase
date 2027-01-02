@@ -1,3 +1,11 @@
+## 0.0.176 (2027-01-02)
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-interface to 0.0.171
+- Updated conformetry-output to 0.0.176
+- Updated conformetry-input to 0.0.176
+
 ## 0.0.175 (2027-01-02)
 
 ### 🧱 Updated Dependencies
