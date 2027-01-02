@@ -11,6 +11,25 @@ const PARENT_INPUT = UNIT_NAME.optional().describe(
   "Existing unit to nest the new one in, in kebab-case",
 );
 
+/** Names an entity class, which need not match its file's name. */
+const CLASS_NAME_INPUT = z
+  .string()
+  .regex(/^[A-Z][A-Za-z0-9]*$/u)
+  .describe("Entity class name in PascalCase, such as CalendarEvent");
+
+/** Makes the class a base with no table of its own. */
+const ABSTRACT_INPUT = z
+  .literal("true")
+  .optional()
+  .describe("Pass true for an abstract base class, which has no table");
+
+/** Folders whose entities file declares an abstract base, not a table. */
+const ABSTRACT_ENTITY_FOLDERS = [
+  "projects/affirmancy/affirmancy-db/src/modules/subject/modules/lookup-base",
+  "projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject",
+  "projects/affirmancy/affirmancy-db/src/modules/subject/modules/symbolic",
+];
+
 export const CONFORMETRY_PATTERNS = [
   "configuration/ic-suite/conformetry.config.ts",
   "configuration/ic-suite/conformetry-templates/**",
@@ -334,14 +353,21 @@ const generators: ConformetryNxConfiguration["generators"] = [
     description:
       "An entity module template — a folder holding one TypeORM entities file — for an existing NestJS database project",
     inputs: defineInputs({
+      abstract: ABSTRACT_INPUT,
+      className: CLASS_NAME_INPUT,
       name: z.string().describe("Entity module name in kebab-case"),
       parent: PARENT_INPUT,
       project: z.string().describe("Parent project name in kebab-case"),
     }),
     instances: [
       {
+        exclude: ABSTRACT_ENTITY_FOLDERS,
         patterns: ["src/modules/*", "src/modules/**/modules/*"],
         tags: ["framework:nestjs", "framework:typeorm"],
+      },
+      {
+        patterns: ABSTRACT_ENTITY_FOLDERS,
+        substitutions: { abstract: "true" },
       },
     ],
     name: "nestjs-entity-module",
@@ -350,20 +376,25 @@ const generators: ConformetryNxConfiguration["generators"] = [
   },
   {
     description:
-      "An entities file — the section banner for the TypeORM or GraphQL entities a module or testing folder declares — added to an existing folder",
+      "A TypeORM entities file — one documented database entity under the section banner — added to an existing module of a NestJS database project",
     inputs: defineInputs({
-      module: z.string().describe("Folder to add the file to, in kebab-case"),
+      abstract: ABSTRACT_INPUT,
+      className: CLASS_NAME_INPUT,
+      module: z.string().describe("Module to add the file to, in kebab-case"),
       name: z.string().describe("File name stem in kebab-case"),
       project: z.string().describe("Parent project name in kebab-case"),
     }),
     instances: [
       {
-        patterns: [
-          "src/modules/**/*.entities.ts",
-          "src/*.entities.ts",
-          "testing/**/*.entities.ts",
-        ],
-        tags: ["framework:nestjs"],
+        exclude: ABSTRACT_ENTITY_FOLDERS.map((folder) => `${folder}/*`),
+        patterns: ["src/modules/**/*.entities.ts"],
+        tags: ["framework:nestjs", "framework:typeorm"],
+      },
+      {
+        patterns: ABSTRACT_ENTITY_FOLDERS.map(
+          (folder) => `${folder}/*.entities.ts`,
+        ),
+        substitutions: { abstract: "true" },
       },
     ],
     name: "nestjs-entity-file",
