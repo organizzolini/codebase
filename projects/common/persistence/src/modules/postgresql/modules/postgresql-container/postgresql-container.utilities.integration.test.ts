@@ -1,10 +1,10 @@
 import { DataSource } from "typeorm";
 import { describe, expect, it } from "vitest";
 
-import { postgresDataSourceOptions } from "../../src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities";
-import { CreateWidgets1767225600000 } from "../fixtures/migrations/1767225600000-create-widgets";
+import { CreateWidgets1767225600000 } from "../../../../../testing/fixtures/migrations/1767225600000-create-widgets";
+import { postgresDataSourceOptions } from "../postgresql-connection/postgresql-connection.utilities";
 
-import { startPostgresContainer } from "./postgres-container.utilities";
+import { startPostgresContainer } from "./postgresql-container.utilities";
 
 import type { MigrationInterface } from "typeorm";
 
@@ -94,13 +94,15 @@ describe(startPostgresContainer, () => {
     }
   });
 
-  it("rejects with the migration's own error when one fails", async () => {
+  it("rejects with the migration's name and its own error when one fails", async () => {
     await expect(
       startPostgresContainer({
         migrations: [FailingMigration1767225600001],
         project: "fixture",
       }),
-    ).rejects.toThrow("The migration failed.");
+    ).rejects.toThrow(
+      "FailingMigration1767225600001 failed: The migration failed.",
+    );
   });
 
   it("fills a DuckLake table from a Postgres table with insert … select", async () => {

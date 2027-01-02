@@ -4,22 +4,25 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { PostgresqlNormalizationCandidatesService } from "./modules/postgresql-normalization-candidates/postgresql-normalization-candidates.service";
+import { PostgresqlNormalizationDeploymentService } from "./modules/postgresql-normalization-catalog/modules/postgresql-normalization-deployment/postgresql-normalization-deployment.service";
 import { PostgresqlNormalizationCatalogService } from "./modules/postgresql-normalization-catalog/postgresql-normalization-catalog.service";
 import { PostgresqlNormalizationSourcesService } from "./modules/postgresql-normalization-sources/postgresql-normalization-sources.service";
 import { PostgresqlNormalizationTablesService } from "./modules/postgresql-normalization-tables/postgresql-normalization-tables.service";
 import { PostgresqlNormalizationService } from "./postgresql-normalization.service";
 
-import type { PostgresNormalizationOutcome } from "./modules/postgresql-normalization-report/postgresql-normalization-report.types";
+import type { PostgresNormalizationAnalysis } from "./modules/postgresql-normalization-report/postgresql-normalization-report.types";
 import type { PostgresNormalizationSources } from "./modules/postgresql-normalization-sources/postgresql-normalization-sources.types";
 import type {
   PostgresNormalizationCandidate,
   PostgresNormalizationCatalog,
+  PostgresNormalizationScope,
 } from "./postgresql-normalization.types";
 import type { DataSource, QueryRunner } from "typeorm";
 
 const MOCKS = [
   PostgresqlNormalizationCandidatesService,
   PostgresqlNormalizationCatalogService,
+  PostgresqlNormalizationDeploymentService,
   PostgresqlNormalizationSourcesService,
   PostgresqlNormalizationTablesService,
 ];
@@ -46,6 +49,11 @@ const catalog = (
   tables,
 });
 
+const scope = (
+  read: PostgresNormalizationCatalog,
+  candidates: PostgresNormalizationCandidate[] = [],
+): PostgresNormalizationScope => ({ candidates, catalog: read, skipped: [] });
+
 const zip = (name: string): PostgresNormalizationCandidate => ({
   dependents: ["city"],
   determinant: ["zip"],
@@ -53,9 +61,14 @@ const zip = (name: string): PostgresNormalizationCandidate => ({
   table: name,
 });
 
-const phones = (name: string): PostgresNormalizationCandidate => ({
-  columns: ["phone_1", "phone_2"],
-  kind: "repeated-group",
+const label = (name: string): PostgresNormalizationCandidate => ({
+  column: "label",
+  foreignKey: {
+    columns: ["note_id"],
+    referencedColumns: ["id"],
+    referencedTable: "sample.notes",
+  },
+  kind: "copied-parent-column",
   table: name,
 });
 
@@ -93,6 +106,9 @@ describe(PostgresqlNormalizationService, () => {
   let catalogs: ReturnType<
     typeof vi.mocked<PostgresqlNormalizationCatalogService>
   >;
+  let deployments: ReturnType<
+    typeof vi.mocked<PostgresqlNormalizationDeploymentService>
+  >;
   let service: PostgresqlNormalizationService;
   let sources: ReturnType<
     typeof vi.mocked<PostgresqlNormalizationSourcesService>
@@ -104,9 +120,9 @@ describe(PostgresqlNormalizationService, () => {
   /** Analyzes these databases. */
   const analyze = async (
     given: PostgresNormalizationSources,
-  ): Promise<PostgresNormalizationOutcome> => {
+  ): Promise<PostgresNormalizationAnalysis> => {
     sources.read.mockImplementation(async (_plan, read) => read(given));
-    const plan = { sourceUri: "postgresql://user:secret@localhost:1/fixture" };
+    const plan = { seedCommand: "load" };
     const found = await service.analyze(plan);
 
     expect(sources.read).toHaveBeenLastCalledWith(plan, expect.any(Function));
@@ -125,10 +141,17 @@ describe(PostgresqlNormalizationService, () => {
       module.get(PostgresqlNormalizationCandidatesService),
     );
     catalogs = vi.mocked(module.get(PostgresqlNormalizationCatalogService));
+    deployments = vi.mocked(
+      module.get(PostgresqlNormalizationDeploymentService),
+    );
     sources = vi.mocked(module.get(PostgresqlNormalizationSourcesService));
     tables = vi.mocked(module.get(PostgresqlNormalizationTablesService));
     candidates.list.mockReturnValue({ candidates: [], skipped: [] });
     catalogs.read.mockResolvedValue(catalog(table("sample.a")));
+    deployments.split.mockImplementation((given) => ({
+      tested: given,
+      untested: scope(catalog()),
+    }));
     tables.test.mockImplementation(async (query, { catalog: counted }) => {
       await query("test");
       return { counted, findings: [], refuted: new Map(), skipped: [] };
@@ -160,59 +183,149 @@ describe(PostgresqlNormalizationService, () => {
     ];
 
     await analyze({
+      project: "sample",
       rows: rows.dataSource,
-      schema: schema.dataSource,
+      schemas: [schema.dataSource],
     });
 
     expect(schema.sql()).toStrictEqual([...limits, "catalog", "ROLLBACK"]);
-    expect(rows.sql()).toStrictEqual([...limits, "test", "ROLLBACK"]);
+    expect(rows.sql()).toStrictEqual([
+      ...limits,
+      "catalog",
+      "test",
+      "ROLLBACK",
+    ]);
     expect(schema.runner.release).toHaveBeenCalledTimes(1);
     expect(rows.runner.release).toHaveBeenCalledTimes(1);
+    expect(catalogs.read.mock.calls.map(([, names]) => names)).toStrictEqual([
+      ["sample"],
+      ["sample"],
+    ]);
+    expect(tables.test.mock.lastCall?.[2]).toBe(1_000_000);
+  });
+
+  it("reads every schema of a database that is no project's", async () => {
+    const { dataSource } = createDatabase();
+
+    await analyze({ rows: dataSource, schemas: [dataSource] });
+
     expect(catalogs.read.mock.lastCall?.[1]).toBeUndefined();
     expect(tables.test.mock.lastCall?.[2]).toBe(1_000_000);
   });
 
-  it("adds what the schema alone hints at, which no rows can test", async () => {
-    const listed = [
-      derived("sample.a"),
-      derived("sample.a", false),
-      phones("sample.a"),
+  it("tests what the rows' database has, and lists of the rest what the schema hints at", async () => {
+    const deployed = catalog(table("sample.a"));
+    const entry = { reason: "not there", table: "sample.b" };
+    catalogs.read
+      .mockResolvedValueOnce(catalog(table("sample.a"), table("sample.b")))
+      .mockResolvedValueOnce(deployed);
+    const tested = scope(deployed, [
       zip("sample.a"),
-    ];
-    const [wide, late] = ["too wide", "too late"].map((reason) => ({
-      reason,
-      table: "sample.a",
-    }));
-    const counted = { ...table("sample.a"), estimatedRows: 3 };
-    const finding = { candidate: zip("sample.a"), grade: "observed" as const };
-    const refuted = new Map([["sample.a", new Set(["dependency" as const])]]);
-    candidates.list.mockReturnValue({
-      candidates: listed,
-      skipped: wide ? [wide] : [],
+      label("sample.a"),
+      derived("sample.a"),
+    ]);
+    deployments.split.mockReturnValue({
+      tested,
+      untested: {
+        ...scope(catalog(table("sample.b")), [
+          zip("sample.b"),
+          label("sample.b"),
+          derived("sample.b", false),
+        ]),
+        skipped: [entry],
+      },
     });
+    const counted = { ...table("sample.a"), estimatedRows: 3 };
+    const refuted = new Map([["sample.a", new Set(["dependency" as const])]]);
+    const finding = { candidate: zip("sample.a"), grade: "observed" as const };
     tables.test.mockResolvedValue({
       counted: catalog(counted),
       findings: [finding],
       refuted,
-      skipped: late ? [late] : [],
+      skipped: [],
+    });
+
+    const found = await analyze({
+      project: "sample",
+      rows: createDatabase().dataSource,
+      schemas: [createDatabase().dataSource],
+    });
+
+    expect(deployments.split.mock.lastCall?.[1]).toBe(deployed);
+    expect(tables.test.mock.lastCall?.[1]).toBe(tested);
+    expect(found.outcomes).toStrictEqual([
+      {
+        candidates: tested.candidates,
+        counted: catalog(counted, table("sample.b")),
+        findings: [
+          { candidate: derived("sample.a"), grade: "declared" },
+          { candidate: label("sample.b"), grade: "suspected" },
+          { candidate: derived("sample.b", false), grade: "suspected" },
+          finding,
+        ],
+        refuted,
+        schemaOnly: false,
+        skipped: [entry],
+      },
+    ]);
+  });
+
+  it("lists what the schema hints at when there are no rows", async () => {
+    candidates.list.mockReturnValue({
+      candidates: [zip("sample.a"), label("sample.a")],
+      skipped: [],
+    });
+
+    const found = await analyze({
+      schemas: [createDatabase().dataSource],
+    });
+
+    expect(tables.test).not.toHaveBeenCalled();
+    expect(found.outcomes).toMatchObject([
+      {
+        findings: [{ candidate: label("sample.a"), grade: "suspected" }],
+        schemaOnly: true,
+      },
+    ]);
+  });
+
+  it("reports of several schemas only the tables that differ", async () => {
+    const [same, changed] = ["sample.same", "sample.changed"];
+    catalogs.read
+      .mockResolvedValueOnce(
+        catalog(table(same, ["id"]), table(changed, ["id"])),
+      )
+      .mockResolvedValueOnce({
+        skipped: [{ reason: "no SELECT", table: "sample.locked" }],
+        tables: [table(same, ["id"]), table(changed, ["id", "zip"])],
+      });
+    candidates.list.mockReturnValue({
+      candidates: [zip(same), zip(changed)],
+      skipped: [{ reason: "too wide", table: same }],
     });
     const { dataSource } = createDatabase();
 
-    await expect(
-      analyze({ rows: dataSource, schema: dataSource }),
-    ).resolves.toStrictEqual({
-      candidates: listed,
-      counted: catalog(counted),
-      findings: [
-        { candidate: derived("sample.a"), grade: "declared" },
-        { candidate: derived("sample.a", false), grade: "suspected" },
-        { candidate: phones("sample.a"), grade: "suspected" },
-        finding,
-      ],
-      refuted,
-      schemaOnly: false,
-      skipped: [wide, late],
+    const found = await analyze({
+      rows: createDatabase().dataSource,
+      schemas: [dataSource, dataSource],
     });
+
+    expect(found.outcomes).toHaveLength(2);
+    expect(tables.test.mock.calls.map(([, tested]) => tested)).toStrictEqual([
+      {
+        candidates: [zip(changed)],
+        catalog: catalog(table(changed, ["id"])),
+        skipped: [],
+      },
+      {
+        candidates: [zip(changed)],
+        catalog: {
+          skipped: [{ reason: "no SELECT", table: "sample.locked" }],
+          tables: [table(changed, ["id", "zip"])],
+        },
+        skipped: [],
+      },
+    ]);
   });
 
   it("passes on what ended the run, even when the rollback fails too", async () => {
@@ -226,7 +339,7 @@ describe(PostgresqlNormalizationService, () => {
     });
 
     await expect(
-      analyze({ rows: dataSource, schema: dataSource }),
+      analyze({ rows: dataSource, schemas: [dataSource] }),
     ).rejects.toThrow("connection lost");
     // Once for the schema, and once for the rows.
     expect(runner.release).toHaveBeenCalledTimes(2);

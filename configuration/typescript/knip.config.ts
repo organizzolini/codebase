@@ -327,7 +327,6 @@ const config: KnipConfig = {
         "src/**/*.ts",
         "scripts/**/*.ts",
         "testing/database-testing/**/*.ts",
-        "testing/postgres-container/**/*.ts",
       ],
     },
 

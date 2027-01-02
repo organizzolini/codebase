@@ -10,7 +10,10 @@ import type {
   PostgresNormalizationForeignKey,
   PostgresNormalizationTable,
 } from "../../../../postgresql-normalization.types";
-import type { PostgresNormalizationRoute } from "./postgresql-normalization-references.types";
+import type {
+  PostgresNormalizationNeed,
+  PostgresNormalizationRoute,
+} from "./postgresql-normalization-references.types";
 
 /**
  * Lists what a table may repeat of the tables its foreign keys link it to, and which columns any candidate repeats.
@@ -120,6 +123,21 @@ export class PostgresqlNormalizationReferencesService {
     });
   }
 
+  /** What following a foreign key from `table` reads. */
+  private listKeyNeeds(
+    table: string,
+    {
+      columns,
+      referencedColumns,
+      referencedTable,
+    }: PostgresNormalizationForeignKey,
+  ): PostgresNormalizationNeed[] {
+    return [
+      { columns, table },
+      { columns: referencedColumns, table: referencedTable },
+    ];
+  }
+
   /** Foreign keys whose table a longer route reaches too, unless the keys on it make both agree. */
   private listShortcuts(
     table: PostgresNormalizationTable,
@@ -166,6 +184,39 @@ export class PostgresqlNormalizationReferencesService {
     }
 
     return "columns" in candidate ? candidate.columns : [candidate.column];
+  }
+
+  /** The columns that testing a candidate reads, by table. */
+  listNeeds(
+    candidate: PostgresNormalizationCandidate,
+  ): PostgresNormalizationNeed[] {
+    const { table } = candidate;
+    const own = { columns: this.listColumns(candidate), table };
+    if ("determinant" in candidate) {
+      return [own, { columns: candidate.determinant, table }];
+    }
+    if (candidate.kind === "copied-parent-column") {
+      const { column, foreignKey } = candidate;
+
+      return [
+        own,
+        { columns: [column], table: foreignKey.referencedTable },
+        ...this.listKeyNeeds(table, foreignKey),
+      ];
+    }
+    if (candidate.kind !== "shortcut-foreign-key") {
+      return [own];
+    }
+
+    const { path, shortcut } = candidate;
+
+    return [
+      ...this.listKeyNeeds(table, shortcut),
+      // Each step starts where the one before it ended.
+      ...path.flatMap((key, step) =>
+        this.listKeyNeeds(path[step - 1]?.referencedTable ?? table, key),
+      ),
+    ];
   }
 
   /** The columns a candidate repeats. Those that a shortcut's path starts from, or that every part of a join has, determine the others. */

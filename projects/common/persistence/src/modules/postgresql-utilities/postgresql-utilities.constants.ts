@@ -122,7 +122,16 @@ export const POSTGRES_READING_VIEWS_SCHEMA = z.array(
   z.object({ drop: z.string(), name: z.string() }),
 );
 
-/** The `migrations` and `typeorm_metadata` tables, which a sync leaves out. */
+/** The signals that end a command, and the exit code of each. */
+export const POSTGRES_STOP_SIGNALS: readonly (readonly [
+  NodeJS.Signals,
+  number,
+])[] = [
+  ["SIGINT", 130],
+  ["SIGTERM", 143],
+];
+
+/** TypeORM's own tables, which a sync and a normalization report leave out. */
 export const POSTGRES_SKIPPED_TABLES = ["migrations", "typeorm_metadata"];
 
 /** The base tables of schema `$1`, but the skipped tables `$2`, sorted. */

@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { createTemporaryDirectory } from "@codebase/testing";
 
+import { startPostgresContainer } from "../../../../src/modules/postgresql/modules/postgresql-container/postgresql-container.utilities";
 import { PostgresqlNormalizationCatalogService } from "../../../../src/modules/postgresql/modules/postgresql-normalization/modules/postgresql-normalization-catalog/postgresql-normalization-catalog.service";
 import { PostgresqlNormalizationQueryService } from "../../../../src/modules/postgresql/modules/postgresql-normalization/modules/postgresql-normalization-tables/modules/postgresql-normalization-query/postgresql-normalization-query.service";
 import { PostgresqlNormalizationTablesService } from "../../../../src/modules/postgresql/modules/postgresql-normalization/modules/postgresql-normalization-tables/postgresql-normalization-tables.service";
@@ -15,7 +16,6 @@ import {
   INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   postgresUri,
 } from "../../../fixtures/fixture-persistence";
-import { startPostgresContainer } from "../../../postgres-container/postgres-container.utilities";
 
 import {
   FIXTURE_VALUE,
@@ -23,8 +23,8 @@ import {
 } from "./normalization-fixtures.constants";
 
 import type { PostgresQuery } from "../../../../src/modules/postgresql-utilities/postgresql-utilities.types";
+import type { StartedPostgresContainer } from "../../../../src/modules/postgresql/modules/postgresql-container/postgresql-container.types";
 import type { PostgresNormalizationReport } from "../../../../src/modules/postgresql/modules/postgresql-normalization/postgresql-normalization.types";
-import type { StartedPostgresContainer } from "../../../postgres-container/postgres-container.types";
 import type { DataSource } from "typeorm";
 
 /** Needs percent-encoding in a URI. */
@@ -306,7 +306,8 @@ describe("postgresql-normalization-measure --source-uri", () => {
         ) {
           const catalog = await read.call(this, query, schemas);
           await noteLocks(query, "catalog");
-          if (catalogs.mock.calls.length === 1) {
+          // After the second read, which the tests go by.
+          if (catalogs.mock.calls.length === 2) {
             await owner.query(
               "DROP TABLE shop.dropped; ALTER TABLE shop.renamed RENAME COLUMN label TO title",
             );

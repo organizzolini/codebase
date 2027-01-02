@@ -24,6 +24,10 @@ if [ "$1" = "get" ]; then
     echo "Error from server (Forbidden): secrets \\"$3\\" is forbidden" >&2
     exit 1
   fi
+  if [ "$FAKE_KUBECTL_MODE" = "slow-secret" ]; then
+    echo "$$" > "$FAKE_KUBECTL_DIRECTORY/forward.pid"
+    exec sleep 300
+  fi
   if [ "$FAKE_KUBECTL_MODE" = "no-secret" ]; then
     echo 'Error from server (NotFound): secrets "fixture-postgres" not found' >&2
     exit 1
@@ -37,6 +41,9 @@ if [ "$1" = "get" ]; then
   exit 0
 fi
 echo "$$" > "$FAKE_KUBECTL_DIRECTORY/forward.pid"
+if [ "$FAKE_KUBECTL_MODE" = "never-ready" ]; then
+  exec sleep 300
+fi
 echo "$@" > "$FAKE_KUBECTL_DIRECTORY/forward.args"
 if [ "$FAKE_KUBECTL_MODE" = "forward-fails" ]; then
   echo 'error: unable to forward port' >&2
@@ -377,6 +384,37 @@ describe(PostgresqlPortForwardService, () => {
       expect(isRunning(forwardPid(directory))).toBe(false);
     });
   });
+
+  it.each(["never-ready", "slow-secret"])(
+    "leaves no kubectl behind when told to stop before it is ready: %s",
+    async (mode) => {
+      expect.hasAssertions();
+
+      mockProcessExit();
+      const directory = useFakeKubectl(mode);
+      const before = process.listeners("SIGTERM");
+      // Caught at once, so that no rejection goes unhandled meanwhile.
+      const failure = new PostgresqlPortForwardService(
+        createMock<LoggerService>(),
+      )
+        .open(writeAccess)
+        .catch((error: unknown) => error);
+      await vi.waitFor(() => {
+        expect(forwardPid(directory)).toBeGreaterThan(0);
+      });
+      const handlers = process
+        .listeners("SIGTERM")
+        .filter((listener) => !before.includes(listener));
+
+      expect(handlers).toHaveLength(1);
+      expect(() => handlers[0]?.("SIGTERM")).toThrow("process.exit:143");
+
+      await expect(failure).resolves.toBeInstanceOf(PostgresPortForwardError);
+
+      expect(isRunning(forwardPid(directory))).toBe(false);
+      expect(process.listeners("SIGTERM")).toStrictEqual(before);
+    },
+  );
 
   it("stops listening for signals once it is closed", async () => {
     expect.hasAssertions();

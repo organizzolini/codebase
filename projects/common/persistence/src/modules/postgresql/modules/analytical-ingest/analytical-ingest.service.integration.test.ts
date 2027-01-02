@@ -2,11 +2,11 @@ import { createMock } from "@golevelup/ts-vitest";
 import { DataSource } from "typeorm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
+import { postgresDataSourceOptions } from "../postgresql-connection/postgresql-connection.utilities";
 import {
   pauseCronJob,
   startPostgresContainer,
-} from "../../../../../testing/postgres-container/postgres-container.utilities";
-import { postgresDataSourceOptions } from "../postgresql-connection/postgresql-connection.utilities";
+} from "../postgresql-container/postgresql-container.utilities";
 
 import {
   MAX_CONCURRENT_ANALYTICAL_QUERIES,
@@ -14,11 +14,11 @@ import {
 } from "./analytical-ingest.constants";
 import { AnalyticalIngestService } from "./analytical-ingest.service";
 
-import type { StartedPostgresContainer } from "../../../../../testing/postgres-container/postgres-container.types";
 import type {
   AnalyticalStatement,
   PostgresConnection,
 } from "../../postgresql.types";
+import type { StartedPostgresContainer } from "../postgresql-container/postgresql-container.types";
 import type { LoggerService } from "@codebase/observability";
 import type { MigrationInterface, QueryRunner } from "typeorm";
 

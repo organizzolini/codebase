@@ -58,6 +58,17 @@ export const POSTGRES_NORMALIZATION_UNTESTED_REASONS: ReadonlyMap<
   ],
 ]);
 
+/** Reasons that another run may not meet, so they prove nothing. */
+export const POSTGRES_NORMALIZATION_PASSING_REASONS: ReadonlySet<string> =
+  new Set([
+    POSTGRES_NORMALIZATION_CANCELED_REASON,
+    POSTGRES_NORMALIZATION_CHANGED_REASON,
+    POSTGRES_NORMALIZATION_DISK_REASON,
+    POSTGRES_NORMALIZATION_EMPTY_SAMPLE_REASON,
+    POSTGRES_NORMALIZATION_LATE_REASON,
+    POSTGRES_NORMALIZATION_LOCKED_REASON,
+  ]);
+
 /** An error of Postgres, whatever wraps it. */
 export const POSTGRES_NORMALIZATION_ERROR_SCHEMA = z.object({
   code: z.string(),

@@ -4,17 +4,17 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { AnalyticalIngestService } from "../../../../src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service";
 import { postgresDataSourceOptions } from "../../../../src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities";
+import {
+  pauseCronJob,
+  startPostgresContainer,
+} from "../../../../src/modules/postgresql/modules/postgresql-container/postgresql-container.utilities";
 import { runCliCommandLine } from "../../../command-line-runner";
 import {
   FIXTURE_DATABASE_TIMEOUT_MILLISECONDS,
   INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
 } from "../../../fixtures/fixture-persistence";
-import {
-  pauseCronJob,
-  startPostgresContainer,
-} from "../../../postgres-container/postgres-container.utilities";
 
-import type { StartedPostgresContainer } from "../../../postgres-container/postgres-container.types";
+import type { StartedPostgresContainer } from "../../../../src/modules/postgresql/modules/postgresql-container/postgresql-container.types";
 import type { LoggerService } from "@codebase/observability";
 import type { MigrationInterface, QueryRunner } from "typeorm";
 

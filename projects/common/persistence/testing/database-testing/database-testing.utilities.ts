@@ -3,8 +3,8 @@ import { Test } from "@nestjs/testing";
 import { TypeOrmModule } from "@nestjs/typeorm";
 import { DataSource } from "typeorm";
 
+import { startPostgresContainer } from "../../src/modules/postgresql/modules/postgresql-container/postgresql-container.utilities";
 import { PostgresqlModule } from "../../src/modules/postgresql/postgresql.module";
-import { startPostgresContainer } from "../postgres-container/postgres-container.utilities";
 
 import type {
   DatabaseTestingModule,

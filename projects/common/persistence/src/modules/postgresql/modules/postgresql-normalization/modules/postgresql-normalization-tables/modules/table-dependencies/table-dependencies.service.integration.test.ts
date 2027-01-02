@@ -1,8 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { connectDataSource } from "../../../../../../../../../testing/fixtures/fixture-persistence";
-import { startPostgresContainer } from "../../../../../../../../../testing/postgres-container/postgres-container.utilities";
 import { PostgresqlTablesService } from "../../../../../../../postgresql-utilities/modules/postgresql-tables/postgresql-tables.service";
+import { startPostgresContainer } from "../../../../../postgresql-container/postgresql-container.utilities";
 import { PostgresqlNormalizationReferencesService } from "../../../postgresql-normalization-candidates/modules/postgresql-normalization-references/postgresql-normalization-references.service";
 import { PostgresqlNormalizationTablesService } from "../../postgresql-normalization-tables.service";
 import { PostgresqlNormalizationJoinsService } from "../postgresql-normalization-joins/postgresql-normalization-joins.service";
@@ -12,8 +12,8 @@ import { PostgresqlNormalizationQueryService } from "../postgresql-normalization
 import { FactCountsService } from "./modules/fact-counts/fact-counts.service";
 import { TableDependenciesService } from "./table-dependencies.service";
 
-import type { StartedPostgresContainer } from "../../../../../../../../../testing/postgres-container/postgres-container.types";
 import type { PostgresQuery } from "../../../../../../../postgresql-utilities/postgresql-utilities.types";
+import type { StartedPostgresContainer } from "../../../../../postgresql-container/postgresql-container.types";
 import type {
   PostgresNormalizationCandidate,
   PostgresNormalizationTested,

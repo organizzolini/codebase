@@ -228,12 +228,12 @@ background workers, which need no password. Compose
 passes each line to Postgres as a `-c` flag, the Testcontainers harness does the
 same, and the chart reads the same file. Change the settings there only, then
 update the tests that pin their values: the chart's `tests/postgres_test.yaml` and
-`postgres-container.ducklake.integration.test.ts`. Some settings
+`postgresql-container.ducklake.integration.test.ts`. Some settings
 [restart the cluster](../../../infrastructure/AGENTS.md#postgres-runbooks).
 
 ### DuckLake transactions and pg_cron
 
-`testing/postgres-container/postgres-container.ducklake.integration.test.ts` pins
+`testing/scenarios/postgresql/postgresql-container/postgresql-container.ducklake.integration.test.ts` pins
 the behavior the analytical ingest relies on, against a container from the
 analytical image with fixture tables only:
 
@@ -253,7 +253,7 @@ Repeat it with:
 
 ```bash
 cd projects/common/persistence
-pnpm exec vitest run --config configuration/vitest.config.ts --silent=false testing/postgres-container/postgres-container.ducklake.integration.test.ts
+pnpm exec vitest run --config configuration/vitest.config.ts --silent=false testing/scenarios/postgresql/postgresql-container/postgresql-container.ducklake.integration.test.ts
 ```
 
 The timings print as `first DuckDB query per fresh connection (ms)`.
@@ -673,9 +673,11 @@ executing or committing, and throws after 30 s or for a job that is not
 scheduled. DuckLake's own upkeep, which would conflict too, is off in every
 container.
 
-The entry lives under `testing/` rather than `src/`: dependency-cruiser's
+The entry lives under `testing/`: dependency-cruiser's
 `no-test-imports-in-app` lets only a `testing/` path import test tooling, so
-import it only from tests and `testing/` harnesses.
+import it only from tests and `testing/` harnesses. The container itself is in
+`src/modules/postgresql/modules/postgresql-container`, for commands, and stays
+out of `src/index.ts`, so no application bundles Testcontainers.
 Docker must be running.
 
 A project name must be lowercase letters, digits, and underscores, starting
@@ -898,10 +900,26 @@ related table, with the tables that have no relation together in a last
 
 A table repeats a fact when the same thing is written in many rows, such as a
 city beside every zip code. Repeats take space, and an update that misses a row
-leaves two answers. `postgresql-normalization-measure` finds them: it reads a
-schema, lists the places that may repeat facts, and tests each against the rows.
-It changes nothing in the database, and never fails on a finding: it exits 1 only
-on an error, such as a refused connection.
+leaves two answers. Two commands find them. Both read a schema, list the places
+that may repeat facts, and test each against the rows:
+
+- **`postgresql-normalization-measure`** reports on one database: what is new or
+  gone since its recorded report, or all of it.
+- **`postgresql-normalization-compare`** reports what the migrations of a branch
+  add and remove.
+
+Neither changes anything in the database, and neither fails on a finding. They
+exit 1 only on an error, such as a refused connection.
+
+A database project runs them through its own targets:
+
+```bash
+pnpm exec nx run lexico-db:normalization-measure        # new and gone since the recorded report
+pnpm exec nx run lexico-db:normalization-measure:write  # records it in documentation/normalization.md
+pnpm exec nx run lexico-db:normalization-compare --base=origin/main
+```
+
+Any other database needs only its address, and gives the whole report:
 
 ```bash
 pnpm exec nx run persistence:start:postgresql-normalization-measure --args="--source-uri postgresql://user:password@localhost:5432/source"
@@ -928,11 +946,70 @@ Fully denormalized:
 The report goes to stdout and progress to stderr. No output holds a value from a
 row, only names and rounded counts.
 
-| Option               | Does                                                                                 |
-| -------------------- | ------------------------------------------------------------------------------------ |
-| `--source-uri <uri>` | The running database to read. Visible to `ps`; its password is masked in every error |
-| `--format <format>`  | Gives the report as `markdown`, the default, or `json`                               |
-| `--output <path>`    | Writes the report to this file, and not to stdout. Its folder must exist             |
+### Options
+
+`postgresql-normalization-measure` takes:
+
+| Option                        | Does                                                                                                                            |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `--check`                     | Prints the facts that are new or gone since `documentation/normalization.md` was recorded. The default for a project            |
+| `--write`                     | Records the report in that file                                                                                                 |
+| `--format <format>`           | Gives the whole report instead, as `markdown`, the default, or `json`                                                           |
+| `--output <path>`             | Gives the whole report instead, in this file and not on stdout. Its folder must exist                                           |
+| `--source-uri <uri>`          | Gives the whole report of a running database instead of a project. Visible to `ps`; its password is masked in every error       |
+| `--environment <environment>` | Tests the project's schema on the rows of its `production` or `staging` database. See [below](#where-schema-and-rows-come-from) |
+| `--seed-command <command>`    | Tests the project's schema on the rows that this shell command loads                                                            |
+
+`postgresql-normalization-compare` takes `--base <ref>` and `--head <ref>` for
+the two sides, `--output <path>`, and the same `--environment` and
+`--seed-command`. Without `--base` it compares with the default branch, and
+without `--head` the working tree.
+
+### Where schema and rows come from
+
+Without `--source-uri`, the schema is the one that the `migrations/*.ts` of the
+working directory build. The command starts a container, applies them, reads the
+result, and removes the container, so Docker must be running. The folder names
+the project: `sempientor-db` reads the schema `sempientor`.
+
+A new container has no rows but those that the migrations insert, so without an
+option the report lists only what the schema [hints at](#what-each-finding-means).
+Each project says in its `project.json` where rows come from:
+
+- **`--environment production`** or `staging` reads them from the cluster. It needs
+  `kubectl` and a kubeconfig that may read the `<project>-postgres-reader` Secret
+  and forward a port, as [`postgresql-sync`](#syncing-with-the-cluster) does. It
+  reads no other Secret, and logs in as the `<project>_reader` role, which can
+  only read.
+- **`--seed-command`** loads them into the container. It runs in a shell in the
+  working directory, with the container's `<PROJECT>_POSTGRES_*` variables added to
+  the environment, and what it prints goes to stderr.
+
+Deployed tables and columns are matched by name. One that only the schema has, or
+that the reader may not read, is under "Not tested", and the report lists only
+what the schema hints at, also for a foreign key with one end there. One that
+only the cluster has is left out.
+
+Ctrl-C and `SIGTERM` close the port forward and remove the container too, then
+exit with 130 and 143.
+
+### Comparing two sides
+
+`postgresql-normalization-compare` builds the schema of both sides, and tests the
+tables that differ between them on the same rows. So a changed count in
+production never looks like a change of the branch. A branch without a changed
+migration starts no database.
+
+Both `--check` and `compare` compare two Markdown reports by what each column
+follows from, and not by how often:
+
+- **New:** the earlier report does not name one of the sources, or is less sure
+  of it, such as partially where it is fully now.
+- **Gone:** the later report does not name one of them.
+
+A table that a run could not test for a reason that may pass, such as a timeout or
+a lock, is left out and named. Counts are rounded to two digits, so a few rows
+more or less rarely change a recorded report.
 
 ### What each finding means
 
@@ -969,7 +1046,7 @@ configure or to remember.
   whose every key is a single column and that breaks no lower form is always in
   Fifth Normal Form, so its rows need no test for that.
 - **"Not judged"** stands in place of a form, with the reason: no rows, no unique
-  key, or rows that neither show nor rule out a single
+  key, a schema read alone, or rows that neither show nor rule out a single
   dependency.
 - **A finding is a fact about today's rows**, not a rule of the business. A
   copied price that keeps what a customer paid is right to differ later, and the

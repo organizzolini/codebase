@@ -6,12 +6,13 @@ import { fileURLToPath } from "node:url";
 import { PostgreSqlContainer } from "@testcontainers/postgresql";
 import { DataSource } from "typeorm";
 
+import { MigrationFailedError } from "../../postgresql.constants";
 import {
   postgresConnection,
   postgresDataSourceOptions,
   postgresEnvironment,
   runMigrationsLocked,
-} from "../../src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities";
+} from "../postgresql-connection/postgresql-connection.utilities";
 
 import {
   ANALYTICAL_SETTINGS_URL,
@@ -22,13 +23,13 @@ import {
   POSTGRES_DOCKER_FOLDER_URL,
   PUBLISHED_POSTGRES_IMAGE_PREFIX,
   REAPER_CONTAINER_IMAGE,
-} from "./postgres-container.constants";
+} from "./postgresql-container.constants";
 
-import type { PostgresConnection } from "../../src/modules/postgresql/postgresql.types";
+import type { PostgresConnection } from "../../postgresql.types";
 import type {
   PostgresContainerOptions,
   StartedPostgresContainer,
-} from "./postgres-container.types";
+} from "./postgresql-container.types";
 
 // 🌎 Public Functions
 
@@ -94,24 +95,7 @@ export async function pauseCronJob(
     if (paused.some(({ active }) => active)) {
       await sleep(CRON_LAUNCHER_SETTLE_MILLISECONDS);
     }
-    // A run reads `succeeded` before it commits, so its backend must be gone too.
-    const unfinished = async (): Promise<unknown[]> =>
-      dataSource.query<unknown[]>(
-        `SELECT 1 FROM cron.job_run_details JOIN cron.job USING (jobid)
-         WHERE jobname = $1 AND (status IN ('starting', 'running', 'sending', 'connecting')
-           OR job_pid IN (SELECT pid FROM pg_stat_activity))`,
-        [jobName],
-      );
-    let left = await unfinished();
-    while (left.length > 0) {
-      if (Date.now() >= deadline) {
-        throw new Error(
-          `pg_cron job ${jobName} still runs after ${timeoutMilliseconds} ms.`,
-        );
-      }
-      await sleep(100);
-      left = await unfinished();
-    }
+    await waitForRuns(dataSource, jobName, { deadline, timeoutMilliseconds });
   } finally {
     await dataSource.destroy();
   }
@@ -214,16 +198,7 @@ export async function startPostgresContainer({
     project,
   });
   const database = `${project}_testing`;
-  // Read from `node:fs`, which suites that mock `node:fs/promises` leave real.
-  const settingsText = readFileSync(ANALYTICAL_SETTINGS_URL, "utf8");
-  const settings = analyticalSettingFlags(settingsText);
-  const cronDatabase = analyticalSettingValue(
-    settingsText,
-    "cron.database_name",
-  );
-  if (cronDatabase === undefined) {
-    throw new Error(`${ANALYTICAL_SETTINGS_URL} must set cron.database_name`);
-  }
+  const { cronDatabase, settings } = readAnalyticalSettings();
   const container = await new PostgreSqlContainer(image)
     // DuckLake's own upkeep rewrites files under a test's ingest and fails it;
     // in production the next scheduled run retries.
@@ -256,20 +231,8 @@ export async function startPostgresContainer({
     port: container.getPort(),
   };
 
-  // 🎯 Migrated as the project's role, the way an application starts, every
-  // pending migration in one transaction; then disconnected.
-  const dataSource = new DataSource(
-    postgresDataSourceOptions(connection, { entities: [], migrations }),
-  );
-
   try {
-    await dataSource.initialize();
-
-    try {
-      await runMigrationsLocked(dataSource);
-    } finally {
-      await dataSource.destroy();
-    }
+    await migrate(connection, migrations);
   } catch (error) {
     await container.stop();
     throw error;
@@ -322,6 +285,55 @@ async function limitMemory(id: string, bytes: number): Promise<void> {
   }
 }
 
+/**
+ * Migrates as the project's role, the way an application starts, every pending
+ * migration in one transaction; then disconnects. An error names its migration.
+ */
+async function migrate(
+  connection: PostgresConnection,
+  migrations: PostgresContainerOptions["migrations"],
+): Promise<void> {
+  const dataSource = new DataSource(
+    postgresDataSourceOptions(connection, { entities: [], migrations }),
+  );
+  await dataSource.initialize();
+
+  // TypeORM gives the name to its logger alone, never to the error.
+  for (const migration of dataSource.migrations) {
+    const up = migration.up.bind(migration);
+    migration.up = async (runner): Promise<void> => {
+      try {
+        await up(runner);
+      } catch (error) {
+        throw new MigrationFailedError(
+          `${migration.name ?? migration.constructor.name} failed: ${error instanceof Error ? error.message : String(error)}`,
+          { cause: error },
+        );
+      }
+    };
+  }
+
+  try {
+    await runMigrationsLocked(dataSource);
+  } finally {
+    await dataSource.destroy();
+  }
+}
+
+/** The analytical settings as server flags, and the database pg_cron lives in. */
+function readAnalyticalSettings(): {
+  cronDatabase: string;
+  settings: string[];
+} {
+  // Read from `node:fs`, which suites that mock `node:fs/promises` leave real.
+  const text = readFileSync(ANALYTICAL_SETTINGS_URL, "utf8");
+  const cronDatabase = analyticalSettingValue(text, "cron.database_name");
+  if (cronDatabase === undefined) {
+    throw new Error(`${ANALYTICAL_SETTINGS_URL} must set cron.database_name`);
+  }
+  return { cronDatabase, settings: analyticalSettingFlags(text) };
+}
+
 /** Returns the name when it is a plain lowercase identifier, which SQL can take unquoted. */
 function requireIdentifier(value: string, option: string): string {
   if (!/^[a-z][a-z0-9_]*$/.test(value)) {
@@ -344,4 +356,33 @@ async function run(
       }
     });
   });
+}
+
+/** Waits until no run of the job is executing or committing. */
+async function waitForRuns(
+  dataSource: DataSource,
+  jobName: string,
+  {
+    deadline,
+    timeoutMilliseconds,
+  }: { deadline: number; timeoutMilliseconds: number },
+): Promise<void> {
+  // A run reads `succeeded` before it commits, so its backend must be gone too.
+  const unfinished = async (): Promise<unknown[]> =>
+    dataSource.query<unknown[]>(
+      `SELECT 1 FROM cron.job_run_details JOIN cron.job USING (jobid)
+       WHERE jobname = $1 AND (status IN ('starting', 'running', 'sending', 'connecting')
+         OR job_pid IN (SELECT pid FROM pg_stat_activity))`,
+      [jobName],
+    );
+  let left = await unfinished();
+  while (left.length > 0) {
+    if (Date.now() >= deadline) {
+      throw new Error(
+        `pg_cron job ${jobName} still runs after ${timeoutMilliseconds} ms.`,
+      );
+    }
+    await sleep(100);
+    left = await unfinished();
+  }
 }

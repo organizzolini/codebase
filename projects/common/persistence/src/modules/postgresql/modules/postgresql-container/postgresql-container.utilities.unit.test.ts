@@ -5,7 +5,7 @@ import {
   analyticalSettingValue,
   postgresInitializationSql,
   startPostgresContainer,
-} from "./postgres-container.utilities";
+} from "./postgresql-container.utilities";
 
 // 🎭 Mocks
 
@@ -68,7 +68,7 @@ const connection = {
   username: "sempientor_username",
 };
 
-describe("postgres-container utilities", () => {
+describe("postgresql-container utilities", () => {
   describe(analyticalSettingFlags, () => {
     it("turns each setting into a -c flag, dropping comments, blank lines, and quotes", () => {
       expect(

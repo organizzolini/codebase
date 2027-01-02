@@ -5,17 +5,17 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { LoggerService } from "@codebase/observability";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import {
-  pauseCronJob,
-  startPostgresContainer,
-} from "../../../../../../../testing/postgres-container/postgres-container.utilities";
 import { PostgresqlPortForwardService } from "../../../../../postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service";
 import { AnalyticalIngestService } from "../../../analytical-ingest/analytical-ingest.service";
 import { postgresDataSourceOptions } from "../../../postgresql-connection/postgresql-connection.utilities";
+import {
+  pauseCronJob,
+  startPostgresContainer,
+} from "../../../postgresql-container/postgresql-container.utilities";
 
 import { IngestRunService } from "./ingest-run.service";
 
-import type { StartedPostgresContainer } from "../../../../../../../testing/postgres-container/postgres-container.types";
+import type { StartedPostgresContainer } from "../../../postgresql-container/postgresql-container.types";
 import type { MigrationInterface, QueryRunner } from "typeorm";
 
 /** The service the fixture's migrations install through. */

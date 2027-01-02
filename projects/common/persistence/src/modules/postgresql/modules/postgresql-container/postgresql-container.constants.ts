@@ -17,7 +17,7 @@ export const PUBLISHED_POSTGRES_IMAGE_PREFIX =
 
 /** The folder the image is built from. */
 export const POSTGRES_DOCKER_FOLDER_URL = new URL(
-  "../../infrastructure/docker/",
+  "../../../../../infrastructure/docker/",
   import.meta.url,
 );
 
@@ -31,6 +31,6 @@ export const POSTGRES_CONTAINER_INITIALIZATION_PATH =
 
 /** The analytical settings, read by Compose and by this harness alike. */
 export const ANALYTICAL_SETTINGS_URL = new URL(
-  "../../infrastructure/helm/postgres/files/analytical.conf",
+  "../../../../../infrastructure/helm/postgres/files/analytical.conf",
   import.meta.url,
 );

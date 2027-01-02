@@ -3,7 +3,7 @@
 import type {
   PostgresConnection,
   PostgresDataSourceSettings,
-} from "../../src/modules/postgresql/postgresql.types";
+} from "../../postgresql.types";
 
 /** What `startPostgresContainer` is given. */
 export interface PostgresContainerOptions {
