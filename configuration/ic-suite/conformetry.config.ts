@@ -17,11 +17,13 @@ const CLASS_NAME_INPUT = z
   .regex(/^[A-Z][A-Za-z0-9]*$/u)
   .describe("Entity class name in PascalCase, such as CalendarEvent");
 
-/** Folders whose entities file declares an abstract base, left unchecked. */
-const ABSTRACT_ENTITY_FOLDERS = [
-  "projects/affirmancy/affirmancy-db/src/modules/subject/modules/lookup-base",
-  "projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject",
-  "projects/affirmancy/affirmancy-db/src/modules/subject/modules/symbolic",
+/** Entity files left unchecked: abstract bases and single-table children. */
+const EXCLUDED_ENTITY_FILES = [
+  "projects/affirmancy/affirmancy-db/src/modules/subject/modules/lookup-base/*",
+  "projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/*",
+  "projects/affirmancy/affirmancy-db/src/modules/subject/modules/symbolic/*",
+  "projects/lexico/lexico-db/src/modules/dictionary/modules/inflection/*-inflection.entities.ts",
+  "projects/lexico/lexico-db/src/modules/dictionary/modules/inflection/uninflected.entities.ts",
 ];
 
 export const CONFORMETRY_PATTERNS = [
@@ -375,7 +377,7 @@ const generators: ConformetryNxConfiguration["generators"] = [
     }),
     instances: [
       {
-        exclude: ABSTRACT_ENTITY_FOLDERS.map((folder) => `${folder}/*`),
+        exclude: EXCLUDED_ENTITY_FILES,
         patterns: ["src/modules/**/*.entities.ts"],
         tags: ["framework:nestjs", "framework:typeorm"],
       },
