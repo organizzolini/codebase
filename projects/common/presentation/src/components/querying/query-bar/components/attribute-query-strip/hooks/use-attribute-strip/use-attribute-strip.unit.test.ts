@@ -11,10 +11,10 @@ import { useAttributeIndex } from "../../../attribute-menu/components/attribute-
 import { useAttributeStrip } from "./use-attribute-strip";
 
 import type {
-  QueryCatalog,
   QueryFilterRule,
   QueryState,
-} from "../../../../query-bar.types";
+} from "../../../../../query-link/components/query-language/query-language.types";
+import type { QueryCatalog } from "../../../../query-bar.types";
 import type { Attribute } from "../../../attribute-menu/attribute-menu.types";
 
 const {

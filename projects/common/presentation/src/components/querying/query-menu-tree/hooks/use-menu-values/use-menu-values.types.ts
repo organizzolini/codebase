@@ -8,6 +8,7 @@ import type {
 
 /** A menu's values. */
 export interface UseMenuValuesResult {
+  canPick: (node: QueryMenuNode) => boolean;
   hasBox: (node: QueryMenuNode, multiple: boolean) => boolean;
   listLeaves: (node: QueryMenuNode, counted?: boolean) => QueryMenuNode[];
   listValues: (nodes: readonly QueryMenuNode[]) => string[];

@@ -11,7 +11,7 @@ import type {
   QueryInputShape,
   QueryOperator,
   QueryState,
-} from "./query-bar.types";
+} from "../query-link/components/query-language/query-language.types";
 
 const { countFilterNodes } = renderHook(() => useQueryCatalog()).result.current;
 

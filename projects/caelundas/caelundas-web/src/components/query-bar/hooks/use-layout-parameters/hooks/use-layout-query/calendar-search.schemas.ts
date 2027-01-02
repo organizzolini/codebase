@@ -181,6 +181,8 @@ const pageShape = {
   filtering: filteringSchema,
   grouping: groupingSchema,
   layout: layoutNameSchema,
+  // A notification's own link, which opens the dialog.
+  notifications: z.literal("open"),
   // The ids of the groups open in the table, timeline and totals; a group's parent is open too.
   open: z.array(z.string().min(1)).min(1).max(MAXIMUM_OPEN_GROUPS),
   // The page of the table's top-level rows, and how many a page holds.

@@ -1,4 +1,4 @@
-import type { QueryState } from "../../../../query-bar.types";
+import type { QueryState } from "../../../../../query-link/components/query-language/query-language.types";
 import type { AttributeIndex, FacetStrip } from "../../attribute-menu.types";
 import type { UseAttributePicksResult } from "../use-attribute-picks/use-attribute-picks.types";
 

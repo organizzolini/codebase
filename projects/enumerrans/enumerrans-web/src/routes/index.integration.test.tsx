@@ -20,6 +20,7 @@ import {
   serveNumbersApi,
 } from "../../testing/api/numbers-api";
 import { renderNumbersRoute } from "../../testing/render-route";
+import { VIEWS } from "../components/numbers-page/numbers-page.constants";
 import { AttributesDocument } from "../graphql/generated/operations";
 import { getRouter } from "../router";
 
@@ -112,26 +113,25 @@ describe("index", () => {
     });
   });
 
-  it.each([
-    ["perfect-family", ["perfection-type"], "DESCENDING"],
-    ["aliquot-fates", ["aliquot-fate", "aliquot-length-by-10"], undefined],
-  ])(
+  it.each(VIEWS.map(({ query, slug }) => [slug, query] as const))(
     "asks the API for what %s sets, and keeps the link as it was",
-    async (view, facets, order) => {
+    async (view, query) => {
       const { api, router } = await renderNumbersRoute(
         link({ viewing: { view } }),
       );
 
-      await screen.findAllByTestId("heading-item");
-
-      expect(api.facetRequests[0]?.query).toStrictEqual({
-        grouping: { facets },
-        pagination: { page: 1, size: 50 },
-        selecting: {
-          attributes: ["divisor-count", "divisor-sum", "aliquot-sum"],
-        },
-        ...(order && { sorting: { facets: [{ field: "count", order }] } }),
+      await waitFor(() => {
+        expect(api.facetRequests).toHaveLength(1);
       });
+
+      expect(api.facetRequests[0]?.query).toMatchObject({
+        grouping: query?.grouping,
+        selecting: { attributes: query?.selecting?.attributes },
+        ...(query?.sorting && { sorting: query.sorting }),
+      });
+      expect(api.facetRequests[0]?.query.filtering === undefined).toBe(
+        query?.filtering === undefined,
+      );
       expect({ ...router.state.location.search }).toStrictEqual({
         viewing: { view },
       });

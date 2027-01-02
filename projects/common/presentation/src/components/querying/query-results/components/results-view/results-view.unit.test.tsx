@@ -10,7 +10,7 @@ import {
 
 import { ResultsView } from "./results-view";
 
-import type { QueryState } from "../../../query-bar/query-bar.types";
+import type { QueryState } from "../../../query-link/components/query-language/query-language.types";
 import type { ReactNode } from "react";
 
 /** A heading's rows over a query it keeps, as the page keeps it. */

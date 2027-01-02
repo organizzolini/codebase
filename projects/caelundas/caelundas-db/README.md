@@ -258,6 +258,9 @@ such events need and lack. Its `down` removes those links and the Earth.
 `lunar-phase_full-moon`, and spells CMB in capitals in the stored events too, so a later detection finds them again.
 `1799200000000` renames the Event Type attribute to Kind, its key `event-type` to `kind` and its values' `event-type_…` to `kind_…`,
 keeping every id and link.
+`1799300000000` creates `push_subscriptions` in a schema of its own, `caelundas_private`, so that neither the read-only login nor
+a sync to staging or a local database, which both take the whole `caelundas` schema, ever holds a browser's push address.
+Its `down` drops every subscription.
 The first carries hand edits
 after `generate`: it creates `typeorm_metadata` for the generated columns' and the view's rows (the
 generated columns' use `current_database()`), and its files open with the lock and statement timeouts

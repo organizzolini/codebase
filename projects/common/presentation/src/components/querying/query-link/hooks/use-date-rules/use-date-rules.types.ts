@@ -2,7 +2,7 @@ import type { RelativePeriod } from "../../../query-bar/components/date-facet/co
 import type {
   QueryFilterRule,
   QueryState,
-} from "../../../query-bar/query-bar.types";
+} from "../../components/query-language/query-language.types";
 
 // 🏷️ Types
 

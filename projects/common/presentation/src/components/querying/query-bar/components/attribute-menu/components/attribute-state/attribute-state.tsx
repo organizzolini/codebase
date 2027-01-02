@@ -7,10 +7,8 @@ import { useFacetToggle } from "../../hooks/use-facet-toggle/use-facet-toggle";
 
 import { useAttributeMatches } from "./hooks/use-attribute-matches/use-attribute-matches";
 
-import type {
-  QueryCatalogLimits,
-  QueryState,
-} from "../../../../query-bar.types";
+import type { QueryState } from "../../../../../query-link/components/query-language/query-language.types";
+import type { QueryCatalogLimits } from "../../../../query-bar.types";
 import type {
   AttributeIndex,
   AttributeRowModel,

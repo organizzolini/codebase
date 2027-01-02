@@ -26,7 +26,7 @@ export interface PresentationStripsProperties extends Omit<
   settingsRows?:
     | Pick<
         QueryBarPickStripProperties,
-        "facets" | "items" | "onPick" | "picked"
+        "facets" | "isOpen" | "items" | "onClose" | "onPick" | "picked"
       >
     | undefined;
   toHref?: ViewStripProperties["toHref"];
@@ -35,7 +35,7 @@ export interface PresentationStripsProperties extends Omit<
 // 🧩 Component
 
 /**
- * Renders the strips of how results are shown: layout, settings and view.
+ * Renders the strips of how results are shown: settings, layout and view.
  */
 export function PresentationStrips(
   properties: Readonly<PresentationStripsProperties>,
@@ -65,17 +65,17 @@ export function PresentationStrips(
   // 🎨 Markup
   return (
     <>
-      {isDrawn("layout") && (
-        <LayoutStrip
-          {...strip}
-          icon={icons?.layout}
-        />
-      )}
       {isDrawn("settings") && (
         <SettingsStrip
           {...strip}
           {...settingsRows}
           icon={icons?.settings}
+        />
+      )}
+      {isDrawn("layout") && (
+        <LayoutStrip
+          {...strip}
+          icon={icons?.layout}
         />
       )}
       {isDrawn("view") && (

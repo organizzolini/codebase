@@ -1,4 +1,4 @@
-import type { QueryState } from "../../../../../../query-bar.types";
+import type { QueryState } from "../../../../../../../query-link/components/query-language/query-language.types";
 import type { AttributeIndex } from "../../../../../attribute-menu/attribute-menu.types";
 import type { UseAttributeIndexResult } from "../../../../../attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index.types";
 import type { UseValueComparisonsResult } from "../../../../../attribute-menu/components/value-panel/hooks/use-value-comparisons/use-value-comparisons.types";

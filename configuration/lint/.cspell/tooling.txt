@@ -75,6 +75,7 @@ extensionless
 fakerjs
 fastapi
 feathersjs
+fflate
 fileset
 firewalled
 fontsource

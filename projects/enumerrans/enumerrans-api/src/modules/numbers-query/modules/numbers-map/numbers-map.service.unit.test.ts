@@ -129,7 +129,7 @@ describe(NumbersMapService, () => {
       const sql = service.bucketRankSql(bucket("aliquot-sum-by-magnitude"));
 
       expect(sql).toContain(
-        `when n."aliquot_sum" < 1 then 0 when n."aliquot_sum" < 11 then 1 when n."aliquot_sum" < 101 then 11 `,
+        `when n."aliquot_sum" < 1 then 0 when n."aliquot_sum" < 10 then 1 when n."aliquot_sum" < 100 then 10 `,
       );
       expect(sql).not.toContain("log");
     });
@@ -300,7 +300,7 @@ describe(NumbersMapService, () => {
 
   describe("tagColumnOf", () => {
     it("spells a tag's slug as its column", () => {
-      expect(service.tagColumnOf("magnitude-1-10")).toBe("magnitude_1_10");
+      expect(service.tagColumnOf("magnitude-1-9")).toBe("magnitude_1_9");
     });
   });
 

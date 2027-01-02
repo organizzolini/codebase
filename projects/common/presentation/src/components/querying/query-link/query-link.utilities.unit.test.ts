@@ -5,7 +5,10 @@ import { hasScoredRule } from "../query-bar/query-bar.utilities";
 
 import { fitOpen, readQuery, toFacetPage } from "./query-link.utilities";
 
-import type { QueryFilterRule, QueryState } from "../query-bar/query-bar.types";
+import type {
+  QueryFilterRule,
+  QueryState,
+} from "./components/query-language/query-language.types";
 import type { QueryReadOptions } from "./query-link.types";
 
 const OPTIONS: QueryReadOptions = { layout: "grid", layouts: ["grid", "rows"] };

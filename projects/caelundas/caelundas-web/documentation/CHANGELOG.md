@@ -1,3 +1,21 @@
+## 0.0.142 (2027-01-02)
+
+### 🚀 Features
+
+- **caelundas,presentation:** ✨ lay out the settings menu in three columns ([#4642](https://github.com/organizzolini/codebase/pull/4642), [#4638](https://github.com/organizzolini/codebase/issues/4638))
+
+## 0.0.141 (2027-01-02)
+
+### 🚀 Features
+
+- **caelundas,infrastructure:** ✨ notify a browser of one query's events by web push ([#4603](https://github.com/organizzolini/codebase/pull/4603), [#4596](https://github.com/organizzolini/codebase/issues/4596))
+
+## 0.0.140 (2027-01-02)
+
+### 🚀 Features
+
+- **caelundas,presentation:** ✨ export events as ICS, CSV and JSON ([#4600](https://github.com/organizzolini/codebase/pull/4600), [#4597](https://github.com/organizzolini/codebase/issues/4597))
+
 ## 0.0.138 (2027-01-02)
 
 ### 🚀 Features

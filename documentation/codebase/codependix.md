@@ -103,6 +103,7 @@ graph LR
   caelundas_api --> interface
   caelundas_api --> observability
   caelundas_api --> persistence
+  caelundas_api --> presentation
   caelundas_api --> testing
   caelundas_cli --> caelundas_db
   caelundas_cli --> configuration
@@ -337,6 +338,7 @@ graph LR
   inference --> observability
   inference --> persistence
   inference --> testing
+  infrastructure -.-> caelundas_api
   infrastructure -.-> caelundas_db
   infrastructure -.-> caelundas_web
   infrastructure --> configuration
@@ -561,6 +563,7 @@ graph LR
   module_caelundas_api_CatalogBuilderModule["caelundas-api/CatalogBuilderModule"]
   module_caelundas_api_ConfigModule["caelundas-api/ConfigModule"]
   module_caelundas_api_DatabaseModule["caelundas-api/DatabaseModule"]
+  module_caelundas_api_DiscoveryModule["caelundas-api/DiscoveryModule"]
   module_caelundas_api_EventFilterMapModule["caelundas-api/EventFilterMapModule"]
   module_caelundas_api_EventFilterTimeKeysModule["caelundas-api/EventFilterTimeKeysModule"]
   module_caelundas_api_EventFilterValuesModule["caelundas-api/EventFilterValuesModule"]
@@ -581,9 +584,15 @@ graph LR
   module_caelundas_api_MeasureSqlModule["caelundas-api/MeasureSqlModule"]
   module_caelundas_api_MetricsModule["caelundas-api/MetricsModule"]
   module_caelundas_api_NaturalOrderModule["caelundas-api/NaturalOrderModule"]
+  module_caelundas_api_NotificationDeliveryModule["caelundas-api/NotificationDeliveryModule"]
+  module_caelundas_api_NotificationMessageModule["caelundas-api/NotificationMessageModule"]
+  module_caelundas_api_NotificationQueryModule["caelundas-api/NotificationQueryModule"]
+  module_caelundas_api_NotificationScheduleModule["caelundas-api/NotificationScheduleModule"]
+  module_caelundas_api_NotificationsModule["caelundas-api/NotificationsModule"]
   module_caelundas_api_PaginationModule["caelundas-api/PaginationModule"]
   module_caelundas_api_PostgresqlConnectionModule["caelundas-api/PostgresqlConnectionModule"]
   module_caelundas_api_PostgresqlModule["caelundas-api/PostgresqlModule"]
+  module_caelundas_api_PushSubscriptionsModule["caelundas-api/PushSubscriptionsModule"]
   module_caelundas_api_QueryPathsModule["caelundas-api/QueryPathsModule"]
   module_caelundas_api_QueryRootsModule["caelundas-api/QueryRootsModule"]
   module_caelundas_api_QuerySqlEntityModule["caelundas-api/QuerySqlEntityModule"]
@@ -593,6 +602,7 @@ graph LR
   module_caelundas_api_QuerySqlPropertiesModule["caelundas-api/QuerySqlPropertiesModule"]
   module_caelundas_api_QuerySqlSelectingModule["caelundas-api/QuerySqlSelectingModule"]
   module_caelundas_api_QuerySqlSortingModule["caelundas-api/QuerySqlSortingModule"]
+  module_caelundas_api_ScheduleModule["caelundas-api/ScheduleModule"]
   module_caelundas_api_SelectionModule["caelundas-api/SelectionModule"]
   module_caelundas_api_SkyfieldBodiesModule["caelundas-api/SkyfieldBodiesModule"]
   module_caelundas_api_SkyfieldCatalogModule["caelundas-api/SkyfieldCatalogModule"]
@@ -2708,6 +2718,7 @@ graph LR
   module_caelundas_api_CaelundasApiModule --> module_caelundas_api_GroupingModule
   module_caelundas_api_CaelundasApiModule --> module_caelundas_api_HealthModule
   module_caelundas_api_CaelundasApiModule --> module_caelundas_api_MetricsModule
+  module_caelundas_api_CaelundasApiModule --> module_caelundas_api_NotificationsModule
   module_caelundas_api_CaelundasApiModule --> module_caelundas_api_SkyfieldModule
   module_caelundas_api_CalendarAttributesModule --> module_caelundas_api_AttributesModule
   module_caelundas_api_CalendarAttributesModule --> module_caelundas_api_CalendarEventsInputModule
@@ -2771,8 +2782,24 @@ graph LR
   module_caelundas_api_MeasuresModule --> module_caelundas_api_CatalogBuilderModule
   module_caelundas_api_MeasuresModule --> module_caelundas_api_TypeOrmModule
   module_caelundas_api_MetricsModule --> module_caelundas_api_MeasuresModule
+  module_caelundas_api_NotificationQueryModule --> module_caelundas_api_AttributesModule
+  module_caelundas_api_NotificationQueryModule --> module_caelundas_api_CalendarEventsInputModule
+  module_caelundas_api_NotificationQueryModule --> module_caelundas_api_EventsModule
+  module_caelundas_api_NotificationQueryModule --> module_caelundas_api_EventsQueryModule
+  module_caelundas_api_NotificationQueryModule --> module_caelundas_api_FilteringModule
+  module_caelundas_api_NotificationQueryModule --> module_caelundas_api_TypeOrmModule
+  module_caelundas_api_NotificationScheduleModule --> module_caelundas_api_NotificationDeliveryModule
+  module_caelundas_api_NotificationScheduleModule --> module_caelundas_api_NotificationMessageModule
+  module_caelundas_api_NotificationScheduleModule --> module_caelundas_api_NotificationQueryModule
+  module_caelundas_api_NotificationScheduleModule --> module_caelundas_api_PushSubscriptionsModule
+  module_caelundas_api_NotificationsModule --> module_caelundas_api_NotificationDeliveryModule
+  module_caelundas_api_NotificationsModule --> module_caelundas_api_NotificationMessageModule
+  module_caelundas_api_NotificationsModule --> module_caelundas_api_NotificationQueryModule
+  module_caelundas_api_NotificationsModule --> module_caelundas_api_NotificationScheduleModule
+  module_caelundas_api_NotificationsModule --> module_caelundas_api_PushSubscriptionsModule
   module_caelundas_api_PostgresqlModule --> module_caelundas_api_PostgresqlConnectionModule
   module_caelundas_api_PostgresqlModule --> module_caelundas_api_TypeOrmModule
+  module_caelundas_api_PushSubscriptionsModule --> module_caelundas_api_TypeOrmModule
   module_caelundas_api_QuerySqlFilteringModule --> module_caelundas_api_QuerySqlEntityModule
   module_caelundas_api_QuerySqlGroupingModule --> module_caelundas_api_QuerySqlEntityModule
   module_caelundas_api_QuerySqlGroupingModule --> module_caelundas_api_QuerySqlFilteringModule
@@ -2784,6 +2811,7 @@ graph LR
   module_caelundas_api_QuerySqlPaginationModule --> module_caelundas_api_QuerySqlSortingModule
   module_caelundas_api_QuerySqlPropertiesModule --> module_caelundas_api_QuerySqlEntityModule
   module_caelundas_api_QuerySqlPropertiesModule --> module_caelundas_api_QuerySqlSortingModule
+  module_caelundas_api_ScheduleModule --> module_caelundas_api_DiscoveryModule
   module_caelundas_api_SelectionModule --> module_caelundas_api_AttributesModule
   module_caelundas_api_SkyfieldCatalogModule --> module_caelundas_api_SkyfieldColorsModule
   module_caelundas_api_SkyfieldCatalogModule --> module_caelundas_api_SkyfieldLinesModule
@@ -6425,6 +6453,38 @@ graph LR
   file_caelundas_api_src_modules_metrics_modules_measures_modules_measure_sql_measure_sql_service_ts["caelundas-api/src/modules/metrics/modules/measures/modules/measure-sql/measure-sql.service.ts"]
   file_caelundas_api_src_modules_metrics_modules_measures_modules_measure_sql_measure_sql_service_unit_test_ts["caelundas-api/src/modules/metrics/modules/measures/modules/measure-sql/measure-sql.service.unit.test.ts"]
   file_caelundas_api_src_modules_metrics_modules_measures_modules_measure_sql_measure_sql_types_ts["caelundas-api/src/modules/metrics/modules/measures/modules/measure-sql/measure-sql.types.ts"]
+  file_caelundas_api_src_modules_notifications_modules_notification_delivery_notification_delivery_constants_ts["caelundas-api/src/modules/notifications/modules/notification-delivery/notification-delivery.constants.ts"]
+  file_caelundas_api_src_modules_notifications_modules_notification_delivery_notification_delivery_module_ts["caelundas-api/src/modules/notifications/modules/notification-delivery/notification-delivery.module.ts"]
+  file_caelundas_api_src_modules_notifications_modules_notification_delivery_notification_delivery_service_ts["caelundas-api/src/modules/notifications/modules/notification-delivery/notification-delivery.service.ts"]
+  file_caelundas_api_src_modules_notifications_modules_notification_delivery_notification_delivery_service_unit_test_ts["caelundas-api/src/modules/notifications/modules/notification-delivery/notification-delivery.service.unit.test.ts"]
+  file_caelundas_api_src_modules_notifications_modules_notification_delivery_notification_delivery_types_ts["caelundas-api/src/modules/notifications/modules/notification-delivery/notification-delivery.types.ts"]
+  file_caelundas_api_src_modules_notifications_modules_notification_message_notification_message_constants_ts["caelundas-api/src/modules/notifications/modules/notification-message/notification-message.constants.ts"]
+  file_caelundas_api_src_modules_notifications_modules_notification_message_notification_message_module_ts["caelundas-api/src/modules/notifications/modules/notification-message/notification-message.module.ts"]
+  file_caelundas_api_src_modules_notifications_modules_notification_message_notification_message_service_ts["caelundas-api/src/modules/notifications/modules/notification-message/notification-message.service.ts"]
+  file_caelundas_api_src_modules_notifications_modules_notification_message_notification_message_service_unit_test_ts["caelundas-api/src/modules/notifications/modules/notification-message/notification-message.service.unit.test.ts"]
+  file_caelundas_api_src_modules_notifications_modules_notification_message_notification_message_types_ts["caelundas-api/src/modules/notifications/modules/notification-message/notification-message.types.ts"]
+  file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_constants_ts["caelundas-api/src/modules/notifications/modules/notification-query/notification-query.constants.ts"]
+  file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_module_ts["caelundas-api/src/modules/notifications/modules/notification-query/notification-query.module.ts"]
+  file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_service_ts["caelundas-api/src/modules/notifications/modules/notification-query/notification-query.service.ts"]
+  file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_service_unit_test_ts["caelundas-api/src/modules/notifications/modules/notification-query/notification-query.service.unit.test.ts"]
+  file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_types_ts["caelundas-api/src/modules/notifications/modules/notification-query/notification-query.types.ts"]
+  file_caelundas_api_src_modules_notifications_modules_notification_schedule_notification_schedule_constants_ts["caelundas-api/src/modules/notifications/modules/notification-schedule/notification-schedule.constants.ts"]
+  file_caelundas_api_src_modules_notifications_modules_notification_schedule_notification_schedule_module_ts["caelundas-api/src/modules/notifications/modules/notification-schedule/notification-schedule.module.ts"]
+  file_caelundas_api_src_modules_notifications_modules_notification_schedule_notification_schedule_service_ts["caelundas-api/src/modules/notifications/modules/notification-schedule/notification-schedule.service.ts"]
+  file_caelundas_api_src_modules_notifications_modules_notification_schedule_notification_schedule_service_unit_test_ts["caelundas-api/src/modules/notifications/modules/notification-schedule/notification-schedule.service.unit.test.ts"]
+  file_caelundas_api_src_modules_notifications_modules_notification_schedule_notification_schedule_types_ts["caelundas-api/src/modules/notifications/modules/notification-schedule/notification-schedule.types.ts"]
+  file_caelundas_api_src_modules_notifications_modules_push_subscriptions_push_subscriptions_constants_ts["caelundas-api/src/modules/notifications/modules/push-subscriptions/push-subscriptions.constants.ts"]
+  file_caelundas_api_src_modules_notifications_modules_push_subscriptions_push_subscriptions_module_ts["caelundas-api/src/modules/notifications/modules/push-subscriptions/push-subscriptions.module.ts"]
+  file_caelundas_api_src_modules_notifications_modules_push_subscriptions_push_subscriptions_service_ts["caelundas-api/src/modules/notifications/modules/push-subscriptions/push-subscriptions.service.ts"]
+  file_caelundas_api_src_modules_notifications_modules_push_subscriptions_push_subscriptions_service_unit_test_ts["caelundas-api/src/modules/notifications/modules/push-subscriptions/push-subscriptions.service.unit.test.ts"]
+  file_caelundas_api_src_modules_notifications_modules_push_subscriptions_push_subscriptions_types_ts["caelundas-api/src/modules/notifications/modules/push-subscriptions/push-subscriptions.types.ts"]
+  file_caelundas_api_src_modules_notifications_notifications_entities_ts["caelundas-api/src/modules/notifications/notifications.entities.ts"]
+  file_caelundas_api_src_modules_notifications_notifications_module_integration_test_ts["caelundas-api/src/modules/notifications/notifications.module.integration.test.ts"]
+  file_caelundas_api_src_modules_notifications_notifications_module_ts["caelundas-api/src/modules/notifications/notifications.module.ts"]
+  file_caelundas_api_src_modules_notifications_notifications_resolver_ts["caelundas-api/src/modules/notifications/notifications.resolver.ts"]
+  file_caelundas_api_src_modules_notifications_notifications_resolver_unit_test_ts["caelundas-api/src/modules/notifications/notifications.resolver.unit.test.ts"]
+  file_caelundas_api_src_modules_notifications_notifications_service_ts["caelundas-api/src/modules/notifications/notifications.service.ts"]
+  file_caelundas_api_src_modules_notifications_notifications_service_unit_test_ts["caelundas-api/src/modules/notifications/notifications.service.unit.test.ts"]
   file_caelundas_api_src_modules_skyfield_modules_skyfield_bodies_skyfield_bodies_constants_ts["caelundas-api/src/modules/skyfield/modules/skyfield-bodies/skyfield-bodies.constants.ts"]
   file_caelundas_api_src_modules_skyfield_modules_skyfield_bodies_skyfield_bodies_module_ts["caelundas-api/src/modules/skyfield/modules/skyfield-bodies/skyfield-bodies.module.ts"]
   file_caelundas_api_src_modules_skyfield_modules_skyfield_bodies_skyfield_bodies_service_ts["caelundas-api/src/modules/skyfield/modules/skyfield-bodies/skyfield-bodies.service.ts"]
@@ -6881,6 +6941,7 @@ graph LR
   file_caelundas_db_migrations_1799000000000_migration_ts["caelundas-db/migrations/1799000000000-migration.ts"]
   file_caelundas_db_migrations_1799100000000_migration_ts["caelundas-db/migrations/1799100000000-migration.ts"]
   file_caelundas_db_migrations_1799200000000_migration_ts["caelundas-db/migrations/1799200000000-migration.ts"]
+  file_caelundas_db_migrations_1799300000000_migration_ts["caelundas-db/migrations/1799300000000-migration.ts"]
   file_caelundas_db_src_index_ts["caelundas-db/src/index.ts"]
   file_caelundas_db_src_modules_database_data_source_constants_ts["caelundas-db/src/modules/database/data-source.constants.ts"]
   file_caelundas_db_src_modules_database_database_constants_ts["caelundas-db/src/modules/database/database.constants.ts"]
@@ -6906,6 +6967,8 @@ graph LR
   file_caelundas_db_src_modules_database_modules_measures_measures_entities_ts["caelundas-db/src/modules/database/modules/measures/measures.entities.ts"]
   file_caelundas_db_src_modules_database_modules_metrics_metrics_entities_integration_test_ts["caelundas-db/src/modules/database/modules/metrics/metrics.entities.integration.test.ts"]
   file_caelundas_db_src_modules_database_modules_metrics_metrics_entities_ts["caelundas-db/src/modules/database/modules/metrics/metrics.entities.ts"]
+  file_caelundas_db_src_modules_database_modules_push_subscriptions_push_subscriptions_entities_integration_test_ts["caelundas-db/src/modules/database/modules/push-subscriptions/push-subscriptions.entities.integration.test.ts"]
+  file_caelundas_db_src_modules_database_modules_push_subscriptions_push_subscriptions_entities_ts["caelundas-db/src/modules/database/modules/push-subscriptions/push-subscriptions.entities.ts"]
   file_caelundas_db_src_modules_database_modules_skyfield_skyfield_constants_ts["caelundas-db/src/modules/database/modules/skyfield/skyfield.constants.ts"]
   file_caelundas_db_src_modules_database_modules_skyfield_skyfield_entities_ts["caelundas-db/src/modules/database/modules/skyfield/skyfield.entities.ts"]
   file_caelundas_db_src_modules_database_modules_skyfield_skyfield_entities_unit_test_ts["caelundas-db/src/modules/database/modules/skyfield/skyfield.entities.unit.test.ts"]
@@ -7890,6 +7953,11 @@ graph LR
   file_caelundas_web_src_components_page_not_found_page_not_found_tsx["caelundas-web/src/components/page-not-found/page-not-found.tsx"]
   file_caelundas_web_src_components_page_not_found_page_not_found_types_ts["caelundas-web/src/components/page-not-found/page-not-found.types.ts"]
   file_caelundas_web_src_components_page_not_found_page_not_found_unit_test_tsx["caelundas-web/src/components/page-not-found/page-not-found.unit.test.tsx"]
+  file_caelundas_web_src_components_query_bar_components_notification_estimate_hooks_use_notification_estimate_use_notification_estimate_ts["caelundas-web/src/components/query-bar/components/notification-estimate/hooks/use-notification-estimate/use-notification-estimate.ts"]
+  file_caelundas_web_src_components_query_bar_components_notification_estimate_hooks_use_notification_estimate_use_notification_estimate_types_ts["caelundas-web/src/components/query-bar/components/notification-estimate/hooks/use-notification-estimate/use-notification-estimate.types.ts"]
+  file_caelundas_web_src_components_query_bar_components_notification_estimate_hooks_use_notification_estimate_use_notification_estimate_unit_test_ts["caelundas-web/src/components/query-bar/components/notification-estimate/hooks/use-notification-estimate/use-notification-estimate.unit.test.ts"]
+  file_caelundas_web_src_components_query_bar_components_notification_estimate_notification_estimate_tsx["caelundas-web/src/components/query-bar/components/notification-estimate/notification-estimate.tsx"]
+  file_caelundas_web_src_components_query_bar_components_notification_estimate_notification_estimate_unit_test_tsx["caelundas-web/src/components/query-bar/components/notification-estimate/notification-estimate.unit.test.tsx"]
   file_caelundas_web_src_components_query_bar_components_skyfield_panel_components_panel_select_panel_select_tsx["caelundas-web/src/components/query-bar/components/skyfield-panel/components/panel-select/panel-select.tsx"]
   file_caelundas_web_src_components_query_bar_components_skyfield_panel_components_panel_select_panel_select_unit_test_tsx["caelundas-web/src/components/query-bar/components/skyfield-panel/components/panel-select/panel-select.unit.test.tsx"]
   file_caelundas_web_src_components_query_bar_components_skyfield_panel_components_skyfield_dial_skyfield_dial_tsx["caelundas-web/src/components/query-bar/components/skyfield-panel/components/skyfield-dial/skyfield-dial.tsx"]
@@ -7935,6 +8003,8 @@ graph LR
   file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_use_skyfield_strips_unit_test_ts["caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/use-skyfield-strips.unit.test.ts"]
   file_caelundas_web_src_components_query_bar_components_skyfield_strips_skyfield_strips_tsx["caelundas-web/src/components/query-bar/components/skyfield-strips/skyfield-strips.tsx"]
   file_caelundas_web_src_components_query_bar_components_skyfield_strips_skyfield_strips_unit_test_tsx["caelundas-web/src/components/query-bar/components/skyfield-strips/skyfield-strips.unit.test.tsx"]
+  file_caelundas_web_src_components_query_bar_components_summary_time_summary_time_tsx["caelundas-web/src/components/query-bar/components/summary-time/summary-time.tsx"]
+  file_caelundas_web_src_components_query_bar_components_summary_time_summary_time_unit_test_tsx["caelundas-web/src/components/query-bar/components/summary-time/summary-time.unit.test.tsx"]
   file_caelundas_web_src_components_query_bar_hooks_use_calendar_query_hooks_use_calendar_catalog_calendar_attributes_utilities_ts["caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-attributes.utilities.ts"]
   file_caelundas_web_src_components_query_bar_hooks_use_calendar_query_hooks_use_calendar_catalog_calendar_attributes_utilities_unit_test_ts["caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-attributes.utilities.unit.test.ts"]
   file_caelundas_web_src_components_query_bar_hooks_use_calendar_query_hooks_use_calendar_catalog_calendar_layouts_constants_ts["caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-layouts.constants.ts"]
@@ -7954,6 +8024,18 @@ graph LR
   file_caelundas_web_src_components_query_bar_hooks_use_calendar_query_use_calendar_query_unit_test_ts["caelundas-web/src/components/query-bar/hooks/use-calendar-query/use-calendar-query.unit.test.ts"]
   file_caelundas_web_src_components_query_bar_hooks_use_calendar_query_use_calendar_query_utilities_ts["caelundas-web/src/components/query-bar/hooks/use-calendar-query/use-calendar-query.utilities.ts"]
   file_caelundas_web_src_components_query_bar_hooks_use_calendar_query_use_calendar_query_utilities_unit_test_ts["caelundas-web/src/components/query-bar/hooks/use-calendar-query/use-calendar-query.utilities.unit.test.ts"]
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_hooks_use_events_export_hooks_use_event_files_use_event_files_constants_ts["caelundas-web/src/components/query-bar/hooks/use-export-rows/hooks/use-events-export/hooks/use-event-files/use-event-files.constants.ts"]
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_hooks_use_events_export_hooks_use_event_files_use_event_files_ts["caelundas-web/src/components/query-bar/hooks/use-export-rows/hooks/use-events-export/hooks/use-event-files/use-event-files.ts"]
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_hooks_use_events_export_hooks_use_event_files_use_event_files_types_ts["caelundas-web/src/components/query-bar/hooks/use-export-rows/hooks/use-events-export/hooks/use-event-files/use-event-files.types.ts"]
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_hooks_use_events_export_hooks_use_event_files_use_event_files_unit_test_ts["caelundas-web/src/components/query-bar/hooks/use-export-rows/hooks/use-events-export/hooks/use-event-files/use-event-files.unit.test.ts"]
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_hooks_use_events_export_use_events_export_constants_ts["caelundas-web/src/components/query-bar/hooks/use-export-rows/hooks/use-events-export/use-events-export.constants.ts"]
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_hooks_use_events_export_use_events_export_ts["caelundas-web/src/components/query-bar/hooks/use-export-rows/hooks/use-events-export/use-events-export.ts"]
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_hooks_use_events_export_use_events_export_types_ts["caelundas-web/src/components/query-bar/hooks/use-export-rows/hooks/use-events-export/use-events-export.types.ts"]
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_hooks_use_events_export_use_events_export_unit_test_ts["caelundas-web/src/components/query-bar/hooks/use-export-rows/hooks/use-events-export/use-events-export.unit.test.ts"]
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_use_export_rows_constants_ts["caelundas-web/src/components/query-bar/hooks/use-export-rows/use-export-rows.constants.ts"]
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_use_export_rows_ts["caelundas-web/src/components/query-bar/hooks/use-export-rows/use-export-rows.ts"]
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_use_export_rows_types_ts["caelundas-web/src/components/query-bar/hooks/use-export-rows/use-export-rows.types.ts"]
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_use_export_rows_unit_test_ts["caelundas-web/src/components/query-bar/hooks/use-export-rows/use-export-rows.unit.test.ts"]
   file_caelundas_web_src_components_query_bar_hooks_use_group_capabilities_use_group_capabilities_constants_ts["caelundas-web/src/components/query-bar/hooks/use-group-capabilities/use-group-capabilities.constants.ts"]
   file_caelundas_web_src_components_query_bar_hooks_use_group_capabilities_use_group_capabilities_integration_test_ts["caelundas-web/src/components/query-bar/hooks/use-group-capabilities/use-group-capabilities.integration.test.ts"]
   file_caelundas_web_src_components_query_bar_hooks_use_group_capabilities_use_group_capabilities_ts["caelundas-web/src/components/query-bar/hooks/use-group-capabilities/use-group-capabilities.ts"]
@@ -7992,6 +8074,28 @@ graph LR
   file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_use_layout_parameters_ts["caelundas-web/src/components/query-bar/hooks/use-layout-parameters/use-layout-parameters.ts"]
   file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_use_layout_parameters_types_ts["caelundas-web/src/components/query-bar/hooks/use-layout-parameters/use-layout-parameters.types.ts"]
   file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_use_layout_parameters_unit_test_ts["caelundas-web/src/components/query-bar/hooks/use-layout-parameters/use-layout-parameters.unit.test.ts"]
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notification_choice_use_notification_choice_constants_ts["caelundas-web/src/components/query-bar/hooks/use-notifications-row/hooks/use-notification-choice/use-notification-choice.constants.ts"]
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notification_choice_use_notification_choice_ts["caelundas-web/src/components/query-bar/hooks/use-notifications-row/hooks/use-notification-choice/use-notification-choice.ts"]
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notification_choice_use_notification_choice_types_ts["caelundas-web/src/components/query-bar/hooks/use-notifications-row/hooks/use-notification-choice/use-notification-choice.types.ts"]
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notification_choice_use_notification_choice_unit_test_ts["caelundas-web/src/components/query-bar/hooks/use-notifications-row/hooks/use-notification-choice/use-notification-choice.unit.test.ts"]
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notification_days_use_notification_days_ts["caelundas-web/src/components/query-bar/hooks/use-notifications-row/hooks/use-notification-days/use-notification-days.ts"]
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notification_days_use_notification_days_types_ts["caelundas-web/src/components/query-bar/hooks/use-notifications-row/hooks/use-notification-days/use-notification-days.types.ts"]
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notification_days_use_notification_days_unit_test_ts["caelundas-web/src/components/query-bar/hooks/use-notifications-row/hooks/use-notification-days/use-notification-days.unit.test.ts"]
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notification_query_use_notification_query_constants_ts["caelundas-web/src/components/query-bar/hooks/use-notifications-row/hooks/use-notification-query/use-notification-query.constants.ts"]
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notification_query_use_notification_query_ts["caelundas-web/src/components/query-bar/hooks/use-notifications-row/hooks/use-notification-query/use-notification-query.ts"]
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notification_query_use_notification_query_types_ts["caelundas-web/src/components/query-bar/hooks/use-notifications-row/hooks/use-notification-query/use-notification-query.types.ts"]
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notification_query_use_notification_query_unit_test_ts["caelundas-web/src/components/query-bar/hooks/use-notifications-row/hooks/use-notification-query/use-notification-query.unit.test.ts"]
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notifications_hooks_use_push_browser_use_push_browser_ts["caelundas-web/src/components/query-bar/hooks/use-notifications-row/hooks/use-notifications/hooks/use-push-browser/use-push-browser.ts"]
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notifications_hooks_use_push_browser_use_push_browser_types_ts["caelundas-web/src/components/query-bar/hooks/use-notifications-row/hooks/use-notifications/hooks/use-push-browser/use-push-browser.types.ts"]
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notifications_hooks_use_push_browser_use_push_browser_unit_test_ts["caelundas-web/src/components/query-bar/hooks/use-notifications-row/hooks/use-notifications/hooks/use-push-browser/use-push-browser.unit.test.ts"]
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notifications_use_notifications_constants_ts["caelundas-web/src/components/query-bar/hooks/use-notifications-row/hooks/use-notifications/use-notifications.constants.ts"]
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notifications_use_notifications_ts["caelundas-web/src/components/query-bar/hooks/use-notifications-row/hooks/use-notifications/use-notifications.ts"]
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notifications_use_notifications_types_ts["caelundas-web/src/components/query-bar/hooks/use-notifications-row/hooks/use-notifications/use-notifications.types.ts"]
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notifications_use_notifications_unit_test_ts["caelundas-web/src/components/query-bar/hooks/use-notifications-row/hooks/use-notifications/use-notifications.unit.test.ts"]
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_use_notifications_row_constants_ts["caelundas-web/src/components/query-bar/hooks/use-notifications-row/use-notifications-row.constants.ts"]
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_use_notifications_row_ts["caelundas-web/src/components/query-bar/hooks/use-notifications-row/use-notifications-row.ts"]
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_use_notifications_row_types_ts["caelundas-web/src/components/query-bar/hooks/use-notifications-row/use-notifications-row.types.ts"]
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_use_notifications_row_unit_test_ts["caelundas-web/src/components/query-bar/hooks/use-notifications-row/use-notifications-row.unit.test.ts"]
   file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_display_projection_use_display_projection_ts["caelundas-web/src/components/query-bar/hooks/use-sky-rows/hooks/use-display-sky/hooks/use-display-projection/use-display-projection.ts"]
   file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_display_projection_use_display_projection_types_ts["caelundas-web/src/components/query-bar/hooks/use-sky-rows/hooks/use-display-sky/hooks/use-display-projection/use-display-projection.types.ts"]
   file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_display_projection_use_display_projection_unit_test_ts["caelundas-web/src/components/query-bar/hooks/use-sky-rows/hooks/use-display-sky/hooks/use-display-projection/use-display-projection.unit.test.ts"]
@@ -8228,8 +8332,10 @@ graph LR
   file_caelundas_web_src_routes_index_tsx["caelundas-web/src/routes/index.tsx"]
   file_caelundas_web_src_routeTree_gen_ts["caelundas-web/src/routeTree.gen.ts"]
   file_caelundas_web_testing_api_caelundas_api_ts["caelundas-web/testing/api/caelundas-api.ts"]
+  file_caelundas_web_testing_api_notifications_api_ts["caelundas-web/testing/api/notifications-api.ts"]
   file_caelundas_web_testing_api_query_client_tsx["caelundas-web/testing/api/query-client.tsx"]
   file_caelundas_web_testing_browser_page_clock_ts["caelundas-web/testing/browser/page-clock.ts"]
+  file_caelundas_web_testing_browser_push_browser_ts["caelundas-web/testing/browser/push-browser.ts"]
   file_caelundas_web_testing_browser_recording_context_ts["caelundas-web/testing/browser/recording-context.ts"]
   file_caelundas_web_testing_browser_skyfield_motion_ts["caelundas-web/testing/browser/skyfield-motion.ts"]
   file_caelundas_web_testing_browser_skyfield_scene_ts["caelundas-web/testing/browser/skyfield-scene.ts"]
@@ -10828,6 +10934,8 @@ graph LR
   file_enumerrans_db_migrations_1798004906293_migration_ts["enumerrans-db/migrations/1798004906293-migration.ts"]
   file_enumerrans_db_migrations_1798022796364_migration_ts["enumerrans-db/migrations/1798022796364-migration.ts"]
   file_enumerrans_db_migrations_1798039131618_migration_ts["enumerrans-db/migrations/1798039131618-migration.ts"]
+  file_enumerrans_db_migrations_1798856934000_migration_ts["enumerrans-db/migrations/1798856934000-migration.ts"]
+  file_enumerrans_db_migrations_1798860600000_migration_ts["enumerrans-db/migrations/1798860600000-migration.ts"]
   file_enumerrans_db_src_index_ts["enumerrans-db/src/index.ts"]
   file_enumerrans_db_src_modules_database_data_source_constants_ts["enumerrans-db/src/modules/database/data-source.constants.ts"]
   file_enumerrans_db_src_modules_database_data_source_constants_unit_test_ts["enumerrans-db/src/modules/database/data-source.constants.unit.test.ts"]
@@ -10875,9 +10983,6 @@ graph LR
   file_enumerrans_web_src_components_numbers_page_components_number_entry_components_number_fields_number_fields_unit_test_tsx["enumerrans-web/src/components/numbers-page/components/number-entry/components/number-fields/number-fields.unit.test.tsx"]
   file_enumerrans_web_src_components_numbers_page_components_number_entry_number_entry_tsx["enumerrans-web/src/components/numbers-page/components/number-entry/number-entry.tsx"]
   file_enumerrans_web_src_components_numbers_page_components_number_entry_number_entry_unit_test_tsx["enumerrans-web/src/components/numbers-page/components/number-entry/number-entry.unit.test.tsx"]
-  file_enumerrans_web_src_components_numbers_page_components_numbers_query_bar_hooks_use_numbers_shape_use_numbers_shape_ts["enumerrans-web/src/components/numbers-page/components/numbers-query-bar/hooks/use-numbers-shape/use-numbers-shape.ts"]
-  file_enumerrans_web_src_components_numbers_page_components_numbers_query_bar_hooks_use_numbers_shape_use_numbers_shape_types_ts["enumerrans-web/src/components/numbers-page/components/numbers-query-bar/hooks/use-numbers-shape/use-numbers-shape.types.ts"]
-  file_enumerrans_web_src_components_numbers_page_components_numbers_query_bar_hooks_use_numbers_shape_use_numbers_shape_unit_test_ts["enumerrans-web/src/components/numbers-page/components/numbers-query-bar/hooks/use-numbers-shape/use-numbers-shape.unit.test.ts"]
   file_enumerrans_web_src_components_numbers_page_components_numbers_query_bar_numbers_catalog_utilities_ts["enumerrans-web/src/components/numbers-page/components/numbers-query-bar/numbers-catalog.utilities.ts"]
   file_enumerrans_web_src_components_numbers_page_components_numbers_query_bar_numbers_catalog_utilities_unit_test_ts["enumerrans-web/src/components/numbers-page/components/numbers-query-bar/numbers-catalog.utilities.unit.test.ts"]
   file_enumerrans_web_src_components_numbers_page_components_numbers_query_bar_numbers_query_bar_tsx["enumerrans-web/src/components/numbers-page/components/numbers-query-bar/numbers-query-bar.tsx"]
@@ -10894,6 +10999,9 @@ graph LR
   file_enumerrans_web_src_components_numbers_page_hooks_use_numbers_reads_use_numbers_reads_ts["enumerrans-web/src/components/numbers-page/hooks/use-numbers-reads/use-numbers-reads.ts"]
   file_enumerrans_web_src_components_numbers_page_hooks_use_numbers_reads_use_numbers_reads_types_ts["enumerrans-web/src/components/numbers-page/hooks/use-numbers-reads/use-numbers-reads.types.ts"]
   file_enumerrans_web_src_components_numbers_page_hooks_use_numbers_reads_use_numbers_reads_unit_test_ts["enumerrans-web/src/components/numbers-page/hooks/use-numbers-reads/use-numbers-reads.unit.test.ts"]
+  file_enumerrans_web_src_components_numbers_page_hooks_use_numbers_shape_use_numbers_shape_ts["enumerrans-web/src/components/numbers-page/hooks/use-numbers-shape/use-numbers-shape.ts"]
+  file_enumerrans_web_src_components_numbers_page_hooks_use_numbers_shape_use_numbers_shape_types_ts["enumerrans-web/src/components/numbers-page/hooks/use-numbers-shape/use-numbers-shape.types.ts"]
+  file_enumerrans_web_src_components_numbers_page_hooks_use_numbers_shape_use_numbers_shape_unit_test_ts["enumerrans-web/src/components/numbers-page/hooks/use-numbers-shape/use-numbers-shape.unit.test.ts"]
   file_enumerrans_web_src_components_numbers_page_numbers_page_constants_ts["enumerrans-web/src/components/numbers-page/numbers-page.constants.ts"]
   file_enumerrans_web_src_components_numbers_page_numbers_page_tsx["enumerrans-web/src/components/numbers-page/numbers-page.tsx"]
   file_enumerrans_web_src_components_numbers_page_numbers_page_types_ts["enumerrans-web/src/components/numbers-page/numbers-page.types.ts"]
@@ -13445,6 +13553,10 @@ graph LR
   file_presentation_src_components_querying_query_client_query_client_types_ts["presentation/src/components/querying/query-client/query-client.types.ts"]
   file_presentation_src_components_querying_query_client_query_client_utilities_ts["presentation/src/components/querying/query-client/query-client.utilities.ts"]
   file_presentation_src_components_querying_query_client_query_client_utilities_unit_test_ts["presentation/src/components/querying/query-client/query-client.utilities.unit.test.ts"]
+  file_presentation_src_components_querying_query_link_components_query_language_query_language_constants_ts["presentation/src/components/querying/query-link/components/query-language/query-language.constants.ts"]
+  file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts["presentation/src/components/querying/query-link/components/query-language/query-language.types.ts"]
+  file_presentation_src_components_querying_query_link_components_query_language_query_language_utilities_ts["presentation/src/components/querying/query-link/components/query-language/query-language.utilities.ts"]
+  file_presentation_src_components_querying_query_link_components_query_language_query_language_utilities_unit_test_ts["presentation/src/components/querying/query-link/components/query-language/query-language.utilities.unit.test.ts"]
   file_presentation_src_components_querying_query_link_hooks_use_catalog_query_use_catalog_query_ts["presentation/src/components/querying/query-link/hooks/use-catalog-query/use-catalog-query.ts"]
   file_presentation_src_components_querying_query_link_hooks_use_catalog_query_use_catalog_query_types_ts["presentation/src/components/querying/query-link/hooks/use-catalog-query/use-catalog-query.types.ts"]
   file_presentation_src_components_querying_query_link_hooks_use_catalog_query_use_catalog_query_unit_test_tsx["presentation/src/components/querying/query-link/hooks/use-catalog-query/use-catalog-query.unit.test.tsx"]
@@ -15582,6 +15694,7 @@ graph LR
   file_caelundas_api_src_caelundas_api_module_ts --> file_caelundas_api_src_modules_filtering_filtering_module_ts
   file_caelundas_api_src_caelundas_api_module_ts --> file_caelundas_api_src_modules_health_health_module_ts
   file_caelundas_api_src_caelundas_api_module_ts --> file_caelundas_api_src_modules_metrics_metrics_module_ts
+  file_caelundas_api_src_caelundas_api_module_ts --> file_caelundas_api_src_modules_notifications_notifications_module_ts
   file_caelundas_api_src_caelundas_api_module_ts --> file_caelundas_api_src_modules_skyfield_skyfield_module_ts
   file_caelundas_api_src_caelundas_api_ts --> file_caelundas_api_src_caelundas_api_constants_ts
   file_caelundas_api_src_caelundas_api_ts --> file_caelundas_api_src_caelundas_api_module_ts
@@ -16082,6 +16195,114 @@ graph LR
   file_caelundas_api_src_modules_metrics_modules_measures_modules_measure_sql_measure_sql_types_ts --> file_caelundas_api_src_modules_attributes_attributes_types_ts
   file_caelundas_api_src_modules_metrics_modules_measures_modules_measure_sql_measure_sql_types_ts --> file_caelundas_api_src_modules_filtering_modules_events_binder_events_binder_entities_ts
   file_caelundas_api_src_modules_metrics_modules_measures_modules_measure_sql_measure_sql_types_ts --> file_caelundas_api_src_modules_metrics_modules_measures_measures_types_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_delivery_notification_delivery_module_ts --> file_caelundas_api_src_modules_notifications_modules_notification_delivery_notification_delivery_service_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_delivery_notification_delivery_service_ts --> file_caelundas_api_src_modules_notifications_modules_notification_delivery_notification_delivery_constants_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_delivery_notification_delivery_service_ts --> file_caelundas_api_src_modules_notifications_modules_notification_delivery_notification_delivery_types_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_delivery_notification_delivery_service_ts --> file_caelundas_api_src_modules_notifications_modules_notification_message_notification_message_constants_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_delivery_notification_delivery_service_ts --> file_caelundas_api_src_modules_notifications_modules_notification_message_notification_message_types_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_delivery_notification_delivery_service_unit_test_ts --> file_caelundas_api_src_modules_notifications_modules_notification_delivery_notification_delivery_service_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_message_notification_message_constants_ts --> file_caelundas_api_src_modules_notifications_notifications_entities_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_message_notification_message_module_ts --> file_caelundas_api_src_modules_notifications_modules_notification_message_notification_message_service_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_message_notification_message_service_ts --> file_caelundas_api_src_modules_notifications_modules_notification_message_notification_message_constants_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_message_notification_message_service_ts --> file_caelundas_api_src_modules_notifications_modules_notification_message_notification_message_types_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_message_notification_message_service_ts --> file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_constants_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_message_notification_message_service_ts --> file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_types_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_message_notification_message_service_unit_test_ts --> file_caelundas_api_src_modules_notifications_modules_notification_message_notification_message_service_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_message_notification_message_service_unit_test_ts --> file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_types_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_constants_ts --> file_caelundas_api_src_modules_notifications_notifications_entities_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_module_ts --> file_caelundas_api_src_modules_attributes_attributes_module_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_module_ts --> file_caelundas_api_src_modules_events_events_module_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_module_ts --> file_caelundas_api_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_module_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_module_ts --> file_caelundas_api_src_modules_events_modules_events_query_events_query_module_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_module_ts --> file_caelundas_api_src_modules_filtering_filtering_module_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_module_ts --> file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_service_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_service_ts --> file_caelundas_api_src_modules_attributes_attributes_service_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_service_ts --> file_caelundas_api_src_modules_events_events_service_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_service_ts --> file_caelundas_api_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_service_ts --> file_caelundas_api_src_modules_events_modules_events_query_events_query_service_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_service_ts --> file_caelundas_api_src_modules_events_modules_events_query_events_query_types_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_service_ts --> file_caelundas_api_src_modules_filtering_filtering_constants_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_service_ts --> file_caelundas_api_src_modules_filtering_filtering_service_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_service_ts --> file_caelundas_api_src_modules_filtering_filtering_types_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_service_ts --> file_caelundas_api_src_modules_filtering_modules_events_binder_events_binder_entities_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_service_ts --> file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_constants_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_service_ts --> file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_types_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_service_ts --> file_caelundas_api_src_modules_notifications_notifications_entities_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_service_unit_test_ts --> file_caelundas_api_src_modules_attributes_attributes_service_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_service_unit_test_ts --> file_caelundas_api_src_modules_attributes_attributes_types_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_service_unit_test_ts --> file_caelundas_api_src_modules_events_events_service_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_service_unit_test_ts --> file_caelundas_api_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_service_unit_test_ts --> file_caelundas_api_src_modules_events_modules_events_query_events_query_service_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_service_unit_test_ts --> file_caelundas_api_src_modules_events_modules_events_query_events_query_types_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_service_unit_test_ts --> file_caelundas_api_src_modules_filtering_filtering_service_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_service_unit_test_ts --> file_caelundas_api_src_modules_filtering_filtering_types_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_service_unit_test_ts --> file_caelundas_api_src_modules_filtering_modules_events_binder_events_binder_entities_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_service_unit_test_ts --> file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_service_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_service_unit_test_ts --> file_caelundas_api_testing_attributes_attribute_index_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_types_ts --> file_caelundas_api_src_modules_notifications_notifications_entities_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_schedule_notification_schedule_constants_ts --> file_caelundas_api_src_modules_notifications_modules_notification_message_notification_message_types_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_schedule_notification_schedule_module_ts --> file_caelundas_api_src_modules_notifications_modules_notification_delivery_notification_delivery_module_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_schedule_notification_schedule_module_ts --> file_caelundas_api_src_modules_notifications_modules_notification_message_notification_message_module_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_schedule_notification_schedule_module_ts --> file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_module_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_schedule_notification_schedule_module_ts --> file_caelundas_api_src_modules_notifications_modules_notification_schedule_notification_schedule_service_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_schedule_notification_schedule_module_ts --> file_caelundas_api_src_modules_notifications_modules_push_subscriptions_push_subscriptions_module_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_schedule_notification_schedule_service_ts --> file_caelundas_api_src_modules_notifications_modules_notification_delivery_notification_delivery_service_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_schedule_notification_schedule_service_ts --> file_caelundas_api_src_modules_notifications_modules_notification_delivery_notification_delivery_types_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_schedule_notification_schedule_service_ts --> file_caelundas_api_src_modules_notifications_modules_notification_message_notification_message_service_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_schedule_notification_schedule_service_ts --> file_caelundas_api_src_modules_notifications_modules_notification_message_notification_message_types_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_schedule_notification_schedule_service_ts --> file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_constants_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_schedule_notification_schedule_service_ts --> file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_service_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_schedule_notification_schedule_service_ts --> file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_types_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_schedule_notification_schedule_service_ts --> file_caelundas_api_src_modules_notifications_modules_notification_schedule_notification_schedule_constants_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_schedule_notification_schedule_service_ts --> file_caelundas_api_src_modules_notifications_modules_notification_schedule_notification_schedule_types_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_schedule_notification_schedule_service_ts --> file_caelundas_api_src_modules_notifications_modules_push_subscriptions_push_subscriptions_service_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_schedule_notification_schedule_service_ts --> file_caelundas_api_src_modules_notifications_modules_push_subscriptions_push_subscriptions_types_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_schedule_notification_schedule_service_unit_test_ts --> file_caelundas_api_src_modules_notifications_modules_notification_delivery_notification_delivery_service_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_schedule_notification_schedule_service_unit_test_ts --> file_caelundas_api_src_modules_notifications_modules_notification_message_notification_message_service_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_schedule_notification_schedule_service_unit_test_ts --> file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_service_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_schedule_notification_schedule_service_unit_test_ts --> file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_types_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_schedule_notification_schedule_service_unit_test_ts --> file_caelundas_api_src_modules_notifications_modules_notification_schedule_notification_schedule_service_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_schedule_notification_schedule_service_unit_test_ts --> file_caelundas_api_src_modules_notifications_modules_notification_schedule_notification_schedule_types_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_schedule_notification_schedule_service_unit_test_ts --> file_caelundas_api_src_modules_notifications_modules_push_subscriptions_push_subscriptions_service_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_schedule_notification_schedule_types_ts --> file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_types_ts
+  file_caelundas_api_src_modules_notifications_modules_notification_schedule_notification_schedule_types_ts --> file_caelundas_api_src_modules_notifications_modules_push_subscriptions_push_subscriptions_types_ts
+  file_caelundas_api_src_modules_notifications_modules_push_subscriptions_push_subscriptions_constants_ts --> file_caelundas_api_src_modules_notifications_notifications_entities_ts
+  file_caelundas_api_src_modules_notifications_modules_push_subscriptions_push_subscriptions_module_ts --> file_caelundas_api_src_modules_notifications_modules_push_subscriptions_push_subscriptions_service_ts
+  file_caelundas_api_src_modules_notifications_modules_push_subscriptions_push_subscriptions_service_ts --> file_caelundas_api_src_modules_notifications_modules_push_subscriptions_push_subscriptions_constants_ts
+  file_caelundas_api_src_modules_notifications_modules_push_subscriptions_push_subscriptions_service_ts --> file_caelundas_api_src_modules_notifications_modules_push_subscriptions_push_subscriptions_types_ts
+  file_caelundas_api_src_modules_notifications_modules_push_subscriptions_push_subscriptions_service_unit_test_ts --> file_caelundas_api_src_modules_notifications_modules_push_subscriptions_push_subscriptions_service_ts
+  file_caelundas_api_src_modules_notifications_modules_push_subscriptions_push_subscriptions_service_unit_test_ts --> file_caelundas_api_src_modules_notifications_modules_push_subscriptions_push_subscriptions_types_ts
+  file_caelundas_api_src_modules_notifications_modules_push_subscriptions_push_subscriptions_types_ts --> file_caelundas_api_src_modules_notifications_notifications_entities_ts
+  file_caelundas_api_src_modules_notifications_notifications_module_integration_test_ts --> file_caelundas_api_src_modules_notifications_modules_notification_schedule_notification_schedule_service_ts
+  file_caelundas_api_src_modules_notifications_notifications_module_integration_test_ts --> file_caelundas_api_src_modules_notifications_modules_push_subscriptions_push_subscriptions_service_ts
+  file_caelundas_api_src_modules_notifications_notifications_module_integration_test_ts --> file_caelundas_api_src_modules_notifications_notifications_module_ts
+  file_caelundas_api_src_modules_notifications_notifications_module_integration_test_ts --> file_caelundas_api_testing_comparison_query_ts
+  file_caelundas_api_src_modules_notifications_notifications_module_integration_test_ts --> file_caelundas_api_testing_events_application_ts
+  file_caelundas_api_src_modules_notifications_notifications_module_ts --> file_caelundas_api_src_modules_notifications_modules_notification_delivery_notification_delivery_module_ts
+  file_caelundas_api_src_modules_notifications_notifications_module_ts --> file_caelundas_api_src_modules_notifications_modules_notification_message_notification_message_module_ts
+  file_caelundas_api_src_modules_notifications_notifications_module_ts --> file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_module_ts
+  file_caelundas_api_src_modules_notifications_notifications_module_ts --> file_caelundas_api_src_modules_notifications_modules_notification_schedule_notification_schedule_module_ts
+  file_caelundas_api_src_modules_notifications_notifications_module_ts --> file_caelundas_api_src_modules_notifications_modules_push_subscriptions_push_subscriptions_module_ts
+  file_caelundas_api_src_modules_notifications_notifications_module_ts --> file_caelundas_api_src_modules_notifications_notifications_resolver_ts
+  file_caelundas_api_src_modules_notifications_notifications_module_ts --> file_caelundas_api_src_modules_notifications_notifications_service_ts
+  file_caelundas_api_src_modules_notifications_notifications_resolver_ts --> file_caelundas_api_src_modules_notifications_notifications_entities_ts
+  file_caelundas_api_src_modules_notifications_notifications_resolver_ts --> file_caelundas_api_src_modules_notifications_notifications_service_ts
+  file_caelundas_api_src_modules_notifications_notifications_resolver_unit_test_ts --> file_caelundas_api_src_modules_notifications_notifications_resolver_ts
+  file_caelundas_api_src_modules_notifications_notifications_resolver_unit_test_ts --> file_caelundas_api_src_modules_notifications_notifications_service_ts
+  file_caelundas_api_src_modules_notifications_notifications_service_ts --> file_caelundas_api_src_modules_notifications_modules_notification_delivery_notification_delivery_service_ts
+  file_caelundas_api_src_modules_notifications_notifications_service_ts --> file_caelundas_api_src_modules_notifications_modules_notification_message_notification_message_service_ts
+  file_caelundas_api_src_modules_notifications_notifications_service_ts --> file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_constants_ts
+  file_caelundas_api_src_modules_notifications_notifications_service_ts --> file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_service_ts
+  file_caelundas_api_src_modules_notifications_notifications_service_ts --> file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_types_ts
+  file_caelundas_api_src_modules_notifications_notifications_service_ts --> file_caelundas_api_src_modules_notifications_modules_push_subscriptions_push_subscriptions_constants_ts
+  file_caelundas_api_src_modules_notifications_notifications_service_ts --> file_caelundas_api_src_modules_notifications_modules_push_subscriptions_push_subscriptions_service_ts
+  file_caelundas_api_src_modules_notifications_notifications_service_ts --> file_caelundas_api_src_modules_notifications_notifications_entities_ts
+  file_caelundas_api_src_modules_notifications_notifications_service_unit_test_ts --> file_caelundas_api_src_modules_notifications_modules_notification_delivery_notification_delivery_service_ts
+  file_caelundas_api_src_modules_notifications_notifications_service_unit_test_ts --> file_caelundas_api_src_modules_notifications_modules_notification_message_notification_message_service_ts
+  file_caelundas_api_src_modules_notifications_notifications_service_unit_test_ts --> file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_service_ts
+  file_caelundas_api_src_modules_notifications_notifications_service_unit_test_ts --> file_caelundas_api_src_modules_notifications_modules_notification_query_notification_query_types_ts
+  file_caelundas_api_src_modules_notifications_notifications_service_unit_test_ts --> file_caelundas_api_src_modules_notifications_modules_push_subscriptions_push_subscriptions_service_ts
+  file_caelundas_api_src_modules_notifications_notifications_service_unit_test_ts --> file_caelundas_api_src_modules_notifications_notifications_service_ts
   file_caelundas_api_src_modules_skyfield_modules_skyfield_bodies_skyfield_bodies_constants_ts --> file_caelundas_api_src_modules_skyfield_skyfield_types_ts
   file_caelundas_api_src_modules_skyfield_modules_skyfield_bodies_skyfield_bodies_module_ts --> file_caelundas_api_src_modules_skyfield_modules_skyfield_bodies_skyfield_bodies_service_ts
   file_caelundas_api_src_modules_skyfield_modules_skyfield_bodies_skyfield_bodies_service_ts --> file_caelundas_api_src_modules_skyfield_modules_skyfield_bodies_skyfield_bodies_constants_ts
@@ -17753,6 +17974,7 @@ graph LR
   file_caelundas_db_src_modules_database_data_source_constants_ts --> file_caelundas_db_src_modules_database_modules_facets_facets_entities_ts
   file_caelundas_db_src_modules_database_data_source_constants_ts --> file_caelundas_db_src_modules_database_modules_measures_measures_entities_ts
   file_caelundas_db_src_modules_database_data_source_constants_ts --> file_caelundas_db_src_modules_database_modules_metrics_metrics_entities_ts
+  file_caelundas_db_src_modules_database_data_source_constants_ts --> file_caelundas_db_src_modules_database_modules_push_subscriptions_push_subscriptions_entities_ts
   file_caelundas_db_src_modules_database_data_source_constants_ts --> file_caelundas_db_src_modules_database_modules_skyfield_skyfield_entities_ts
   file_caelundas_db_src_modules_database_database_module_integration_test_ts --> file_caelundas_db_migrations_1798200000000_migration_ts
   file_caelundas_db_src_modules_database_database_module_integration_test_ts --> file_caelundas_db_migrations_1798400000000_migration_ts
@@ -17809,6 +18031,10 @@ graph LR
   file_caelundas_db_src_modules_database_modules_metrics_metrics_entities_integration_test_ts --> file_caelundas_db_src_modules_database_modules_metrics_metrics_entities_ts
   file_caelundas_db_src_modules_database_modules_metrics_metrics_entities_ts --> file_caelundas_db_src_modules_database_modules_facets_facets_entities_ts
   file_caelundas_db_src_modules_database_modules_metrics_metrics_entities_ts --> file_caelundas_db_src_modules_database_modules_measures_measures_entities_ts
+  file_caelundas_db_src_modules_database_modules_push_subscriptions_push_subscriptions_entities_integration_test_ts --> file_caelundas_db_src_modules_database_data_source_constants_ts
+  file_caelundas_db_src_modules_database_modules_push_subscriptions_push_subscriptions_entities_integration_test_ts --> file_caelundas_db_src_modules_database_database_module_ts
+  file_caelundas_db_src_modules_database_modules_push_subscriptions_push_subscriptions_entities_integration_test_ts --> file_caelundas_db_src_modules_database_modules_push_subscriptions_push_subscriptions_entities_ts
+  file_caelundas_db_src_modules_database_modules_push_subscriptions_push_subscriptions_entities_integration_test_ts --> file_caelundas_db_testing_undo_migrations_ts
   file_caelundas_db_src_modules_database_modules_skyfield_skyfield_entities_ts --> file_caelundas_db_src_modules_database_modules_skyfield_skyfield_constants_ts
   file_caelundas_db_src_modules_database_modules_skyfield_skyfield_entities_unit_test_ts --> file_caelundas_db_src_modules_database_data_source_constants_ts
   file_caelundas_db_src_modules_database_modules_skyfield_skyfield_entities_unit_test_ts --> file_caelundas_db_src_modules_database_modules_skyfield_skyfield_entities_ts
@@ -20772,6 +20998,21 @@ graph LR
   file_caelundas_web_src_components_layouts_layouts_unit_test_tsx --> file_caelundas_web_testing_metrics_loaded_metrics_ts
   file_caelundas_web_src_components_layouts_layouts_unit_test_tsx --> file_caelundas_web_testing_metrics_metric_catalog_tsx
   file_caelundas_web_src_components_page_not_found_page_not_found_unit_test_tsx --> file_caelundas_web_src_components_page_not_found_page_not_found_tsx
+  file_caelundas_web_src_components_query_bar_components_notification_estimate_hooks_use_notification_estimate_use_notification_estimate_ts --> file_caelundas_web_src_components_calendar_frame_events_api_constants_ts
+  file_caelundas_web_src_components_query_bar_components_notification_estimate_hooks_use_notification_estimate_use_notification_estimate_ts --> file_caelundas_web_src_components_query_bar_components_notification_estimate_hooks_use_notification_estimate_use_notification_estimate_types_ts
+  file_caelundas_web_src_components_query_bar_components_notification_estimate_hooks_use_notification_estimate_use_notification_estimate_ts --> file_caelundas_web_src_graphql_generated_operations_ts
+  file_caelundas_web_src_components_query_bar_components_notification_estimate_hooks_use_notification_estimate_use_notification_estimate_types_ts --> file_caelundas_web_src_graphql_generated_operations_ts
+  file_caelundas_web_src_components_query_bar_components_notification_estimate_hooks_use_notification_estimate_use_notification_estimate_unit_test_ts --> file_caelundas_web_src_components_query_bar_components_notification_estimate_hooks_use_notification_estimate_use_notification_estimate_ts
+  file_caelundas_web_src_components_query_bar_components_notification_estimate_hooks_use_notification_estimate_use_notification_estimate_unit_test_ts --> file_caelundas_web_src_components_query_bar_components_notification_estimate_hooks_use_notification_estimate_use_notification_estimate_types_ts
+  file_caelundas_web_src_components_query_bar_components_notification_estimate_hooks_use_notification_estimate_use_notification_estimate_unit_test_ts --> file_caelundas_web_src_graphql_generated_operations_ts
+  file_caelundas_web_src_components_query_bar_components_notification_estimate_hooks_use_notification_estimate_use_notification_estimate_unit_test_ts --> file_caelundas_web_testing_api_caelundas_api_ts
+  file_caelundas_web_src_components_query_bar_components_notification_estimate_hooks_use_notification_estimate_use_notification_estimate_unit_test_ts --> file_caelundas_web_testing_api_notifications_api_ts
+  file_caelundas_web_src_components_query_bar_components_notification_estimate_hooks_use_notification_estimate_use_notification_estimate_unit_test_ts --> file_caelundas_web_testing_api_query_client_tsx
+  file_caelundas_web_src_components_query_bar_components_notification_estimate_notification_estimate_tsx --> file_caelundas_web_src_components_query_bar_components_notification_estimate_hooks_use_notification_estimate_use_notification_estimate_ts
+  file_caelundas_web_src_components_query_bar_components_notification_estimate_notification_estimate_tsx --> file_caelundas_web_src_components_query_bar_components_notification_estimate_hooks_use_notification_estimate_use_notification_estimate_types_ts
+  file_caelundas_web_src_components_query_bar_components_notification_estimate_notification_estimate_unit_test_tsx --> file_caelundas_web_src_components_query_bar_components_notification_estimate_notification_estimate_tsx
+  file_caelundas_web_src_components_query_bar_components_notification_estimate_notification_estimate_unit_test_tsx --> file_caelundas_web_testing_api_notifications_api_ts
+  file_caelundas_web_src_components_query_bar_components_notification_estimate_notification_estimate_unit_test_tsx --> file_caelundas_web_testing_api_query_client_tsx
   file_caelundas_web_src_components_query_bar_components_skyfield_panel_components_panel_select_panel_select_unit_test_tsx --> file_caelundas_web_src_components_query_bar_components_skyfield_panel_components_panel_select_panel_select_tsx
   file_caelundas_web_src_components_query_bar_components_skyfield_panel_components_skyfield_dial_skyfield_dial_tsx --> file_caelundas_web_src_components_query_bar_components_skyfield_panel_components_strip_step_strip_step_tsx
   file_caelundas_web_src_components_query_bar_components_skyfield_panel_components_skyfield_dial_skyfield_dial_tsx --> file_caelundas_web_src_components_query_bar_components_skyfield_panel_hooks_use_skyfield_dials_use_skyfield_dials_types_ts
@@ -20931,6 +21172,7 @@ graph LR
   file_caelundas_web_src_components_query_bar_components_skyfield_strips_skyfield_strips_unit_test_tsx --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_store_use_skyfield_store_ts
   file_caelundas_web_src_components_query_bar_components_skyfield_strips_skyfield_strips_unit_test_tsx --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_constants_ts
   file_caelundas_web_src_components_query_bar_components_skyfield_strips_skyfield_strips_unit_test_tsx --> file_caelundas_web_testing_render_with_search_tsx
+  file_caelundas_web_src_components_query_bar_components_summary_time_summary_time_unit_test_tsx --> file_caelundas_web_src_components_query_bar_components_summary_time_summary_time_tsx
   file_caelundas_web_src_components_query_bar_hooks_use_calendar_query_hooks_use_calendar_catalog_calendar_attributes_utilities_ts --> file_caelundas_web_src_components_query_bar_hooks_use_calendar_query_hooks_use_calendar_catalog_use_calendar_catalog_types_ts
   file_caelundas_web_src_components_query_bar_hooks_use_calendar_query_hooks_use_calendar_catalog_calendar_attributes_utilities_ts --> file_caelundas_web_src_components_query_bar_hooks_use_group_query_event_group_layouts_utilities_ts
   file_caelundas_web_src_components_query_bar_hooks_use_calendar_query_hooks_use_calendar_catalog_calendar_attributes_utilities_ts --> file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_layout_names_utilities_ts
@@ -21049,6 +21291,7 @@ graph LR
   file_caelundas_web_src_components_query_bar_hooks_use_calendar_query_use_calendar_query_ts --> file_caelundas_web_src_components_query_bar_query_string_constants_ts
   file_caelundas_web_src_components_query_bar_hooks_use_calendar_query_use_calendar_query_ts --> file_caelundas_web_src_components_query_bar_query_string_utilities_ts
   file_caelundas_web_src_components_query_bar_hooks_use_calendar_query_use_calendar_query_types_ts --> file_caelundas_web_src_components_calendar_frame_events_api_types_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_calendar_query_use_calendar_query_types_ts --> file_caelundas_web_src_components_layouts_skeleton_hooks_use_index_parts_hooks_use_layout_names_use_layout_names_types_ts
   file_caelundas_web_src_components_query_bar_hooks_use_calendar_query_use_calendar_query_types_ts --> file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_hooks_use_layout_query_calendar_search_types_ts
   file_caelundas_web_src_components_query_bar_hooks_use_calendar_query_use_calendar_query_types_ts --> file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_layout_names_types_ts
   file_caelundas_web_src_components_query_bar_hooks_use_calendar_query_use_calendar_query_types_ts --> file_caelundas_web_src_graphql_generated_operations_ts
@@ -21061,6 +21304,54 @@ graph LR
   file_caelundas_web_src_components_query_bar_hooks_use_calendar_query_use_calendar_query_utilities_unit_test_ts --> file_caelundas_web_src_components_query_bar_hooks_use_calendar_query_hooks_use_calendar_catalog_use_calendar_catalog_types_ts
   file_caelundas_web_src_components_query_bar_hooks_use_calendar_query_use_calendar_query_utilities_unit_test_ts --> file_caelundas_web_src_components_query_bar_hooks_use_calendar_query_use_calendar_query_utilities_ts
   file_caelundas_web_src_components_query_bar_hooks_use_calendar_query_use_calendar_query_utilities_unit_test_ts --> file_caelundas_web_testing_event_filters_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_hooks_use_events_export_hooks_use_event_files_use_event_files_ts --> file_caelundas_web_src_components_calendar_frame_events_api_constants_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_hooks_use_events_export_hooks_use_event_files_use_event_files_ts --> file_caelundas_web_src_components_calendar_frame_events_api_types_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_hooks_use_events_export_hooks_use_event_files_use_event_files_ts --> file_caelundas_web_src_components_query_bar_hooks_use_export_rows_hooks_use_events_export_hooks_use_event_files_use_event_files_constants_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_hooks_use_events_export_hooks_use_event_files_use_event_files_ts --> file_caelundas_web_src_components_query_bar_hooks_use_export_rows_hooks_use_events_export_hooks_use_event_files_use_event_files_types_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_hooks_use_events_export_hooks_use_event_files_use_event_files_types_ts --> file_caelundas_web_src_components_calendar_frame_events_api_types_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_hooks_use_events_export_hooks_use_event_files_use_event_files_unit_test_ts --> file_caelundas_web_src_components_calendar_frame_events_api_constants_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_hooks_use_events_export_hooks_use_event_files_use_event_files_unit_test_ts --> file_caelundas_web_src_components_query_bar_hooks_use_export_rows_hooks_use_events_export_hooks_use_event_files_use_event_files_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_hooks_use_events_export_hooks_use_event_files_use_event_files_unit_test_ts --> file_caelundas_web_src_components_query_bar_hooks_use_export_rows_hooks_use_events_export_hooks_use_event_files_use_event_files_types_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_hooks_use_events_export_hooks_use_event_files_use_event_files_unit_test_ts --> file_caelundas_web_testing_calendar_calendar_records_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_hooks_use_events_export_use_events_export_ts --> file_caelundas_web_src_components_calendar_frame_events_api_types_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_hooks_use_events_export_use_events_export_ts --> file_caelundas_web_src_components_calendar_frame_events_api_utilities_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_hooks_use_events_export_use_events_export_ts --> file_caelundas_web_src_components_calendar_page_components_index_calendar_components_layout_groups_provider_hooks_use_group_facets_calendar_events_api_utilities_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_hooks_use_events_export_use_events_export_ts --> file_caelundas_web_src_components_calendar_page_components_index_calendar_hooks_use_calendar_days_calendar_days_utilities_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_hooks_use_events_export_use_events_export_ts --> file_caelundas_web_src_components_calendar_page_components_index_calendar_hooks_use_calendar_days_use_calendar_days_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_hooks_use_events_export_use_events_export_ts --> file_caelundas_web_src_components_query_bar_hooks_use_export_rows_hooks_use_events_export_hooks_use_event_files_use_event_files_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_hooks_use_events_export_use_events_export_ts --> file_caelundas_web_src_components_query_bar_hooks_use_export_rows_hooks_use_events_export_hooks_use_event_files_use_event_files_types_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_hooks_use_events_export_use_events_export_ts --> file_caelundas_web_src_components_query_bar_hooks_use_export_rows_hooks_use_events_export_use_events_export_constants_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_hooks_use_events_export_use_events_export_ts --> file_caelundas_web_src_components_query_bar_hooks_use_export_rows_hooks_use_events_export_use_events_export_types_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_hooks_use_events_export_use_events_export_types_ts --> file_caelundas_web_src_components_calendar_frame_events_api_types_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_hooks_use_events_export_use_events_export_types_ts --> file_caelundas_web_src_components_query_bar_hooks_use_export_rows_hooks_use_events_export_hooks_use_event_files_use_event_files_types_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_hooks_use_events_export_use_events_export_unit_test_ts --> file_caelundas_web_src_components_calendar_frame_events_api_constants_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_hooks_use_events_export_use_events_export_unit_test_ts --> file_caelundas_web_src_components_query_bar_hooks_use_export_rows_hooks_use_events_export_use_events_export_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_hooks_use_events_export_use_events_export_unit_test_ts --> file_caelundas_web_src_components_query_bar_hooks_use_export_rows_hooks_use_events_export_use_events_export_types_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_hooks_use_events_export_use_events_export_unit_test_ts --> file_caelundas_web_testing_api_query_client_tsx
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_hooks_use_events_export_use_events_export_unit_test_ts --> file_caelundas_web_testing_calendar_calendar_api_calendar_api_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_hooks_use_events_export_use_events_export_unit_test_ts --> file_caelundas_web_testing_calendar_calendar_fixture_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_use_export_rows_constants_ts --> file_caelundas_web_src_components_query_bar_hooks_use_export_rows_hooks_use_events_export_hooks_use_event_files_use_event_files_types_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_use_export_rows_constants_ts --> file_caelundas_web_src_components_query_bar_hooks_use_export_rows_use_export_rows_types_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_use_export_rows_ts --> file_caelundas_web_src_components_calendar_page_components_index_calendar_components_layout_groups_provider_hooks_use_group_facets_calendar_events_api_utilities_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_use_export_rows_ts --> file_caelundas_web_src_components_calendar_page_components_index_calendar_hooks_use_calendar_days_use_calendar_days_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_use_export_rows_ts --> file_caelundas_web_src_components_layouts_components_layout_database_metrics_hooks_use_metric_catalog_use_metric_catalog_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_use_export_rows_ts --> file_caelundas_web_src_components_layouts_components_layout_database_metrics_hooks_use_metric_catalog_use_metric_catalog_utilities_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_use_export_rows_ts --> file_caelundas_web_src_components_query_bar_hooks_use_calendar_query_hooks_use_calendar_catalog_calendar_attributes_utilities_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_use_export_rows_ts --> file_caelundas_web_src_components_query_bar_hooks_use_export_rows_hooks_use_events_export_hooks_use_event_files_use_event_files_types_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_use_export_rows_ts --> file_caelundas_web_src_components_query_bar_hooks_use_export_rows_hooks_use_events_export_use_events_export_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_use_export_rows_ts --> file_caelundas_web_src_components_query_bar_hooks_use_export_rows_use_export_rows_constants_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_use_export_rows_ts --> file_caelundas_web_src_components_query_bar_hooks_use_export_rows_use_export_rows_types_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_use_export_rows_ts --> file_caelundas_web_src_components_query_bar_query_string_constants_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_use_export_rows_types_ts --> file_caelundas_web_src_components_calendar_frame_events_api_types_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_use_export_rows_types_ts --> file_caelundas_web_src_components_query_bar_hooks_use_export_rows_hooks_use_events_export_hooks_use_event_files_use_event_files_types_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_use_export_rows_types_ts --> file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_layout_names_types_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_use_export_rows_types_ts --> file_caelundas_web_src_graphql_generated_operations_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_use_export_rows_unit_test_ts --> file_caelundas_web_src_components_query_bar_hooks_use_export_rows_hooks_use_events_export_use_events_export_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_use_export_rows_unit_test_ts --> file_caelundas_web_src_components_query_bar_hooks_use_export_rows_hooks_use_events_export_use_events_export_types_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_use_export_rows_unit_test_ts --> file_caelundas_web_src_components_query_bar_hooks_use_export_rows_use_export_rows_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_use_export_rows_unit_test_ts --> file_caelundas_web_src_components_query_bar_hooks_use_export_rows_use_export_rows_types_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_use_export_rows_unit_test_ts --> file_caelundas_web_testing_calendar_calendar_builders_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_export_rows_use_export_rows_unit_test_ts --> file_caelundas_web_testing_render_with_search_tsx
   file_caelundas_web_src_components_query_bar_hooks_use_group_capabilities_use_group_capabilities_constants_ts --> file_caelundas_web_src_components_query_bar_hooks_use_group_query_event_groups_types_ts
   file_caelundas_web_src_components_query_bar_hooks_use_group_capabilities_use_group_capabilities_constants_ts --> file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_layout_names_types_ts
   file_caelundas_web_src_components_query_bar_hooks_use_group_capabilities_use_group_capabilities_integration_test_ts --> file_caelundas_web_src_components_calendar_frame_events_api_types_ts
@@ -21214,6 +21505,67 @@ graph LR
   file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_use_layout_parameters_types_ts --> file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_layout_names_types_ts
   file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_use_layout_parameters_types_ts --> file_caelundas_web_src_components_query_bar_query_string_constants_ts
   file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_use_layout_parameters_unit_test_ts --> file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_use_layout_parameters_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notification_choice_use_notification_choice_constants_ts --> file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notification_choice_use_notification_choice_types_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notification_choice_use_notification_choice_constants_ts --> file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_use_notifications_row_constants_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notification_choice_use_notification_choice_ts --> file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notification_choice_use_notification_choice_constants_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notification_choice_use_notification_choice_ts --> file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notification_choice_use_notification_choice_types_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notification_choice_use_notification_choice_types_ts --> file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notification_query_use_notification_query_types_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notification_choice_use_notification_choice_types_ts --> file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notifications_use_notifications_types_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notification_choice_use_notification_choice_types_ts --> file_caelundas_web_src_graphql_generated_operations_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notification_choice_use_notification_choice_unit_test_ts --> file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notification_choice_use_notification_choice_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notification_choice_use_notification_choice_unit_test_ts --> file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notification_choice_use_notification_choice_types_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notification_choice_use_notification_choice_unit_test_ts --> file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notifications_use_notifications_types_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notification_days_use_notification_days_ts --> file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notification_days_use_notification_days_types_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notification_days_use_notification_days_types_ts --> file_caelundas_web_src_graphql_generated_operations_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notification_days_use_notification_days_unit_test_ts --> file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notification_days_use_notification_days_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notification_query_use_notification_query_ts --> file_caelundas_web_src_components_calendar_page_components_index_calendar_hooks_use_calendar_days_calendar_days_utilities_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notification_query_use_notification_query_ts --> file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_hooks_use_layout_query_calendar_search_schemas_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notification_query_use_notification_query_ts --> file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_hooks_use_layout_query_calendar_search_types_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notification_query_use_notification_query_ts --> file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notification_query_use_notification_query_constants_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notification_query_use_notification_query_ts --> file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notification_query_use_notification_query_types_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notification_query_use_notification_query_ts --> file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notifications_use_notifications_constants_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notification_query_use_notification_query_types_ts --> file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notifications_use_notifications_types_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notification_query_use_notification_query_types_ts --> file_caelundas_web_src_graphql_generated_operations_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notification_query_use_notification_query_unit_test_ts --> file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notification_query_use_notification_query_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notification_query_use_notification_query_unit_test_ts --> file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notification_query_use_notification_query_types_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notification_query_use_notification_query_unit_test_ts --> file_caelundas_web_testing_render_with_search_tsx
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notifications_hooks_use_push_browser_use_push_browser_ts --> file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notifications_hooks_use_push_browser_use_push_browser_types_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notifications_hooks_use_push_browser_use_push_browser_unit_test_ts --> file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notifications_hooks_use_push_browser_use_push_browser_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notifications_hooks_use_push_browser_use_push_browser_unit_test_ts --> file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notifications_hooks_use_push_browser_use_push_browser_types_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notifications_hooks_use_push_browser_use_push_browser_unit_test_ts --> file_caelundas_web_testing_browser_push_browser_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notifications_use_notifications_ts --> file_caelundas_web_src_components_calendar_frame_events_api_constants_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notifications_use_notifications_ts --> file_caelundas_web_src_components_calendar_page_components_index_calendar_hooks_use_calendar_days_calendar_days_utilities_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notifications_use_notifications_ts --> file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notifications_hooks_use_push_browser_use_push_browser_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notifications_use_notifications_ts --> file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notifications_use_notifications_constants_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notifications_use_notifications_ts --> file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notifications_use_notifications_types_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notifications_use_notifications_ts --> file_caelundas_web_src_graphql_generated_operations_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notifications_use_notifications_types_ts --> file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notifications_hooks_use_push_browser_use_push_browser_types_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notifications_use_notifications_types_ts --> file_caelundas_web_src_graphql_generated_operations_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notifications_use_notifications_unit_test_ts --> file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notifications_use_notifications_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notifications_use_notifications_unit_test_ts --> file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notifications_use_notifications_types_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notifications_use_notifications_unit_test_ts --> file_caelundas_web_testing_api_notifications_api_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notifications_use_notifications_unit_test_ts --> file_caelundas_web_testing_api_query_client_tsx
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notifications_use_notifications_unit_test_ts --> file_caelundas_web_testing_browser_push_browser_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_use_notifications_row_constants_ts --> file_caelundas_web_src_graphql_generated_operations_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_use_notifications_row_ts --> file_caelundas_web_src_components_query_bar_components_notification_estimate_notification_estimate_tsx
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_use_notifications_row_ts --> file_caelundas_web_src_components_query_bar_components_summary_time_summary_time_tsx
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_use_notifications_row_ts --> file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notification_choice_use_notification_choice_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_use_notifications_row_ts --> file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notification_choice_use_notification_choice_types_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_use_notifications_row_ts --> file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notification_days_use_notification_days_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_use_notifications_row_ts --> file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notification_query_use_notification_query_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_use_notifications_row_ts --> file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notifications_use_notifications_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_use_notifications_row_ts --> file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notifications_use_notifications_types_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_use_notifications_row_ts --> file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_use_notifications_row_constants_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_use_notifications_row_ts --> file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_use_notifications_row_types_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_use_notifications_row_types_ts --> file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notification_choice_use_notification_choice_types_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_use_notifications_row_types_ts --> file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notification_query_use_notification_query_types_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_use_notifications_row_types_ts --> file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_hooks_use_notifications_use_notifications_types_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_use_notifications_row_types_ts --> file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_use_sky_rows_types_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_use_notifications_row_unit_test_ts --> file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_use_notifications_row_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_use_notifications_row_unit_test_ts --> file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_use_notifications_row_types_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_use_notifications_row_unit_test_ts --> file_caelundas_web_testing_api_notifications_api_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_use_notifications_row_unit_test_ts --> file_caelundas_web_testing_browser_push_browser_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_use_notifications_row_unit_test_ts --> file_caelundas_web_testing_render_with_search_tsx
   file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_display_projection_use_display_projection_ts --> file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_layout_names_constants_ts
   file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_display_projection_use_display_projection_ts --> file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_display_projection_use_display_projection_types_ts
   file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_display_projection_use_display_projection_ts --> file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_use_sky_rows_constants_ts
@@ -21259,7 +21611,6 @@ graph LR
   file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_use_display_sky_types_ts --> file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_skyfield_settings_use_skyfield_settings_types_ts
   file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_use_display_sky_unit_test_ts --> file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_use_display_sky_ts
   file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_use_display_sky_unit_test_ts --> file_caelundas_web_testing_render_with_search_tsx
-  file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_skyfield_display_use_skyfield_display_ts --> file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_skyfield_controls_skyfield_controls_types_ts
   file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_skyfield_display_use_skyfield_display_ts --> file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_skyfield_controls_use_skyfield_controls_ts
   file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_skyfield_display_use_skyfield_display_ts --> file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_skyfield_settings_use_skyfield_settings_ts
   file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_skyfield_display_use_skyfield_display_ts --> file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_use_display_sky_types_ts
@@ -21273,10 +21624,10 @@ graph LR
   file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_skyfield_display_use_skyfield_display_types_ts --> file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_use_sky_rows_types_ts
   file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_skyfield_display_use_skyfield_display_unit_test_ts --> file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_use_display_sky_ts
   file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_skyfield_display_use_skyfield_display_unit_test_ts --> file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_skyfield_display_use_skyfield_display_ts
-  file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_skyfield_display_use_skyfield_display_unit_test_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_constants_ts
   file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_skyfield_display_use_skyfield_display_unit_test_ts --> file_caelundas_web_testing_render_with_search_tsx
   file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_use_sky_rows_constants_ts --> file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_skyfield_controls_skyfield_controls_constants_ts
   file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_use_sky_rows_constants_ts --> file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_use_sky_rows_types_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_use_sky_rows_constants_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_types_ts
   file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_use_sky_rows_ts --> file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_use_display_sky_ts
   file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_use_sky_rows_ts --> file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_skyfield_display_use_skyfield_display_ts
   file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_use_sky_rows_ts --> file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_use_sky_rows_types_ts
@@ -21294,15 +21645,16 @@ graph LR
   file_caelundas_web_src_components_query_bar_query_bar_integration_test_tsx --> file_caelundas_web_testing_event_filters_ts
   file_caelundas_web_src_components_query_bar_query_bar_integration_test_tsx --> file_caelundas_web_testing_render_route_tsx
   file_caelundas_web_src_components_query_bar_query_bar_tsx --> file_caelundas_web_src_components_calendar_frame_events_api_types_ts
-  file_caelundas_web_src_components_query_bar_query_bar_tsx --> file_caelundas_web_src_components_layouts_skeleton_hooks_use_index_parts_hooks_use_layout_names_use_layout_names_ts
   file_caelundas_web_src_components_query_bar_query_bar_tsx --> file_caelundas_web_src_components_query_bar_components_skyfield_panel_skyfield_panel_tsx
   file_caelundas_web_src_components_query_bar_query_bar_tsx --> file_caelundas_web_src_components_query_bar_components_skyfield_strips_skyfield_strips_tsx
   file_caelundas_web_src_components_query_bar_query_bar_tsx --> file_caelundas_web_src_components_query_bar_hooks_use_calendar_query_hooks_use_calendar_catalog_use_calendar_catalog_ts
   file_caelundas_web_src_components_query_bar_query_bar_tsx --> file_caelundas_web_src_components_query_bar_hooks_use_calendar_query_use_calendar_query_ts
+  file_caelundas_web_src_components_query_bar_query_bar_tsx --> file_caelundas_web_src_components_query_bar_hooks_use_export_rows_use_export_rows_ts
   file_caelundas_web_src_components_query_bar_query_bar_tsx --> file_caelundas_web_src_components_query_bar_hooks_use_group_capabilities_use_group_capabilities_ts
   file_caelundas_web_src_components_query_bar_query_bar_tsx --> file_caelundas_web_src_components_query_bar_hooks_use_hidden_strips_use_hidden_strips_ts
   file_caelundas_web_src_components_query_bar_query_bar_tsx --> file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_hooks_use_layout_query_use_layout_query_ts
   file_caelundas_web_src_components_query_bar_query_bar_tsx --> file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_layout_names_types_ts
+  file_caelundas_web_src_components_query_bar_query_bar_tsx --> file_caelundas_web_src_components_query_bar_hooks_use_notifications_row_use_notifications_row_ts
   file_caelundas_web_src_components_query_bar_query_bar_tsx --> file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_use_sky_rows_ts
   file_caelundas_web_src_components_query_bar_query_bar_tsx --> file_caelundas_web_src_graphql_generated_operations_ts
   file_caelundas_web_src_components_query_bar_query_bar_unit_test_tsx --> file_caelundas_web_src_components_query_bar_query_bar_tsx
@@ -22245,6 +22597,8 @@ graph LR
   file_caelundas_web_src_routeTree_gen_ts --> file_caelundas_web_src_routes___root_tsx
   file_caelundas_web_src_routeTree_gen_ts --> file_caelundas_web_src_routes_index_tsx
   file_caelundas_web_testing_api_caelundas_api_ts --> file_caelundas_web_src_components_calendar_frame_events_api_constants_ts
+  file_caelundas_web_testing_api_notifications_api_ts --> file_caelundas_web_src_graphql_generated_operations_ts
+  file_caelundas_web_testing_api_notifications_api_ts --> file_caelundas_web_testing_api_caelundas_api_ts
   file_caelundas_web_testing_browser_skyfield_motion_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_use_skyfield_camera_types_ts
   file_caelundas_web_testing_browser_skyfield_motion_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_use_skyfield_types_ts
   file_caelundas_web_testing_browser_skyfield_motion_ts --> file_caelundas_web_testing_browser_skyfield_scene_ts
@@ -27101,6 +27455,7 @@ graph LR
   file_enumerrans_core_src_modules_catalog_catalog_constants_integration_test_ts --> file_enumerrans_core_testing_empty_tags_ts
   file_enumerrans_core_src_modules_catalog_catalog_constants_unit_test_ts --> file_enumerrans_core_src_modules_catalog_catalog_measures_constants_ts
   file_enumerrans_core_src_modules_catalog_catalog_constants_unit_test_ts --> file_enumerrans_core_src_modules_catalog_catalog_types_ts
+  file_enumerrans_core_src_modules_catalog_catalog_constants_unit_test_ts --> file_enumerrans_core_src_modules_catalog_modules_attributes_attributes_constants_ts
   file_enumerrans_core_src_modules_catalog_catalog_constants_unit_test_ts --> file_enumerrans_core_src_modules_catalog_modules_buckets_buckets_constants_ts
   file_enumerrans_core_src_modules_catalog_catalog_constants_unit_test_ts --> file_enumerrans_core_src_modules_catalog_modules_fields_fields_constants_ts
   file_enumerrans_core_src_modules_catalog_catalog_constants_unit_test_ts --> file_enumerrans_core_src_modules_catalog_modules_tags_oeis_constants_ts
@@ -27276,13 +27631,6 @@ graph LR
   file_enumerrans_web_src_components_numbers_page_components_number_entry_number_entry_tsx --> file_enumerrans_web_src_components_numbers_page_numbers_page_types_ts
   file_enumerrans_web_src_components_numbers_page_components_number_entry_number_entry_unit_test_tsx --> file_enumerrans_web_src_components_numbers_page_components_number_entry_number_entry_tsx
   file_enumerrans_web_src_components_numbers_page_components_number_entry_number_entry_unit_test_tsx --> file_enumerrans_web_testing_router_wrapper_tsx
-  file_enumerrans_web_src_components_numbers_page_components_numbers_query_bar_hooks_use_numbers_shape_use_numbers_shape_ts --> file_enumerrans_web_src_components_numbers_page_components_numbers_query_bar_hooks_use_numbers_shape_use_numbers_shape_types_ts
-  file_enumerrans_web_src_components_numbers_page_components_numbers_query_bar_hooks_use_numbers_shape_use_numbers_shape_ts --> file_enumerrans_web_src_components_numbers_page_numbers_page_types_ts
-  file_enumerrans_web_src_components_numbers_page_components_numbers_query_bar_hooks_use_numbers_shape_use_numbers_shape_types_ts --> file_enumerrans_web_src_components_numbers_page_numbers_page_types_ts
-  file_enumerrans_web_src_components_numbers_page_components_numbers_query_bar_hooks_use_numbers_shape_use_numbers_shape_unit_test_ts --> file_enumerrans_web_src_components_numbers_page_components_numbers_query_bar_hooks_use_numbers_shape_use_numbers_shape_ts
-  file_enumerrans_web_src_components_numbers_page_components_numbers_query_bar_hooks_use_numbers_shape_use_numbers_shape_unit_test_ts --> file_enumerrans_web_src_components_numbers_page_numbers_page_types_ts
-  file_enumerrans_web_src_components_numbers_page_components_numbers_query_bar_hooks_use_numbers_shape_use_numbers_shape_unit_test_ts --> file_enumerrans_web_testing_api_tag_graph_ts
-  file_enumerrans_web_src_components_numbers_page_components_numbers_query_bar_hooks_use_numbers_shape_use_numbers_shape_unit_test_ts --> file_enumerrans_web_testing_numbers_catalog_ts
   file_enumerrans_web_src_components_numbers_page_components_numbers_query_bar_numbers_catalog_utilities_ts --> file_enumerrans_web_src_components_numbers_page_numbers_page_constants_ts
   file_enumerrans_web_src_components_numbers_page_components_numbers_query_bar_numbers_catalog_utilities_ts --> file_enumerrans_web_src_components_numbers_page_numbers_page_types_ts
   file_enumerrans_web_src_components_numbers_page_components_numbers_query_bar_numbers_catalog_utilities_unit_test_ts --> file_enumerrans_web_src_components_numbers_page_components_numbers_query_bar_numbers_catalog_utilities_ts
@@ -27295,8 +27643,8 @@ graph LR
   file_enumerrans_web_src_components_numbers_page_hooks_use_numbers_failure_use_numbers_failure_ts --> file_enumerrans_web_src_components_numbers_page_components_defaults_link_defaults_link_tsx
   file_enumerrans_web_src_components_numbers_page_hooks_use_numbers_failure_use_numbers_failure_ts --> file_enumerrans_web_src_components_numbers_page_hooks_use_numbers_failure_use_numbers_failure_types_ts
   file_enumerrans_web_src_components_numbers_page_hooks_use_numbers_failure_use_numbers_failure_unit_test_ts --> file_enumerrans_web_src_components_numbers_page_hooks_use_numbers_failure_use_numbers_failure_ts
-  file_enumerrans_web_src_components_numbers_page_hooks_use_numbers_query_use_numbers_query_ts --> file_enumerrans_web_src_components_numbers_page_components_numbers_query_bar_hooks_use_numbers_shape_use_numbers_shape_ts
   file_enumerrans_web_src_components_numbers_page_hooks_use_numbers_query_use_numbers_query_ts --> file_enumerrans_web_src_components_numbers_page_hooks_use_numbers_query_use_numbers_query_types_ts
+  file_enumerrans_web_src_components_numbers_page_hooks_use_numbers_query_use_numbers_query_ts --> file_enumerrans_web_src_components_numbers_page_hooks_use_numbers_shape_use_numbers_shape_ts
   file_enumerrans_web_src_components_numbers_page_hooks_use_numbers_query_use_numbers_query_ts --> file_enumerrans_web_src_components_numbers_page_numbers_page_types_ts
   file_enumerrans_web_src_components_numbers_page_hooks_use_numbers_query_use_numbers_query_types_ts --> file_enumerrans_web_src_components_numbers_page_numbers_page_types_ts
   file_enumerrans_web_src_components_numbers_page_hooks_use_numbers_query_use_numbers_query_unit_test_ts --> file_enumerrans_web_src_components_numbers_page_hooks_use_numbers_query_use_numbers_query_ts
@@ -27308,12 +27656,17 @@ graph LR
   file_enumerrans_web_src_components_numbers_page_hooks_use_numbers_reads_use_numbers_reads_ts --> file_enumerrans_web_src_graphql_generated_operations_ts
   file_enumerrans_web_src_components_numbers_page_hooks_use_numbers_reads_use_numbers_reads_types_ts --> file_enumerrans_web_src_components_numbers_page_numbers_page_types_ts
   file_enumerrans_web_src_components_numbers_page_hooks_use_numbers_reads_use_numbers_reads_unit_test_ts --> file_enumerrans_web_src_components_numbers_page_hooks_use_numbers_reads_use_numbers_reads_ts
-  file_enumerrans_web_src_components_numbers_page_hooks_use_numbers_reads_use_numbers_reads_unit_test_ts --> file_enumerrans_web_src_components_numbers_page_numbers_page_constants_ts
   file_enumerrans_web_src_components_numbers_page_hooks_use_numbers_reads_use_numbers_reads_unit_test_ts --> file_enumerrans_web_src_graphql_generated_operations_ts
   file_enumerrans_web_src_components_numbers_page_hooks_use_numbers_reads_use_numbers_reads_unit_test_ts --> file_enumerrans_web_testing_api_api_query_ts
   file_enumerrans_web_src_components_numbers_page_hooks_use_numbers_reads_use_numbers_reads_unit_test_ts --> file_enumerrans_web_testing_api_enumerrans_api_ts
   file_enumerrans_web_src_components_numbers_page_hooks_use_numbers_reads_use_numbers_reads_unit_test_ts --> file_enumerrans_web_testing_api_numbers_api_ts
-  file_enumerrans_web_src_components_numbers_page_hooks_use_numbers_reads_use_numbers_reads_unit_test_ts --> file_enumerrans_web_testing_numbers_catalog_ts
+  file_enumerrans_web_src_components_numbers_page_hooks_use_numbers_shape_use_numbers_shape_ts --> file_enumerrans_web_src_components_numbers_page_hooks_use_numbers_shape_use_numbers_shape_types_ts
+  file_enumerrans_web_src_components_numbers_page_hooks_use_numbers_shape_use_numbers_shape_ts --> file_enumerrans_web_src_components_numbers_page_numbers_page_types_ts
+  file_enumerrans_web_src_components_numbers_page_hooks_use_numbers_shape_use_numbers_shape_types_ts --> file_enumerrans_web_src_components_numbers_page_numbers_page_types_ts
+  file_enumerrans_web_src_components_numbers_page_hooks_use_numbers_shape_use_numbers_shape_unit_test_ts --> file_enumerrans_web_src_components_numbers_page_hooks_use_numbers_shape_use_numbers_shape_ts
+  file_enumerrans_web_src_components_numbers_page_hooks_use_numbers_shape_use_numbers_shape_unit_test_ts --> file_enumerrans_web_src_components_numbers_page_numbers_page_types_ts
+  file_enumerrans_web_src_components_numbers_page_hooks_use_numbers_shape_use_numbers_shape_unit_test_ts --> file_enumerrans_web_testing_api_tag_graph_ts
+  file_enumerrans_web_src_components_numbers_page_hooks_use_numbers_shape_use_numbers_shape_unit_test_ts --> file_enumerrans_web_testing_numbers_catalog_ts
   file_enumerrans_web_src_components_numbers_page_numbers_page_constants_ts --> file_enumerrans_web_src_components_numbers_page_numbers_page_types_ts
   file_enumerrans_web_src_components_numbers_page_numbers_page_tsx --> file_enumerrans_web_src_components_numbers_page_components_number_entry_number_entry_tsx
   file_enumerrans_web_src_components_numbers_page_numbers_page_tsx --> file_enumerrans_web_src_components_numbers_page_components_numbers_query_bar_numbers_query_bar_tsx
@@ -27347,12 +27700,14 @@ graph LR
   file_enumerrans_web_src_router_integration_test_ts --> file_enumerrans_web_testing_api_numbers_api_ts
   file_enumerrans_web_src_router_tsx --> file_enumerrans_web_src_routeTree_gen_ts
   file_enumerrans_web_src_routes___root_tsx --> file_enumerrans_web_src_components_root_not_found_root_not_found_tsx
+  file_enumerrans_web_src_routes_index_integration_test_tsx --> file_enumerrans_web_src_components_numbers_page_numbers_page_constants_ts
   file_enumerrans_web_src_routes_index_integration_test_tsx --> file_enumerrans_web_src_graphql_generated_operations_ts
   file_enumerrans_web_src_routes_index_integration_test_tsx --> file_enumerrans_web_src_router_tsx
   file_enumerrans_web_src_routes_index_integration_test_tsx --> file_enumerrans_web_src_routes_index_tsx
   file_enumerrans_web_src_routes_index_integration_test_tsx --> file_enumerrans_web_testing_api_enumerrans_api_ts
   file_enumerrans_web_src_routes_index_integration_test_tsx --> file_enumerrans_web_testing_api_numbers_api_ts
   file_enumerrans_web_src_routes_index_integration_test_tsx --> file_enumerrans_web_testing_render_route_tsx
+  file_enumerrans_web_src_routes_index_tsx --> file_enumerrans_web_src_components_numbers_page_hooks_use_numbers_shape_use_numbers_shape_ts
   file_enumerrans_web_src_routes_index_tsx --> file_enumerrans_web_src_components_numbers_page_numbers_page_constants_ts
   file_enumerrans_web_src_routes_index_tsx --> file_enumerrans_web_src_components_numbers_page_numbers_page_tsx
   file_enumerrans_web_src_routes_index_tsx --> file_enumerrans_web_src_components_numbers_page_numbers_page_utilities_ts
@@ -32696,8 +33051,8 @@ graph LR
   file_persistence_testing_fixtures_fixture_persistence_ts --> file_persistence_src_modules_postgresql_postgresql_types_ts
   file_persistence_testing_fixtures_fixture_persistence_ts --> file_persistence_testing_fixtures_migrations_1767225600000_create_widgets_ts
   file_persistence_testing_fixtures_fixture_persistence_ts --> file_persistence_testing_fixtures_migrations_1767225600001_create_parts_ts
-  file_persistence_testing_fixtures_fixture_persistence_ts --> file_persistence_testing_index_ts
   file_persistence_testing_fixtures_fixture_persistence_ts --> file_persistence_testing_postgres_container_postgres_container_types_ts
+  file_persistence_testing_fixtures_fixture_persistence_ts --> file_persistence_testing_postgres_container_postgres_container_utilities_ts
   file_persistence_testing_fixtures_gadget_entities_ts --> file_persistence_src_modules_postgresql_modules_base_entities_base_entities_entities_ts
   file_persistence_testing_fixtures_graphs_generated_job_entities_ts --> file_persistence_src_modules_render_modules_render_entities_render_entities_utilities_ts
   file_persistence_testing_fixtures_graphs_generated_network_entities_ts --> file_persistence_src_modules_render_modules_render_entities_render_entities_utilities_ts
@@ -32876,6 +33231,7 @@ graph LR
   file_presentation_src_components_querying_query_bar_components_arrangement_sheet_arrangement_sheet_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_arrangement_sheet_arrangement_sheet_tsx
   file_presentation_src_components_querying_query_bar_components_arrangement_sheet_arrangement_sheet_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_fixtures_ts
   file_presentation_src_components_querying_query_bar_components_arrangement_sheet_arrangement_sheet_unit_test_tsx --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_arrangement_sheet_arrangement_sheet_unit_test_tsx --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_arrangement_sheet_components_sheet_setting_sheet_setting_tsx --> file_presentation_src_components_querying_query_bar_components_arrangement_sheet_arrangement_sheet_tsx
   file_presentation_src_components_querying_query_bar_components_arrangement_sheet_components_sheet_setting_sheet_setting_tsx --> file_presentation_src_components_querying_query_bar_components_arrangement_sheet_arrangement_sheet_types_ts
   file_presentation_src_components_querying_query_bar_components_arrangement_sheet_components_sheet_setting_sheet_setting_tsx --> file_presentation_src_components_querying_query_bar_components_presentation_strips_components_page_strip_hooks_use_pager_use_pager_ts
@@ -32887,6 +33243,7 @@ graph LR
   file_presentation_src_components_querying_query_bar_components_arrangement_sheet_components_sheet_setting_sheet_setting_tsx --> file_presentation_src_components_querying_query_strip_query_strip_types_ts
   file_presentation_src_components_querying_query_bar_components_arrangement_sheet_components_sheet_setting_sheet_setting_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_arrangement_sheet_components_sheet_setting_sheet_setting_tsx
   file_presentation_src_components_querying_query_bar_components_arrangement_sheet_components_sheet_setting_sheet_setting_unit_test_tsx --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_arrangement_sheet_components_sheet_setting_sheet_setting_unit_test_tsx --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_arrangement_sheet_components_sheet_strips_sheet_strips_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_index_hooks_use_attribute_index_use_attribute_index_ts
   file_presentation_src_components_querying_query_bar_components_arrangement_sheet_components_sheet_strips_sheet_strips_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_query_strip_attribute_query_strip_tsx
   file_presentation_src_components_querying_query_bar_components_arrangement_sheet_components_sheet_strips_sheet_strips_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_attribute_strip_use_attribute_strip_ts
@@ -32899,15 +33256,17 @@ graph LR
   file_presentation_src_components_querying_query_bar_components_arrangement_sheet_components_sheet_strips_sheet_strips_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_arrangement_sheet_components_sheet_strips_sheet_strips_tsx
   file_presentation_src_components_querying_query_bar_components_arrangement_sheet_components_sheet_strips_sheet_strips_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_fixtures_ts
   file_presentation_src_components_querying_query_bar_components_arrangement_sheet_components_sheet_strips_sheet_strips_unit_test_tsx --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_arrangement_sheet_components_sheet_strips_sheet_strips_unit_test_tsx --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_compact_focus_use_compact_focus_ts --> file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_compact_focus_use_compact_focus_types_ts
   file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_compact_focus_use_compact_focus_ts --> file_presentation_src_components_querying_query_bar_query_bar_constants_ts
-  file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_compact_focus_use_compact_focus_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
-  file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_compact_focus_use_compact_focus_types_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_compact_focus_use_compact_focus_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
+  file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_compact_focus_use_compact_focus_types_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_compact_focus_use_compact_focus_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_compact_focus_use_compact_focus_ts
-  file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_compact_focus_use_compact_focus_unit_test_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_compact_focus_use_compact_focus_unit_test_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_phone_layout_use_phone_layout_ts --> file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_phone_layout_use_phone_layout_types_ts
   file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_phone_layout_use_phone_layout_ts --> file_presentation_src_hooks_use_mobile_ts
   file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_phone_layout_use_phone_layout_types_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_phone_layout_use_phone_layout_types_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_phone_layout_use_phone_layout_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_phone_layout_use_phone_layout_ts
   file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_phone_layout_use_phone_layout_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_phone_layout_use_phone_layout_types_ts
   file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_sheet_catalog_use_sheet_catalog_ts --> file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_sheet_catalog_use_sheet_catalog_types_ts
@@ -32915,26 +33274,31 @@ graph LR
   file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_sheet_catalog_use_sheet_catalog_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
   file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_sheet_catalog_use_sheet_catalog_ts --> file_presentation_src_hooks_use_mobile_ts
   file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_sheet_catalog_use_sheet_catalog_types_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_sheet_catalog_use_sheet_catalog_types_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_sheet_catalog_use_sheet_catalog_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_sheet_catalog_use_sheet_catalog_ts
   file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_sheet_catalog_use_sheet_catalog_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_sheet_catalog_use_sheet_catalog_types_ts
   file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_sheet_catalog_use_sheet_catalog_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_fixtures_ts
   file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_sheet_catalog_use_sheet_catalog_unit_test_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_sheet_catalog_use_sheet_catalog_unit_test_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_sheet_entries_use_sheet_entries_ts --> file_presentation_src_components_querying_query_bar_components_arrangement_sheet_arrangement_sheet_types_ts
   file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_sheet_entries_use_sheet_entries_ts --> file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_sheet_entries_use_sheet_entries_types_ts
   file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_sheet_entries_use_sheet_entries_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_sheet_entries_use_sheet_entries_ts --> file_presentation_src_components_querying_query_bar_components_query_sheet_query_sheet_types_ts
   file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_sheet_entries_use_sheet_entries_ts --> file_presentation_src_components_querying_query_bar_query_bar_constants_ts
   file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_sheet_entries_use_sheet_entries_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_sheet_entries_use_sheet_entries_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_sheet_entries_use_sheet_entries_ts --> file_presentation_src_components_querying_query_link_hooks_use_query_catalog_use_query_catalog_types_ts
   file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_sheet_entries_use_sheet_entries_ts --> file_presentation_src_components_querying_query_pager_query_pager_constants_ts
   file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_sheet_entries_use_sheet_entries_types_ts --> file_presentation_src_components_querying_query_bar_components_arrangement_sheet_arrangement_sheet_types_ts
   file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_sheet_entries_use_sheet_entries_types_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_sheet_entries_use_sheet_entries_types_ts --> file_presentation_src_components_querying_query_bar_components_query_sheet_query_sheet_types_ts
   file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_sheet_entries_use_sheet_entries_types_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_sheet_entries_use_sheet_entries_types_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_sheet_entries_use_sheet_entries_types_ts --> file_presentation_src_components_querying_query_link_hooks_use_query_catalog_use_query_catalog_types_ts
   file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_sheet_entries_use_sheet_entries_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_sheet_entries_use_sheet_entries_ts
   file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_sheet_entries_use_sheet_entries_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_fixtures_ts
   file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_sheet_entries_use_sheet_entries_unit_test_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_sheet_entries_use_sheet_entries_unit_test_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_sheet_entries_use_sheet_entries_unit_test_ts --> file_presentation_src_components_querying_query_link_hooks_use_query_catalog_use_query_catalog_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_fixtures_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_fixtures_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_value_panel_tsx
@@ -32948,21 +33312,23 @@ graph LR
   file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_menu_navigation_use_menu_navigation_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_tsx --> file_presentation_src_components_querying_query_bar_query_bar_constants_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_tsx --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_tsx --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_tsx --> file_presentation_src_components_querying_query_menu_tree_components_query_menu_reason_query_menu_reason_tsx
   file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_tsx --> file_presentation_src_components_querying_query_menu_tree_components_query_search_query_search_tsx
   file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_fixtures_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_tsx
   file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_unit_test_tsx --> file_presentation_src_components_querying_query_bar_query_bar_constants_ts
-  file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_unit_test_tsx --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_unit_test_tsx --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_unit_test_tsx --> file_presentation_src_components_querying_query_menu_tree_query_menu_tree_constants_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_columns_attribute_columns_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_columns_attribute_columns_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_row_hooks_use_attribute_rows_use_attribute_rows_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_columns_attribute_columns_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_tree_attribute_tree_tsx
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_columns_attribute_columns_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_tree_hooks_use_attribute_paths_use_attribute_paths_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_columns_attribute_columns_tsx --> file_presentation_src_components_querying_query_bar_query_bar_constants_ts
-  file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_columns_attribute_columns_tsx --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_columns_attribute_columns_tsx --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_columns_attribute_columns_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_fixtures_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_columns_attribute_columns_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_columns_attribute_columns_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_columns_attribute_columns_tsx
@@ -32973,9 +33339,9 @@ graph LR
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_index_hooks_use_attribute_index_use_attribute_index_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_index_hooks_use_attribute_index_use_attribute_index_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_index_attribute_index_utilities_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_index_hooks_use_attribute_index_use_attribute_index_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_index_hooks_use_attribute_index_use_attribute_index_types_ts
-  file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_index_hooks_use_attribute_index_use_attribute_index_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_index_hooks_use_attribute_index_use_attribute_index_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_index_hooks_use_attribute_index_use_attribute_index_types_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
-  file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_index_hooks_use_attribute_index_use_attribute_index_types_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_index_hooks_use_attribute_index_use_attribute_index_types_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_index_hooks_use_attribute_index_use_attribute_index_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_fixtures_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_index_hooks_use_attribute_index_use_attribute_index_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_index_hooks_use_attribute_index_use_attribute_index_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_index_hooks_use_attribute_index_use_attribute_index_unit_test_ts --> file_presentation_src_components_querying_query_bar_query_bar_constants_ts
@@ -33015,7 +33381,7 @@ graph LR
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_row_hooks_use_attribute_rows_use_attribute_rows_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_index_hooks_use_attribute_index_use_attribute_index_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_row_hooks_use_attribute_rows_use_attribute_rows_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_row_hooks_use_attribute_rows_use_attribute_rows_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_row_hooks_use_attribute_rows_use_attribute_rows_unit_test_ts --> file_presentation_src_components_querying_query_bar_query_bar_constants_ts
-  file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_row_hooks_use_attribute_rows_use_attribute_rows_unit_test_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_row_hooks_use_attribute_rows_use_attribute_rows_unit_test_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_row_hooks_use_blocked_row_use_blocked_row_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_row_hooks_use_blocked_row_use_blocked_row_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_row_hooks_use_blocked_row_use_blocked_row_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_row_hooks_use_blocked_row_use_blocked_row_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_attribute_picks_use_attribute_picks_ts
@@ -33033,12 +33399,13 @@ graph LR
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_state_attribute_state_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_attribute_picks_use_attribute_picks_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_state_attribute_state_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_facet_toggle_use_facet_toggle_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_state_attribute_state_tsx --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_state_attribute_state_tsx --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_state_attribute_state_tsx --> file_presentation_src_components_querying_query_menu_tree_query_menu_tree_constants_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_state_attribute_state_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_fixtures_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_state_attribute_state_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_index_hooks_use_attribute_index_use_attribute_index_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_state_attribute_state_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_state_attribute_state_tsx
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_state_attribute_state_unit_test_tsx --> file_presentation_src_components_querying_query_bar_query_bar_constants_ts
-  file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_state_attribute_state_unit_test_tsx --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_state_attribute_state_unit_test_tsx --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_state_hooks_use_attribute_matches_use_attribute_matches_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_state_hooks_use_attribute_matches_use_attribute_matches_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_state_hooks_use_attribute_matches_use_attribute_matches_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_state_hooks_use_attribute_matches_use_attribute_matches_ts --> file_presentation_src_components_querying_query_bar_query_bar_constants_ts
@@ -33075,18 +33442,19 @@ graph LR
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_components_option_groups_components_option_group_option_group_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_tree_attribute_tree_tsx
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_components_option_groups_components_option_group_option_group_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_components_option_groups_hooks_use_option_groups_use_option_groups_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_components_option_groups_components_option_group_option_group_tsx --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_components_option_groups_components_option_group_option_group_tsx --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_components_option_groups_components_option_group_option_group_tsx --> file_presentation_src_components_querying_query_link_hooks_use_query_catalog_use_query_catalog_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_components_option_groups_components_option_group_option_group_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_components_option_groups_components_option_group_option_group_tsx
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_components_option_groups_hooks_use_option_groups_use_option_groups_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_components_option_groups_hooks_use_option_groups_use_option_groups_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_components_option_groups_hooks_use_option_groups_use_option_groups_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_components_option_groups_hooks_use_option_groups_use_option_groups_ts --> file_presentation_src_components_querying_query_bar_query_bar_constants_ts
-  file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_components_option_groups_hooks_use_option_groups_use_option_groups_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_components_option_groups_hooks_use_option_groups_use_option_groups_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_components_option_groups_hooks_use_option_groups_use_option_groups_types_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
-  file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_components_option_groups_hooks_use_option_groups_use_option_groups_types_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_components_option_groups_hooks_use_option_groups_use_option_groups_types_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_components_option_groups_hooks_use_option_groups_use_option_groups_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_components_option_groups_hooks_use_option_groups_use_option_groups_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_components_option_groups_hooks_use_option_groups_use_option_groups_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_components_option_groups_hooks_use_option_groups_use_option_groups_unit_test_ts --> file_presentation_src_components_querying_query_bar_query_bar_constants_ts
-  file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_components_option_groups_hooks_use_option_groups_use_option_groups_unit_test_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_components_option_groups_hooks_use_option_groups_use_option_groups_unit_test_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_components_option_groups_option_groups_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_components_option_groups_option_groups_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_row_hooks_use_attribute_rows_use_attribute_rows_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_components_option_groups_option_groups_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_tree_hooks_use_attribute_paths_use_attribute_paths_ts
@@ -33094,10 +33462,11 @@ graph LR
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_components_option_groups_option_groups_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_components_option_groups_hooks_use_option_groups_use_option_groups_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_components_option_groups_option_groups_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_attribute_picks_use_attribute_picks_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_components_option_groups_option_groups_tsx --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_components_option_groups_option_groups_tsx --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_components_option_groups_option_groups_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_index_hooks_use_attribute_index_use_attribute_index_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_components_option_groups_option_groups_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_components_option_groups_option_groups_tsx
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_components_option_groups_option_groups_unit_test_tsx --> file_presentation_src_components_querying_query_bar_query_bar_constants_ts
-  file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_components_option_groups_option_groups_unit_test_tsx --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_components_option_groups_option_groups_unit_test_tsx --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_components_option_groups_option_groups_unit_test_tsx --> file_presentation_src_components_querying_query_link_hooks_use_query_catalog_use_query_catalog_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_components_text_panel_text_panel_tsx --> file_presentation_src_components_querying_query_bar_query_bar_constants_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_components_text_panel_text_panel_tsx --> file_presentation_src_components_ui_button_tsx
@@ -33107,16 +33476,16 @@ graph LR
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_hooks_use_value_comparisons_use_value_comparisons_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_index_hooks_use_attribute_index_use_attribute_index_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_hooks_use_value_comparisons_use_value_comparisons_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_hooks_use_value_comparisons_use_value_comparisons_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_hooks_use_value_comparisons_use_value_comparisons_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_value_panel_constants_ts
-  file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_hooks_use_value_comparisons_use_value_comparisons_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_hooks_use_value_comparisons_use_value_comparisons_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_hooks_use_value_comparisons_use_value_comparisons_types_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_hooks_use_value_comparisons_use_value_comparisons_types_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_index_hooks_use_attribute_index_use_attribute_index_types_ts
-  file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_hooks_use_value_comparisons_use_value_comparisons_types_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_hooks_use_value_comparisons_use_value_comparisons_types_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_hooks_use_value_comparisons_use_value_comparisons_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_hooks_use_value_comparisons_use_value_comparisons_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_index_hooks_use_attribute_index_use_attribute_index_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_hooks_use_value_comparisons_use_value_comparisons_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_hooks_use_value_comparisons_use_value_comparisons_ts
-  file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_hooks_use_value_comparisons_use_value_comparisons_unit_test_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_hooks_use_value_comparisons_use_value_comparisons_unit_test_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_value_panel_constants_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
-  file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_value_panel_constants_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_value_panel_constants_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_value_panel_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_value_panel_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_index_hooks_use_attribute_index_use_attribute_index_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_value_panel_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_components_bounds_form_bounds_form_tsx
@@ -33127,40 +33496,42 @@ graph LR
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_value_panel_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_attribute_picks_use_attribute_picks_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_value_panel_tsx --> file_presentation_src_components_querying_query_bar_components_date_facet_components_date_picker_date_picker_tsx
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_value_panel_tsx --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_value_panel_tsx --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_value_panel_tsx --> file_presentation_src_components_querying_query_link_hooks_use_query_catalog_use_query_catalog_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_value_panel_tsx --> file_presentation_src_components_ui_button_tsx
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_value_panel_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_value_panel_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_index_hooks_use_attribute_index_use_attribute_index_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_value_panel_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_value_panel_tsx
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_value_panel_unit_test_tsx --> file_presentation_src_components_querying_query_bar_query_bar_constants_ts
-  file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_value_panel_unit_test_tsx --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_value_panel_unit_test_tsx --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_value_panel_unit_test_tsx --> file_presentation_src_components_querying_query_link_query_link_utilities_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_attribute_picks_use_attribute_picks_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_attribute_picks_use_attribute_picks_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_attribute_picks_use_attribute_picks_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_attribute_picks_use_attribute_picks_ts --> file_presentation_src_components_querying_query_bar_query_bar_constants_ts
-  file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_attribute_picks_use_attribute_picks_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_attribute_picks_use_attribute_picks_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_constants_ts
+  file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_attribute_picks_use_attribute_picks_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_attribute_picks_use_attribute_picks_types_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
-  file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_attribute_picks_use_attribute_picks_types_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_attribute_picks_use_attribute_picks_types_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_attribute_picks_use_attribute_picks_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_fixtures_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_attribute_picks_use_attribute_picks_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_attribute_picks_use_attribute_picks_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_index_hooks_use_attribute_index_use_attribute_index_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_attribute_picks_use_attribute_picks_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_attribute_picks_use_attribute_picks_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_attribute_picks_use_attribute_picks_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_facet_toggle_use_facet_toggle_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_attribute_picks_use_attribute_picks_unit_test_ts --> file_presentation_src_components_querying_query_bar_query_bar_constants_ts
-  file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_attribute_picks_use_attribute_picks_unit_test_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_attribute_picks_use_attribute_picks_unit_test_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_facet_toggle_use_facet_toggle_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_facet_toggle_use_facet_toggle_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_attribute_picks_use_attribute_picks_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_facet_toggle_use_facet_toggle_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_facet_toggle_use_facet_toggle_types_ts
-  file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_facet_toggle_use_facet_toggle_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_facet_toggle_use_facet_toggle_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_facet_toggle_use_facet_toggle_types_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_facet_toggle_use_facet_toggle_types_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_attribute_picks_use_attribute_picks_types_ts
-  file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_facet_toggle_use_facet_toggle_types_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_facet_toggle_use_facet_toggle_types_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_facet_toggle_use_facet_toggle_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_fixtures_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_facet_toggle_use_facet_toggle_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_facet_toggle_use_facet_toggle_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_index_hooks_use_attribute_index_use_attribute_index_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_facet_toggle_use_facet_toggle_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_attribute_picks_use_attribute_picks_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_facet_toggle_use_facet_toggle_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_facet_toggle_use_facet_toggle_ts
-  file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_facet_toggle_use_facet_toggle_unit_test_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_facet_toggle_use_facet_toggle_unit_test_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_menu_navigation_hooks_use_column_focus_use_column_focus_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_menu_navigation_hooks_use_column_focus_use_column_focus_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_menu_navigation_hooks_use_column_focus_use_column_focus_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_menu_navigation_hooks_use_column_focus_use_column_focus_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_menu_navigation_use_menu_navigation_types_ts
@@ -33198,15 +33569,18 @@ graph LR
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_attribute_query_strip_tsx --> file_presentation_src_components_querying_query_bar_components_facet_actions_hooks_use_facet_edits_use_facet_edits_ts
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_attribute_query_strip_tsx --> file_presentation_src_components_querying_query_bar_query_bar_constants_ts
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_attribute_query_strip_tsx --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_attribute_query_strip_attribute_query_strip_tsx --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_attribute_query_strip_tsx --> file_presentation_src_components_querying_query_link_hooks_use_query_catalog_use_query_catalog_ts
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_attribute_query_strip_tsx --> file_presentation_src_components_querying_query_strip_query_strip_tsx
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_attribute_query_strip_types_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_attribute_query_strip_types_ts --> file_presentation_src_components_querying_query_bar_components_facet_actions_facet_actions_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_attribute_query_strip_types_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_attribute_query_strip_attribute_query_strip_types_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_attribute_query_strip_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_fixtures_ts
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_attribute_query_strip_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_attribute_query_strip_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_query_strip_attribute_query_strip_tsx
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_attribute_query_strip_unit_test_tsx --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_attribute_query_strip_attribute_query_strip_unit_test_tsx --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_attribute_query_strip_unit_test_tsx --> file_presentation_src_components_querying_query_strip_query_strip_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_attribute_strip_use_attribute_strip_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_attribute_strip_use_attribute_strip_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_index_attribute_index_utilities_ts
@@ -33216,12 +33590,15 @@ graph LR
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_attribute_strip_use_attribute_strip_ts --> file_presentation_src_components_querying_query_bar_query_bar_constants_ts
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_attribute_strip_use_attribute_strip_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_attribute_strip_use_attribute_strip_ts --> file_presentation_src_components_querying_query_bar_query_bar_utilities_ts
+  file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_attribute_strip_use_attribute_strip_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_constants_ts
+  file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_attribute_strip_use_attribute_strip_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_attribute_strip_use_attribute_strip_ts --> file_presentation_src_components_querying_query_link_hooks_use_query_catalog_use_query_catalog_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_attribute_strip_use_attribute_strip_ts --> file_presentation_src_components_querying_query_link_hooks_use_query_slices_use_query_slices_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_attribute_strip_use_attribute_strip_ts --> file_presentation_src_components_querying_query_strip_query_strip_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_attribute_strip_use_attribute_strip_types_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_attribute_strip_use_attribute_strip_types_ts --> file_presentation_src_components_querying_query_bar_components_attribute_query_strip_attribute_query_strip_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_attribute_strip_use_attribute_strip_types_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_attribute_strip_use_attribute_strip_types_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_attribute_strip_use_attribute_strip_types_ts --> file_presentation_src_components_querying_query_link_hooks_use_query_catalog_use_query_catalog_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_attribute_strip_use_attribute_strip_types_ts --> file_presentation_src_components_querying_query_link_hooks_use_query_slices_use_query_slices_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_attribute_strip_use_attribute_strip_types_ts --> file_presentation_src_components_querying_query_strip_query_strip_types_ts
@@ -33231,15 +33608,16 @@ graph LR
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_attribute_strip_use_attribute_strip_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_attribute_strip_use_attribute_strip_ts
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_attribute_strip_use_attribute_strip_unit_test_ts --> file_presentation_src_components_querying_query_bar_query_bar_constants_ts
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_attribute_strip_use_attribute_strip_unit_test_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_attribute_strip_use_attribute_strip_unit_test_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_attribute_strip_use_attribute_strip_unit_test_ts --> file_presentation_src_components_querying_query_link_hooks_use_query_catalog_use_query_catalog_ts
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_attribute_strip_use_attribute_strip_unit_test_ts --> file_presentation_src_components_querying_query_link_hooks_use_query_slices_use_query_slices_ts
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_edited_filter_use_edited_filter_ts --> file_presentation_src_components_querying_query_bar_components_attribute_query_strip_attribute_query_strip_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_edited_filter_use_edited_filter_ts --> file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_attribute_strip_use_attribute_strip_ts
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_edited_filter_use_edited_filter_ts --> file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_edited_filter_use_edited_filter_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_edited_filter_use_edited_filter_types_ts --> file_presentation_src_components_querying_query_bar_components_attribute_query_strip_attribute_query_strip_types_ts
-  file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_edited_filter_use_edited_filter_types_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_edited_filter_use_edited_filter_types_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_edited_filter_use_edited_filter_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_edited_filter_use_edited_filter_ts
-  file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_edited_filter_use_edited_filter_unit_test_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_edited_filter_use_edited_filter_unit_test_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_menu_attributes_use_menu_attributes_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_menu_attributes_use_menu_attributes_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_index_attribute_index_utilities_ts
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_menu_attributes_use_menu_attributes_ts --> file_presentation_src_components_querying_query_bar_components_attribute_query_strip_attribute_query_strip_constants_ts
@@ -33247,6 +33625,7 @@ graph LR
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_menu_attributes_use_menu_attributes_ts --> file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_menu_attributes_use_menu_attributes_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_menu_attributes_use_menu_attributes_ts --> file_presentation_src_components_querying_query_bar_query_bar_constants_ts
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_menu_attributes_use_menu_attributes_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_menu_attributes_use_menu_attributes_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_constants_ts
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_menu_attributes_use_menu_attributes_types_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_menu_attributes_use_menu_attributes_types_ts --> file_presentation_src_components_querying_query_bar_components_attribute_query_strip_attribute_query_strip_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_menu_attributes_use_menu_attributes_types_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
@@ -33254,6 +33633,7 @@ graph LR
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_menu_attributes_use_menu_attributes_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_attribute_strip_use_attribute_strip_ts
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_menu_attributes_use_menu_attributes_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_menu_attributes_use_menu_attributes_ts
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_menu_attributes_use_menu_attributes_unit_test_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_menu_attributes_use_menu_attributes_unit_test_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_menu_attributes_use_menu_attributes_unit_test_ts --> file_presentation_src_components_querying_query_link_hooks_use_query_slices_use_query_slices_ts
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_option_requests_use_option_requests_ts --> file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_option_requests_use_option_requests_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_option_requests_use_option_requests_ts --> file_presentation_src_components_querying_query_link_hooks_use_query_catalog_use_query_catalog_ts
@@ -33266,11 +33646,13 @@ graph LR
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_strip_drawing_use_strip_drawing_ts --> file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_strip_drawing_use_strip_drawing_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_strip_drawing_use_strip_drawing_ts --> file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_name_hooks_use_facet_name_use_facet_name_ts
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_strip_drawing_use_strip_drawing_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_strip_drawing_use_strip_drawing_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_strip_drawing_use_strip_drawing_ts --> file_presentation_src_components_querying_query_link_hooks_use_query_slices_use_query_slices_ts
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_strip_drawing_use_strip_drawing_types_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_strip_drawing_use_strip_drawing_types_ts --> file_presentation_src_components_querying_query_bar_components_attribute_query_strip_attribute_query_strip_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_strip_drawing_use_strip_drawing_types_ts --> file_presentation_src_components_querying_query_bar_components_facet_actions_facet_actions_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_strip_drawing_use_strip_drawing_types_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_strip_drawing_use_strip_drawing_types_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_strip_drawing_use_strip_drawing_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_fixtures_ts
   file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_strip_drawing_use_strip_drawing_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_strip_drawing_use_strip_drawing_ts
   file_presentation_src_components_querying_query_bar_components_date_facet_components_date_picker_components_date_picker_panel_components_date_picker_footer_date_picker_footer_constants_ts --> file_presentation_src_components_querying_query_bar_components_date_facet_components_date_picker_date_picker_types_ts
@@ -33342,12 +33724,12 @@ graph LR
   file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_name_hooks_use_facet_name_use_facet_name_ts --> file_presentation_src_components_querying_query_bar_components_facet_actions_facet_actions_constants_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_name_hooks_use_facet_name_use_facet_name_ts --> file_presentation_src_components_querying_query_bar_components_facet_actions_facet_actions_types_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_name_hooks_use_facet_name_use_facet_name_ts --> file_presentation_src_components_querying_query_bar_query_bar_constants_ts
-  file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_name_hooks_use_facet_name_use_facet_name_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_name_hooks_use_facet_name_use_facet_name_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_name_hooks_use_facet_name_use_facet_name_types_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_name_hooks_use_facet_name_use_facet_name_types_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_index_hooks_use_attribute_index_use_attribute_index_types_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_name_hooks_use_facet_name_use_facet_name_types_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_hooks_use_value_comparisons_use_value_comparisons_types_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_name_hooks_use_facet_name_use_facet_name_types_ts --> file_presentation_src_components_querying_query_bar_components_facet_actions_facet_actions_types_ts
-  file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_name_hooks_use_facet_name_use_facet_name_types_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_name_hooks_use_facet_name_use_facet_name_types_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_name_hooks_use_facet_name_use_facet_name_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_fixtures_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_name_hooks_use_facet_name_use_facet_name_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_name_hooks_use_facet_name_use_facet_name_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_index_hooks_use_attribute_index_use_attribute_index_ts
@@ -33355,20 +33737,21 @@ graph LR
   file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_name_hooks_use_facet_name_use_facet_name_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_name_hooks_use_facet_name_use_facet_name_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_name_hooks_use_facet_name_use_facet_name_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_facet_actions_facet_actions_types_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_name_hooks_use_facet_name_use_facet_name_unit_test_ts --> file_presentation_src_components_querying_query_bar_query_bar_constants_ts
-  file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_name_hooks_use_facet_name_use_facet_name_unit_test_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_name_hooks_use_facet_name_use_facet_name_unit_test_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_operator_facet_operator_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_operator_facet_operator_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_index_hooks_use_attribute_index_use_attribute_index_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_operator_facet_operator_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_hooks_use_value_comparisons_use_value_comparisons_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_operator_facet_operator_tsx --> file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_operator_hooks_use_operator_choices_use_operator_choices_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_operator_facet_operator_tsx --> file_presentation_src_components_querying_query_bar_components_facet_actions_facet_actions_types_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_operator_facet_operator_tsx --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_operator_facet_operator_tsx --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_operator_facet_operator_tsx --> file_presentation_src_components_querying_query_link_hooks_use_query_catalog_use_query_catalog_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_operator_facet_operator_tsx --> file_presentation_src_components_querying_query_strip_hooks_use_strip_menu_use_strip_menu_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_operator_facet_operator_tsx --> file_presentation_src_components_ui_dropdown_menu_tsx
   file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_operator_facet_operator_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_fixtures_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_operator_facet_operator_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_index_hooks_use_attribute_index_use_attribute_index_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_operator_facet_operator_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_operator_facet_operator_tsx
-  file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_operator_facet_operator_unit_test_tsx --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_operator_facet_operator_unit_test_tsx --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_operator_hooks_use_operator_choices_use_operator_choices_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_operator_hooks_use_operator_choices_use_operator_choices_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_index_hooks_use_attribute_index_use_attribute_index_types_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_operator_hooks_use_operator_choices_use_operator_choices_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_hooks_use_value_comparisons_use_value_comparisons_types_ts
@@ -33376,12 +33759,12 @@ graph LR
   file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_operator_hooks_use_operator_choices_use_operator_choices_ts --> file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_operator_hooks_use_operator_choices_use_operator_choices_types_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_operator_hooks_use_operator_choices_use_operator_choices_ts --> file_presentation_src_components_querying_query_bar_components_facet_actions_facet_actions_constants_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_operator_hooks_use_operator_choices_use_operator_choices_ts --> file_presentation_src_components_querying_query_bar_components_facet_actions_facet_actions_types_ts
-  file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_operator_hooks_use_operator_choices_use_operator_choices_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_operator_hooks_use_operator_choices_use_operator_choices_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_operator_hooks_use_operator_choices_use_operator_choices_types_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_operator_hooks_use_operator_choices_use_operator_choices_types_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_index_hooks_use_attribute_index_use_attribute_index_types_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_operator_hooks_use_operator_choices_use_operator_choices_types_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_hooks_use_value_comparisons_use_value_comparisons_types_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_operator_hooks_use_operator_choices_use_operator_choices_types_ts --> file_presentation_src_components_querying_query_bar_components_facet_actions_facet_actions_types_ts
-  file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_operator_hooks_use_operator_choices_use_operator_choices_types_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_operator_hooks_use_operator_choices_use_operator_choices_types_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_operator_hooks_use_operator_choices_use_operator_choices_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_fixtures_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_operator_hooks_use_operator_choices_use_operator_choices_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_operator_hooks_use_operator_choices_use_operator_choices_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_index_hooks_use_attribute_index_use_attribute_index_ts
@@ -33389,11 +33772,11 @@ graph LR
   file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_operator_hooks_use_operator_choices_use_operator_choices_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_operator_hooks_use_operator_choices_use_operator_choices_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_operator_hooks_use_operator_choices_use_operator_choices_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_facet_actions_facet_actions_types_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_operator_hooks_use_operator_choices_use_operator_choices_unit_test_ts --> file_presentation_src_components_querying_query_bar_query_bar_constants_ts
-  file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_operator_hooks_use_operator_choices_use_operator_choices_unit_test_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_operator_hooks_use_operator_choices_use_operator_choices_unit_test_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_components_row_actions_row_actions_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_components_row_actions_row_actions_tsx --> file_presentation_src_components_querying_query_bar_components_facet_actions_facet_actions_tsx
   file_presentation_src_components_querying_query_bar_components_facet_actions_components_row_actions_row_actions_tsx --> file_presentation_src_components_querying_query_bar_components_facet_actions_facet_actions_types_ts
-  file_presentation_src_components_querying_query_bar_components_facet_actions_components_row_actions_row_actions_tsx --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_facet_actions_components_row_actions_row_actions_tsx --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_components_row_actions_row_actions_tsx --> file_presentation_src_components_ui_button_tsx
   file_presentation_src_components_querying_query_bar_components_facet_actions_components_row_actions_row_actions_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_fixtures_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_components_row_actions_row_actions_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_tsx
@@ -33401,7 +33784,7 @@ graph LR
   file_presentation_src_components_querying_query_bar_components_facet_actions_components_row_actions_row_actions_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_facet_actions_components_row_actions_row_actions_tsx
   file_presentation_src_components_querying_query_bar_components_facet_actions_components_row_actions_row_actions_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_facet_actions_hooks_use_facet_edits_use_facet_edits_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_components_row_actions_row_actions_unit_test_tsx --> file_presentation_src_components_querying_query_bar_query_bar_constants_ts
-  file_presentation_src_components_querying_query_bar_components_facet_actions_components_row_actions_row_actions_unit_test_tsx --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_facet_actions_components_row_actions_row_actions_unit_test_tsx --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_facet_actions_constants_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_value_panel_constants_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_facet_actions_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_attribute_picks_use_attribute_picks_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_facet_actions_tsx --> file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_menu_facet_menu_tsx
@@ -33410,30 +33793,30 @@ graph LR
   file_presentation_src_components_querying_query_bar_components_facet_actions_facet_actions_tsx --> file_presentation_src_components_querying_query_bar_components_facet_actions_hooks_use_facet_edits_use_facet_edits_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_facet_actions_tsx --> file_presentation_src_components_querying_query_bar_components_facet_actions_hooks_use_facet_edits_use_facet_edits_types_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_facet_actions_tsx --> file_presentation_src_components_querying_query_bar_query_bar_constants_ts
-  file_presentation_src_components_querying_query_bar_components_facet_actions_facet_actions_tsx --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_facet_actions_facet_actions_tsx --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_facet_actions_types_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
-  file_presentation_src_components_querying_query_bar_components_facet_actions_facet_actions_types_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_facet_actions_facet_actions_types_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_facet_actions_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_fixtures_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_facet_actions_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_index_hooks_use_attribute_index_use_attribute_index_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_facet_actions_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_facet_actions_facet_actions_tsx
   file_presentation_src_components_querying_query_bar_components_facet_actions_facet_actions_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_facet_actions_facet_actions_types_ts
-  file_presentation_src_components_querying_query_bar_components_facet_actions_facet_actions_unit_test_tsx --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_facet_actions_facet_actions_unit_test_tsx --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_facet_actions_unit_test_tsx --> file_presentation_src_components_querying_query_strip_query_strip_tsx
   file_presentation_src_components_querying_query_bar_components_facet_actions_hooks_use_facet_edits_use_facet_edits_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_hooks_use_facet_edits_use_facet_edits_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_attribute_picks_use_attribute_picks_types_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_hooks_use_facet_edits_use_facet_edits_ts --> file_presentation_src_components_querying_query_bar_components_facet_actions_facet_actions_types_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_hooks_use_facet_edits_use_facet_edits_ts --> file_presentation_src_components_querying_query_bar_components_facet_actions_hooks_use_facet_edits_use_facet_edits_types_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_hooks_use_facet_edits_use_facet_edits_ts --> file_presentation_src_components_querying_query_bar_query_bar_constants_ts
-  file_presentation_src_components_querying_query_bar_components_facet_actions_hooks_use_facet_edits_use_facet_edits_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_facet_actions_hooks_use_facet_edits_use_facet_edits_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_hooks_use_facet_edits_use_facet_edits_types_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_hooks_use_facet_edits_use_facet_edits_types_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_attribute_picks_use_attribute_picks_types_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_hooks_use_facet_edits_use_facet_edits_types_ts --> file_presentation_src_components_querying_query_bar_components_facet_actions_facet_actions_types_ts
-  file_presentation_src_components_querying_query_bar_components_facet_actions_hooks_use_facet_edits_use_facet_edits_types_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_facet_actions_hooks_use_facet_edits_use_facet_edits_types_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_hooks_use_facet_edits_use_facet_edits_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_fixtures_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_hooks_use_facet_edits_use_facet_edits_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_index_hooks_use_attribute_index_use_attribute_index_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_hooks_use_facet_edits_use_facet_edits_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_hooks_use_attribute_picks_use_attribute_picks_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_hooks_use_facet_edits_use_facet_edits_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_facet_actions_hooks_use_facet_edits_use_facet_edits_ts
-  file_presentation_src_components_querying_query_bar_components_facet_actions_hooks_use_facet_edits_use_facet_edits_unit_test_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_facet_actions_hooks_use_facet_edits_use_facet_edits_unit_test_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_facet_actions_hooks_use_facet_edits_use_facet_edits_unit_test_ts --> file_presentation_src_components_querying_query_link_query_link_utilities_ts
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_layout_strip_layout_strip_tsx --> file_presentation_src_components_querying_query_bar_query_bar_constants_ts
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_layout_strip_layout_strip_tsx --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
@@ -33443,6 +33826,7 @@ graph LR
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_layout_strip_layout_strip_tsx --> file_presentation_src_components_querying_query_strip_query_strip_types_ts
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_layout_strip_layout_strip_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_presentation_strips_components_layout_strip_layout_strip_tsx
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_layout_strip_layout_strip_unit_test_tsx --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_presentation_strips_components_layout_strip_layout_strip_unit_test_tsx --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_page_strip_hooks_use_pager_use_pager_ts --> file_presentation_src_components_querying_query_bar_components_presentation_strips_components_page_strip_hooks_use_pager_use_pager_types_ts
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_page_strip_hooks_use_pager_use_pager_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_page_strip_hooks_use_pager_use_pager_ts --> file_presentation_src_components_querying_query_bar_query_bar_utilities_ts
@@ -33453,7 +33837,7 @@ graph LR
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_page_strip_hooks_use_pager_use_pager_types_ts --> file_presentation_src_components_querying_query_pager_query_pager_tsx
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_page_strip_hooks_use_pager_use_pager_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_presentation_strips_components_page_strip_hooks_use_pager_use_pager_ts
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_page_strip_hooks_use_pager_use_pager_unit_test_ts --> file_presentation_src_components_querying_query_bar_query_bar_fixtures_ts
-  file_presentation_src_components_querying_query_bar_components_presentation_strips_components_page_strip_hooks_use_pager_use_pager_unit_test_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_presentation_strips_components_page_strip_hooks_use_pager_use_pager_unit_test_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_page_strip_hooks_use_pager_use_pager_unit_test_ts --> file_presentation_src_components_querying_query_link_hooks_use_query_catalog_use_query_catalog_ts
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_page_strip_page_strip_tsx --> file_presentation_src_components_querying_query_bar_components_presentation_strips_components_page_strip_hooks_use_pager_use_pager_ts
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_page_strip_page_strip_tsx --> file_presentation_src_components_querying_query_bar_query_bar_constants_ts
@@ -33465,28 +33849,33 @@ graph LR
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_settings_strip_settings_strip_tsx --> file_presentation_src_components_querying_query_bar_query_bar_constants_ts
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_settings_strip_settings_strip_tsx --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_settings_strip_settings_strip_tsx --> file_presentation_src_components_querying_query_menu_nodes_hooks_use_menu_nodes_use_menu_nodes_ts
+  file_presentation_src_components_querying_query_bar_components_presentation_strips_components_settings_strip_settings_strip_tsx --> file_presentation_src_components_querying_query_menu_tree_query_menu_tree_types_ts
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_settings_strip_settings_strip_tsx --> file_presentation_src_components_querying_query_strip_query_strip_tsx
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_settings_strip_settings_strip_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_presentation_strips_components_settings_strip_settings_strip_tsx
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_settings_strip_settings_strip_unit_test_tsx --> file_presentation_src_components_querying_query_bar_query_bar_fixtures_ts
-  file_presentation_src_components_querying_query_bar_components_presentation_strips_components_settings_strip_settings_strip_unit_test_tsx --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_presentation_strips_components_settings_strip_settings_strip_unit_test_tsx --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_settings_strip_settings_strip_unit_test_tsx --> file_presentation_src_components_querying_query_menu_tree_query_menu_tree_types_ts
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_view_strip_hooks_use_shown_view_use_shown_view_ts --> file_presentation_src_components_querying_query_bar_components_presentation_strips_components_view_strip_hooks_use_shown_view_use_shown_view_types_ts
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_view_strip_hooks_use_shown_view_use_shown_view_ts --> file_presentation_src_components_querying_query_bar_query_bar_constants_ts
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_view_strip_hooks_use_shown_view_use_shown_view_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_presentation_strips_components_view_strip_hooks_use_shown_view_use_shown_view_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_view_strip_hooks_use_shown_view_use_shown_view_ts --> file_presentation_src_components_querying_query_link_hooks_use_query_catalog_use_query_catalog_types_ts
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_view_strip_hooks_use_shown_view_use_shown_view_ts --> file_presentation_src_components_querying_query_menu_tree_hooks_use_menu_keys_use_menu_keys_types_ts
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_view_strip_hooks_use_shown_view_use_shown_view_types_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_presentation_strips_components_view_strip_hooks_use_shown_view_use_shown_view_types_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_view_strip_hooks_use_shown_view_use_shown_view_types_ts --> file_presentation_src_components_querying_query_link_hooks_use_query_catalog_use_query_catalog_types_ts
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_view_strip_hooks_use_shown_view_use_shown_view_types_ts --> file_presentation_src_components_querying_query_menu_tree_hooks_use_menu_keys_use_menu_keys_types_ts
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_view_strip_hooks_use_shown_view_use_shown_view_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_presentation_strips_components_view_strip_hooks_use_shown_view_use_shown_view_ts
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_view_strip_hooks_use_shown_view_use_shown_view_unit_test_ts --> file_presentation_src_components_querying_query_bar_query_bar_fixtures_ts
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_view_strip_hooks_use_shown_view_use_shown_view_unit_test_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_presentation_strips_components_view_strip_hooks_use_shown_view_use_shown_view_unit_test_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_view_strip_hooks_use_shown_view_use_shown_view_unit_test_ts --> file_presentation_src_components_querying_query_link_hooks_use_query_catalog_use_query_catalog_ts
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_view_strip_hooks_use_shown_view_use_shown_view_unit_test_ts --> file_presentation_src_components_querying_query_link_hooks_use_query_slices_use_query_slices_ts
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_view_strip_hooks_use_shown_view_use_shown_view_unit_test_ts --> file_presentation_src_components_querying_query_menu_tree_hooks_use_menu_keys_use_menu_keys_ts
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_view_strip_view_strip_tsx --> file_presentation_src_components_querying_query_bar_components_presentation_strips_components_view_strip_hooks_use_shown_view_use_shown_view_ts
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_view_strip_view_strip_tsx --> file_presentation_src_components_querying_query_bar_query_bar_constants_ts
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_view_strip_view_strip_tsx --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_presentation_strips_components_view_strip_view_strip_tsx --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_view_strip_view_strip_tsx --> file_presentation_src_components_querying_query_link_hooks_use_query_catalog_use_query_catalog_ts
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_view_strip_view_strip_tsx --> file_presentation_src_components_querying_query_link_hooks_use_query_slices_use_query_slices_ts
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_view_strip_view_strip_tsx --> file_presentation_src_components_querying_query_menu_nodes_hooks_use_menu_nodes_use_menu_nodes_ts
@@ -33495,7 +33884,7 @@ graph LR
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_view_strip_view_strip_tsx --> file_presentation_src_components_querying_query_strip_query_strip_types_ts
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_view_strip_view_strip_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_presentation_strips_components_view_strip_view_strip_tsx
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_view_strip_view_strip_unit_test_tsx --> file_presentation_src_components_querying_query_bar_query_bar_fixtures_ts
-  file_presentation_src_components_querying_query_bar_components_presentation_strips_components_view_strip_view_strip_unit_test_tsx --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_presentation_strips_components_view_strip_view_strip_unit_test_tsx --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_presentation_strips_presentation_strips_tsx --> file_presentation_src_components_querying_query_bar_components_presentation_strips_components_layout_strip_layout_strip_tsx
   file_presentation_src_components_querying_query_bar_components_presentation_strips_presentation_strips_tsx --> file_presentation_src_components_querying_query_bar_components_presentation_strips_components_settings_strip_settings_strip_tsx
   file_presentation_src_components_querying_query_bar_components_presentation_strips_presentation_strips_tsx --> file_presentation_src_components_querying_query_bar_components_presentation_strips_components_view_strip_view_strip_tsx
@@ -33581,18 +33970,18 @@ graph LR
   file_presentation_src_components_querying_query_bar_components_query_sheet_components_sheet_attributes_components_picked_list_picked_list_tsx --> file_presentation_src_components_querying_query_bar_components_query_sheet_components_sheet_attributes_components_picked_list_components_date_row_date_row_tsx
   file_presentation_src_components_querying_query_bar_components_query_sheet_components_sheet_attributes_components_picked_list_picked_list_tsx --> file_presentation_src_components_querying_query_bar_components_query_sheet_components_sheet_attributes_components_picked_list_components_picked_facet_picked_facet_tsx
   file_presentation_src_components_querying_query_bar_components_query_sheet_components_sheet_attributes_components_picked_list_picked_list_tsx --> file_presentation_src_components_querying_query_bar_components_query_sheet_query_sheet_types_ts
-  file_presentation_src_components_querying_query_bar_components_query_sheet_components_sheet_attributes_components_picked_list_picked_list_tsx --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_query_sheet_components_sheet_attributes_components_picked_list_picked_list_tsx --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_query_sheet_components_sheet_attributes_components_picked_list_picked_list_tsx --> file_presentation_src_components_querying_query_strip_query_strip_types_ts
   file_presentation_src_components_querying_query_bar_components_query_sheet_components_sheet_attributes_components_picked_list_picked_list_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_fixtures_ts
   file_presentation_src_components_querying_query_bar_components_query_sheet_components_sheet_attributes_components_picked_list_picked_list_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_index_hooks_use_attribute_index_use_attribute_index_ts
   file_presentation_src_components_querying_query_bar_components_query_sheet_components_sheet_attributes_components_picked_list_picked_list_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_date_facet_date_facet_types_ts
   file_presentation_src_components_querying_query_bar_components_query_sheet_components_sheet_attributes_components_picked_list_picked_list_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_query_sheet_components_sheet_attributes_components_picked_list_picked_list_tsx
-  file_presentation_src_components_querying_query_bar_components_query_sheet_components_sheet_attributes_components_picked_list_picked_list_unit_test_tsx --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_query_sheet_components_sheet_attributes_components_picked_list_picked_list_unit_test_tsx --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_query_sheet_components_sheet_attributes_components_scope_notice_scope_notice_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_bar_components_query_sheet_components_sheet_attributes_components_scope_notice_scope_notice_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_index_hooks_use_attribute_index_use_attribute_index_ts
   file_presentation_src_components_querying_query_bar_components_query_sheet_components_sheet_attributes_components_scope_notice_scope_notice_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_hooks_use_value_comparisons_use_value_comparisons_ts
   file_presentation_src_components_querying_query_bar_components_query_sheet_components_sheet_attributes_components_scope_notice_scope_notice_tsx --> file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_name_hooks_use_facet_name_use_facet_name_ts
-  file_presentation_src_components_querying_query_bar_components_query_sheet_components_sheet_attributes_components_scope_notice_scope_notice_tsx --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_query_sheet_components_sheet_attributes_components_scope_notice_scope_notice_tsx --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_query_sheet_components_sheet_attributes_components_scope_notice_scope_notice_tsx --> file_presentation_src_components_ui_button_tsx
   file_presentation_src_components_querying_query_bar_components_query_sheet_components_sheet_attributes_components_scope_notice_scope_notice_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_fixtures_ts
   file_presentation_src_components_querying_query_bar_components_query_sheet_components_sheet_attributes_components_scope_notice_scope_notice_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_index_hooks_use_attribute_index_use_attribute_index_ts
@@ -33604,7 +33993,7 @@ graph LR
   file_presentation_src_components_querying_query_bar_components_query_sheet_components_sheet_attributes_components_sheet_lists_sheet_lists_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_fixtures_ts
   file_presentation_src_components_querying_query_bar_components_query_sheet_components_sheet_attributes_components_sheet_lists_sheet_lists_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_index_hooks_use_attribute_index_use_attribute_index_ts
   file_presentation_src_components_querying_query_bar_components_query_sheet_components_sheet_attributes_components_sheet_lists_sheet_lists_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_query_sheet_components_sheet_attributes_components_sheet_lists_sheet_lists_tsx
-  file_presentation_src_components_querying_query_bar_components_query_sheet_components_sheet_attributes_components_sheet_lists_sheet_lists_unit_test_tsx --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_query_sheet_components_sheet_attributes_components_sheet_lists_sheet_lists_unit_test_tsx --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_query_sheet_components_sheet_attributes_components_sheet_search_sheet_search_tsx --> file_presentation_src_components_querying_query_menu_tree_components_query_menu_reason_query_menu_reason_tsx
   file_presentation_src_components_querying_query_bar_components_query_sheet_components_sheet_attributes_components_sheet_search_sheet_search_tsx --> file_presentation_src_components_querying_query_menu_tree_components_query_search_query_search_tsx
   file_presentation_src_components_querying_query_bar_components_query_sheet_components_sheet_attributes_components_sheet_search_sheet_search_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_query_sheet_components_sheet_attributes_components_sheet_search_sheet_search_tsx
@@ -33643,9 +34032,9 @@ graph LR
   file_presentation_src_components_querying_query_bar_components_query_sheet_components_sheet_tabs_sheet_tabs_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_query_sheet_components_sheet_tabs_sheet_tabs_tsx
   file_presentation_src_components_querying_query_bar_components_query_sheet_hooks_use_picked_count_use_picked_count_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_bar_components_query_sheet_hooks_use_picked_count_use_picked_count_ts --> file_presentation_src_components_querying_query_bar_components_query_sheet_hooks_use_picked_count_use_picked_count_types_ts
-  file_presentation_src_components_querying_query_bar_components_query_sheet_hooks_use_picked_count_use_picked_count_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_query_sheet_hooks_use_picked_count_use_picked_count_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_query_sheet_hooks_use_picked_count_use_picked_count_types_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
-  file_presentation_src_components_querying_query_bar_components_query_sheet_hooks_use_picked_count_use_picked_count_types_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_query_sheet_hooks_use_picked_count_use_picked_count_types_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_query_sheet_hooks_use_picked_count_use_picked_count_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_query_sheet_hooks_use_picked_count_use_picked_count_ts
   file_presentation_src_components_querying_query_bar_components_query_sheet_hooks_use_sheet_rows_use_sheet_rows_ts --> file_presentation_src_components_querying_query_bar_components_attribute_query_strip_attribute_query_strip_constants_ts
   file_presentation_src_components_querying_query_bar_components_query_sheet_hooks_use_sheet_rows_use_sheet_rows_ts --> file_presentation_src_components_querying_query_bar_components_query_sheet_hooks_use_picked_count_use_picked_count_ts
@@ -33655,14 +34044,15 @@ graph LR
   file_presentation_src_components_querying_query_bar_components_query_sheet_hooks_use_sheet_rows_use_sheet_rows_types_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_bar_components_query_sheet_hooks_use_sheet_rows_use_sheet_rows_types_ts --> file_presentation_src_components_querying_query_bar_components_query_sheet_query_sheet_types_ts
   file_presentation_src_components_querying_query_bar_components_query_sheet_hooks_use_sheet_rows_use_sheet_rows_types_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_query_sheet_hooks_use_sheet_rows_use_sheet_rows_types_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_query_sheet_hooks_use_sheet_rows_use_sheet_rows_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_query_sheet_hooks_use_sheet_rows_use_sheet_rows_ts
   file_presentation_src_components_querying_query_bar_components_query_sheet_hooks_use_sheet_rows_use_sheet_rows_unit_test_ts --> file_presentation_src_components_querying_query_bar_query_bar_constants_ts
   file_presentation_src_components_querying_query_bar_components_query_sheet_hooks_use_sheet_view_use_sheet_view_ts --> file_presentation_src_components_querying_query_bar_components_query_sheet_hooks_use_sheet_view_use_sheet_view_types_ts
   file_presentation_src_components_querying_query_bar_components_query_sheet_hooks_use_sheet_view_use_sheet_view_ts --> file_presentation_src_components_querying_query_bar_components_query_sheet_query_sheet_types_ts
-  file_presentation_src_components_querying_query_bar_components_query_sheet_hooks_use_sheet_view_use_sheet_view_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_query_sheet_hooks_use_sheet_view_use_sheet_view_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_query_sheet_hooks_use_sheet_view_use_sheet_view_types_ts --> file_presentation_src_components_querying_query_bar_components_query_sheet_query_sheet_types_ts
   file_presentation_src_components_querying_query_bar_components_query_sheet_hooks_use_sheet_view_use_sheet_view_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_query_sheet_hooks_use_sheet_view_use_sheet_view_ts
-  file_presentation_src_components_querying_query_bar_components_query_sheet_hooks_use_sheet_view_use_sheet_view_unit_test_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_query_sheet_hooks_use_sheet_view_use_sheet_view_unit_test_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_query_sheet_query_sheet_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_bar_components_query_sheet_query_sheet_tsx --> file_presentation_src_components_querying_query_bar_components_facet_actions_hooks_use_facet_edits_use_facet_edits_ts
   file_presentation_src_components_querying_query_bar_components_query_sheet_query_sheet_tsx --> file_presentation_src_components_querying_query_bar_components_query_sheet_components_sheet_attributes_sheet_attributes_tsx
@@ -33679,12 +34069,13 @@ graph LR
   file_presentation_src_components_querying_query_bar_components_query_sheet_query_sheet_types_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_bar_components_query_sheet_query_sheet_types_ts --> file_presentation_src_components_querying_query_bar_components_date_facet_date_facet_types_ts
   file_presentation_src_components_querying_query_bar_components_query_sheet_query_sheet_types_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_query_sheet_query_sheet_types_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_query_sheet_query_sheet_types_ts --> file_presentation_src_components_querying_query_strip_query_strip_types_ts
   file_presentation_src_components_querying_query_bar_components_query_sheet_query_sheet_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_fixtures_ts
   file_presentation_src_components_querying_query_bar_components_query_sheet_query_sheet_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_bar_components_query_sheet_query_sheet_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_date_facet_date_facet_types_ts
   file_presentation_src_components_querying_query_bar_components_query_sheet_query_sheet_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_query_sheet_query_sheet_tsx
-  file_presentation_src_components_querying_query_bar_components_query_sheet_query_sheet_unit_test_tsx --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_query_sheet_query_sheet_unit_test_tsx --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_search_box_hooks_use_search_text_use_search_text_ts --> file_presentation_src_components_querying_query_bar_components_search_box_hooks_use_search_text_use_search_text_types_ts
   file_presentation_src_components_querying_query_bar_components_search_box_hooks_use_search_text_use_search_text_ts --> file_presentation_src_components_querying_query_bar_query_bar_constants_ts
   file_presentation_src_components_querying_query_bar_components_search_box_hooks_use_search_text_use_search_text_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_search_box_hooks_use_search_text_use_search_text_ts
@@ -33692,18 +34083,23 @@ graph LR
   file_presentation_src_components_querying_query_bar_components_search_box_search_box_tsx --> file_presentation_src_components_querying_query_bar_components_search_box_hooks_use_search_text_use_search_text_ts
   file_presentation_src_components_querying_query_bar_components_search_box_search_box_tsx --> file_presentation_src_components_querying_query_bar_query_bar_constants_ts
   file_presentation_src_components_querying_query_bar_components_search_box_search_box_tsx --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_search_box_search_box_tsx --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_components_search_box_search_box_tsx --> file_presentation_src_components_querying_query_link_hooks_use_query_catalog_use_query_catalog_ts
   file_presentation_src_components_querying_query_bar_components_search_box_search_box_tsx --> file_presentation_src_components_ui_input_tsx
   file_presentation_src_components_querying_query_bar_components_search_box_search_box_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_search_box_search_box_tsx
   file_presentation_src_components_querying_query_bar_components_search_box_search_box_unit_test_tsx --> file_presentation_src_components_querying_query_bar_query_bar_fixtures_ts
   file_presentation_src_components_querying_query_bar_components_search_box_search_box_unit_test_tsx --> file_presentation_src_components_querying_query_bar_query_bar_tsx
   file_presentation_src_components_querying_query_bar_components_search_box_search_box_unit_test_tsx --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_components_search_box_search_box_unit_test_tsx --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_query_bar_constants_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_bar_query_bar_constants_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_query_bar_constants_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_constants_ts
+  file_presentation_src_components_querying_query_bar_query_bar_constants_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_query_bar_constants_ts --> file_presentation_src_components_querying_query_strip_query_strip_types_ts
   file_presentation_src_components_querying_query_bar_query_bar_fixtures_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_bar_query_bar_fixtures_ts --> file_presentation_src_components_querying_query_bar_query_bar_constants_ts
   file_presentation_src_components_querying_query_bar_query_bar_fixtures_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_query_bar_fixtures_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_query_bar_tsx --> file_presentation_src_components_querying_query_bar_components_arrangement_sheet_arrangement_sheet_tsx
   file_presentation_src_components_querying_query_bar_query_bar_tsx --> file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_compact_focus_use_compact_focus_ts
   file_presentation_src_components_querying_query_bar_query_bar_tsx --> file_presentation_src_components_querying_query_bar_components_arrangement_sheet_hooks_use_phone_layout_use_phone_layout_ts
@@ -33718,8 +34114,10 @@ graph LR
   file_presentation_src_components_querying_query_bar_query_bar_tsx --> file_presentation_src_components_querying_query_bar_components_search_box_search_box_tsx
   file_presentation_src_components_querying_query_bar_query_bar_tsx --> file_presentation_src_components_querying_query_bar_query_bar_constants_ts
   file_presentation_src_components_querying_query_bar_query_bar_tsx --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_query_bar_tsx --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_query_bar_tsx --> file_presentation_src_components_querying_query_link_hooks_use_query_catalog_use_query_catalog_ts
   file_presentation_src_components_querying_query_bar_query_bar_types_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
+  file_presentation_src_components_querying_query_bar_query_bar_types_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_query_bar_types_ts --> file_presentation_src_components_querying_query_menu_tree_query_menu_tree_types_ts
   file_presentation_src_components_querying_query_bar_query_bar_types_ts --> file_presentation_src_components_querying_query_strip_query_strip_types_ts
   file_presentation_src_components_querying_query_bar_query_bar_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_fixtures_ts
@@ -33731,68 +34129,83 @@ graph LR
   file_presentation_src_components_querying_query_bar_query_bar_unit_test_tsx --> file_presentation_src_components_querying_query_bar_query_bar_fixtures_ts
   file_presentation_src_components_querying_query_bar_query_bar_unit_test_tsx --> file_presentation_src_components_querying_query_bar_query_bar_tsx
   file_presentation_src_components_querying_query_bar_query_bar_unit_test_tsx --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
-  file_presentation_src_components_querying_query_bar_query_bar_utilities_ts --> file_presentation_src_components_querying_query_bar_query_bar_constants_ts
-  file_presentation_src_components_querying_query_bar_query_bar_utilities_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_bar_query_bar_unit_test_tsx --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
+  file_presentation_src_components_querying_query_bar_query_bar_utilities_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_constants_ts
+  file_presentation_src_components_querying_query_bar_query_bar_utilities_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_query_bar_utilities_unit_test_ts --> file_presentation_src_components_querying_query_bar_query_bar_fixtures_ts
-  file_presentation_src_components_querying_query_bar_query_bar_utilities_unit_test_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
   file_presentation_src_components_querying_query_bar_query_bar_utilities_unit_test_ts --> file_presentation_src_components_querying_query_bar_query_bar_utilities_ts
+  file_presentation_src_components_querying_query_bar_query_bar_utilities_unit_test_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_bar_query_bar_utilities_unit_test_ts --> file_presentation_src_components_querying_query_link_hooks_use_query_catalog_use_query_catalog_ts
   file_presentation_src_components_querying_query_client_query_client_utilities_ts --> file_presentation_src_components_querying_query_client_query_client_constants_ts
   file_presentation_src_components_querying_query_client_query_client_utilities_ts --> file_presentation_src_components_querying_query_client_query_client_types_ts
   file_presentation_src_components_querying_query_client_query_client_utilities_unit_test_ts --> file_presentation_src_components_querying_query_client_query_client_constants_ts
   file_presentation_src_components_querying_query_client_query_client_utilities_unit_test_ts --> file_presentation_src_components_querying_query_client_query_client_utilities_ts
+  file_presentation_src_components_querying_query_link_components_query_language_query_language_constants_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
+  file_presentation_src_components_querying_query_link_components_query_language_query_language_utilities_ts --> file_presentation_src_components_querying_query_bar_components_date_facet_components_date_picker_date_picker_utilities_ts
+  file_presentation_src_components_querying_query_link_components_query_language_query_language_utilities_ts --> file_presentation_src_components_querying_query_bar_query_bar_utilities_ts
+  file_presentation_src_components_querying_query_link_components_query_language_query_language_utilities_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_constants_ts
+  file_presentation_src_components_querying_query_link_components_query_language_query_language_utilities_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
+  file_presentation_src_components_querying_query_link_components_query_language_query_language_utilities_unit_test_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_utilities_ts
   file_presentation_src_components_querying_query_link_hooks_use_catalog_query_use_catalog_query_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
   file_presentation_src_components_querying_query_link_hooks_use_catalog_query_use_catalog_query_ts --> file_presentation_src_components_querying_query_link_hooks_use_catalog_query_use_catalog_query_types_ts
   file_presentation_src_components_querying_query_link_hooks_use_catalog_query_use_catalog_query_ts --> file_presentation_src_components_querying_query_link_hooks_use_loading_catalog_use_loading_catalog_ts
-  file_presentation_src_components_querying_query_link_hooks_use_catalog_query_use_catalog_query_types_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_link_hooks_use_catalog_query_use_catalog_query_types_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_link_hooks_use_catalog_query_use_catalog_query_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_link_hooks_use_catalog_query_use_catalog_query_unit_test_tsx --> file_presentation_src_components_querying_query_bar_query_bar_fixtures_ts
   file_presentation_src_components_querying_query_link_hooks_use_catalog_query_use_catalog_query_unit_test_tsx --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
   file_presentation_src_components_querying_query_link_hooks_use_catalog_query_use_catalog_query_unit_test_tsx --> file_presentation_src_components_querying_query_client_query_client_utilities_ts
   file_presentation_src_components_querying_query_link_hooks_use_catalog_query_use_catalog_query_unit_test_tsx --> file_presentation_src_components_querying_query_link_hooks_use_catalog_query_use_catalog_query_ts
   file_presentation_src_components_querying_query_link_hooks_use_date_rules_use_date_rules_ts --> file_presentation_src_components_querying_query_bar_components_date_facet_components_date_picker_date_picker_utilities_ts
-  file_presentation_src_components_querying_query_link_hooks_use_date_rules_use_date_rules_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_link_hooks_use_date_rules_use_date_rules_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_constants_ts
+  file_presentation_src_components_querying_query_link_hooks_use_date_rules_use_date_rules_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_link_hooks_use_date_rules_use_date_rules_ts --> file_presentation_src_components_querying_query_link_hooks_use_date_rules_use_date_rules_types_ts
-  file_presentation_src_components_querying_query_link_hooks_use_date_rules_use_date_rules_ts --> file_presentation_src_components_querying_query_link_query_link_constants_ts
   file_presentation_src_components_querying_query_link_hooks_use_date_rules_use_date_rules_ts --> file_presentation_src_components_querying_query_link_query_rules_utilities_ts
   file_presentation_src_components_querying_query_link_hooks_use_date_rules_use_date_rules_types_ts --> file_presentation_src_components_querying_query_bar_components_date_facet_components_date_picker_date_picker_types_ts
-  file_presentation_src_components_querying_query_link_hooks_use_date_rules_use_date_rules_types_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
-  file_presentation_src_components_querying_query_link_hooks_use_date_rules_use_date_rules_unit_test_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_link_hooks_use_date_rules_use_date_rules_types_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
+  file_presentation_src_components_querying_query_link_hooks_use_date_rules_use_date_rules_unit_test_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_link_hooks_use_date_rules_use_date_rules_unit_test_ts --> file_presentation_src_components_querying_query_link_hooks_use_date_rules_use_date_rules_ts
   file_presentation_src_components_querying_query_link_hooks_use_heading_paging_use_heading_paging_ts --> file_presentation_src_components_querying_query_link_hooks_use_heading_paging_use_heading_paging_types_ts
   file_presentation_src_components_querying_query_link_hooks_use_heading_paging_use_heading_paging_ts --> file_presentation_src_components_querying_query_link_hooks_use_open_paths_hooks_use_open_facets_use_open_facets_ts
   file_presentation_src_components_querying_query_link_hooks_use_heading_paging_use_heading_paging_ts --> file_presentation_src_components_querying_query_link_query_link_utilities_ts
   file_presentation_src_components_querying_query_link_hooks_use_heading_paging_use_heading_paging_types_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_link_hooks_use_heading_paging_use_heading_paging_types_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_link_hooks_use_heading_paging_use_heading_paging_unit_test_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_link_hooks_use_heading_paging_use_heading_paging_unit_test_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_link_hooks_use_heading_paging_use_heading_paging_unit_test_ts --> file_presentation_src_components_querying_query_link_hooks_use_heading_paging_use_heading_paging_ts
   file_presentation_src_components_querying_query_link_hooks_use_heading_paging_use_heading_paging_unit_test_ts --> file_presentation_src_components_querying_query_link_hooks_use_heading_paging_use_heading_paging_types_ts
   file_presentation_src_components_querying_query_link_hooks_use_loading_catalog_use_loading_catalog_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_link_hooks_use_loading_catalog_use_loading_catalog_ts --> file_presentation_src_components_querying_query_bar_components_facet_actions_facet_actions_constants_ts
   file_presentation_src_components_querying_query_link_hooks_use_loading_catalog_use_loading_catalog_ts --> file_presentation_src_components_querying_query_bar_query_bar_constants_ts
   file_presentation_src_components_querying_query_link_hooks_use_loading_catalog_use_loading_catalog_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_link_hooks_use_loading_catalog_use_loading_catalog_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_constants_ts
+  file_presentation_src_components_querying_query_link_hooks_use_loading_catalog_use_loading_catalog_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_link_hooks_use_loading_catalog_use_loading_catalog_ts --> file_presentation_src_components_querying_query_link_hooks_use_loading_catalog_use_loading_catalog_types_ts
   file_presentation_src_components_querying_query_link_hooks_use_loading_catalog_use_loading_catalog_ts --> file_presentation_src_components_querying_query_link_query_link_constants_ts
   file_presentation_src_components_querying_query_link_hooks_use_loading_catalog_use_loading_catalog_types_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_link_hooks_use_loading_catalog_use_loading_catalog_types_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_link_hooks_use_loading_catalog_use_loading_catalog_types_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_link_hooks_use_loading_catalog_use_loading_catalog_unit_test_ts --> file_presentation_src_components_querying_query_bar_query_bar_constants_ts
   file_presentation_src_components_querying_query_link_hooks_use_loading_catalog_use_loading_catalog_unit_test_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_link_hooks_use_loading_catalog_use_loading_catalog_unit_test_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_link_hooks_use_loading_catalog_use_loading_catalog_unit_test_ts --> file_presentation_src_components_querying_query_link_hooks_use_loading_catalog_use_loading_catalog_ts
   file_presentation_src_components_querying_query_link_hooks_use_loading_catalog_use_loading_catalog_unit_test_ts --> file_presentation_src_components_querying_query_link_hooks_use_query_slices_use_query_slices_ts
-  file_presentation_src_components_querying_query_link_hooks_use_open_paths_hooks_use_open_facets_use_open_facets_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_link_hooks_use_open_paths_hooks_use_open_facets_use_open_facets_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_link_hooks_use_open_paths_hooks_use_open_facets_use_open_facets_ts --> file_presentation_src_components_querying_query_link_hooks_use_open_paths_hooks_use_open_facets_use_open_facets_types_ts
   file_presentation_src_components_querying_query_link_hooks_use_open_paths_hooks_use_open_facets_use_open_facets_ts --> file_presentation_src_components_querying_query_link_hooks_use_open_paths_use_open_paths_types_ts
   file_presentation_src_components_querying_query_link_hooks_use_open_paths_hooks_use_open_facets_use_open_facets_ts --> file_presentation_src_components_querying_query_link_query_link_constants_ts
   file_presentation_src_components_querying_query_link_hooks_use_open_paths_hooks_use_open_facets_use_open_facets_ts --> file_presentation_src_components_querying_query_link_query_link_utilities_ts
-  file_presentation_src_components_querying_query_link_hooks_use_open_paths_hooks_use_open_facets_use_open_facets_types_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_link_hooks_use_open_paths_hooks_use_open_facets_use_open_facets_types_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_link_hooks_use_open_paths_hooks_use_open_facets_use_open_facets_types_ts --> file_presentation_src_components_querying_query_link_hooks_use_open_paths_use_open_paths_types_ts
-  file_presentation_src_components_querying_query_link_hooks_use_open_paths_hooks_use_open_facets_use_open_facets_unit_test_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_link_hooks_use_open_paths_hooks_use_open_facets_use_open_facets_unit_test_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_link_hooks_use_open_paths_hooks_use_open_facets_use_open_facets_unit_test_ts --> file_presentation_src_components_querying_query_link_hooks_use_open_paths_hooks_use_open_facets_use_open_facets_ts
   file_presentation_src_components_querying_query_link_hooks_use_open_paths_use_open_paths_ts --> file_presentation_src_components_querying_query_link_hooks_use_open_paths_hooks_use_open_facets_use_open_facets_ts
   file_presentation_src_components_querying_query_link_hooks_use_open_paths_use_open_paths_ts --> file_presentation_src_components_querying_query_link_hooks_use_open_paths_use_open_paths_constants_ts
   file_presentation_src_components_querying_query_link_hooks_use_open_paths_use_open_paths_ts --> file_presentation_src_components_querying_query_link_hooks_use_open_paths_use_open_paths_types_ts
   file_presentation_src_components_querying_query_link_hooks_use_open_paths_use_open_paths_ts --> file_presentation_src_components_querying_query_link_query_link_utilities_ts
   file_presentation_src_components_querying_query_link_hooks_use_open_paths_use_open_paths_types_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_link_hooks_use_open_paths_use_open_paths_types_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_link_hooks_use_open_paths_use_open_paths_unit_test_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_link_hooks_use_open_paths_use_open_paths_unit_test_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_link_hooks_use_open_paths_use_open_paths_unit_test_ts --> file_presentation_src_components_querying_query_link_hooks_use_open_paths_use_open_paths_ts
   file_presentation_src_components_querying_query_link_hooks_use_open_paths_use_open_paths_unit_test_ts --> file_presentation_src_components_querying_query_link_hooks_use_open_paths_use_open_paths_types_ts
   file_presentation_src_components_querying_query_link_hooks_use_query_catalog_use_query_catalog_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
@@ -33800,21 +34213,26 @@ graph LR
   file_presentation_src_components_querying_query_link_hooks_use_query_catalog_use_query_catalog_ts --> file_presentation_src_components_querying_query_bar_query_bar_constants_ts
   file_presentation_src_components_querying_query_link_hooks_use_query_catalog_use_query_catalog_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
   file_presentation_src_components_querying_query_link_hooks_use_query_catalog_use_query_catalog_ts --> file_presentation_src_components_querying_query_bar_query_bar_utilities_ts
+  file_presentation_src_components_querying_query_link_hooks_use_query_catalog_use_query_catalog_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_constants_ts
+  file_presentation_src_components_querying_query_link_hooks_use_query_catalog_use_query_catalog_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_link_hooks_use_query_catalog_use_query_catalog_ts --> file_presentation_src_components_querying_query_link_hooks_use_query_catalog_use_query_catalog_types_ts
   file_presentation_src_components_querying_query_link_hooks_use_query_catalog_use_query_catalog_types_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_link_hooks_use_query_catalog_use_query_catalog_types_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_link_hooks_use_query_catalog_use_query_catalog_types_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_link_hooks_use_query_catalog_use_query_catalog_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_fixtures_ts
   file_presentation_src_components_querying_query_link_hooks_use_query_catalog_use_query_catalog_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_index_hooks_use_attribute_index_use_attribute_index_ts
   file_presentation_src_components_querying_query_link_hooks_use_query_catalog_use_query_catalog_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_attribute_query_strip_hooks_use_attribute_strip_use_attribute_strip_ts
   file_presentation_src_components_querying_query_link_hooks_use_query_catalog_use_query_catalog_unit_test_ts --> file_presentation_src_components_querying_query_bar_query_bar_fixtures_ts
-  file_presentation_src_components_querying_query_link_hooks_use_query_catalog_use_query_catalog_unit_test_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
   file_presentation_src_components_querying_query_link_hooks_use_query_catalog_use_query_catalog_unit_test_ts --> file_presentation_src_components_querying_query_bar_query_bar_utilities_ts
+  file_presentation_src_components_querying_query_link_hooks_use_query_catalog_use_query_catalog_unit_test_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_link_hooks_use_query_catalog_use_query_catalog_unit_test_ts --> file_presentation_src_components_querying_query_link_hooks_use_query_catalog_use_query_catalog_ts
   file_presentation_src_components_querying_query_link_hooks_use_query_catalog_use_query_catalog_unit_test_ts --> file_presentation_src_components_querying_query_link_hooks_use_query_slices_use_query_slices_ts
   file_presentation_src_components_querying_query_link_hooks_use_query_catalog_use_query_catalog_unit_test_ts --> file_presentation_src_index_ts
   file_presentation_src_components_querying_query_link_hooks_use_query_slices_use_query_slices_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_link_hooks_use_query_slices_use_query_slices_ts --> file_presentation_src_components_querying_query_bar_query_bar_constants_ts
   file_presentation_src_components_querying_query_link_hooks_use_query_slices_use_query_slices_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_link_hooks_use_query_slices_use_query_slices_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_constants_ts
+  file_presentation_src_components_querying_query_link_hooks_use_query_slices_use_query_slices_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_link_hooks_use_query_slices_use_query_slices_ts --> file_presentation_src_components_querying_query_link_hooks_use_query_catalog_use_query_catalog_types_ts
   file_presentation_src_components_querying_query_link_hooks_use_query_slices_use_query_slices_ts --> file_presentation_src_components_querying_query_link_hooks_use_query_slices_use_query_slices_types_ts
   file_presentation_src_components_querying_query_link_hooks_use_query_slices_use_query_slices_ts --> file_presentation_src_components_querying_query_link_query_link_constants_ts
@@ -33822,6 +34240,7 @@ graph LR
   file_presentation_src_components_querying_query_link_hooks_use_query_slices_use_query_slices_ts --> file_presentation_src_components_querying_query_link_query_link_utilities_ts
   file_presentation_src_components_querying_query_link_hooks_use_query_slices_use_query_slices_ts --> file_presentation_src_components_querying_query_link_query_rules_utilities_ts
   file_presentation_src_components_querying_query_link_hooks_use_query_slices_use_query_slices_types_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_link_hooks_use_query_slices_use_query_slices_types_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_link_hooks_use_query_slices_use_query_slices_types_ts --> file_presentation_src_components_querying_query_link_hooks_use_query_catalog_use_query_catalog_types_ts
   file_presentation_src_components_querying_query_link_hooks_use_query_slices_use_query_slices_types_ts --> file_presentation_src_components_querying_query_link_query_link_types_ts
   file_presentation_src_components_querying_query_link_hooks_use_query_slices_use_query_slices_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_fixtures_ts
@@ -33833,36 +34252,35 @@ graph LR
   file_presentation_src_components_querying_query_link_hooks_use_query_slices_use_query_slices_unit_test_ts --> file_presentation_src_components_querying_query_bar_query_bar_fixtures_ts
   file_presentation_src_components_querying_query_link_hooks_use_query_slices_use_query_slices_unit_test_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
   file_presentation_src_components_querying_query_link_hooks_use_query_slices_use_query_slices_unit_test_ts --> file_presentation_src_components_querying_query_bar_query_bar_utilities_ts
+  file_presentation_src_components_querying_query_link_hooks_use_query_slices_use_query_slices_unit_test_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_link_hooks_use_query_slices_use_query_slices_unit_test_ts --> file_presentation_src_components_querying_query_link_hooks_use_query_catalog_use_query_catalog_ts
   file_presentation_src_components_querying_query_link_hooks_use_query_slices_use_query_slices_unit_test_ts --> file_presentation_src_components_querying_query_link_hooks_use_query_slices_use_query_slices_ts
   file_presentation_src_components_querying_query_link_hooks_use_query_slices_use_query_slices_unit_test_ts --> file_presentation_src_components_querying_query_link_query_link_types_ts
   file_presentation_src_components_querying_query_link_hooks_use_query_slices_use_query_slices_unit_test_ts --> file_presentation_src_components_querying_query_link_query_link_utilities_ts
-  file_presentation_src_components_querying_query_link_hooks_use_stated_query_use_stated_query_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_link_hooks_use_stated_query_use_stated_query_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_link_hooks_use_stated_query_use_stated_query_ts --> file_presentation_src_components_querying_query_link_hooks_use_query_catalog_use_query_catalog_ts
   file_presentation_src_components_querying_query_link_hooks_use_stated_query_use_stated_query_ts --> file_presentation_src_components_querying_query_link_hooks_use_stated_query_use_stated_query_types_ts
-  file_presentation_src_components_querying_query_link_hooks_use_stated_query_use_stated_query_types_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
-  file_presentation_src_components_querying_query_link_hooks_use_stated_query_use_stated_query_unit_test_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_link_hooks_use_stated_query_use_stated_query_types_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
+  file_presentation_src_components_querying_query_link_hooks_use_stated_query_use_stated_query_unit_test_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_link_hooks_use_stated_query_use_stated_query_unit_test_ts --> file_presentation_src_components_querying_query_link_hooks_use_stated_query_use_stated_query_ts
   file_presentation_src_components_querying_query_link_hooks_use_stated_query_use_stated_query_unit_test_ts --> file_presentation_src_components_querying_query_link_hooks_use_stated_query_use_stated_query_types_ts
-  file_presentation_src_components_querying_query_link_query_link_constants_ts --> file_presentation_src_components_querying_query_bar_query_bar_constants_ts
-  file_presentation_src_components_querying_query_link_query_link_constants_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
-  file_presentation_src_components_querying_query_link_query_link_constants_ts --> file_presentation_src_components_querying_query_strip_query_strip_types_ts
+  file_presentation_src_components_querying_query_link_query_link_constants_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_constants_ts
+  file_presentation_src_components_querying_query_link_query_link_constants_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_link_query_link_types_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
-  file_presentation_src_components_querying_query_link_query_link_types_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
-  file_presentation_src_components_querying_query_link_query_link_utilities_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_link_query_link_types_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
+  file_presentation_src_components_querying_query_link_query_link_utilities_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_link_query_link_utilities_ts --> file_presentation_src_components_querying_query_link_query_link_constants_ts
   file_presentation_src_components_querying_query_link_query_link_utilities_ts --> file_presentation_src_components_querying_query_link_query_link_types_ts
   file_presentation_src_components_querying_query_link_query_link_utilities_unit_test_ts --> file_presentation_src_components_querying_query_bar_query_bar_fixtures_ts
-  file_presentation_src_components_querying_query_link_query_link_utilities_unit_test_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
   file_presentation_src_components_querying_query_link_query_link_utilities_unit_test_ts --> file_presentation_src_components_querying_query_bar_query_bar_utilities_ts
+  file_presentation_src_components_querying_query_link_query_link_utilities_unit_test_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_link_query_link_utilities_unit_test_ts --> file_presentation_src_components_querying_query_link_query_link_types_ts
   file_presentation_src_components_querying_query_link_query_link_utilities_unit_test_ts --> file_presentation_src_components_querying_query_link_query_link_utilities_ts
   file_presentation_src_components_querying_query_link_query_rules_utilities_ts --> file_presentation_src_components_querying_query_bar_components_date_facet_components_date_picker_date_picker_utilities_ts
-  file_presentation_src_components_querying_query_link_query_rules_utilities_ts --> file_presentation_src_components_querying_query_bar_query_bar_constants_ts
-  file_presentation_src_components_querying_query_link_query_rules_utilities_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
-  file_presentation_src_components_querying_query_link_query_rules_utilities_ts --> file_presentation_src_components_querying_query_link_query_link_constants_ts
+  file_presentation_src_components_querying_query_link_query_rules_utilities_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_constants_ts
+  file_presentation_src_components_querying_query_link_query_rules_utilities_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_link_query_rules_utilities_ts --> file_presentation_src_components_querying_query_link_query_link_types_ts
-  file_presentation_src_components_querying_query_link_query_rules_utilities_unit_test_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_link_query_rules_utilities_unit_test_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_link_query_rules_utilities_unit_test_ts --> file_presentation_src_components_querying_query_link_query_rules_utilities_ts
   file_presentation_src_components_querying_query_menu_nodes_hooks_use_menu_nodes_use_menu_nodes_ts --> file_presentation_src_components_querying_query_bar_query_bar_constants_ts
   file_presentation_src_components_querying_query_menu_nodes_hooks_use_menu_nodes_use_menu_nodes_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
@@ -34032,7 +34450,7 @@ graph LR
   file_presentation_src_components_querying_query_results_components_facet_footer_facet_footer_tsx --> file_presentation_src_components_querying_query_results_hooks_use_result_format_use_result_format_ts
   file_presentation_src_components_querying_query_results_components_facet_footer_facet_footer_tsx --> file_presentation_src_components_querying_query_results_query_results_types_ts
   file_presentation_src_components_querying_query_results_components_facet_footer_facet_footer_tsx --> file_presentation_src_components_ui_table_tsx
-  file_presentation_src_components_querying_query_results_components_facet_footer_facet_footer_unit_test_tsx --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_results_components_facet_footer_facet_footer_unit_test_tsx --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_results_components_facet_footer_facet_footer_unit_test_tsx --> file_presentation_src_components_querying_query_results_components_facet_footer_facet_footer_tsx
   file_presentation_src_components_querying_query_results_components_facet_footer_facet_footer_unit_test_tsx --> file_presentation_src_components_querying_query_results_query_results_fixtures_ts
   file_presentation_src_components_querying_query_results_components_facet_footer_hooks_use_facet_end_use_facet_end_ts --> file_presentation_src_components_querying_query_results_components_facet_footer_hooks_use_facet_end_use_facet_end_types_ts
@@ -34094,7 +34512,7 @@ graph LR
   file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_list_heading_list_tsx --> file_presentation_src_components_querying_query_results_hooks_use_query_read_use_query_read_types_ts
   file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_list_heading_list_tsx --> file_presentation_src_components_querying_query_results_query_results_types_ts
   file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_list_heading_list_types_ts --> file_presentation_src_components_querying_query_results_query_results_types_ts
-  file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_list_heading_list_unit_test_tsx --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_list_heading_list_unit_test_tsx --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_list_heading_list_unit_test_tsx --> file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_list_heading_list_tsx
   file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_list_heading_list_unit_test_tsx --> file_presentation_src_components_querying_query_results_query_results_fixtures_ts
   file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_list_hooks_use_heading_entries_use_heading_entries_ts --> file_presentation_src_components_querying_query_link_hooks_use_query_slices_use_query_slices_types_ts
@@ -34113,7 +34531,7 @@ graph LR
   file_presentation_src_components_querying_query_results_components_heading_facet_heading_facet_tsx --> file_presentation_src_components_querying_query_results_hooks_use_query_read_use_query_read_ts
   file_presentation_src_components_querying_query_results_components_heading_facet_heading_facet_tsx --> file_presentation_src_components_querying_query_results_hooks_use_query_read_use_query_read_utilities_ts
   file_presentation_src_components_querying_query_results_components_heading_facet_heading_facet_tsx --> file_presentation_src_components_querying_query_results_query_results_types_ts
-  file_presentation_src_components_querying_query_results_components_heading_facet_heading_facet_unit_test_tsx --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_results_components_heading_facet_heading_facet_unit_test_tsx --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_results_components_heading_facet_heading_facet_unit_test_tsx --> file_presentation_src_components_querying_query_results_components_heading_facet_heading_facet_tsx
   file_presentation_src_components_querying_query_results_components_heading_facet_heading_facet_unit_test_tsx --> file_presentation_src_components_querying_query_results_query_results_fixtures_ts
   file_presentation_src_components_querying_query_results_components_open_notice_region_open_notice_region_tsx --> file_presentation_src_components_querying_query_link_hooks_use_open_paths_use_open_paths_types_ts
@@ -34175,7 +34593,7 @@ graph LR
   file_presentation_src_components_querying_query_results_components_results_view_results_view_tsx --> file_presentation_src_components_querying_query_results_hooks_use_query_read_use_query_read_ts
   file_presentation_src_components_querying_query_results_components_results_view_results_view_tsx --> file_presentation_src_components_querying_query_results_hooks_use_query_read_use_query_read_utilities_ts
   file_presentation_src_components_querying_query_results_components_results_view_results_view_tsx --> file_presentation_src_components_querying_query_results_query_results_types_ts
-  file_presentation_src_components_querying_query_results_components_results_view_results_view_unit_test_tsx --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_results_components_results_view_results_view_unit_test_tsx --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_results_components_results_view_results_view_unit_test_tsx --> file_presentation_src_components_querying_query_results_components_results_view_results_view_tsx
   file_presentation_src_components_querying_query_results_components_results_view_results_view_unit_test_tsx --> file_presentation_src_components_querying_query_results_query_results_fixtures_ts
   file_presentation_src_components_querying_query_results_hooks_use_query_read_hooks_use_facet_reads_use_facet_reads_ts --> file_presentation_src_components_querying_query_results_hooks_use_query_read_hooks_use_facet_reads_use_facet_reads_types_ts
@@ -34188,13 +34606,13 @@ graph LR
   file_presentation_src_components_querying_query_results_hooks_use_query_read_use_query_read_ts --> file_presentation_src_components_querying_query_results_hooks_use_query_read_use_query_read_types_ts
   file_presentation_src_components_querying_query_results_hooks_use_query_read_use_query_read_ts --> file_presentation_src_components_querying_query_results_query_results_utilities_ts
   file_presentation_src_components_querying_query_results_hooks_use_query_read_use_query_read_types_ts --> file_presentation_src_components_querying_query_results_query_results_types_ts
-  file_presentation_src_components_querying_query_results_hooks_use_query_read_use_query_read_unit_test_tsx --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_results_hooks_use_query_read_use_query_read_unit_test_tsx --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_results_hooks_use_query_read_use_query_read_unit_test_tsx --> file_presentation_src_components_querying_query_results_hooks_use_query_read_use_query_read_ts
   file_presentation_src_components_querying_query_results_hooks_use_query_read_use_query_read_unit_test_tsx --> file_presentation_src_components_querying_query_results_query_results_fixtures_ts
   file_presentation_src_components_querying_query_results_hooks_use_query_read_use_query_read_utilities_ts --> file_presentation_src_components_querying_query_link_query_link_types_ts
   file_presentation_src_components_querying_query_results_hooks_use_query_read_use_query_read_utilities_ts --> file_presentation_src_components_querying_query_results_hooks_use_query_read_use_query_read_types_ts
   file_presentation_src_components_querying_query_results_hooks_use_query_read_use_query_read_utilities_ts --> file_presentation_src_components_querying_query_results_query_results_types_ts
-  file_presentation_src_components_querying_query_results_hooks_use_query_read_use_query_read_utilities_unit_test_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_results_hooks_use_query_read_use_query_read_utilities_unit_test_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_results_hooks_use_query_read_use_query_read_utilities_unit_test_ts --> file_presentation_src_components_querying_query_results_query_results_fixtures_ts
   file_presentation_src_components_querying_query_results_hooks_use_query_read_use_query_read_utilities_unit_test_ts --> file_presentation_src_components_querying_query_results_query_results_types_ts
   file_presentation_src_components_querying_query_results_hooks_use_result_format_use_result_format_ts --> file_presentation_src_components_querying_query_results_hooks_use_result_format_use_result_format_constants_ts
@@ -34205,16 +34623,16 @@ graph LR
   file_presentation_src_components_querying_query_results_hooks_use_results_hooks_use_held_reads_use_held_reads_ts --> file_presentation_src_components_querying_query_results_hooks_use_results_use_results_constants_ts
   file_presentation_src_components_querying_query_results_hooks_use_results_hooks_use_held_reads_use_held_reads_unit_test_ts --> file_presentation_src_components_querying_query_client_query_client_utilities_ts
   file_presentation_src_components_querying_query_results_hooks_use_results_hooks_use_held_reads_use_held_reads_unit_test_ts --> file_presentation_src_components_querying_query_results_hooks_use_results_hooks_use_held_reads_use_held_reads_ts
-  file_presentation_src_components_querying_query_results_hooks_use_results_use_results_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
   file_presentation_src_components_querying_query_results_hooks_use_results_use_results_ts --> file_presentation_src_components_querying_query_bar_query_bar_utilities_ts
+  file_presentation_src_components_querying_query_results_hooks_use_results_use_results_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_results_hooks_use_results_use_results_ts --> file_presentation_src_components_querying_query_results_hooks_use_query_read_hooks_use_facet_reads_use_facet_reads_ts
   file_presentation_src_components_querying_query_results_hooks_use_results_use_results_ts --> file_presentation_src_components_querying_query_results_hooks_use_results_hooks_use_held_reads_use_held_reads_ts
   file_presentation_src_components_querying_query_results_hooks_use_results_use_results_ts --> file_presentation_src_components_querying_query_results_hooks_use_results_use_results_types_ts
   file_presentation_src_components_querying_query_results_hooks_use_results_use_results_ts --> file_presentation_src_components_querying_query_results_query_results_types_ts
   file_presentation_src_components_querying_query_results_hooks_use_results_use_results_ts --> file_presentation_src_components_querying_query_results_query_results_utilities_ts
   file_presentation_src_components_querying_query_results_hooks_use_results_use_results_types_ts --> file_presentation_src_components_querying_query_results_query_results_types_ts
-  file_presentation_src_components_querying_query_results_hooks_use_results_use_results_unit_test_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
   file_presentation_src_components_querying_query_results_hooks_use_results_use_results_unit_test_ts --> file_presentation_src_components_querying_query_client_query_client_utilities_ts
+  file_presentation_src_components_querying_query_results_hooks_use_results_use_results_unit_test_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_results_hooks_use_results_use_results_unit_test_ts --> file_presentation_src_components_querying_query_link_query_link_utilities_ts
   file_presentation_src_components_querying_query_results_hooks_use_results_use_results_unit_test_ts --> file_presentation_src_components_querying_query_results_hooks_use_results_use_results_ts
   file_presentation_src_components_querying_query_results_hooks_use_results_use_results_unit_test_ts --> file_presentation_src_components_querying_query_results_query_results_fixtures_ts
@@ -34232,6 +34650,7 @@ graph LR
   file_presentation_src_components_querying_query_results_query_results_fixtures_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
   file_presentation_src_components_querying_query_results_query_results_fixtures_ts --> file_presentation_src_components_querying_query_bar_query_bar_utilities_ts
   file_presentation_src_components_querying_query_results_query_results_fixtures_ts --> file_presentation_src_components_querying_query_client_query_client_utilities_ts
+  file_presentation_src_components_querying_query_results_query_results_fixtures_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_results_query_results_fixtures_ts --> file_presentation_src_components_querying_query_link_query_link_utilities_ts
   file_presentation_src_components_querying_query_results_query_results_fixtures_ts --> file_presentation_src_components_querying_query_results_hooks_use_query_read_use_query_read_types_ts
   file_presentation_src_components_querying_query_results_query_results_fixtures_ts --> file_presentation_src_components_querying_query_results_hooks_use_query_read_use_query_read_utilities_ts
@@ -34249,21 +34668,23 @@ graph LR
   file_presentation_src_components_querying_query_results_query_results_tsx --> file_presentation_src_components_ui_spinner_tsx
   file_presentation_src_components_querying_query_results_query_results_types_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_results_query_results_types_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_results_query_results_types_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_results_query_results_types_ts --> file_presentation_src_components_querying_query_results_components_result_cards_hooks_use_card_widths_use_card_widths_types_ts
   file_presentation_src_components_querying_query_results_query_results_types_ts --> file_presentation_src_components_querying_query_results_components_result_cards_result_cards_types_ts
   file_presentation_src_components_querying_query_results_query_results_unit_test_tsx --> file_presentation_src_components_querying_query_bar_query_bar_constants_ts
   file_presentation_src_components_querying_query_results_query_results_unit_test_tsx --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
   file_presentation_src_components_querying_query_results_query_results_unit_test_tsx --> file_presentation_src_components_querying_query_client_query_client_utilities_ts
+  file_presentation_src_components_querying_query_results_query_results_unit_test_tsx --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_results_query_results_unit_test_tsx --> file_presentation_src_components_querying_query_link_hooks_use_open_paths_use_open_paths_ts
   file_presentation_src_components_querying_query_results_query_results_unit_test_tsx --> file_presentation_src_components_querying_query_results_components_open_notice_region_open_notice_region_tsx
   file_presentation_src_components_querying_query_results_query_results_unit_test_tsx --> file_presentation_src_components_querying_query_results_hooks_use_results_use_results_ts
   file_presentation_src_components_querying_query_results_query_results_unit_test_tsx --> file_presentation_src_components_querying_query_results_query_results_fixtures_ts
   file_presentation_src_components_querying_query_results_query_results_unit_test_tsx --> file_presentation_src_components_querying_query_results_query_results_tsx
   file_presentation_src_components_querying_query_results_query_results_unit_test_tsx --> file_presentation_src_components_querying_query_results_query_results_types_ts
-  file_presentation_src_components_querying_query_results_query_results_utilities_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
-  file_presentation_src_components_querying_query_results_query_results_utilities_unit_test_ts --> file_presentation_src_components_querying_query_bar_query_bar_constants_ts
-  file_presentation_src_components_querying_query_results_query_results_utilities_unit_test_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_results_query_results_utilities_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_results_query_results_utilities_unit_test_ts --> file_presentation_src_components_querying_query_bar_query_bar_utilities_ts
+  file_presentation_src_components_querying_query_results_query_results_utilities_unit_test_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_constants_ts
+  file_presentation_src_components_querying_query_results_query_results_utilities_unit_test_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_results_query_results_utilities_unit_test_ts --> file_presentation_src_components_querying_query_results_query_results_fixtures_ts
   file_presentation_src_components_querying_query_results_query_results_utilities_unit_test_ts --> file_presentation_src_components_querying_query_results_query_results_tsx
   file_presentation_src_components_querying_query_results_query_results_utilities_unit_test_ts --> file_presentation_src_components_querying_query_results_query_results_utilities_ts
@@ -34325,10 +34746,11 @@ graph LR
   file_presentation_src_components_querying_query_strip_query_strip_tsx --> file_presentation_src_components_ui_button_tsx
   file_presentation_src_components_querying_query_strip_query_strip_types_ts --> file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_operator_facet_operator_tsx
   file_presentation_src_components_querying_query_strip_query_strip_types_ts --> file_presentation_src_components_querying_query_bar_components_facet_actions_facet_actions_types_ts
+  file_presentation_src_components_querying_query_strip_query_strip_types_ts --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_strip_query_strip_types_ts --> file_presentation_src_components_querying_query_menu_tree_query_menu_tree_tsx
   file_presentation_src_components_querying_query_strip_query_strip_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_fixtures_ts
   file_presentation_src_components_querying_query_strip_query_strip_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_index_hooks_use_attribute_index_use_attribute_index_ts
-  file_presentation_src_components_querying_query_strip_query_strip_unit_test_tsx --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_strip_query_strip_unit_test_tsx --> file_presentation_src_components_querying_query_link_components_query_language_query_language_types_ts
   file_presentation_src_components_querying_query_strip_query_strip_unit_test_tsx --> file_presentation_src_components_querying_query_strip_query_strip_tsx
   file_presentation_src_components_querying_query_strip_query_strip_unit_test_tsx --> file_presentation_src_components_querying_query_strip_query_strip_types_ts
   file_presentation_src_components_reui_autocomplete_tsx --> file_presentation_src_components_ui_scroll_area_tsx

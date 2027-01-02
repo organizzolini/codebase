@@ -69,14 +69,20 @@ describe("numbers-page utilities", () => {
   describe("the real views", () => {
     it.each(VIEWS.map((view) => [view.slug, view] as const))(
       "%s names only attributes the API offers for that use",
-      (_slug, view) => {
+      (_slug, { query }) => {
         const uses = [
-          ...view.grouping.map((slug) => [slug, "group"] as const),
-          ...(view.selecting?.attributes ?? []).map(
+          ...(query?.filtering?.rules ?? []).flatMap(({ field, values }) => [
+            [field, "filter"] as const,
+            ...values.map((slug) => [slug, "filter"] as const),
+          ]),
+          ...(query?.grouping?.facets ?? []).map(
+            (slug) => [slug, "group"] as const,
+          ),
+          ...(query?.selecting?.attributes ?? []).map(
             (slug) => [slug, "select"] as const,
           ),
           // `count` sorts headings by their size, and is no attribute.
-          ...(view.sorting?.facets ?? [])
+          ...(query?.sorting?.facets ?? [])
             .filter(({ field }) => field !== "count")
             .map(({ field }) => [field, "sort"] as const),
         ];
@@ -131,8 +137,9 @@ describe("numbers-page utilities", () => {
       touchability: "touchability",
     };
     /** The tags that could be filtered by and are not disabled. */
-    const picked = `magnitude-1-10 magnitude-11-100 magnitude-101-1000
-      magnitude-1001-10000 magnitude-10001-100000 magnitude-100001-1000000
+    const picked = `magnitude-1-9 magnitude-10-99 magnitude-100-999
+      magnitude-1000-9999 magnitude-10000-99999 magnitude-100000-999999
+      magnitude-1000000-9999999
       unit prime mersenne-prime composite exact-ratio multi-perfect deficient
       perfect tri-perfect quad-perfect hemi-perfect near-misses almost-perfect
       near-perfect quasi-deficient chosen-divisors semi-perfect unitary-perfect
@@ -256,7 +263,7 @@ describe("numbers-page utilities", () => {
 
       expect(search.filtering).toStrictEqual({ rules: [rule] });
       await expect(
-        readApiQuery([], search).then((sent) => sent.filtering),
+        readApiQuery(search).then((sent) => sent.filtering),
       ).resolves.toStrictEqual({
         root: { and: [{ not: { condition } }] },
       });

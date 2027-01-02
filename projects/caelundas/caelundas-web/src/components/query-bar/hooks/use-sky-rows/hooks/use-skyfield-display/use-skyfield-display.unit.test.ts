@@ -2,7 +2,6 @@ import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { createSearchWrapper } from "../../../../../../../testing/render-with-search";
-import { CONSTELLATIONS } from "../../../../../skyfield/hooks/use-skyfield/skyfield.constants";
 import { useDisplaySky } from "../use-display-sky/use-display-sky";
 
 import { useSkyfieldDisplay } from "./use-skyfield-display";
@@ -22,70 +21,100 @@ describe(useSkyfieldDisplay, () => {
     });
   });
 
-  it("folds Stars, Constellations, Ecliptic, Info cards, and styling into Skyfield Settings without a Zodiac folder", async () => {
-    const { wrapper } = await createSearchWrapper({ layout: "skyfield" });
-    const { result } = renderHook(
-      () => useSkyfieldDisplay({ isBackdrop: false, sky: useDisplaySky() }),
-      { wrapper },
-    );
-    const [stars, constellations, ecliptic] = result.current.items;
-
-    expect(result.current.items.map((item) => item.label)).toStrictEqual([
-      "Stars",
-      "Constellations",
-      "Ecliptic",
-      "Info cards",
-      "Sky colors",
-      "Pole",
-    ]);
-    expect(stars).toMatchObject({ checkable: true, value: "sky:stars" });
-    expect(stars?.children?.map((child) => child.value)).not.toContain(
-      "sky:stars",
-    );
-    expect(ecliptic).toMatchObject({ checkable: true, value: "sky:ecliptic" });
-    expect(ecliptic?.children?.map((child) => child.value)).not.toContain(
-      "sky:ecliptic",
-    );
-    expect(constellations?.children?.map((child) => child.value)).toStrictEqual(
+  it.each([
+    [
+      "table",
       [
-        "branch:constellations-zodiac",
-        "branch:constellations-other",
-        "sky:lines",
-        "skyfield.lineColor",
-        "skyfield.lineOpacity",
-        "skyfield.lineWidth",
-        "sky:boundaries",
-        "skyfield.boundaryColor",
-        "skyfield.boundaryOpacity",
-        "skyfield.boundaryWidth",
+        "Backdrop",
+        "Projection",
+        "Stars",
+        "Ecliptic",
+        "Sky colors",
+        "Default skyfield",
       ],
-    );
-  });
+    ],
+    ["skyfield", ["Pole", "Stars", "Ecliptic", "Info cards", "Sky colors"]],
+  ])(
+    "lists the parts of the sky under Skyfield in the %s layout, the constellations last under a heading",
+    async (layout, labels) => {
+      const { wrapper } = await createSearchWrapper({ layout });
+      const { result } = renderHook(
+        () =>
+          useSkyfieldDisplay({
+            isBackdrop: layout !== "skyfield",
+            sky: useDisplaySky(),
+          }),
+        { wrapper },
+      );
+      const [section, ...others] = result.current.items;
+      const rows = section?.children ?? [];
 
-  it("puts the same rows, less the info cards, after the backdrop's own in one branch", async () => {
-    const { wrapper } = await createSearchWrapper({ layout: "table" });
-    const { result } = renderHook(
-      () => useSkyfieldDisplay({ isBackdrop: true, sky: useDisplaySky() }),
-      { wrapper },
-    );
+      expect(others).toHaveLength(0);
+      expect(section?.label).toBe("Skyfield");
+      expect(
+        rows.filter(({ header }) => !header).map(({ label }) => label),
+      ).toStrictEqual(labels);
+      expect(
+        rows.slice(labels.length).map(({ header, label }) => [header, label]),
+      ).toStrictEqual(
+        [
+          "Zodiac",
+          "Northern sky",
+          "Equatorial sky",
+          "Southern sky",
+          "South polar",
+          "Lines",
+          "Boundaries",
+        ].map((label) => ["Constellations", label]),
+      );
+    },
+  );
 
-    expect(result.current.items).toHaveLength(1);
-    expect(
-      result.current.items[0]?.children?.map((child) => child.label),
-    ).toStrictEqual([
-      "Show the skyfield",
-      "Default skyfield",
-      "Opacity",
-      "Star drift speed",
-      "Longitude",
-      "Zoom",
-      "Projection",
-      "Stars",
-      "Constellations",
-      "Ecliptic",
-      "Sky colors",
-    ]);
-  });
+  it.each(["azimuthalEquidistant", "equirectangular"])(
+    "gives every row an icon and opens nothing past the third column with a %s map",
+    async (projection) => {
+      for (const isBackdrop of [true, false]) {
+        const { wrapper } = await createSearchWrapper({
+          "skyfield.projection": projection,
+        });
+        const { result } = renderHook(
+          () => useSkyfieldDisplay({ isBackdrop, sky: useDisplaySky() }),
+          { wrapper },
+        );
+        const second = result.current.items.flatMap(
+          ({ children = [] }) => children,
+        );
+        const third = second.flatMap(({ children = [] }) => children);
+
+        expect(second.filter(({ icon }) => !icon)).toStrictEqual([]);
+
+        expect(third.length).toBeGreaterThan(88);
+        expect(third.filter(({ children }) => children)).toStrictEqual([]);
+      }
+    },
+  );
+
+  it.each([
+    ["table", undefined, "On"],
+    ["table", "off", "Off"],
+    // The layout is the sky itself, whatever a backdrop would do.
+    ["skyfield", "off", "On"],
+  ])(
+    "says whether the %s layout has a sky, with the link's at %s",
+    async (layout, skyfield, trailing) => {
+      const { wrapper } = await createSearchWrapper({ layout, skyfield });
+      const { result } = renderHook(
+        () =>
+          useSkyfieldDisplay({
+            isBackdrop: layout !== "skyfield",
+            sky: useDisplaySky(),
+          }),
+        { wrapper },
+      );
+
+      expect(result.current.items[0]?.trailing).toBe(trailing);
+    },
+  );
 
   it("writes each row ticked and cleared to the link", async () => {
     const { getSearch, wrapper } = await createSearchWrapper({
@@ -133,10 +162,21 @@ describe(useSkyfieldDisplay, () => {
       });
     };
 
-    expect(result.current.picked).toContain("branch:constellations-zodiac");
-    expect(result.current.picked).toContain("branch:lines-constellations");
+    const regions = ["northern", "equatorial", "southern", "south-polar"];
 
-    await pick("branch:constellations-other");
+    expect(result.current.picked).toContain("branch:constellations-zodiac");
+
+    for (const region of regions) {
+      expect(result.current.picked).toContain(
+        `branch:constellations-${region}`,
+      );
+
+      await pick(`branch:constellations-${region}`);
+
+      expect(result.current.picked).not.toContain(
+        `branch:constellations-${region}`,
+      );
+    }
 
     expect(getSearch()["skyfield.constellations"]).toBe("zodiac");
 
@@ -150,42 +190,12 @@ describe(useSkyfieldDisplay, () => {
     expect(getSearch()["skyfield.constellations"]).toBe("bootes,ursa_major");
     expect(result.current.picked).toContain("constellation:Boötes");
 
-    await pick("branch:lines-constellations");
+    // Some drawn already, so the box adds the rest.
+    await pick("branch:constellations-northern");
 
-    expect(getSearch()["skyfield.constellations"]).toBeUndefined();
+    expect(result.current.picked).toContain("branch:constellations-northern");
     expect(result.current.picked).toHaveLength(
       new Set(result.current.picked).size,
     );
-    expect(
-      CONSTELLATIONS.every((entry) =>
-        result.current.picked.includes(`constellation:${entry.name}`),
-      ),
-    ).toBe(true);
-  });
-
-  it("turns the boundaries on from the top box once every figure is drawn, then clears the figures first", async () => {
-    const { getSearch, wrapper } = await createSearchWrapper({
-      layout: "skyfield",
-      "skyfield.boundaries": false,
-    });
-    const { result } = renderHook(
-      () => useSkyfieldDisplay({ isBackdrop: false, sky: useDisplaySky() }),
-      { wrapper },
-    );
-    const pick = async (value: string): Promise<void> => {
-      await act(async () => {
-        result.current.onPick([value]);
-        await Promise.resolve();
-      });
-    };
-
-    await pick("branch:lines-constellations");
-
-    expect(getSearch()).not.toHaveProperty("skyfield.boundaries");
-    expect(result.current.picked).toContain("branch:lines-constellations");
-
-    await pick("branch:lines-constellations");
-
-    expect(getSearch()["skyfield.constellations"]).toBe("none");
   });
 });

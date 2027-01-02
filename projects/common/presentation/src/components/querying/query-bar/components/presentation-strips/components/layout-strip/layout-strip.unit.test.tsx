@@ -3,10 +3,10 @@ import { describe, expect, it, vi } from "vitest";
 
 import { LayoutStrip } from "./layout-strip";
 
+import type { QueryState } from "../../../../../query-link/components/query-language/query-language.types";
 import type {
   QueryCatalog,
   QueryCatalogOption,
-  QueryState,
 } from "../../../../query-bar.types";
 
 const QUERY: QueryState = { display: [], layout: "cards" };

@@ -13,11 +13,15 @@ describe(useDisplaySky, () => {
     expect(result.current).toStrictEqual({
       backdrop: expect.any(Array),
       background: expect.any(Array),
-      constellations: expect.any(Array),
+      boundaries: expect.any(Array),
       ecliptic: expect.any(Array),
+      lines: expect.any(Array),
       onPick: expect.any(Function),
+      parallel: [],
       picked: expect.any(Array),
+      poles: [expect.objectContaining({ label: "Pole" })],
       projection: expect.any(Array),
+      reset: expect.objectContaining({ label: "Default skyfield" }),
       stars: expect.any(Array),
     });
   });

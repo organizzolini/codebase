@@ -1,3 +1,35 @@
+## 0.0.125 (2027-01-02)
+
+This was a version bump only for caelundas-api to align it with other projects, there were no code changes.
+
+## 0.0.124 (2027-01-02)
+
+### 🚀 Features
+
+- **caelundas,infrastructure:** ✨ notify a browser of one query's events by web push ([#4603](https://github.com/organizzolini/codebase/pull/4603), [#4596](https://github.com/organizzolini/codebase/issues/4596))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.59
+
+## 0.0.123 (2027-01-02)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.58
+
+## 0.0.122 (2027-01-02)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.57
+
+## 0.0.121 (2027-01-02)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.56
+
 ## 0.0.119 (2027-01-01)
 
 ### 🧱 Updated Dependencies

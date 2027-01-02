@@ -2,6 +2,37 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.49.0](https://github.com/organizzolini/codebase/compare/v8.48.0...v8.49.0) (2027-01-02)
+
+### ✨ Features
+
+* **caelundas,presentation:** ✨ lay out the settings menu in three columns ([#4642](https://github.com/organizzolini/codebase/issues/4642)) ([19f4bd2](https://github.com/organizzolini/codebase/commit/19f4bd24cc01b24e2c846449358fa4bb24848f66)), closes [#4638](https://github.com/organizzolini/codebase/issues/4638), references [#4600](https://github.com/organizzolini/codebase/issues/4600) [#4603](https://github.com/organizzolini/codebase/issues/4603)
+
+## [8.48.0](https://github.com/organizzolini/codebase/compare/v8.47.1...v8.48.0) (2027-01-02)
+
+### ✨ Features
+
+* **caelundas,infrastructure:** ✨ notify a browser of one query's events by web push ([#4603](https://github.com/organizzolini/codebase/issues/4603)) ([ec7ec73](https://github.com/organizzolini/codebase/commit/ec7ec73b82b110ad9d625eeef2128936c501355d)), closes [#4596](https://github.com/organizzolini/codebase/issues/4596), references [#4600](https://github.com/organizzolini/codebase/issues/4600)
+
+## [8.47.1](https://github.com/organizzolini/codebase/compare/v8.47.0...v8.47.1) (2027-01-02)
+
+### ♻️ Code Refactoring
+
+* **enumerrans:** 🔥 drop the columns of the old magnitudes ([#4633](https://github.com/organizzolini/codebase/issues/4633)) ([a83e4d7](https://github.com/organizzolini/codebase/commit/a83e4d7b794809f645ec5bd42b7bfea1b90f2995)), closes [#4631](https://github.com/organizzolini/codebase/issues/4631), references [#4629](https://github.com/organizzolini/codebase/issues/4629) [#4629](https://github.com/organizzolini/codebase/issues/4629)
+
+## [8.47.0](https://github.com/organizzolini/codebase/compare/v8.46.0...v8.47.0) (2027-01-02)
+
+### ✨ Features
+
+* **caelundas,presentation:** ✨ export events as ICS, CSV and JSON ([#4600](https://github.com/organizzolini/codebase/issues/4600)) ([c3ed9df](https://github.com/organizzolini/codebase/commit/c3ed9dfa6b9e8aba5d91bb0c523bba441061c501)), closes [#4597](https://github.com/organizzolini/codebase/issues/4597), references [#4599](https://github.com/organizzolini/codebase/issues/4599)
+
+## [8.46.0](https://github.com/organizzolini/codebase/compare/v8.45.0...v8.46.0) (2027-01-02)
+
+### ✨ Features
+
+* **enumerrans:** ✨ name attributes by their standard terms and group by order of magnitude ([#4629](https://github.com/organizzolini/codebase/issues/4629)) ([cb70920](https://github.com/organizzolini/codebase/commit/cb709201daea071c29fdea33938cd52bf27a57c3)), closes [#4619](https://github.com/organizzolini/codebase/issues/4619), references [#4631](https://github.com/organizzolini/codebase/issues/4631)
+* **enumerrans:** ✨ offer eight views that use every attribute ([#4632](https://github.com/organizzolini/codebase/issues/4632)) ([f634f69](https://github.com/organizzolini/codebase/commit/f634f6948245dd03fa95cada5a5b85ada90a7a1c)), closes [#4620](https://github.com/organizzolini/codebase/issues/4620), references [#4629](https://github.com/organizzolini/codebase/issues/4629)
+
 ## [8.45.0](https://github.com/organizzolini/codebase/compare/v8.44.1...v8.45.0) (2027-01-02)
 
 ### ✨ Features

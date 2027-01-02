@@ -1,12 +1,19 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { CATALOG, EMPTY_QUERY } from "../../../../query-bar.fixtures";
 
 import { SettingsStrip } from "./settings-strip";
 
+import type { QueryState } from "../../../../../query-link/components/query-language/query-language.types";
 import type { QueryMenuNode } from "../../../../../query-menu-tree/query-menu-tree.types";
-import type { QueryState } from "../../../../query-bar.types";
+import type { ReactNode } from "react";
 
 // 🔐 Private Constants
 
@@ -83,6 +90,18 @@ describe(SettingsStrip, () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
+  it("draws a branch's rows in a column beside it", async () => {
+    const { tree } = await openDisplay();
+
+    fireEvent.click(row(tree, /^Figures/));
+
+    expect(
+      within(within(tree).getByRole("group", { name: "Figures" })).getAllByRole(
+        "treeitem",
+      ),
+    ).toStrictEqual([row(tree, /^Aries/), row(tree, /^Leo/)]);
+  });
+
   it("hands every row a branch's box takes to onPick at once", async () => {
     const { onChange, onPick, tree } = await openDisplay();
 
@@ -104,6 +123,60 @@ describe(SettingsStrip, () => {
       display: ["compact", "notes"],
     });
     expect(onPick).not.toHaveBeenCalled();
+  });
+
+  it("keeps its own rows in a section beside the caller's, open first", async () => {
+    const { tree } = await openDisplay();
+    const display = within(tree).getByRole("group", { name: "Display" });
+
+    expect(row(tree, /^Display/).getAttribute("aria-expanded")).toBe("true");
+    expect(row(display, /^Compact/)).toBeDefined();
+    expect(
+      within(display).queryByRole("treeitem", { name: /^Stars/ }),
+    ).toBeNull();
+  });
+
+  it("lists its rows alone in one column where the caller adds none", async () => {
+    render(
+      <SettingsStrip
+        catalog={CATALOG}
+        onChange={vi.fn<(next: QueryState) => void>()}
+        value={EMPTY_QUERY}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+    const tree = await screen.findByRole("tree");
+
+    expect(row(tree, /^Compact/)).toBeDefined();
+    expect(
+      within(tree).queryByRole("treeitem", { name: /^Display/ }),
+    ).toBeNull();
+  });
+
+  it("opens from outside, until it is told to close", async () => {
+    const onClose = vi.fn<() => void>();
+    const draw = (isOpen: boolean): ReactNode => (
+      <SettingsStrip
+        catalog={CATALOG}
+        isOpen={isOpen}
+        items={ITEMS}
+        onChange={vi.fn<(next: QueryState) => void>()}
+        onClose={onClose}
+        value={EMPTY_QUERY}
+      />
+    );
+    const { rerender } = render(draw(true));
+
+    await screen.findByRole("tree");
+    fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+
+    rerender(draw(false));
+
+    await waitFor(() => {
+      expect(screen.queryByRole("tree")).toBeNull();
+    });
   });
 
   it("leaves a row holding an input to its input", async () => {

@@ -6,13 +6,13 @@ Call stacks traced through `projects/caelundas/caelundas-api`, deepest first. Ea
 
 | Measure | Value |
 | --- | --- |
-| Callables | 651 |
-| Files | 138 |
-| Calls traced | 614 |
-| Call stacks | 17 |
+| Callables | 764 |
+| Files | 162 |
+| Calls traced | 728 |
+| Call stacks | 23 |
 | Deepest stack | 17 |
 | Stacks through recursion | 3 |
-| Unfollowable calls | 7 |
+| Unfollowable calls | 9 |
 
 ### Limits
 
@@ -34,9 +34,9 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Validates the filter, then answers the rows, limits, metrics and zone.
     └─> EventsService.countAttributes(…): Promise<Map<string, number>> [projects/caelundas/caelundas-api/src/modules/events/events.service.ts:128]
        ↳ The events meeting the filter that hold each attribute, by its id.
-      └─> EventsQueryService.compileAttributeCounts(…): Promise<EventsStatement> [projects/caelundas/caelundas-api/src/modules/events/modules/events-query/events-query.service.ts:391]
+      └─> EventsQueryService.compileAttributeCounts(…): Promise<EventsStatement> [projects/caelundas/caelundas-api/src/modules/events/modules/events-query/events-query.service.ts:375]
          ↳ The events meeting the filter that hold each attribute, by its id.
-        └─> EventsQueryService.compileFiltering(…): Promise<string> [projects/caelundas/caelundas-api/src/modules/events/modules/events-query/events-query.service.ts:65]
+        └─> EventsQueryService.compileFiltering(…): Promise<string> [projects/caelundas/caelundas-api/src/modules/events/modules/events-query/events-query.service.ts:401]
            ↳ `filtering`: the events kept under each path, each with the columns.
           └─> FilteringService.compile(…): Promise<QuerySqlKept> [projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:120]
              ↳ The events `e` a filter keeps, once for each opened path they are under.
@@ -61,7 +61,118 @@ What this project is judged against, as declared in its own `callidescope.config
                                    ↳ Whether a reader's value is a number.
 ```
 
-**2. `CalendarEventsResolver.calendarEvents`** — depth ≥ 16 · decorated-method
+**2. `NotificationScheduleService.tick`** — depth ≥ 17 · decorated-method
+
+```text
+🚀 NotificationScheduleService.tick(): Promise<void> [projects/caelundas/caelundas-api/src/modules/notifications/modules/notification-schedule/notification-schedule.service.ts:279]
+   ↳ Sends every subscription what fell due, as each minute starts.
+  └─> NotificationScheduleService.sendGroup(…): Promise<void> [projects/caelundas/caelundas-api/src/modules/notifications/modules/notification-schedule/notification-schedule.service.ts:211]
+     ↳ Sends subscriptions of one query all that is due, and settles each.
+    └─> NotificationQueryService.findMoments(…): Promise<EventMoment[]> [projects/caelundas/caelundas-api/src/modules/notifications/modules/notification-query/notification-query.service.ts:177]
+       ↳ The moments in the window, in their order.
+      └─> NotificationQueryService.read(…): Promise<Row[]> [projects/caelundas/caelundas-api/src/modules/notifications/modules/notification-query/notification-query.service.ts:88]
+         ↳ Runs `select` over `filtering`, the query's events, and `due`, the part of the window on its days; nothing when they…
+        └─> EventsQueryService.compileFiltering(…): Promise<string> [projects/caelundas/caelundas-api/src/modules/events/modules/events-query/events-query.service.ts:401]
+           ↳ `filtering`: the events kept under each path, each with the columns.
+          └─> FilteringService.compile(…): Promise<QuerySqlKept> [projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:120]
+             ↳ The events `e` a filter keeps, once for each opened path they are under.
+            └─> FilteringService.build(…)(map: QuerySqlMap): Promise<QuerySqlKept> [projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:125]
+              └─> QuerySqlFilteringService.compileKept(…): Promise<QuerySqlKept> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:417]
+                 ↳ The records a filter keeps, once for each opened path they are under.
+                └─> QuerySqlFilteringService.compileFilter(…): Promise<string> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:368]
+                   ↳ A filter tree's condition, never null. The binder's `joins` answers its links.
+                  └─> QuerySqlFilteringService.map(…)(condition: QuerySqlCondition): Promise<readonly [QuerySqlCondition, string]> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:379]
+                    └─> QuerySqlFilteringService.compileCondition(…): Promise<string> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:73]
+                       ↳ One condition, true or false and never null.
+                      └─> QuerySqlFilteringService.storedCondition(…): Promise<string> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:211]
+                         ↳ One condition on what a record stores itself.
+                        └─> QuerySqlFilteringService.valuesParts(…): ValuesPart[] | undefined [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:282]
+                           ↳ What flags or links must hold, or undefined when not comparable so.
+                          └─> QuerySqlFilteringService.namedValues(…): QuerySqlCondition [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:122]
+                             ↳ A condition on the numbers a link's values stand for, as `is` the values meeting it; else the condition as it is.
+                            └─> QuerySqlFilteringService.numberTest(…): ((number: number) => boolean) | undefined [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:160]
+                               ↳ The numbers meeting a condition, or undefined when they are not compared so.
+                              └─> QuerySqlFilteringService.map(…)(value: string): number | undefined [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:166]
+                                └─> QuerySqlFilteringService.isNumber(value: string): boolean [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:109]
+                                   ↳ Whether a reader's value is a number.
+```
+
+**3. `NotificationsResolver.estimate`** — depth ≥ 17 · decorated-method
+
+```text
+🚀 NotificationsResolver.estimate(link: string, moments: NotificationMoment[]): Promise<number> [projects/caelundas/caelundas-api/src/modules/notifications/notifications.resolver.ts:31]
+   ↳ How many notifications a query would send.
+  └─> NotificationsService.estimate(…): Promise<number> [projects/caelundas/caelundas-api/src/modules/notifications/notifications.service.ts:117]
+     ↳ How many notifications to expect of a query in its first days.
+    └─> NotificationQueryService.count(…): Promise<number> [projects/caelundas/caelundas-api/src/modules/notifications/modules/notification-query/notification-query.service.ts:163]
+       ↳ How many minutes of the window have a moment; a filter it cannot read is refused even when none is asked for.
+      └─> NotificationQueryService.read(…): Promise<Row[]> [projects/caelundas/caelundas-api/src/modules/notifications/modules/notification-query/notification-query.service.ts:88]
+         ↳ Runs `select` over `filtering`, the query's events, and `due`, the part of the window on its days; nothing when they…
+        └─> EventsQueryService.compileFiltering(…): Promise<string> [projects/caelundas/caelundas-api/src/modules/events/modules/events-query/events-query.service.ts:401]
+           ↳ `filtering`: the events kept under each path, each with the columns.
+          └─> FilteringService.compile(…): Promise<QuerySqlKept> [projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:120]
+             ↳ The events `e` a filter keeps, once for each opened path they are under.
+            └─> FilteringService.build(…)(map: QuerySqlMap): Promise<QuerySqlKept> [projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:125]
+              └─> QuerySqlFilteringService.compileKept(…): Promise<QuerySqlKept> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:417]
+                 ↳ The records a filter keeps, once for each opened path they are under.
+                └─> QuerySqlFilteringService.compileFilter(…): Promise<string> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:368]
+                   ↳ A filter tree's condition, never null. The binder's `joins` answers its links.
+                  └─> QuerySqlFilteringService.map(…)(condition: QuerySqlCondition): Promise<readonly [QuerySqlCondition, string]> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:379]
+                    └─> QuerySqlFilteringService.compileCondition(…): Promise<string> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:73]
+                       ↳ One condition, true or false and never null.
+                      └─> QuerySqlFilteringService.storedCondition(…): Promise<string> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:211]
+                         ↳ One condition on what a record stores itself.
+                        └─> QuerySqlFilteringService.valuesParts(…): ValuesPart[] | undefined [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:282]
+                           ↳ What flags or links must hold, or undefined when not comparable so.
+                          └─> QuerySqlFilteringService.namedValues(…): QuerySqlCondition [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:122]
+                             ↳ A condition on the numbers a link's values stand for, as `is` the values meeting it; else the condition as it is.
+                            └─> QuerySqlFilteringService.numberTest(…): ((number: number) => boolean) | undefined [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:160]
+                               ↳ The numbers meeting a condition, or undefined when they are not compared so.
+                              └─> QuerySqlFilteringService.map(…)(value: string): number | undefined [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:166]
+                                └─> QuerySqlFilteringService.isNumber(value: string): boolean [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:109]
+                                   ↳ Whether a reader's value is a number.
+```
+
+<details>
+<summary>20 more call stacks</summary>
+
+**4. `NotificationsResolver.subscribe`** — depth ≥ 17 · decorated-method
+
+```text
+🚀 NotificationsResolver.subscribe(…): Promise<{ firstDay: null | string; lastDay: null | string; link: string; moments: NotificationMoment[]; summaryTime: null | string; summaryZone: null | string; }> [projects/caelundas/caelundas-api/src/modules/notifications/notifications.resolver.ts:68]
+   ↳ Notifies a browser of a query.
+  └─> NotificationsService.subscribe(…): Promise<{ firstDay: null | string; lastDay: null | string; link: string; moments: NotificationMoment[]; summaryTime: null | string; summaryZone: null | string; }> [projects/caelundas/caelundas-api/src/modules/notifications/notifications.service.ts:154]
+     ↳ Notifies a browser of a query from now on, in place of any other.
+    └─> NotificationQueryService.count(…): Promise<number> [projects/caelundas/caelundas-api/src/modules/notifications/modules/notification-query/notification-query.service.ts:163]
+       ↳ How many minutes of the window have a moment; a filter it cannot read is refused even when none is asked for.
+      └─> NotificationQueryService.read(…): Promise<Row[]> [projects/caelundas/caelundas-api/src/modules/notifications/modules/notification-query/notification-query.service.ts:88]
+         ↳ Runs `select` over `filtering`, the query's events, and `due`, the part of the window on its days; nothing when they…
+        └─> EventsQueryService.compileFiltering(…): Promise<string> [projects/caelundas/caelundas-api/src/modules/events/modules/events-query/events-query.service.ts:401]
+           ↳ `filtering`: the events kept under each path, each with the columns.
+          └─> FilteringService.compile(…): Promise<QuerySqlKept> [projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:120]
+             ↳ The events `e` a filter keeps, once for each opened path they are under.
+            └─> FilteringService.build(…)(map: QuerySqlMap): Promise<QuerySqlKept> [projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:125]
+              └─> QuerySqlFilteringService.compileKept(…): Promise<QuerySqlKept> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:417]
+                 ↳ The records a filter keeps, once for each opened path they are under.
+                └─> QuerySqlFilteringService.compileFilter(…): Promise<string> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:368]
+                   ↳ A filter tree's condition, never null. The binder's `joins` answers its links.
+                  └─> QuerySqlFilteringService.map(…)(condition: QuerySqlCondition): Promise<readonly [QuerySqlCondition, string]> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:379]
+                    └─> QuerySqlFilteringService.compileCondition(…): Promise<string> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:73]
+                       ↳ One condition, true or false and never null.
+                      └─> QuerySqlFilteringService.storedCondition(…): Promise<string> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:211]
+                         ↳ One condition on what a record stores itself.
+                        └─> QuerySqlFilteringService.valuesParts(…): ValuesPart[] | undefined [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:282]
+                           ↳ What flags or links must hold, or undefined when not comparable so.
+                          └─> QuerySqlFilteringService.namedValues(…): QuerySqlCondition [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:122]
+                             ↳ A condition on the numbers a link's values stand for, as `is` the values meeting it; else the condition as it is.
+                            └─> QuerySqlFilteringService.numberTest(…): ((number: number) => boolean) | undefined [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:160]
+                               ↳ The numbers meeting a condition, or undefined when they are not compared so.
+                              └─> QuerySqlFilteringService.map(…)(value: string): number | undefined [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:166]
+                                └─> QuerySqlFilteringService.isNumber(value: string): boolean [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:109]
+                                   ↳ Whether a reader's value is a number.
+```
+
+**5. `CalendarEventsResolver.calendarEvents`** — depth ≥ 16 · decorated-method
 
 ```text
 🚀 CalendarEventsResolver.calendarEvents(…): Promise<{ eventPage?: { nodes: { attributes: { depth: number; id: string; name: string; names: string[]; path: string; slug: string; }[]; durationMinutes: null | number; end: Date | null | string; id: string; ... 5 more ...; timezone: string; }[]; pageInfo: { ...; }; totalCount: number; } | null; groupPage?: { ...; ... [projects/caelundas/caelundas-api/src/modules/events/modules/calendar-events/calendar-events.resolver.ts:32]
@@ -92,7 +203,7 @@ What this project is judged against, as declared in its own `callidescope.config
                               └─> QueryRootsService.some(…)(parent: { order: number; slug: string; }): boolean [projects/common/interface/src/modules/query-roots/query-roots.service.ts:37]
 ```
 
-**3. `CalendarEventsResolver.calendarEventsByPath`** — depth ≥ 16 · decorated-method
+**6. `CalendarEventsResolver.calendarEventsByPath`** — depth ≥ 16 · decorated-method
 
 ```text
 🚀 CalendarEventsResolver.calendarEventsByPath(…): Promise<{ eventPage?: { nodes: { attributes: { depth: number; id: string; name: string; names: string[]; path: string; slug: string; }[]; durationMinutes: null | number; end: Date | null | string; id: string; ... 5 more ...; timezone: string; }[]; pageInfo: { ...; }; totalCount: number; } | null; groupPage?: { ...; ... [projects/caelundas/caelundas-api/src/modules/events/modules/calendar-events/calendar-events.resolver.ts:56]
@@ -123,10 +234,7 @@ What this project is judged against, as declared in its own `callidescope.config
                               └─> QueryRootsService.some(…)(parent: { order: number; slug: string; }): boolean [projects/common/interface/src/modules/query-roots/query-roots.service.ts:37]
 ```
 
-<details>
-<summary>14 more call stacks</summary>
-
-**4. `EventFilterMapService.filter`** — depth ≥ 14 · orphan-root
+**7. `EventFilterMapService.filter`** — depth ≥ 14 · orphan-root
 
 ```text
 🚀 EventFilterMapService.filter(condition: QuerySqlCondition): Promise<string> [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-map/event-filter-map.service.ts:357]
@@ -156,7 +264,37 @@ What this project is judged against, as declared in its own `callidescope.config
                              ↳ Whether a reader's value is a number.
 ```
 
-**5. `SkyfieldResolver.skyfield`** — depth 12 · decorated-method
+**8. `NotificationsResolver.find`** — depth 13 · decorated-method
+
+```text
+🚀 NotificationsResolver.find(endpoint?: null | string): Promise<GraphQLData<NotificationsEntity>> [projects/caelundas/caelundas-api/src/modules/notifications/notifications.resolver.ts:49]
+   ↳ The key to subscribe with, and what a browser is notified of.
+  └─> NotificationsService.read(endpoint: null | string | undefined): Promise<GraphQLData<NotificationsEntity>> [projects/caelundas/caelundas-api/src/modules/notifications/notifications.service.ts:132]
+     ↳ The key to subscribe with, and the query the browser is notified of.
+    └─> NotificationsService.readDays(link: string): NotificationRange [projects/caelundas/caelundas-api/src/modules/notifications/notifications.service.ts:66]
+       ↳ A stored link's days; open when it cannot be read, so it can still be turned off.
+      └─> NotificationQueryService.readLink(link: string): LinkedQuery [projects/caelundas/caelundas-api/src/modules/notifications/modules/notification-query/notification-query.service.ts:231]
+         ↳ A link's query, read as the site reads it.
+        └─> FilteringService.readDates(…): ReadDates [projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:134]
+           ↳ The days of the filter's date range, else of the first time keys that bound some, its own or each path's; both from the…
+          └─> FilteringService.map(…)(path: readonly QuerySqlHeading[]): DateRange | null [projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:149]
+            └─> FilteringService.readKeys(conditions: readonly (readonly string[])[]): DateRange | null [projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:87]
+               ↳ The days of the first conditions' values that are time keys bounding some.
+              └─> EventFilterTimeKeysService.readDateRange(keys: readonly string[]): DateRange | null [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-time-keys/event-filter-time-keys.service.ts:193]
+                 ↳ The hull of every key's days, or null if any key bounds none.
+                └─> EventFilterTimeKeysService.parseTimeKey(key: string): null | ParsedTimeKey [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-time-keys/event-filter-time-keys.service.ts:172]
+                   ↳ Parses a time key (`<period>-<value>` or `end-<period>-<value>`), or null.
+                  └─> EventFilterTimeKeysService.parsePeriodRange(period: DatePeriod, raw: string): DateRange | null [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-time-keys/event-filter-time-keys.service.ts:71]
+                     ↳ Reads a date period's value into its first and last local day.
+                    └─> EventFilterTimeKeysService.parseYearsRange(raw: string, years: number): DateRange | null [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-time-keys/event-filter-time-keys.service.ts:124]
+                       ↳ Reads a `year`, `decade` or `century` value, its first year.
+                      └─> EventFilterTimeKeysService.readValidDay(raw: string): null | string [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-time-keys/event-filter-time-keys.service.ts:136]
+                         ↳ Validates a `YYYY-MM-DD` string as a real calendar day.
+                        └─> EventFilterValuesService.readDay(value: string): null | string [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-values/event-filter-values.service.ts:40]
+                           ↳ Reads a `YYYY-MM-DD` value that is a real calendar day, or `null`.
+```
+
+**9. `SkyfieldResolver.skyfield`** — depth 12 · decorated-method
 
 ```text
 🚀 SkyfieldResolver.skyfield(input: GraphQLData<SkyfieldInput>): GraphQLData<SkyfieldEntity> [projects/caelundas/caelundas-api/src/modules/skyfield/skyfield.resolver.ts:23]
@@ -182,7 +320,7 @@ What this project is judged against, as declared in its own `callidescope.config
                          ↳ Rounds a sampled point, so the payload stays small.
 ```
 
-**6. `MetricsResolver.metrics`** — depth 11 · decorated-method
+**10. `MetricsResolver.metrics`** — depth 11 · decorated-method
 
 ```text
 🚀 MetricsResolver.metrics(): Promise<GraphQLData<MetricCatalogEntity>> [projects/caelundas/caelundas-api/src/modules/metrics/metrics.resolver.ts:22]
@@ -208,7 +346,7 @@ What this project is judged against, as declared in its own `callidescope.config
                        ↳ The slug an id stands for, or a throw when no row has the id.
 ```
 
-**7. `AttributesService.constructor`** — depth ≥ 10 · orphan-root
+**11. `AttributesService.constructor`** — depth ≥ 10 · orphan-root
 
 ```text
 🚀 AttributesService.constructor(…): AttributesService [projects/caelundas/caelundas-api/src/modules/attributes/attributes.service.ts:36]
@@ -229,7 +367,7 @@ What this project is judged against, as declared in its own `callidescope.config
                   └─> GraphRepository.map(…)(part: string): string [projects/common/persistence/src/modules/graph-repository/graph-repository.entities.ts:303]
 ```
 
-**8. `SkyfieldCatalogService.onModuleInit`** — depth 8 · lifecycle
+**12. `SkyfieldCatalogService.onModuleInit`** — depth 8 · lifecycle
 
 ```text
 🚀 SkyfieldCatalogService.onModuleInit(): Promise<void> [projects/caelundas/caelundas-api/src/modules/skyfield/modules/skyfield-catalog/skyfield-catalog.service.ts:127]
@@ -247,7 +385,18 @@ What this project is judged against, as declared in its own `callidescope.config
                  ↳ Rounds a sampled point, so the payload stays small.
 ```
 
-**9. `EventFilterMapService.read`** — depth 3 · orphan-root
+**13. `NotificationsResolver.unsubscribe`** — depth 3 · decorated-method
+
+```text
+🚀 NotificationsResolver.unsubscribe(endpoint: string): Promise<boolean> [projects/caelundas/caelundas-api/src/modules/notifications/notifications.resolver.ts:81]
+   ↳ Forgets a browser.
+  └─> NotificationsService.unsubscribe(endpoint: string): Promise<boolean> [projects/caelundas/caelundas-api/src/modules/notifications/notifications.service.ts:201]
+     ↳ Forgets a browser; whether it was known.
+    └─> PushSubscriptionsService.remove(endpoint: string): Promise<boolean> [projects/caelundas/caelundas-api/src/modules/notifications/modules/push-subscriptions/push-subscriptions.service.ts:102]
+       ↳ Forgets a browser; whether it was known.
+```
+
+**14. `EventFilterMapService.read`** — depth 3 · orphan-root
 
 ```text
 🚀 EventFilterMapService.read(slug: string): QuerySqlStorage [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-map/event-filter-map.service.ts:354]
@@ -256,7 +405,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> EventFilterMapService.flatMap(…)(this: undefined, nodeId: string): never[] | AttributeNode [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-map/event-filter-map.service.ts:74]
 ```
 
-**10. `GroupingMapService.read`** — depth 3 · orphan-root
+**15. `GroupingMapService.read`** — depth 3 · orphan-root
 
 ```text
 🚀 GroupingMapService.read(field: string): QuerySqlStorage | undefined [projects/caelundas/caelundas-api/src/modules/events/modules/grouping/modules/grouping-map/grouping-map.service.ts:104]
@@ -265,7 +414,16 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> GroupingMapService.find(…)(…): boolean [projects/caelundas/caelundas-api/src/modules/events/modules/grouping/modules/grouping-map/grouping-map.service.ts:71]
 ```
 
-**11. `bootstrap`** — depth 3 · orphan-root
+**16. `NotificationDeliveryService.constructor`** — depth 3 · orphan-root
+
+```text
+🚀 NotificationDeliveryService.constructor(…): NotificationDeliveryService [projects/caelundas/caelundas-api/src/modules/notifications/modules/notification-delivery/notification-delivery.service.ts:32]
+  └─> NotificationDeliveryService.readKeys(pem: string): VapidKeys [projects/caelundas/caelundas-api/src/modules/notifications/modules/notification-delivery/notification-delivery.service.ts:64]
+     ↳ The pair of a PEM key, as a push is signed with: raw and base64url.
+    └─> NotificationDeliveryService.map(…)(part: string): Buffer<ArrayBuffer> [projects/caelundas/caelundas-api/src/modules/notifications/modules/notification-delivery/notification-delivery.service.ts:72]
+```
+
+**17. `bootstrap`** — depth 3 · orphan-root
 
 ```text
 🚀 bootstrap(): Promise<void> [projects/caelundas/caelundas-api/src/caelundas-api.ts:11]
@@ -276,7 +434,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ CORS options for the allowed origins: `*` allows all, an empty list none. `maxAge` is a preflight's lifetime in seconds.
 ```
 
-**12. `HealthResolver.health`** — depth 2 · decorated-method
+**18. `HealthResolver.health`** — depth 2 · decorated-method
 
 ```text
 🚀 HealthResolver.health(): boolean [projects/caelundas/caelundas-api/src/modules/health/health.resolver.ts:19]
@@ -285,7 +443,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Returns true if the service is operational.
 ```
 
-**13. `toTimeRow`** — depth 2 · orphan-root
+**19. `toTimeRow`** — depth 2 · orphan-root
 
 ```text
 🚀 toTimeRow(…): EventTimeRow [projects/caelundas/caelundas-api/src/modules/attributes/modules/attribute-rows/attribute-rows.utilities.ts:9]
@@ -293,7 +451,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> map(…)(…): { name: string; slug: string; } [projects/caelundas/caelundas-api/src/modules/attributes/modules/attribute-rows/attribute-rows.utilities.ts:24]
 ```
 
-**14. `toDurationSql`** — depth 2 · orphan-root
+**20. `toDurationSql`** — depth 2 · orphan-root
 
 ```text
 🚀 toDurationSql(alias: string): string [projects/caelundas/caelundas-api/src/modules/filtering/filtering.constants.ts:79]
@@ -302,14 +460,14 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ An event's whole minutes; none with an open edge, whose epoch is null.
 ```
 
-**15. `map(…)`** — depth 2 · orphan-root
+**21. `map(…)`** — depth 2 · orphan-root
 
 ```text
 🚀 map(…)([edge, prefix]: string[]): [string, string] [projects/caelundas/caelundas-api/src/modules/events/modules/grouping/grouping.constants.ts:80]
   └─> filter(…)(…): boolean [projects/caelundas/caelundas-api/src/modules/events/modules/grouping/grouping.constants.ts:83]
 ```
 
-**16. `toEventPaging`** — depth 2 · orphan-root
+**22. `toEventPaging`** — depth 2 · orphan-root
 
 ```text
 🚀 toEventPaging(…): { clauses: string[]; total: string; } [projects/caelundas/caelundas-api/src/modules/events/modules/events-query/modules/event-page/event-page.constants.ts:39]
@@ -317,7 +475,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> map(…)({ direction, name }: QuerySqlSortKey): string [projects/caelundas/caelundas-api/src/modules/events/modules/events-query/modules/event-page/event-page.constants.ts:47]
 ```
 
-**17. `SkyfieldBodiesService.constructor`** — depth 2 · orphan-root
+**23. `SkyfieldBodiesService.constructor`** — depth 2 · orphan-root
 
 ```text
 🚀 SkyfieldBodiesService.constructor(): SkyfieldBodiesService [projects/caelundas/caelundas-api/src/modules/skyfield/modules/skyfield-bodies/skyfield-bodies.service.ts:29]
@@ -332,26 +490,29 @@ What this project is judged against, as declared in its own `callidescope.config
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
 | `EventFilterMapService.compileField` | 8 | `EventFilterMapService.compileDate`, `EventFilterMapService.areNumbers`, `EventFilterMapService.compileStored`, `EventFilterMapService.attributeOf`, `EventFilterMapService.compileHour`, `EventFilterMapService.compileText`, `EventFilterMapService.compileWeekday`, `EventFilterMapService.compileTimeKeys` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-map/event-filter-map.service.ts:117` |
-| `EventsQueryService.compile` | 8 | `EventPageService.compile`, `EventsBinder.constructor`, `EventsQueryService.listMetrics`, `MeasuresService.collectMeasures`, `EventsQueryService.compileLinkColumns`, `EventsQueryService.compileFiltering`, `EventsQueryService.compileWholes`, `EventsQueryService.compileGroups` | `projects/caelundas/caelundas-api/src/modules/events/modules/events-query/events-query.service.ts:354` |
-| `SkyfieldEclipticService.build` | 8 | `SkyfieldEclipticService.filter(…)`, `SkyfieldEclipticService.filter(…)`, `SkyfieldEclipticService.flatMap(…)`, `SkyfieldEclipticService.buildArc`, `SkyfieldEclipticService.from(…)`, `SkyfieldEclipticService.flatMap(…)`, `SkyfieldEclipticService.flatMap(…)`, `SkyfieldEclipticService.buildSubdivisions` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/skyfield-sky/modules/skyfield-ecliptic/skyfield-ecliptic.service.ts:82` |
+| `EventsQueryService.compile` | 8 | `EventPageService.compile`, `EventsBinder.constructor`, `EventsQueryService.listMetrics`, `MeasuresService.collectMeasures`, `EventsQueryService.compileLinkColumns`, `EventsQueryService.compileFiltering`, `EventsQueryService.compileWholes`, `EventsQueryService.compileGroups` | `projects/caelundas/caelundas-api/src/modules/events/modules/events-query/events-query.service.ts:338` |
+| `NotificationScheduleService.tick` | 8 | `PushSubscriptionsService.claim`, `NotificationScheduleService.readLinks`, `NotificationScheduleService.group(…)`, `NotificationScheduleService.group`, `NotificationQueryService.hasMoments`, `NotificationScheduleService.group(…)`, `NotificationScheduleService.sendGroup`, `NotificationScheduleService.recover` | `projects/caelundas/caelundas-api/src/modules/notifications/modules/notification-schedule/notification-schedule.service.ts:279` |
 
 <details>
-<summary>269 more callables</summary>
+<summary>316 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
+| `SkyfieldEclipticService.build` | 8 | `SkyfieldEclipticService.filter(…)`, `SkyfieldEclipticService.filter(…)`, `SkyfieldEclipticService.flatMap(…)`, `SkyfieldEclipticService.buildArc`, `SkyfieldEclipticService.from(…)`, `SkyfieldEclipticService.flatMap(…)`, `SkyfieldEclipticService.flatMap(…)`, `SkyfieldEclipticService.buildSubdivisions` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/skyfield-sky/modules/skyfield-ecliptic/skyfield-ecliptic.service.ts:82` |
 | `AttributesService.build` | 7 | `AttributesService.readAttributes`, `AttributesService.indexFields`, `AttributesService.toNode`, `AttributesService.toPath`, `AttributesService.labelRepeats`, `AttributesService.map(…)`, `AttributesService.map(…)` | `projects/caelundas/caelundas-api/src/modules/attributes/attributes.service.ts:61` |
 | `GroupOrderService.compileLabel` | 7 | `GroupOrderService.names`, `toNumberSql`, `toPartSql`, `toCaseSql`, `GroupOrderService.place`, `GroupOrderService.toHeading`, `GroupOrderService.numbered` | `projects/caelundas/caelundas-api/src/modules/events/modules/events-query/modules/group-order/group-order.service.ts:97` |
 | `GroupOrderService.placeHeadings` | 7 | `GroupOrderService.listHeadings`, `GroupOrderService.toPlaces`, `GroupOrderService.map(…)`, `GroupOrderService.listMonths`, `GroupOrderService.map(…)`, `GroupOrderService.map(…)`, `GroupOrderService.map(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/events-query/modules/group-order/group-order.service.ts:174` |
 | `CalendarEventsInputService.parse` | 7 | `CalendarEventsInputService.readPaths`, `FilteringService.readDates`, `CalendarEventsInputService.toOpenGrouping`, `CalendarEventsInputService.toSelection`, `CalendarEventsInputService.refuseMixed`, `SortingService.sanitize`, `PaginationService.sanitize` | `projects/caelundas/caelundas-api/src/modules/events/modules/calendar-events/modules/calendar-events-input/calendar-events-input.service.ts:214` |
 | `CalendarEventsReadService.read` | 7 | `CalendarEventsReadService.prepare`, `EventsService.query`, `EventsQueryService.compile`, `QueryPathsService.rowsOf`, `CalendarEventsReadService.buildEventPages`, `CalendarEventsReadService.map(…)`, `CalendarEventsReadService.map(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/calendar-events/modules/calendar-events-read/calendar-events-read.service.ts:199` |
+| `NotificationsService.subscribe` | 7 | `NotificationsService.validate`, `NotificationQueryService.readLink`, `PushSubscriptionsService.canStore`, `NotificationQueryService.count`, `NotificationsService.firstDays`, `NotificationsService.welcome`, `PushSubscriptionsService.save` | `projects/caelundas/caelundas-api/src/modules/notifications/notifications.service.ts:154` |
 | `SkyfieldSkyService.build` | 7 | `SkyfieldInputService.selectConstellations`, `SkyfieldBodiesService.compute`, `SkyfieldEclipticService.build`, `SkyfieldWheelService.build`, `SkyfieldSkyService.filter(…)`, `SkyfieldSiderealTimeService.localDegrees`, `SkyfieldSkyService.filter(…)` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/skyfield-sky/skyfield-sky.service.ts:43` |
 | `AttributeRowsService.toRows` | 6 | `AttributeRowsService.listFields`, `AttributeRowsService.toDerivedRows`, `AttributeRowsService.map(…)`, `AttributeRowsService.rank`, `AttributeRowsService.toFieldRows`, `AttributeRowsService.toValueRows` | `projects/caelundas/caelundas-api/src/modules/attributes/modules/attribute-rows/attribute-rows.service.ts:248` |
 | `EventFilterMapService.compileWeekday` | 6 | `EventFilterMapService.refuseOperator`, `EventFilterMapService.some(…)`, `EventFilterMapService.compileTimeKeys`, `EventFilterValuesService.readIntegers`, `EventFilterMapService.refuse`, `EventFilterMapService.map(…)` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-map/event-filter-map.service.ts:284` |
 | `CatalogBuilderService.buildCatalog` | 6 | `CatalogBuilderService.map(…)`, `CatalogBuilderService.buildMetrics`, `CatalogBuilderService.groupChildren`, `CatalogBuilderService.map(…)`, `CatalogBuilderService.map(…)`, `CatalogBuilderService.checkReferences` | `projects/caelundas/caelundas-api/src/modules/metrics/modules/measures/modules/catalog-builder/catalog-builder.service.ts:283` |
-| `EventsQueryService.compileLinkColumns` | 6 | `EventsQueryService.map(…)`, `SortingService.placesOf`, `EventsQueryService.some(…)`, `MeasureSqlService.compileProgressive`, `EventsQueryService.map(…)`, `EventsQueryService.map(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/events-query/events-query.service.ts:135` |
-| `EventsQueryService.compileMeasured` | 6 | `EventsQueryService.compileSpanned`, `EventsQueryService.compileGrouping`, `EventsQueryService.map(…)`, `MeasureSqlService.compile`, `EventsQueryService.map(…)`, `EventsQueryService.compileMetrics` | `projects/caelundas/caelundas-api/src/modules/events/modules/events-query/events-query.service.ts:166` |
+| `EventsQueryService.compileLinkColumns` | 6 | `EventsQueryService.map(…)`, `SortingService.placesOf`, `EventsQueryService.some(…)`, `MeasureSqlService.compileProgressive`, `EventsQueryService.map(…)`, `EventsQueryService.map(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/events-query/events-query.service.ts:119` |
+| `EventsQueryService.compileMeasured` | 6 | `EventsQueryService.compileSpanned`, `EventsQueryService.compileGrouping`, `EventsQueryService.map(…)`, `MeasureSqlService.compile`, `EventsQueryService.map(…)`, `EventsQueryService.compileMetrics` | `projects/caelundas/caelundas-api/src/modules/events/modules/events-query/events-query.service.ts:150` |
 | `CalendarAttributesService.read` | 6 | `MeasuresService.getCatalog`, `CalendarEventsInputService.readFiltering`, `EventsService.countAttributes`, `AttributesService.toRows`, `CalendarAttributesService.map(…)`, `MeasuresService.describeCatalog` | `projects/caelundas/caelundas-api/src/modules/events/modules/calendar-events/modules/calendar-attributes/calendar-attributes.service.ts:38` |
+| `NotificationQueryService.read` | 6 | `CalendarEventsInputService.readFiltering`, `NotificationQueryService.clip`, `NotificationQueryService.toDay`, `EventsBinder.constructor`, `EventsQueryService.compileFiltering`, `EventsService.query` | `projects/caelundas/caelundas-api/src/modules/notifications/modules/notification-query/notification-query.service.ts:88` |
 | `SkyfieldWheelService.build` | 6 | `SkyfieldWheelService.find(…)`, `SkyfieldEclipticService.buildArc`, `SkyfieldWheelService.from(…)`, `SkyfieldWheelService.buildSeasonLabels`, `SkyfieldWheelService.map(…)`, `SkyfieldWheelService.buildDivisions` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/skyfield-sky/modules/skyfield-wheel/skyfield-wheel.service.ts:83` |
 | `AttributesService.indexFields` | 5 | `AttributesService.map(…)`, `AttributesService.toNode`, `AttributesService.toPath`, `AttributesService.map(…)`, `AttributesService.filter(…)` | `projects/caelundas/caelundas-api/src/modules/attributes/attributes.service.ts:98` |
 | `AttributesService.readAttributes` | 5 | `GraphRepository.findConnectedComponents`, `AttributesService.flatMap(…)`, `AttributesService.flatMap(…)`, `AttributesService.toSorted(…)`, `AttributesService.map(…)` | `projects/caelundas/caelundas-api/src/modules/attributes/attributes.service.ts:162` |
@@ -359,8 +520,11 @@ What this project is judged against, as declared in its own `callidescope.config
 | `FilteringService.readDates` | 5 | `FilteringService.listTopConditions`, `FilteringService.readDays`, `FilteringService.flatMap(…)`, `FilteringService.map(…)`, `FilteringService.coverDays` | `projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:134` |
 | `MeasureSqlService.compile` | 5 | `MeasureSqlService.compileCarried`, `MeasureSqlService.compileMeasures`, `MeasureSqlService.compileValues`, `MeasureSqlService.map(…)`, `MeasureSqlService.toSelect` | `projects/caelundas/caelundas-api/src/modules/metrics/modules/measures/modules/measure-sql/measure-sql.service.ts:232` |
 | `EventPageService.compile` | 5 | `EventsBinder.constructor`, `EventPageService.sortedBy`, `EventPageService.flatMap(…)`, `EventPageService.build(…)`, `FilteringService.build` | `projects/caelundas/caelundas-api/src/modules/events/modules/events-query/modules/event-page/event-page.service.ts:67` |
-| `EventsQueryService.compileGrouping` | 5 | `GroupingMapService.mapOf`, `EventsQueryService.map(…)`, `EventsSpanService.compileInstants`, `EventsQueryService.map(…)`, `EventsQueryService.map(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/events-query/events-query.service.ts:84` |
+| `EventsQueryService.compileGrouping` | 5 | `GroupingMapService.mapOf`, `EventsQueryService.map(…)`, `EventsSpanService.compileInstants`, `EventsQueryService.map(…)`, `EventsQueryService.map(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/events-query/events-query.service.ts:68` |
 | `CalendarEventsReadService.buildEventPages` | 5 | `CalendarEventsReadService.map(…)`, `EventsService.findRecords`, `CalendarEventsReadService.flatMap(…)`, `CalendarEventsReadService.map(…)`, `CalendarEventsReadService.map(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/calendar-events/modules/calendar-events-read/calendar-events-read.service.ts:61` |
+| `NotificationMessageService.announce` | 5 | `NotificationMessageService.toUrl`, `NotificationMessageService.writeTime`, `NotificationMessageService.writeMoment`, `NotificationMessageService.writeLines`, `NotificationMessageService.map(…)` | `projects/caelundas/caelundas-api/src/modules/notifications/modules/notification-message/notification-message.service.ts:92` |
+| `NotificationScheduleService.sendGroup` | 5 | `NotificationScheduleService.findSummary`, `NotificationQueryService.findMoments`, `NotificationQueryService.findOngoing`, `NotificationScheduleService.map(…)`, `NotificationScheduleService.settle` | `projects/caelundas/caelundas-api/src/modules/notifications/modules/notification-schedule/notification-schedule.service.ts:211` |
+| `NotificationScheduleService.settle` | 5 | `PushSubscriptionsService.finish`, `NotificationScheduleService.map(…)`, `PushSubscriptionsService.release`, `NotificationScheduleService.map(…)`, `PushSubscriptionsService.remove` | `projects/caelundas/caelundas-api/src/modules/notifications/modules/notification-schedule/notification-schedule.service.ts:254` |
 | `SkyfieldCatalogService.onModuleInit` | 5 | `SkyfieldCatalogService.serveStars`, `SkyfieldCatalogService.map(…)`, `SkyfieldCatalogService.map(…)`, `SkyfieldCatalogService.filter(…)`, `SkyfieldCatalogService.flatMap(…)` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/skyfield-catalog/skyfield-catalog.service.ts:127` |
 | `AttributeRowsService.listFields` | 4 | `AttributeRowsService.map(…)`, `AttributeRowsService.rank`, `AttributeRowsService.toNodes`, `AttributeRowsService.findIndex(…)` | `projects/caelundas/caelundas-api/src/modules/attributes/modules/attribute-rows/attribute-rows.service.ts:50` |
 | `AttributeRowsService.map(…)` | 4 | `AttributeRowsService.some(…)`, `AttributeRowsService.toRow`, `AttributeRowsService.toOperators`, `AttributeRowsService.toRequiredFacts` | `projects/caelundas/caelundas-api/src/modules/attributes/modules/attribute-rows/attribute-rows.service.ts:100` |
@@ -373,9 +537,12 @@ What this project is judged against, as declared in its own `callidescope.config
 | `MeasureSqlService.compileMeasures` | 4 | `MeasureSqlService.compileCovered`, `MeasureSqlService.toJoined`, `MeasureSqlService.compileAggregate`, `MeasureSqlService.toEmptied` | `projects/caelundas/caelundas-api/src/modules/metrics/modules/measures/modules/measure-sql/measure-sql.service.ts:126` |
 | `SortingService.resolve` | 4 | `SortingService.find(…)`, `SortingService.map(…)`, `MeasuresService.resolveMetrics`, `SortingService.refuse` | `projects/caelundas/caelundas-api/src/modules/events/modules/sorting/sorting.service.ts:45` |
 | `GroupOrderService.compile` | 4 | `GroupOrderService.map(…)`, `GroupOrderService.flatMap(…)`, `GroupOrderService.some(…)`, `GroupOrderService.map(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/events-query/modules/group-order/group-order.service.ts:247` |
-| `EventsQueryService.compileSorting` | 4 | `GroupOrderService.compile`, `EventsQueryService.map(…)`, `EventsQueryService.map(…)`, `EventsQueryService.map(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/events-query/events-query.service.ts:245` |
+| `EventsQueryService.compileSorting` | 4 | `GroupOrderService.compile`, `EventsQueryService.map(…)`, `EventsQueryService.map(…)`, `EventsQueryService.map(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/events-query/events-query.service.ts:229` |
 | `EventsService.toRecord` | 4 | `EventsService.toDate`, `EventsService.map(…)`, `EventsService.toSorted(…)`, `EventsService.flatMap(…)` | `projects/caelundas/caelundas-api/src/modules/events/events.service.ts:79` |
 | `CalendarEventsInputService.toSelection` | 4 | `CalendarEventsInputService.splitNames`, `SelectionService.sanitize`, `CalendarEventsInputService.find(…)`, `MeasuresService.resolveMetrics` | `projects/caelundas/caelundas-api/src/modules/events/modules/calendar-events/modules/calendar-events-input/calendar-events-input.service.ts:287` |
+| `NotificationQueryService.readLink` | 4 | `readLinkFiltering`, `NotificationQueryService.toNode`, `FilteringService.readDates`, `NotificationQueryService.toRange` | `projects/caelundas/caelundas-api/src/modules/notifications/modules/notification-query/notification-query.service.ts:231` |
+| `NotificationScheduleService.compose` | 4 | `NotificationScheduleService.map(…)`, `NotificationScheduleService.listWarnings`, `NotificationMessageService.announce`, `NotificationMessageService.summarize` | `projects/caelundas/caelundas-api/src/modules/notifications/modules/notification-schedule/notification-schedule.service.ts:63` |
+| `NotificationsService.estimate` | 4 | `NotificationsService.validate`, `NotificationQueryService.readLink`, `NotificationQueryService.count`, `NotificationsService.firstDays` | `projects/caelundas/caelundas-api/src/modules/notifications/notifications.service.ts:117` |
 | `SkyfieldCatalogService.summarize` | 4 | `SkyfieldCatalogService.map(…)`, `SkyfieldCatalogService.filter(…)`, `SkyfieldCatalogService.flatMap(…)`, `SkyfieldCatalogService.serveStars` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/skyfield-catalog/skyfield-catalog.service.ts:65` |
 | `AttributeRowsService.toRequiredFacts` | 3 | `AttributeRowsService.filter(…)`, `AttributeRowsService.map(…)`, `AttributeRowsService.toValues` | `projects/caelundas/caelundas-api/src/modules/attributes/modules/attribute-rows/attribute-rows.service.ts:164` |
 | `EventFilterMapService.attributeOf` | 3 | `EventFilterMapService.flatMap(…)`, `EventFilterMapService.flatMap(…)`, `EventFilterMapService.map(…)` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-map/event-filter-map.service.ts:63` |
@@ -393,8 +560,8 @@ What this project is judged against, as declared in its own `callidescope.config
 | `toEventPaging` | 3 | `map(…)`, `QuerySqlBinder.bind`, `toClampedOffsetSql` | `projects/caelundas/caelundas-api/src/modules/events/modules/events-query/modules/event-page/event-page.constants.ts:39` |
 | `GroupingService.formatDerivedKey` | 3 | `GroupingService.splitKey`, `GroupingService.formatDatePeriod`, `GroupingService.formatHour` | `projects/caelundas/caelundas-api/src/modules/events/modules/grouping/grouping.service.ts:170` |
 | `GroupingService.sanitize` | 3 | `AttributesService.findBlocked`, `GroupingService.map(…)`, `GroupingService.sanitizeFacets` | `projects/caelundas/caelundas-api/src/modules/events/modules/grouping/grouping.service.ts:225` |
-| `EventsQueryService.compileGroups` | 3 | `EventsQueryService.compileMeasured`, `EventsQueryService.compileSorting`, `EventsQueryService.map(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/events-query/events-query.service.ts:115` |
-| `EventsQueryService.compileSpanned` | 3 | `EventsQueryService.some(…)`, `EventsSpanService.compileDays`, `EventsSpanService.compileSpan` | `projects/caelundas/caelundas-api/src/modules/events/modules/events-query/events-query.service.ts:285` |
+| `EventsQueryService.compileGroups` | 3 | `EventsQueryService.compileMeasured`, `EventsQueryService.compileSorting`, `EventsQueryService.map(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/events-query/events-query.service.ts:99` |
+| `EventsQueryService.compileSpanned` | 3 | `EventsQueryService.some(…)`, `EventsSpanService.compileDays`, `EventsSpanService.compileSpan` | `projects/caelundas/caelundas-api/src/modules/events/modules/events-query/events-query.service.ts:269` |
 | `EventsService.countAttributes` | 3 | `EventsService.query`, `EventsQueryService.compileAttributeCounts`, `EventsService.map(…)` | `projects/caelundas/caelundas-api/src/modules/events/events.service.ts:128` |
 | `EventsService.findRecords` | 3 | `EventsService.groupAttributeLinks`, `EventsService.map(…)`, `EventsService.flatMap(…)` | `projects/caelundas/caelundas-api/src/modules/events/events.service.ts:150` |
 | `CalendarEventsRootsService.expandFiltering` | 3 | `CalendarEventsRootsService.flatMap(…)`, `CalendarEventsRootsService.map(…)`, `QueryRootsService.expandRootFilters` | `projects/caelundas/caelundas-api/src/modules/events/modules/calendar-events/modules/calendar-events-input/modules/calendar-events-roots/calendar-events-roots.service.ts:35` |
@@ -405,6 +572,11 @@ What this project is judged against, as declared in its own `callidescope.config
 | `CalendarEventsInputService.toGrouping` | 3 | `CalendarEventsInputService.map(…)`, `GroupingService.parse`, `GroupingService.sanitize` | `projects/caelundas/caelundas-api/src/modules/events/modules/calendar-events/modules/calendar-events-input/calendar-events-input.service.ts:273` |
 | `CalendarEventsReadService.map(…)` | 3 | `SelectionService.apply`, `CalendarEventsReadService.flatMap(…)`, `PaginationService.place` | `projects/caelundas/caelundas-api/src/modules/events/modules/calendar-events/modules/calendar-events-read/calendar-events-read.service.ts:80` |
 | `CalendarEventsReadService.prepare` | 3 | `CalendarEventsReadService.loadContext`, `CalendarEventsInputService.parse`, `CalendarEventsReadService.toQuery` | `projects/caelundas/caelundas-api/src/modules/events/modules/calendar-events/modules/calendar-events-read/calendar-events-read.service.ts:136` |
+| `NotificationMessageService.summarize` | 3 | `NotificationMessageService.writeLines`, `NotificationMessageService.map(…)`, `NotificationMessageService.toUrl` | `projects/caelundas/caelundas-api/src/modules/notifications/modules/notification-message/notification-message.service.ts:123` |
+| `NotificationQueryService.findMoments` | 3 | `NotificationQueryService.read`, `NotificationQueryService.compileMoments`, `NotificationQueryService.map(…)` | `projects/caelundas/caelundas-api/src/modules/notifications/modules/notification-query/notification-query.service.ts:177` |
+| `NotificationScheduleService.findSummary` | 3 | `NotificationScheduleService.find(…)`, `NotificationScheduleService.map(…)`, `NotificationScheduleService.map(…)` | `projects/caelundas/caelundas-api/src/modules/notifications/modules/notification-schedule/notification-schedule.service.ts:103` |
+| `NotificationScheduleService.readLinks` | 3 | `NotificationQueryService.readLink`, `PushSubscriptionsService.removeClaimed`, `NotificationScheduleService.recover` | `projects/caelundas/caelundas-api/src/modules/notifications/modules/notification-schedule/notification-schedule.service.ts:166` |
+| `NotificationsService.welcome` | 3 | `PushSubscriptionsService.find`, `NotificationDeliveryService.send`, `NotificationMessageService.welcome` | `projects/caelundas/caelundas-api/src/modules/notifications/notifications.service.ts:94` |
 | `SkyfieldBodiesService.computeCoordinates` | 3 | `SkyfieldBodiesService.computeOpposite`, `SkyfieldBodiesService.computeLunarApsis`, `SkyfieldBodiesService.normalizeDegrees` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/skyfield-bodies/skyfield-bodies.service.ts:62` |
 | `SkyfieldBodiesService.compute` | 3 | `SkyfieldBodiesService.filter(…)`, `SkyfieldBodiesService.toJulianDay`, `SkyfieldBodiesService.toPlacement` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/skyfield-bodies/skyfield-bodies.service.ts:254` |
 | `SkyfieldLinesService.traceSegment` | 3 | `SkyfieldLinesService.toVector`, `SkyfieldLinesService.countSteps`, `SkyfieldLinesService.from(…)` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/skyfield-catalog/modules/skyfield-lines/skyfield-lines.service.ts:126` |
@@ -435,10 +607,10 @@ What this project is judged against, as declared in its own `callidescope.config
 | `GroupOrderService.toHeading` | 2 | `toCaseSql`, `GroupOrderService.map(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/events-query/modules/group-order/group-order.service.ts:202` |
 | `GroupOrderService.toPlaces` | 2 | `GroupOrderService.toSorted(…)`, `NaturalOrderService.compareNaturalPaths` | `projects/caelundas/caelundas-api/src/modules/events/modules/events-query/modules/group-order/group-order.service.ts:222` |
 | `GroupOrderService.flatMap(…)` | 2 | `GroupOrderService.map(…)`, `GroupOrderService.compileFacet` | `projects/caelundas/caelundas-api/src/modules/events/modules/events-query/modules/group-order/group-order.service.ts:251` |
-| `EventsQueryService.compileFiltering` | 2 | `FilteringService.compile`, `QuerySqlBinder.joins` | `projects/caelundas/caelundas-api/src/modules/events/modules/events-query/events-query.service.ts:65` |
-| `EventsQueryService.map(…)` | 2 | `EventsQueryService.compileExpression(…)`, `MeasuresService.compileExpression` | `projects/caelundas/caelundas-api/src/modules/events/modules/events-query/events-query.service.ts:215` |
-| `EventsQueryService.listMetrics` | 2 | `EventsQueryService.flatMap(…)`, `EventsQueryService.map(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/events-query/events-query.service.ts:336` |
-| `EventsQueryService.compileAttributeCounts` | 2 | `EventsBinder.constructor`, `EventsQueryService.compileFiltering` | `projects/caelundas/caelundas-api/src/modules/events/modules/events-query/events-query.service.ts:391` |
+| `EventsQueryService.map(…)` | 2 | `EventsQueryService.compileExpression(…)`, `MeasuresService.compileExpression` | `projects/caelundas/caelundas-api/src/modules/events/modules/events-query/events-query.service.ts:199` |
+| `EventsQueryService.listMetrics` | 2 | `EventsQueryService.flatMap(…)`, `EventsQueryService.map(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/events-query/events-query.service.ts:320` |
+| `EventsQueryService.compileAttributeCounts` | 2 | `EventsBinder.constructor`, `EventsQueryService.compileFiltering` | `projects/caelundas/caelundas-api/src/modules/events/modules/events-query/events-query.service.ts:375` |
+| `EventsQueryService.compileFiltering` | 2 | `FilteringService.compile`, `QuerySqlBinder.joins` | `projects/caelundas/caelundas-api/src/modules/events/modules/events-query/events-query.service.ts:401` |
 | `SelectionService.resolveAttributePaths` | 2 | `AttributesService.findBlocked`, `SelectionService.flatMap(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/selection/selection.service.ts:56` |
 | `SelectionService.sanitize` | 2 | `SelectionService.parseColumns`, `SelectionService.resolveAttributePaths` | `projects/caelundas/caelundas-api/src/modules/events/modules/selection/selection.service.ts:130` |
 | `CalendarEventsRootsService.flatMap(…)` | 2 | `QueryRootsService.expandRoots`, `CalendarEventsRootsService.map(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/calendar-events/modules/calendar-events-input/modules/calendar-events-roots/calendar-events-roots.service.ts:73` |
@@ -448,6 +620,16 @@ What this project is judged against, as declared in its own `callidescope.config
 | `CalendarEventsReadService.map(…)` | 2 | `CalendarEventsReadService.map(…)`, `CalendarEventsReadService.toValues` | `projects/caelundas/caelundas-api/src/modules/events/modules/calendar-events/modules/calendar-events-read/calendar-events-read.service.ts:103` |
 | `CalendarEventsResolver.calendarEvents` | 2 | `QueryPathsService.firstOf`, `CalendarEventsReadService.read` | `projects/caelundas/caelundas-api/src/modules/events/modules/calendar-events/calendar-events.resolver.ts:32` |
 | `CalendarEventsResolver.calendarEventsByPath` | 2 | `CalendarEventsReadService.read`, `QueryPathsService.queriesOf` | `projects/caelundas/caelundas-api/src/modules/events/modules/calendar-events/calendar-events.resolver.ts:56` |
+| `NotificationMessageService.map(…)` | 2 | `NotificationMessageService.writeTime`, `NotificationMessageService.writeMoment` | `projects/caelundas/caelundas-api/src/modules/notifications/modules/notification-message/notification-message.service.ts:114` |
+| `NotificationMessageService.warn` | 2 | `NotificationMessageService.toUrl`, `NotificationMessageService.writeDay` | `projects/caelundas/caelundas-api/src/modules/notifications/modules/notification-message/notification-message.service.ts:140` |
+| `NotificationMessageService.welcome` | 2 | `NotificationMessageService.writeDay`, `NotificationMessageService.toUrl` | `projects/caelundas/caelundas-api/src/modules/notifications/modules/notification-message/notification-message.service.ts:171` |
+| `NotificationQueryService.clip` | 2 | `NotificationQueryService.toRange`, `NotificationQueryService.startOf` | `projects/caelundas/caelundas-api/src/modules/notifications/modules/notification-query/notification-query.service.ts:58` |
+| `NotificationQueryService.toNode` | 2 | `NotificationQueryService.map(…)`, `NotificationQueryService.map(…)` | `projects/caelundas/caelundas-api/src/modules/notifications/modules/notification-query/notification-query.service.ts:137` |
+| `NotificationQueryService.count` | 2 | `NotificationQueryService.read`, `NotificationQueryService.compileMoments` | `projects/caelundas/caelundas-api/src/modules/notifications/modules/notification-query/notification-query.service.ts:163` |
+| `NotificationQueryService.findOngoing` | 2 | `NotificationQueryService.read`, `NotificationQueryService.map(…)` | `projects/caelundas/caelundas-api/src/modules/notifications/modules/notification-query/notification-query.service.ts:201` |
+| `NotificationScheduleService.recover` | 2 | `PushSubscriptionsService.release`, `NotificationScheduleService.map(…)` | `projects/caelundas/caelundas-api/src/modules/notifications/modules/notification-schedule/notification-schedule.service.ts:195` |
+| `NotificationScheduleService.map(…)` | 2 | `NotificationScheduleService.deliver`, `NotificationScheduleService.compose` | `projects/caelundas/caelundas-api/src/modules/notifications/modules/notification-schedule/notification-schedule.service.ts:240` |
+| `NotificationsService.read` | 2 | `PushSubscriptionsService.find`, `NotificationsService.readDays` | `projects/caelundas/caelundas-api/src/modules/notifications/notifications.service.ts:132` |
 | `SkyfieldBodiesService.computeLunarApsis` | 2 | `SkyfieldBodiesService.normalizeDegrees`, `SkyfieldBodiesService.eclipticToEquatorial` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/skyfield-bodies/skyfield-bodies.service.ts:106` |
 | `SkyfieldBodiesService.computeOpposite` | 2 | `SkyfieldBodiesService.computeCoordinates`, `SkyfieldBodiesService.normalizeDegrees` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/skyfield-bodies/skyfield-bodies.service.ts:139` |
 | `SkyfieldColorsService.colorFromIndex` | 2 | `SkyfieldColorsService.find(…)`, `SkyfieldColorsService.map(…)` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/skyfield-catalog/modules/skyfield-colors/skyfield-colors.service.ts:30` |
@@ -542,13 +724,13 @@ What this project is judged against, as declared in its own `callidescope.config
 | `GroupOrderService.toSorted(…)` | 1 | `NaturalOrderService.compareNaturalPaths` | `projects/caelundas/caelundas-api/src/modules/events/modules/events-query/modules/group-order/group-order.service.ts:227` |
 | `GroupOrderService.map(…)` | 1 | `GroupOrderService.placeHeadings` | `projects/caelundas/caelundas-api/src/modules/events/modules/events-query/modules/group-order/group-order.service.ts:249` |
 | `GroupOrderService.map(…)` | 1 | `toBodySql` | `projects/caelundas/caelundas-api/src/modules/events/modules/events-query/modules/group-order/group-order.service.ts:260` |
-| `EventsQueryService.map(…)` | 1 | `QuerySqlGroupingService.compileHeadingJoin` | `projects/caelundas/caelundas-api/src/modules/events/modules/events-query/events-query.service.ts:91` |
-| `EventsQueryService.map(…)` | 1 | `EventsQueryService.compilePagination` | `projects/caelundas/caelundas-api/src/modules/events/modules/events-query/events-query.service.ts:124` |
-| `EventsQueryService.map(…)` | 1 | `QuerySqlBinder.least` | `projects/caelundas/caelundas-api/src/modules/events/modules/events-query/events-query.service.ts:154` |
-| `EventsQueryService.compileMetrics` | 1 | `EventsQueryService.map(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/events-query/events-query.service.ts:210` |
-| `EventsQueryService.compilePagination` | 1 | `toClampedOffsetSql` | `projects/caelundas/caelundas-api/src/modules/events/modules/events-query/events-query.service.ts:230` |
-| `EventsQueryService.compileWholes` | 1 | `EventsQueryService.map(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/events-query/events-query.service.ts:319` |
-| `EventsQueryService.map(…)` | 1 | `EventsQueryService.compileMeasured` | `projects/caelundas/caelundas-api/src/modules/events/modules/events-query/events-query.service.ts:323` |
+| `EventsQueryService.map(…)` | 1 | `QuerySqlGroupingService.compileHeadingJoin` | `projects/caelundas/caelundas-api/src/modules/events/modules/events-query/events-query.service.ts:75` |
+| `EventsQueryService.map(…)` | 1 | `EventsQueryService.compilePagination` | `projects/caelundas/caelundas-api/src/modules/events/modules/events-query/events-query.service.ts:108` |
+| `EventsQueryService.map(…)` | 1 | `QuerySqlBinder.least` | `projects/caelundas/caelundas-api/src/modules/events/modules/events-query/events-query.service.ts:138` |
+| `EventsQueryService.compileMetrics` | 1 | `EventsQueryService.map(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/events-query/events-query.service.ts:194` |
+| `EventsQueryService.compilePagination` | 1 | `toClampedOffsetSql` | `projects/caelundas/caelundas-api/src/modules/events/modules/events-query/events-query.service.ts:214` |
+| `EventsQueryService.compileWholes` | 1 | `EventsQueryService.map(…)` | `projects/caelundas/caelundas-api/src/modules/events/modules/events-query/events-query.service.ts:303` |
+| `EventsQueryService.map(…)` | 1 | `EventsQueryService.compileMeasured` | `projects/caelundas/caelundas-api/src/modules/events/modules/events-query/events-query.service.ts:307` |
 | `EventsService.toSorted(…)` | 1 | `NaturalOrderService.compareText` | `projects/caelundas/caelundas-api/src/modules/events/events.service.ts:94` |
 | `EventsService.flatMap(…)` | 1 | `EventsService.toRecord` | `projects/caelundas/caelundas-api/src/modules/events/events.service.ts:167` |
 | `EventsService.query` | 1 | `AnalyticalIngestService.query` | `projects/caelundas/caelundas-api/src/modules/events/events.service.ts:179` |
@@ -572,6 +754,29 @@ What this project is judged against, as declared in its own `callidescope.config
 | `CalendarAttributesResolver.attributes` | 1 | `CalendarAttributesService.read` | `projects/caelundas/caelundas-api/src/modules/events/modules/calendar-events/modules/calendar-attributes/calendar-attributes.resolver.ts:26` |
 | `HealthResolver.health` | 1 | `HealthService.isHealthy` | `projects/caelundas/caelundas-api/src/modules/health/health.resolver.ts:19` |
 | `MetricsResolver.metrics` | 1 | `MeasuresService.describe` | `projects/caelundas/caelundas-api/src/modules/metrics/metrics.resolver.ts:22` |
+| `NotificationDeliveryService.constructor` | 1 | `NotificationDeliveryService.readKeys` | `projects/caelundas/caelundas-api/src/modules/notifications/modules/notification-delivery/notification-delivery.service.ts:32` |
+| `NotificationDeliveryService.readKeys` | 1 | `NotificationDeliveryService.map(…)` | `projects/caelundas/caelundas-api/src/modules/notifications/modules/notification-delivery/notification-delivery.service.ts:64` |
+| `NotificationDeliveryService.send` | 1 | `NotificationDeliveryService.readFailure` | `projects/caelundas/caelundas-api/src/modules/notifications/modules/notification-delivery/notification-delivery.service.ts:90` |
+| `NotificationMessageService.writeProgress` | 1 | `NotificationMessageService.writeLength` | `projects/caelundas/caelundas-api/src/modules/notifications/modules/notification-message/notification-message.service.ts:72` |
+| `NotificationMessageService.map(…)` | 1 | `NotificationMessageService.writeProgress` | `projects/caelundas/caelundas-api/src/modules/notifications/modules/notification-message/notification-message.service.ts:130` |
+| `NotificationQueryService.compileMoments` | 1 | `NotificationQueryService.map(…)` | `projects/caelundas/caelundas-api/src/modules/notifications/modules/notification-query/notification-query.service.ts:75` |
+| `NotificationQueryService.map(…)` | 1 | `NotificationQueryService.toNode` | `projects/caelundas/caelundas-api/src/modules/notifications/modules/notification-query/notification-query.service.ts:139` |
+| `NotificationQueryService.map(…)` | 1 | `NotificationQueryService.toNode` | `projects/caelundas/caelundas-api/src/modules/notifications/modules/notification-query/notification-query.service.ts:140` |
+| `PushSubscriptionsService.claim` | 1 | `PushSubscriptionsService.toClaim` | `projects/caelundas/caelundas-api/src/modules/notifications/modules/push-subscriptions/push-subscriptions.service.ts:57` |
+| `PushSubscriptionsService.finish` | 1 | `PushSubscriptionsService.toClaim` | `projects/caelundas/caelundas-api/src/modules/notifications/modules/push-subscriptions/push-subscriptions.service.ts:84` |
+| `PushSubscriptionsService.release` | 1 | `PushSubscriptionsService.toClaim` | `projects/caelundas/caelundas-api/src/modules/notifications/modules/push-subscriptions/push-subscriptions.service.ts:92` |
+| `PushSubscriptionsService.removeClaimed` | 1 | `PushSubscriptionsService.toClaim` | `projects/caelundas/caelundas-api/src/modules/notifications/modules/push-subscriptions/push-subscriptions.service.ts:111` |
+| `NotificationScheduleService.map(…)` | 1 | `NotificationMessageService.warn` | `projects/caelundas/caelundas-api/src/modules/notifications/modules/notification-schedule/notification-schedule.service.ts:71` |
+| `NotificationScheduleService.deliver` | 1 | `NotificationDeliveryService.send` | `projects/caelundas/caelundas-api/src/modules/notifications/modules/notification-schedule/notification-schedule.service.ts:86` |
+| `NotificationScheduleService.listWarnings` | 1 | `NotificationScheduleService.flatMap(…)` | `projects/caelundas/caelundas-api/src/modules/notifications/modules/notification-schedule/notification-schedule.service.ts:137` |
+| `NotificationScheduleService.group(…)` | 1 | `NotificationScheduleService.findSummary` | `projects/caelundas/caelundas-api/src/modules/notifications/modules/notification-schedule/notification-schedule.service.ts:296` |
+| `NotificationsService.readDays` | 1 | `NotificationQueryService.readLink` | `projects/caelundas/caelundas-api/src/modules/notifications/notifications.service.ts:66` |
+| `NotificationsService.validate` | 1 | `NotificationsService.map(…)` | `projects/caelundas/caelundas-api/src/modules/notifications/notifications.service.ts:78` |
+| `NotificationsService.unsubscribe` | 1 | `PushSubscriptionsService.remove` | `projects/caelundas/caelundas-api/src/modules/notifications/notifications.service.ts:201` |
+| `NotificationsResolver.estimate` | 1 | `NotificationsService.estimate` | `projects/caelundas/caelundas-api/src/modules/notifications/notifications.resolver.ts:31` |
+| `NotificationsResolver.find` | 1 | `NotificationsService.read` | `projects/caelundas/caelundas-api/src/modules/notifications/notifications.resolver.ts:49` |
+| `NotificationsResolver.subscribe` | 1 | `NotificationsService.subscribe` | `projects/caelundas/caelundas-api/src/modules/notifications/notifications.resolver.ts:68` |
+| `NotificationsResolver.unsubscribe` | 1 | `NotificationsService.unsubscribe` | `projects/caelundas/caelundas-api/src/modules/notifications/notifications.resolver.ts:81` |
 | `SkyfieldBodiesService.constructor` | 1 | `SkyfieldBodiesService.initializeEphemeris` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/skyfield-bodies/skyfield-bodies.service.ts:29` |
 | `SkyfieldBodiesService.eclipticToEquatorial` | 1 | `SkyfieldBodiesService.normalizeDegrees` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/skyfield-bodies/skyfield-bodies.service.ts:165` |
 | `SkyfieldBodiesService.toPlacement` | 1 | `SkyfieldBodiesService.computeCoordinates` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/skyfield-bodies/skyfield-bodies.service.ts:221` |

@@ -125,8 +125,8 @@ describe(QueryBar, () => {
     await renderBar();
 
     expect(listGroups()).toStrictEqual([
-      "Layout",
       "Settings",
+      "Layout",
       "View",
       "Group",
       "Sort",
@@ -146,12 +146,12 @@ describe(QueryBar, () => {
     expect(screen.getByRole("group", { name: "Select" })).toBeDefined();
   });
 
-  it("draws Layout, Settings, View, Filter, and Skyfield strips in the skyfield layout", async () => {
+  it("draws Settings, Layout, View, Filter, and Skyfield strips in the skyfield layout", async () => {
     await renderBar({ layout: "skyfield" });
 
     expect(listGroups()).toStrictEqual([
-      "Layout",
       "Settings",
+      "Layout",
       "View",
       "Filter",
       "Altitude",
@@ -176,8 +176,8 @@ describe(QueryBar, () => {
       );
 
       expect(listGroups()).toStrictEqual([
-        "Layout",
         "Settings",
+        "Layout",
         "View",
         "Select",
         "Group",
@@ -242,8 +242,8 @@ describe(QueryBar, () => {
 
     // The shared Page strip groups its arrows apart.
     expect(listGroups()).toStrictEqual([
-      "Layout",
       "Settings",
+      "Layout",
       "View",
       "Select",
       "Group",
@@ -359,8 +359,8 @@ describe(QueryBar, () => {
         "Sort",
         "Group",
         "View",
-        "Settings",
         "Layout",
+        "Settings",
       ]);
     });
 
@@ -384,8 +384,8 @@ describe(QueryBar, () => {
         "Skyfield",
         "Filter",
         "View",
-        "Settings",
         "Layout",
+        "Settings",
       ]);
 
       fireEvent.click(screen.getByRole("button", { name: /^Skyfield/u }));
@@ -557,6 +557,8 @@ describe(QueryBar, () => {
       const { getSearch } = await renderBar({ layout: "skyfield" });
 
       await openDisplay();
+      fireEvent.click(row(/^Skyfield/u));
+      await screen.findByRole("treeitem", { name: /^Stars/u });
       fireEvent.click(within(row(/^Stars/u)).getByTestId("query-option-box"));
 
       await waitFor(() => {
@@ -566,10 +568,12 @@ describe(QueryBar, () => {
       expect(getSearch().display).toBeUndefined();
     });
 
-    it("opens the Skyfield to its opacity slider, color pickers and figure boxes", async () => {
+    it("opens the Skyfield to its opacity slider and color pickers", async () => {
       await renderBar({ layout: "table" });
       await openDisplay();
       fireEvent.click(row(/^Skyfield/u));
+      await screen.findByRole("treeitem", { name: /^Backdrop/u });
+      fireEvent.click(row(/^Backdrop/u));
 
       const opacity = await screen.findByRole("treeitem", { name: /Opacity/u });
 

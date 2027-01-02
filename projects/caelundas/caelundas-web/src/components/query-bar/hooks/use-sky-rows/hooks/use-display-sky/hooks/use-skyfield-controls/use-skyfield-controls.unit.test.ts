@@ -169,13 +169,19 @@ describe(useSkyfieldControls, () => {
     it("removes a boundary setting set back to its default", () => {
       expect(
         controls().toSkyParameterChange("skyfield.boundaryOpacity", 0.24),
-      ).toStrictEqual({ "skyfield.boundaryOpacity": undefined });
+      ).toStrictEqual({
+        "skyfield.boundaryOpacity": undefined,
+      });
       expect(
         controls().toSkyParameterChange("skyfield.boundaryWidth", 2),
-      ).toStrictEqual({ "skyfield.boundaryWidth": 2 });
+      ).toStrictEqual({
+        "skyfield.boundaryWidth": 2,
+      });
       expect(
         controls().toSkyParameterChange("skyfield.boundaryColor", "#FFFFFF"),
-      ).toStrictEqual({ "skyfield.boundaryColor": undefined });
+      ).toStrictEqual({
+        "skyfield.boundaryColor": undefined,
+      });
     });
   });
 

@@ -6,10 +6,12 @@ import type {
   QueryCatalog,
   QueryCatalogLimits,
   QueryCatalogOption,
-  QueryFilterRule,
   QuerySliceKey,
-  QueryState,
 } from "../../../query-bar/query-bar.types";
+import type {
+  QueryFilterRule,
+  QueryState,
+} from "../../components/query-language/query-language.types";
 
 // 🏷️ Types
 

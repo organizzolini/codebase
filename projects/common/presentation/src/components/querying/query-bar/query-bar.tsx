@@ -19,6 +19,7 @@ import {
   STRIP_ICONS,
 } from "./query-bar.constants";
 
+import type { QueryState } from "../query-link/components/query-language/query-language.types";
 import type { ArrangementSheetProperties } from "./components/arrangement-sheet/arrangement-sheet";
 import type { RenderValuePanel } from "./components/attribute-menu/attribute-menu.types";
 import type { PresentationStripsProperties } from "./components/presentation-strips/presentation-strips";
@@ -26,7 +27,6 @@ import type {
   QueryBarIcons,
   QueryBarStripProperties,
   QueryCatalog,
-  QueryState,
 } from "./query-bar.types";
 import type { ReactNode } from "react";
 

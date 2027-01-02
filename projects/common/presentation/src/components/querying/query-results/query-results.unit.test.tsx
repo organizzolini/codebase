@@ -29,7 +29,8 @@ import {
   withClient,
 } from "./query-results.fixtures";
 
-import type { QueryCatalog, QueryState } from "../query-bar/query-bar.types";
+import type { QueryCatalog } from "../query-bar/query-bar.types";
+import type { QueryState } from "../query-link/components/query-language/query-language.types";
 import type { QueryResultsProperties } from "./query-results";
 import type { Item } from "./query-results.fixtures";
 import type { QueryResultsDetail } from "./query-results.types";

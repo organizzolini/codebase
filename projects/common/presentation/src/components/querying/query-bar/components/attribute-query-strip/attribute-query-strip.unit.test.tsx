@@ -16,12 +16,12 @@ import {
 
 import { AttributeQueryStrip } from "./attribute-query-strip";
 
-import type { QueryStripAdditions } from "../../../query-strip/query-strip.types";
 import type {
-  QueryCatalog,
   QueryFilterRule,
   QueryState,
-} from "../../query-bar.types";
+} from "../../../query-link/components/query-language/query-language.types";
+import type { QueryStripAdditions } from "../../../query-strip/query-strip.types";
+import type { QueryCatalog } from "../../query-bar.types";
 import type { AttributeStrip } from "../attribute-menu/attribute-menu.types";
 import type { ReactNode } from "react";
 

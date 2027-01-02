@@ -14,7 +14,8 @@ import {
 
 import { ArrangementSheet } from "./arrangement-sheet";
 
-import type { QueryCatalog, QueryState } from "../../query-bar.types";
+import type { QueryState } from "../../../query-link/components/query-language/query-language.types";
+import type { QueryCatalog } from "../../query-bar.types";
 import type { ArrangementSheetProperties } from "./arrangement-sheet";
 
 const EMPTY: QueryState = { display: [], layout: "table" };
@@ -113,9 +114,23 @@ describe(ArrangementSheet, () => {
     await expect(openRest()).resolves.toStrictEqual([
       "Sky",
       "Filter",
-      "Settings",
       "Layout",
+      "Settings",
     ]);
+  });
+
+  it("opens at Settings from outside, which turning to the list ends", async () => {
+    const onClose = vi.fn<() => void>();
+
+    draw({ settingsRows: { isOpen: true, onClose } });
+
+    await expect(
+      screen.findByRole("treeitem", { name: "Notes" }),
+    ).resolves.toBeDefined();
+
+    fireEvent.click(screen.getByRole("button", { name: "All options" }));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   it("adds a page's own rows to Settings alone", async () => {

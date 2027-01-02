@@ -43,7 +43,7 @@ flows one way:
 
 1. `caelundas-cli` ingests events into the Caelundas Postgres and rewrites its
    read model; `caelundas-db` owns the schema.
-2. `caelundas-api` answers GraphQL over that read model through six queries: `calendarEvents` (filtered, grouped, sorted, selected, and paged events or groups at every grouping facet asked, with metrics), `calendarEventsByPath` (the same for a list of opened paths, the one this site sends), `attributes` (every attribute and value a query can name, as flat rows), `metrics` (the metric and measure catalog), `skyfield`, and `health`; views are client constants in `calendar-views.constants.ts`. Filters, groupings, sorts, selections, and pages are evaluated there, not here.
+2. `caelundas-api` answers GraphQL over that read model through eight queries: `calendarEvents` (filtered, grouped, sorted, selected, and paged events or groups at every grouping facet asked, with metrics), `calendarEventsByPath` (the same for a list of opened paths, the one this site sends), `attributes` (every attribute and value a query can name, as flat rows), `metrics` (the metric and measure catalog), `skyfield`, and `health`, and two for [Notifications](#notifications); views are client constants in `calendar-views.constants.ts`. Filters, groupings, sorts, selections, and pages are evaluated there, not here.
 3. The browser sends `attributes`, `metrics`, and `skyfield` through `queryApi`, and sends every `calendarEvents` call through `readCalendarEvents`, as `calendarEventsByPath` with the call's one path (`[]` at the top level). `queryApi` merges those started within a few milliseconds of each other and alike but for their path ([Presentation](../../common/presentation/AGENTS.md#query-client)), so the groups of one depth opened together, by a link, Expand all or several presses, are one operation. Each call keeps its own answer, error and abort. Every read but the sky's goes through the router's TanStack Query client (see Reads below). The client holds only what the API cannot know: lane packing, clustering, event group keys computed locally via `readGroupKeys`, and the tree of groups a layout draws.
 
 Tests answer GraphQL through a typed `graphql.link` in `testing/`: `caelundasApi`
@@ -53,8 +53,8 @@ beside it serves handlers on it, answering each path of a `calendarEventsByPath`
 ## GraphQL Code Generation
 
 The web app reads the `caelundas-api` schema through typed operations, as
-`lexico-web` does. `codegen.ts` reads the four documents in `src/graphql/operations/`
-(`calendar-events.graphql`, `attributes.graphql`, `metrics.graphql`, and `skyfield.graphql`) and writes `operations.ts` (the types and typed documents) to
+`lexico-web` does. `codegen.ts` reads the five documents in `src/graphql/operations/`
+(`calendar-events.graphql`, `attributes.graphql`, `metrics.graphql`, `notifications.graphql`, and `skyfield.graphql`) and writes `operations.ts` (the types and typed documents) to
 `src/graphql/generated/`. The generated file is
 committed and never edited. It does not use `@codebase/interface/client`'s
 shared configuration, which also emits the schema's own types and Zod
@@ -116,7 +116,9 @@ src/
     operations/                  # One .graphql document per query
     generated/                   # Generated typed documents
 testing/
-  api/                           # The typed link (caelundas-api.ts) and each test's query client (query-client.tsx)
+  api/                           # The typed link (caelundas-api.ts), the notification operations answered
+                                 # (notifications-api.ts), and each test's query client (query-client.tsx)
+  browser/push-browser.ts        # A push service for jsdom, which has none
   calendar/calendar-api/calendar-api.ts, calendar/calendar-fixture.ts
                                  # Fixtures the mocked API answers with
   calendar/calendar-api/index-route/
@@ -177,7 +179,7 @@ writes when hidden) their lines, `skyfield.boundaries` (likewise) the constellat
 with `skyfield.boundaryColor`, `skyfield.boundaryOpacity` and `skyfield.boundaryWidth`
 (`ffffff`, `0.24`, `0.8`), and `skyfield.ecliptic` with its three style keys
 the ecliptic, all drawn on the canvas. The skyfield controls (`src/components/query-bar/hooks/use-sky-rows/hooks/use-display-sky/hooks/use-skyfield-controls/`)
-are in the query bar's Settings strip (`useSkyRows`), under its Skyfield branch: each
+are in the query bar's Settings strip (`useSkyRows`), in its Skyfield section, a row for each part of the sky with its options beneath: each
 number is a slider over the range its control declares (`minimum`, `maximum`, `step`; the
 opacities step by 0.05), each color the ReUI color picker writing the same six-digit
 hexadecimal the link always held, and each option's label says what it sets ("Skyfield
@@ -186,7 +188,7 @@ is the zodiac everywhere: `useSkyfieldSettings` reads the keys through
 `readSkyfieldOverrides` and writes them with `navigate({ replace: true })`, the
 `use-skyfield-controls` mappings remove a key set back to its default, and the
 Default skyfield row removes them all but `skyfield.debug`. The strip's rows are
-data (`use-sky-rows.constants.ts`): checkbox, slider or color
+data (`use-sky-rows.constants.ts`): slider or color
 picker, drawn by the shared query menu tree's input parts and written to the link as a
 drag or pick goes, a slider on each step its thumb reaches.
 
@@ -222,8 +224,8 @@ the orthographic or gnomonic is not drawn.
 A new date or first body glides it back there, and `skyfield.lon` turns it at once. `useSkyfieldOverlays` reads
 the events its lines come from, and the period's bodies, once the page's own query has settled, so the
 backdrop never slows a page. The Settings strip shows both layouts the same star, constellation, ecliptic and
-color rows; the backdrop adds its switch, Opacity, Star drift speed, Longitude, Zoom and
-Projection. `skyfield.altBottom`
+color rows; the backdrop adds Backdrop (its switch, over Opacity, Star drift speed, Longitude and Zoom),
+Projection and Default skyfield. `skyfield.altBottom`
 does nothing behind a layout. While a filter that names no body
 waits for those of its events, the last sky stays, so the view never swings to the Sun in between.
 
@@ -269,7 +271,7 @@ exactly the window's height, the month too: its weeks split what the toolbar
 leaves, each day row never under 6rem, so only a window or phone too short for
 that scrolls the page) under a toolbar of two
 rows: today, previous and next and the
-period's title at the right; then the query bar, whose strips are Layout, Settings, View,
+period's title at the right; then the query bar, whose strips are Settings, Layout, View,
 Select, Group, Sort, Filter and Page, each a labelled row of facets (the
 Layout strip lists the layouts). A phone, or Compact query controls, has the sheet
 instead (see **The bar and the sheet** below). Times render in the zone the dataset's events carry.
@@ -351,7 +353,15 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
 - **The Settings strip** `display` names what is ticked
   (`colors`, `compare`, `emojis`, `icons`), absent for colors alone and `[]` for none. Each layout offers its own
   (`OFFERED_DISPLAYS`) and keeps the rest in the link; the sky's rows write `skyfield.*`.
+  Its sections are the same on every layout: Display, Skyfield, Notifications and Export events. None opens past a third
+  column, so constellations are listed by region beside the sky's other rows, not beneath one of them.
   Its one facet names the symbols drawn, Glyphs or Emojis, and a press switches them.
+- **Export events** (`useExportRows`) is a section of the Settings strip that opens a column of ICS, CSV and JSON. It
+  reads every event of the days and filters shown, not the page or the groups, in the browser. One page of the API
+  is one file, as Google Calendar is said to refuse an ICS file over 1 MB. Every export, one file or many, is one
+  ZIP (`fflate`), as a browser asks before, or blocks, several downloads from one press. Each file stands on its own, and
+  an event's `UID` is its id, so importing again updates it. An event the dataset has no start or end for
+  is cut at the days exported and says so.
 - **Attribute glyphs.** An attribute with an astrological symbol leads with it, from
   `GLYPH_BY_ATTRIBUTE_NAME` (`attribute-lead-icons.constants.ts`). `FILE_BY_ATTRIBUTE_NAME` names the artwork
   of an attribute whose symbol or lucide icon is shared or missing (Forming, Season, Eclipse, Hours); with no emoji
@@ -768,7 +778,7 @@ Each key is named for the strip or area it drives, read by one hook (`compact` i
 `useLayoutParameters` owns `layout` and `display`, the `use*Query` hooks own the strips'
 keys (`filtering`, `grouping`, `sorting`, `selecting`,
 `pagination`; a view is the strips' keys set together) and
-`useSkyfieldParameters` owns `skyfield.*`. Wherever a link names an attribute, it
+`useSkyfieldParameters` owns `skyfield.*`. `useNotificationsRow` owns `notifications`. Wherever a link names an attribute, it
 uses the field's or value's key (such as `sign`, `sign-aries` or
 `synodic-phase-morning-rise`), never a
 database UUID. Old links are not translated. Sort, select and page are answered by
@@ -788,6 +798,35 @@ column.
 The table's Select menu lists the columns, then the attributes under their roots, and its facets and the
 table heads keep the link's one order. The metric layouts list unit headings whose boxes tick their metrics,
 and the last metric cannot be removed.
+
+### Notifications
+
+The Settings menu's Notifications branch subscribes this browser to the page's query, one query a
+browser ([API](../caelundas-api/AGENTS.md#notifications)). Its options are columns beside it, as
+nodes from `useNotificationsRow`; there is no dialog. The link key `notifications=open` opens the
+menu at that branch, in a phone's sheet too, so a warning can open the query and its options
+together; closing the menu clears it, and changing it reads nothing again.
+
+- **Ticks save at once** while the page's query is on, as every other menu's do. While it is off they
+  are a choice kept until it is ticked (`useNotificationChoice`). Changes are sent one at a time, and
+  the time field tells of a time only as it is left, since a browser reports each digit.
+- **The subscribed query is always one press away.** While the page shows another, the branch's note
+  says so and its first row goes there, as a visit Back returns from. On that query, its tick says so.
+- **The estimate is a component of its own row**, so it is asked for only while that row is drawn.
+
+- **The browser's side** is `usePushBrowser`, and `useNotifications` joins it to the API. The row
+  hides where the browser or the server cannot notify, and loses its tick once the last day is over. An
+  address made with an earlier server key counts as not subscribed. An iPhone or iPad takes notifications only in
+  a Home Screen app, so there the branch says how to install one. `public/manifest.json` has no
+  `start_url` on purpose: the app then opens the query it was installed from.
+- **What is sent** is the page's link alone (`useNotificationQuery`), which the API reads with
+  `readLinkFiltering` too. A word such as `this-month` counts as no days, so it never runs out.
+- **The daily summary** is sent at the time entered in the browser's own time zone, which goes with it
+  (`useNotificationChoice`). In another zone the branch offers to use that zone.
+- **Extending** subscribes again with a later last day, counted from the last one or from today
+  once it is past. The page's own link follows when it is the subscribed query.
+- **`public/service-worker.js`** only shows what the API sends and opens it when pressed. It caches
+  nothing and handles no `fetch`. A browser with Declarative Web Push shows the same message without it.
 
 ### Verified at each width
 
