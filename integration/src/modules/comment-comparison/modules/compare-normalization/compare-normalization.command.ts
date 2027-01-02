@@ -12,12 +12,11 @@ import type { CompareNormalizationOptions } from "./compare-normalization.types"
 /**
  * CLI command that reports which repeated facts a branch adds to, or removes
  * from, the database projects it affects. Findings never fail it; only a
- * check that could not run does. Reads `NORMALIZATION_SCHEMA_ONLY` and
- * `RUNNER_TEMP`.
+ * comparison that could not run does. Reads `RUNNER_TEMP`.
  */
 @Command({
   description:
-    "Report the normalization findings that are new and gone in the database projects a branch affects",
+    "Report the repeated facts that are new and gone in the database projects a branch affects",
   name: "compare-normalization",
 })
 @Injectable()
@@ -43,7 +42,7 @@ export class CompareNormalizationCommand extends CommandRunner {
 
   /** Parses the ref the branch left. */
   @Option({
-    description: "Check the projects affected since this ref",
+    description: "Compare the projects affected since this ref",
     flags: "--base <ref>",
     required: true,
   })
@@ -78,7 +77,7 @@ export class CompareNormalizationCommand extends CommandRunner {
     return value;
   }
 
-  /** Runs the checks, delivers the report, and sets the exit code. */
+  /** Runs the comparisons, delivers the report, and sets the exit code. */
   public async run(
     _passedParameters: string[],
     { base, head, maximumCharacters, output }: CompareNormalizationOptions,

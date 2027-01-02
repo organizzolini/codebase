@@ -2,19 +2,19 @@
 
 // 🔑 Public Constants
 
-/** The target a database project checks its recorded report with. */
-export const NORMALIZATION_TARGET = "normalization";
+/** The target a database project compares both sides of a branch with. */
+export const NORMALIZATION_TARGET = "normalization-compare";
 
 export const NO_AFFECTED_PROJECT_MESSAGE =
   "ℹ️ No database project is affected.";
 
 /** Printed for an empty report when no file is asked for. */
-export const NOTHING_CHANGED = "No normalization finding is new or gone.\n";
+export const NOTHING_CHANGED = "No repeated fact is new or gone.\n";
 
-/** Heads a report made without reading rows. */
-export const SCHEMA_ONLY_NOTE =
-  "⚠️ Only the schemas were read, no rows: a finding that needs rows to confirm it is at most suspected, or missing.";
+/** Says in the report that a project's facts are missing from it. */
+export const notComparedNote = (project: string): string =>
+  `⚠️ The repeated facts of ${project} could not be compared. The log of this check says why.`;
 
-/** Warns that a project's findings are missing. */
+/** Warns in the log that a project's facts are missing. */
 export const notComparedMessage = (project: string): string =>
-  `::warning::The normalization of ${project} was not compared: its check failed, for the reason printed above.`;
+  `::warning::The repeated facts of ${project} could not be compared, for the reason printed above.`;

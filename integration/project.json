@@ -198,7 +198,7 @@
     "normalization-compare": {
       "cache": false,
       "command": "NODE_OPTIONS='' node --import @swc-node/register/esm-register integration/src/integration.main.ts compare-normalization",
-      "description": "Runs the `normalization:check` of each database project a branch affects, one at a time, and joins what is new and gone. Name the ref the branch left with `--base=origin/main`; `--head`, `--output` and `--maximumCharacters` are optional. `NORMALIZATION_SCHEMA_ONLY=true` reads no rows. A project whose check fails is a warning and a non-zero exit, after the others have run. Uncached because it reads live databases.",
+      "description": "Runs the `normalization-compare` of each database project a branch affects, one at a time, and joins what is new and gone. Name the ref the branch left with `--base=origin/main`; `--head`, `--output` and `--maximumCharacters` are optional. A project that cannot be compared is a line in the report, a warning and a non-zero exit, after the others have run. Uncached because it reads live databases.",
       "options": {
         "cwd": "{workspaceRoot}"
       }
