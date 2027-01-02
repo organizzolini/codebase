@@ -1,4 +1,4 @@
-import { Column, Entity, Index, JoinColumn, ManyToOne, Unique } from "typeorm";
+import { Column, Entity, JoinColumn, ManyToOne, Unique } from "typeorm";
 
 import { PostgresqlCreatableEntity } from "@codebase/persistence";
 
@@ -45,6 +45,5 @@ export class SemanticGap extends PostgresqlCreatableEntity {
   survey?: Relation<Survey>;
 
   @Column("uuid", { comment: "The survey that found the gap" })
-  @Index("semantic_gaps_survey_id")
   surveyId!: string;
 }

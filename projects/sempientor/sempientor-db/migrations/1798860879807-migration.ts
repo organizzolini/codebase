@@ -1,17 +1,20 @@
 import type { MigrationInterface, QueryRunner } from "typeorm";
 
-/** Gives each semantic gap its cell's label as a column, filled for existing rows, and keys the table on it. Two rows of one label in a survey fail it. */
+/** Gives each semantic gap its cell's label as a column, filled for existing rows, and keys the table on it in place of the survey index. Two rows of one label in a survey fail it. */
 export class Migration1798860879807 implements MigrationInterface {
   name = "Migration1798860879807";
 
-  /** Drops the column, which takes the natural key with it. */
+  /** Restores the survey index and drops the column, which takes the natural key with it. */
   public async down(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(`SET LOCAL lock_timeout = '10s'`);
     await queryRunner.query(`SET LOCAL statement_timeout = '5min'`);
+    await queryRunner.query(
+      `CREATE INDEX "semantic_gaps_survey_id" ON "semantic_gaps" ("survey_id")`,
+    );
     await queryRunner.query(`ALTER TABLE "semantic_gaps" DROP COLUMN "form"`);
   }
 
-  /** Adds the column, fills it from each cell's bounds in axis order, then requires it and adds the natural key. */
+  /** Adds the column, fills it from each cell's bounds in axis order, requires it, and replaces the survey index with the natural key. */
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(`SET LOCAL lock_timeout = '10s'`);
     await queryRunner.query(`SET LOCAL statement_timeout = '5min'`);
@@ -35,5 +38,6 @@ export class Migration1798860879807 implements MigrationInterface {
     await queryRunner.query(
       `ALTER TABLE "semantic_gaps" ADD CONSTRAINT "semantic_gaps_natural_key" UNIQUE USING INDEX "semantic_gaps_natural_key"`,
     );
+    await queryRunner.query(`DROP INDEX "semantic_gaps_survey_id"`);
   }
 }

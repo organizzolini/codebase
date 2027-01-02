@@ -180,7 +180,7 @@ describe(EmbedSensesService, () => {
       `with morpheme as (
          insert into morphemes (form, kind, language, word_count, in_wiktionary)
          values ($1, 'suffix', 'en', $2, true)
-         on conflict on constraint morphemes_natural_key
+         on conflict (language, kind, form)
          do update set word_count = excluded.word_count
          returning id)
        insert into word_morphemes (word_id, split, position, morpheme_id, in_wiktionary)
