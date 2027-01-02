@@ -8,7 +8,6 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **admin**: The Testcontainers login on the `postgres` database, given as `admin` by `startPostgresContainer`, the only role that may schedule a pg_cron job for another role.
 - **also**:
 - **analytical**: The DuckDB and DuckLake extension set, pg_duckdb and pg_ducklake, built into `persistence-postgres:local` and switched on per database; `analytical.conf` in the chart's files folder holds its server settings, and the `analytical` option of `startPostgresContainer` in `postgres-container.utilities.ts` gives a test database it.
-- **being**:
 - **binder**: A `QuerySqlBinder` in `query-sql.entities.ts`: what binds one query SQL statement's values as placeholders and names its common table expressions.
 - **cainfo**: The certificate-authority file apt or git trusts, apt's `Acquire::https::CaInfo` and git's `GIT_SSL_CAINFO`, set by `infrastructure/docker/trust-ca-bundle.sh` only while a build step has the `ca-bundle` secret.
 - **cardinality**: The relation category that distinguishes one-to-one, one-to-many, many-to-one, and many-to-many links in the ERD model.
@@ -24,7 +23,6 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **deletable**: The entity base layer that adds soft-delete support, last in the identifiable, creatable, updatable, deletable chain.
 - **department**: A fixture entity with a customized table name and nullable text column, defined by `ErdDepartment` in `department.entities.ts`.
 - **describable**:
-- **differently**:
 - **district**:
 - **duck**:
 - **duckdb**:
@@ -63,7 +61,6 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **maintenance**: DuckLake's background upkeep, which flushes, compacts and expires a table's files; off in test containers.
 - **material**: The link attribute of the query SQL fixture, whose values such as `wood` stand for entities, in `query-sql.fixtures.ts`.
 - **materialization**: How dbt stores a model; `ducklake`, defined here, writes a DuckLake table.
-- **may**:
 - **mem**: A stray fragment for memory; the one place it appears is the Compose service's `mem_limit` key, and the docs use the full word, so the headword carries no local role.
 - **migrator**:
 - **mislabelled**:
@@ -107,7 +104,6 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **subclass**: A concrete entity extending an abstract base in the `expectNaturalKeys` fixtures, whose natural key may cover columns the base declares.
 - **subgraph**: Part of a graph as its nodes and edges, such as a path or a connected component (`GraphSubgraph`); in a drawn diagram, the Mermaid block that groups one neighborhood's nodes and edges under a title, written `subgraph nb0["Title"]` and closed by `end`.
 - **subscriber**:
-- **such**:
 - **superuser**:
 - **symbolizable**:
 - **tangle**:
@@ -127,9 +123,6 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **verb**: The verb in a log message that the export log convention test expects after the subject emoji, such as exists.
 - **vertex**: A node in the cycle search of a directed acyclic graph's edges, which holds its visit order and the nodes its edges reach.
 - **via**: The node a cap walk first reached another node from, kept as `GraphEdgesWalk.via` in `render-edges.types.ts` and set by `walkEdges` in `render-edges-limits.utilities.ts`; roots have none. Everyday "via" means "by way of"; here it is the discovery parent, which an undirected walk uses so a node is not drawn back to where it came from.
-- **whatever**:
-- **whether**:
-- **whose**:
 - **wood**: A link value of the query SQL fixture, held by its own tag or by `oak`'s, in `query-sql.fixtures.ts`.
 - **writer**: The session that opens a transaction, writes the DuckLake tables, and commits, while a reader session checks what it can see.
 

@@ -13,6 +13,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **constituent**: One member type of a union or intersection, which two typed lint rules forbid repeating or making redundant.
 - **conversion**: A call or operator that turns a value into another type, such as `String(value)`, which a typed lint rule forbids when the value already has that type.
 - **db**: A banned abbreviation for database, which the naming rule rewrites to database and cspell flags in prose.
+- **dbt**: The tool that builds tables from SQL models, installed from its own dependency group so only the dbt targets fetch it.
 - **depth**: Callidescope metric for the longest call stack, gated per project by maximumDepth in callidescope configuration.
 - **dictionary**: A cspell word list that the spell checker loads by name, configured under dictionaries in cspell.config.yaml.
 - **duplication**: The fallow analysis that finds blocks of code repeated between files, and the section of `fallow.config.jsonc` that sets how long a repeat must be to count and which files it skips.

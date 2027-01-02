@@ -24,13 +24,11 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **dignity**: Essential dignity tag branch (`sign_dignity`) beneath `Sign`, ranked after `Transit` and `Zodiac` (`1797400000000-migration.ts`).
 - **dimension**:
 - **division**: A named cut of the Sun's year, from Halves to Sixteenths, held by the Year Division attribute.
-- **doe**:
 - **ducklake**:
 - **earth**: The body `body_earth`, linked to the events its turning, orbit, distance or shadow makes, and not to every event seen from it. The element of the same name is another attribute, `element_earth`.
 - **ecb**:
 - **endmacro**: The Jinja tag closing a dbt macro.
 - **epoch**: Seconds since 1970, the unit a length in minutes is worked out from.
-- **fall**:
 - **filetree**: The Mermaid diagram that draws the attribute tree as nested, indented entries like a directory listing, chosen with `--diagram filetree` instead of the default flowchart.
 - **filterable**:
 - **fire**: One of the four sign elements, and a value of the Element field.
@@ -43,7 +41,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **ingest**: The `ingest_analytical_data` procedure, scheduled with pg_cron, that copies changed source tables into the analytical ones.
 - **initially**:
 - **instant**: The point in time an event is batched by when dbt builds `event_facets`, its start.
-- **lag**: The SQL window function `start_years.sql` uses to read the year before, so the batches leave no gap.
+- **lag**: The SQL window function `start_years.sql` finds the first year with, which has none before it, so its batch runs from forever.
 - **lateral**: The `CROSS JOIN LATERAL` that lets the event move add several rows for each row it reads.
 - **latitude**: The observer's north-south position in degrees, part of the natural key of `calendar_events`.
 - **longitude**: The observer's east-west position in degrees, part of the natural key of `calendar_events`.

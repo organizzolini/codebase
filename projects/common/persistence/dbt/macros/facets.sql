@@ -2,16 +2,17 @@
   Rollups for any Entity-Attribute-Value data, by the attributes a project names.
 
   A project supplies three models:
-    entities: entity_id, batched_at, and its own columns, such as its dates and measures
+    entities: entity_id, batched_at, and its own columns, for example dates and measures
     links: entity_id, batched_at, value_id
     attribute_values: value_id, attribute_name, value_name
 
   and, in the facets variable, each attribute it rolls up:
-    attribute: its name, whose column has _ for -
-    multivalued: true where an entity may hold several of its values
-    rollups: the rollups that keep it, or every one when left out
+    attribute: its name, with _ for - in its column
+    multivalued: true where an entity can hold several of its values
+    rollups: the added-up tables that keep it, or every one when left out. The table of
+      entities those are built from always keeps it.
 
-  batched_at is the instant an entity is batched by, such as its start, which its links
+  batched_at is the instant an entity is batched by, for example its start, which its links
   share.
 
   An attribute not named there is in no rollup, so a query on it reads the links.
@@ -79,8 +80,9 @@
 
 {#-
   The entities added up: one row for each combination of the keys and facets that occurs.
-  keys: a dictionary of column names and expressions, such as a month
-  measures: a dictionary of column names and aggregates
+  keys: a dictionary of column names and expressions, for example a month
+  measures: a dictionary of column names and pairs: the aggregate, and the function that
+    adds up its results: sum for a count
 -#}
 {% macro facet_rollup(facet_entities, keys, facets, measures) %}
     select
@@ -88,8 +90,8 @@
             {{ expression }}{{ ' as ' ~ name if name != expression }},
         {% endfor %}
         {% for facet in facets %} {{ facet_column(facet) }}, {% endfor %}
-        {% for name, aggregate in measures.items() %}
-            {{ aggregate }} as {{ name }}{{ ',' if not loop.last }}
+        {% for name, measure in measures.items() %}
+            {{ measure[0] }} as {{ name }}{{ ',' if not loop.last }}
         {% endfor %}
     from {{ facet_entities }}
     group by
@@ -99,7 +101,8 @@
 
 {#-
   A test: counts the entities of every facet's every value, from the links and from a
-  rollup. Any row is a value the two count differently, or a rollup's lost entity.
+  rollup. Any row is a value with two counts, or a rollup's lost entity. Two entities that
+  swapped values are not caught.
   counted: what one row of the rollup counts as
 -#}
 {% macro facets_differ(entities, links, attribute_values, rollup, facets, counted) %}
@@ -144,7 +147,7 @@
             select
                 'every' as attribute_name,
                 'entity' as value_name,
-                cast(sum({{ counted }}) as bigint) as entities
+                cast(coalesce(sum({{ counted }}), 0) as bigint) as entities
             from {{ rollup }}
         )
 
@@ -162,5 +165,56 @@
         except
         select attribute_name, value_name, entities
         from from_links
+    )
+{% endmacro %}
+
+{#-
+  A test: each key's measures, from the entities and from a rollup added up again. Any
+  row is a key with two answers.
+  keys: as for the rollup. The test writes them out again, so it can catch a wrong one
+-#}
+{% macro measures_differ(entities, rollup, keys, measures) %}
+    with
+        from_entities as (
+            select
+                {% for name, expression in keys.items() %}
+                    {{ expression }}{{ ' as ' ~ name if name != expression }},
+                {% endfor %}
+                {% for name, measure in measures.items() %}
+                    {{ measure[0] }} as {{ name }}{{ ',' if not loop.last }}
+                {% endfor %}
+            from {{ entities }}
+            group by
+                {% for expression in keys.values() %}
+                    {{ expression }}{{ ',' if not loop.last }}
+                {% endfor %}
+        ),
+
+        from_rollup as (
+            select
+                {% for name in keys %} {{ name }}, {% endfor %}
+                {% for name, measure in measures.items() %}
+                    {{ measure[1] }} ({{ name }}) as {{ name }}{{ ',' if not loop.last }}
+                {% endfor %}
+            from {{ rollup }}
+            group by {% for name in keys %} {{ name }}{{ ',' if not loop.last }} {% endfor %}
+        )
+
+        {%- set columns = (keys | list + measures | list) | join(", ") %}
+
+        (
+            select {{ columns }}
+            from from_entities
+            except
+            select {{ columns }}
+            from from_rollup
+        )
+    union all
+    (
+        select {{ columns }}
+        from from_rollup
+        except
+        select {{ columns }}
+        from from_entities
     )
 {% endmacro %}

@@ -16,8 +16,10 @@ members = []
 
 # Tools the workspace-root Nx targets invoke, over files outside any project.
 [dependency-groups]
-dev = [
+dbt = [
     "dbt-oss==2.0.15",
+]
+dev = [
     "shandy-sqlfmt[jinjafmt]>=0.32.0",
     "shellcheck-py>=0.12.0.1",
     "sqlfluff>=4.6.1",

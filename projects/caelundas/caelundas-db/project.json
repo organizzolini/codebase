@@ -23,7 +23,7 @@
       "executor": "nx:run-commands",
       "options": {
         "args": "build",
-        "command": "uv run --project ../../../../configuration/python dbt {args} --profiles-dir .",
+        "command": "uv run --project ../../../../configuration/python --group dbt dbt {args} --profiles-dir .",
         "cwd": "{projectRoot}/dbt",
         "env": {
           "DBT_ALLOW_EXPERIMENTAL_ADAPTERS": "true",
@@ -62,7 +62,7 @@
     },
     "dbt-lint": {
       "cache": true,
-      "description": "Compile every dbt model and test, which needs no database and fails on an unknown reference, macro or variable, then lint the SQL dbt would run with sqlfluff. Its layout is the macros', and its quotes dbt's, so neither is judged. Part of lint-code",
+      "description": "Compile every dbt model and test, which needs no database and fails on an unknown reference, macro or variable in a model or test, then lint the SQL dbt would run with sqlfluff. Its layout is the macros', and its quotes dbt's, so neither is judged. The ducklake materialization and the batches query run only in a build. Part of lint-code",
       "executor": "nx:run-commands",
       "inputs": [
         "{projectRoot}/dbt/**/*.{sql,yml}",
@@ -76,7 +76,7 @@
       "options": {
         "commands": [
           "rm -rf ../../../../dist/caelundas-db/dbt/lint",
-          "uv run --project ../../../../configuration/python dbt compile --profiles-dir .",
+          "uv run --project ../../../../configuration/python --group dbt dbt compile --profiles-dir .",
           "uv run --project ../../../../configuration/python sqlfluff lint --disregard-sqlfluffignores --exclude-rules layout,RF05,RF06 --config ../../../../configuration/python/pyproject.toml ../../../../dist/caelundas-db/dbt/lint/compiled"
         ],
         "cwd": "{projectRoot}/dbt",

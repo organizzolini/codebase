@@ -9,6 +9,6 @@ caelundas:
       user: "{{ env_var('CAELUNDAS_POSTGRES_USERNAME', 'caelundas_username') }}"
       password: "{{ env_var('CAELUNDAS_POSTGRES_PASSWORD', 'caelundas_password') }}"
       dbname: "{{ env_var('CAELUNDAS_POSTGRES_DATABASE', 'caelundas_development') }}"
-      schema: "{{ env_var('CAELUNDAS_ROLLUPS_SCHEMA', 'caelundas_rollups') }}"
+      schema: caelundas_rollups
       # Each connection runs its own 256 MB DuckDB inside Postgres.
       threads: 1

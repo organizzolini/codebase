@@ -7,8 +7,8 @@
       at a time, still in the one transaction.
 
   Rows are replaced by delete and insert, so readers keep the former rows until the
-  commit and never wait. A changed column list, or --full-refresh, rebuilds the table,
-  which does make readers wait.
+  commit and never wait. A changed column name, or --full-refresh, rebuilds the table,
+  and readers then wait. A changed type, partition or sort needs --full-refresh.
 
   The transaction is explicit: dbt v2's Postgres adapter commits each statement alone,
   and a reader would find the table empty between the two.
@@ -23,11 +23,19 @@
 
     {{ run_hooks(pre_hooks) }}
     {% do run_query(ducklake_session()) %}
+    {#- Each run leaves the former files behind. They go a run after they expire, so a
+        reader has ten minutes to finish, as in AnalyticalIngestService. -#}
+    {% for statement in [
+        "CALL ducklake_cleanup_old_files(''pgducklake'', cleanup_all => true)",
+        "CALL ducklake_expire_snapshots(''pgducklake'', older_than => now() - INTERVAL ''10 minutes'')",
+    ] %}
+        {% do run_query("select ducklake.raw_query('" ~ statement ~ "')") %}
+    {% endfor %}
     {% do run_query("begin") %}
-    {#- One build of a table at a time, whatever started it. -#}
+    {#- One build of a table at a time. -#}
     {% do run_query("select pg_advisory_xact_lock(hashtext('" ~ target_relation ~ "'))") %}
 
-    {#- The model's columns, whatever the batch. -#}
+    {#- The model's columns, the same in every batch. -#}
     {%- set shape = sql | replace("__from__", "infinity") | replace("__to__", "infinity") -%}
     {%- set rebuild = existing is none or flags.FULL_REFRESH -%}
     {%- if not rebuild -%}
@@ -63,8 +71,9 @@
     {% else %} {% do run_query("delete from " ~ target_relation) %}
     {% endif %}
 
-    {%- set whole = [("", "")] -%}
-    {%- set batches = run_query(settings.batches).rows if settings.batches else whole -%}
+    {%- set batches = run_query(settings.batches).rows if settings.batches else [] -%}
+    {#- Without batches, or rows to batch, one covers everything. -#}
+    {%- if batches | length == 0 -%} {%- set batches = [("-infinity", "infinity")] -%} {%- endif -%}
     {% for batch in batches %}
         {% call statement("main") %}
             insert into {{ target_relation }}
@@ -77,7 +86,7 @@
     {{ return({"relations": [target_relation]}) }}
 {% endmaterialization %}
 
-{#- Whether an instant is in the batch being built. A plain comparison, so files are skipped. -#}
+{#- True for an instant in the current batch. A plain comparison, so files are skipped. -#}
 {% macro in_batch(instant) -%}
     {{ instant }} >= timestamptz '__from__' and {{ instant }} < timestamptz '__to__'
 {%- endmacro %}

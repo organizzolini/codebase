@@ -1,11 +1,9 @@
-{#- Catches the copies up first, so a run started by an ingestion sees its rows. -#}
 {{
     config(
         meta={
             "batches": start_years(),
             "sort_by": ["start_day", "end_day"],
         },
-        pre_hook="{{ ingest_analytical_data() }}",
     )
 }}
 

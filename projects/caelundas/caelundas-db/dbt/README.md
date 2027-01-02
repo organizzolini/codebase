@@ -16,7 +16,8 @@ nx run caelundas-db:dbt-lint                         # compile and lint it, with
 
 The `facets` list in [dbt_project.yml](dbt_project.yml) names each attribute to roll up.
 An attribute may name the `rollups` that keep it; without that, every one does. An
-attribute not listed is in none, so a query on it reads the links.
+attribute not listed is in none, so a query on it reads the links. `event_facets` always
+keeps every listed attribute, since the others are built from it.
 
 | Table in `caelundas_rollups` | One row for each                                 |
 | ---------------------------- | ------------------------------------------------ |
@@ -32,7 +33,7 @@ its list of facets, and its measures.
 
 On 2027-01-02, in the local container (2 CPUs, 3 GB) at the shipped 256 MB cap, over
 2023 to 2032: 2,492,247 events and 31,660,315 links. Production holds 2023 to 2030; the
-last two years were computed locally. Everything builds and passes its tests in 38 s.
+last two years were computed locally. Everything builds and passes its tests in under a minute.
 
 | Table          | Rows      |
 | -------------- | --------- |
@@ -72,6 +73,9 @@ materialization works around three faults:
   copies go stale. Written a year at a time, as here, they took about 40 s at 256 MB.
 - Medians, distinct counts and covered durations do not add up, so they must still read
   the events.
-- Every run replaces every table, even when nothing changed. Each commits alone.
-- `dbt-lint` does not catch a wrong column or type. Only a build against Postgres does,
-  and CI does not run one.
+- Every run replaces every table, even when nothing changed. Each commits alone, so an
+  ingest during a run can leave the tables, or a test, one copy apart.
+- The tests compare each attribute value's count, and each key's measures. Two events that
+  swapped values would pass.
+- `dbt-lint` does not run what only a build does: a wrong column or type, the `ducklake`
+  materialization, and the query in `start_years`. CI does not run a build.

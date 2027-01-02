@@ -1,6 +1,6 @@
 {#-
   Each year events start in, as the instants its batch runs from and to. The first runs
-  from forever and the last to forever, so no event falls between two.
+  from forever, the last to forever, and each to where the next begins.
 -#}
 {% macro start_years() %}
     select
