@@ -261,7 +261,8 @@ such events need and lack. Its `down` removes those links and the Earth.
 keeping every id and link.
 `1799400000000` turns the unique indexes that were the natural keys of `attributes`, `measures`, `metrics` and
 `metric_expressions` into unique constraints over the same indexes, and comments each table. It changes no row and builds no
-index, so old pods keep working. It waits for a running ingest, then up to 10 seconds for a table's readers.
+index, so old pods keep working. It waits for a running ingest, then up to 10 seconds for a table's
+readers and writers. A long `caelundas-cli` store can outlast that: it then rolls back, and the next start tries again.
 The first carries hand edits
 after `generate`: it creates `typeorm_metadata` for the generated columns' and the view's rows (the
 generated columns' use `current_database()`), and its files open with the lock and statement timeouts
