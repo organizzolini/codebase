@@ -191,8 +191,8 @@ catalog:
   next-themes: ^0.4.6
   number-to-words: ^1.2.5
   nx: ^24.1.0
-  oxc-parser: ^0.163.0
-  oxfmt: ^0.83.0
+  oxc-parser: ^0.164.0
+  oxfmt: ^0.84.0
   oxlint: ^1.95.0
   oxlint-tsgolint: ^7.0.2009
   pg: ^8.23.1
