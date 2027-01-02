@@ -8,6 +8,7 @@ import { Migration1798093295626 } from "../../../migrations/1798093295626-migrat
 import { Migration1798163924360 } from "../../../migrations/1798163924360-migration";
 import { Migration1798219404736 } from "../../../migrations/1798219404736-migration";
 import { Migration1798222631561 } from "../../../migrations/1798222631561-migration";
+import { Migration1798857356684 } from "../../../migrations/1798857356684-migration";
 
 import { DATABASE_PROJECT } from "./database.constants";
 import { AttributeExpression } from "./modules/attribute/attribute-expression.entities";
@@ -33,6 +34,7 @@ export const MEANDERAW_DATABASE_MIGRATIONS = [
   Migration1798163924360,
   Migration1798219404736,
   Migration1798222631561,
+  Migration1798857356684,
 ] as const;
 
 /** TypeORM CLI data source; reads only `MEANDERAW_POSTGRES_*`, never syncs. */

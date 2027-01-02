@@ -8,6 +8,7 @@ import {
   Tree,
   TreeChildren,
   TreeParent,
+  Unique,
 } from "typeorm";
 
 import { PostgresqlUpdatableEntity } from "@codebase/persistence";
@@ -26,16 +27,19 @@ import type { Relation } from "typeorm";
   "attribute_expressions_kind",
   `("kind" = 'attribute' AND "attribute_id" IS NOT NULL) OR ("kind" = 'number' AND "value" IS NOT NULL) OR ("kind" = 'operator' AND "operator" IS NOT NULL)`,
 )
-@Entity({ name: "attribute_expressions" })
+@Entity({
+  comment: "One node of a combined attribute's expression tree",
+  name: "attribute_expressions",
+})
 @Index("attribute_expressions_parent_position", ["parentId", "position"], {
   unique: true,
   where: `"parent_id" IS NOT NULL`,
 })
-@Index("attribute_expressions_natural_key", ["id"], { unique: true })
 @Tree("closure-table", {
   ancestorColumnName: () => "ancestor_id",
   descendantColumnName: () => "descendant_id",
 })
+@Unique("attribute_expressions_natural_key", ["id"])
 export class AttributeExpression extends PostgresqlUpdatableEntity {
   /** The attribute an attribute node reads. */
   @JoinColumn({ name: "attribute_id" })

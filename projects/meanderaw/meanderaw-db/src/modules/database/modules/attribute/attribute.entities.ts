@@ -32,7 +32,7 @@ import type { Relation } from "typeorm";
   "attributes_value_type",
   `"value_type" IS NULL OR ("value_type" IN ('category', 'number') AND "parent_id" IS NOT NULL)`,
 )
-@Entity({ name: "attributes" })
+@Entity({ comment: "One attribute root, field or value", name: "attributes" })
 @Index("attributes_expression_id", ["expressionId"], { unique: true })
 @Index("attributes_parent_id", ["parentId"])
 @Unique("attributes_natural_key", ["slug"])
@@ -45,7 +45,10 @@ export class Attribute extends Sluggable(
   children?: Relation<Attribute[]>;
 
   /** The number a required filter on it starts at. */
-  @Column("double precision", { nullable: true })
+  @Column("double precision", {
+    comment: "The number a required filter on it starts at",
+    nullable: true,
+  })
   defaultValue?: null | number;
 
   /** The root of the tree that combines it from other attributes. */
@@ -126,6 +129,9 @@ export class Attribute extends Sluggable(
   value?: null | number;
 
   /** An attribute's kind, `category` or `number`; else none. */
-  @Column("text", { nullable: true })
+  @Column("text", {
+    comment: "The kind of values an attribute holds: category or number",
+    nullable: true,
+  })
   valueType?: null | string;
 }
