@@ -43,7 +43,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **infinitary**: Of the divisors whose prime exponents have binary digits that are subsets of those in the number's own exponents.
 - **largest**: The greatest of a set: a measure's maximum, or the last value a table or record covers.
 - **longer**: The `CYCLE_TAGS` key for a sequence cycle of more than two numbers.
-- **magnitude**: The tag for how large a number is: one of six ranges ending at powers of ten up to 1,000,000, from `MAGNITUDE_TAGS`.
+- **magnitude**: The tag for how large a number is: one range per order of magnitude, 1–9 to 1,000,000–9,999,999, from `MAGNITUDE_TAGS`.
 - **mersenne**: Only in Mersenne prime: a prime one less than a power of two (OEIS A000668).
 - **million**: 1,000,000, the largest number a magnitude tag holds and the range the tests count tags over.
 - **numerator**: The top of the abundancy fraction in lowest terms.

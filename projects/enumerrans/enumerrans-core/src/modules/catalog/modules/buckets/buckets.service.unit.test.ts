@@ -39,12 +39,12 @@ describe(BucketsService, () => {
       ["abundancy-by-0-5", "1-5", { end: 2, start: 1.5 }],
       ["abundancy-by-1", "3", { end: 4, start: 3 }],
       ["divisor-sum-by-magnitude", "below-1", { end: 1 }],
-      ["divisor-sum-by-magnitude", "1", { end: 11, start: 1 }],
-      ["divisor-sum-by-magnitude", "11", { end: 101, start: 11 }],
+      ["divisor-sum-by-magnitude", "1", { end: 10, start: 1 }],
+      ["divisor-sum-by-magnitude", "10", { end: 100, start: 10 }],
       [
         "divisor-sum-by-magnitude",
-        "10000001",
-        { end: 100_000_001, start: 10_000_001 },
+        "10000000",
+        { end: 100_000_000, start: 10_000_000 },
       ],
     ] as const)(
       "bounds %s from %s, excluding the end",
@@ -77,10 +77,10 @@ describe(BucketsService, () => {
       ["abundancy-by-0-1", "1.0"],
       ["divisor-count-by-10", "20-0"],
       ["divisor-sum-by-magnitude", "0"],
-      ["divisor-sum-by-magnitude", "10"],
+      ["divisor-sum-by-magnitude", "11"],
       ["divisor-sum-by-magnitude", "12"],
-      ["divisor-sum-by-magnitude", "111"],
-      ["divisor-sum-by-magnitude", "10000000000000001"],
+      ["divisor-sum-by-magnitude", "110"],
+      ["divisor-sum-by-magnitude", "10000000000000000"],
       ["abundancy-by-0-1", "1.70"],
       ["abundancy-by-1", "01"],
       ["abundancy-by-1", "+1"],
@@ -120,8 +120,8 @@ describe(BucketsService, () => {
       ["abundancy-by-0-5", "1-5", "1.5–2"],
       ["abundancy-by-1", "1", "1–2"],
       ["divisor-sum-by-magnitude", "below-1", "Below 1"],
-      ["divisor-sum-by-magnitude", "11", "11–100"],
-      ["divisor-sum-by-magnitude", "1000001", "1,000,001–10,000,000"],
+      ["divisor-sum-by-magnitude", "10", "10–99"],
+      ["divisor-sum-by-magnitude", "1000000", "1,000,000–9,999,999"],
     ] as const)("names the %s bucket at %s as %s", (slug, start, name) => {
       expect(service.bucketNameOf(bucketOf(slug), start)).toBe(name);
     });

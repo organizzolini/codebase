@@ -38,7 +38,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **information**: Only in `information_schema`, the SQL standard's views of a database's tables and columns.
 - **ingest**: The analytical ingest, the pg_cron job and procedure that copy the numbers and their tags into DuckLake; not the `ingest` command, which computes the numbers.
 - **initially**: Part of INITIALLY DEFERRED: the constraint trigger waits for commit by default.
-- **magnitude**: The tag for how large a number is: one of six ranges ending at powers of ten up to 1,000,000, from `MAGNITUDE_TAGS`.
+- **magnitude**: The tag for how large a number is: one range per order of magnitude, 1–9 to 1,000,000–9,999,999, from `MAGNITUDE_TAGS`.
 - **mersenne**: Only in Mersenne prime: a prime one less than a power of two (OEIS A000668).
 - **migrator**: A data source built over the migrations, to run the latest one down and up again.
 - **numerator**: The top of the abundancy fraction in lowest terms.

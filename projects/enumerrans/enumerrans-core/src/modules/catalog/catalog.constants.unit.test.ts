@@ -42,12 +42,13 @@ const TREE: Record<string, string[]> = {
   "joins-a-loop": ["aspiring", "socially-aspiring"],
   "joins-a-quasi-loop": ["quasi-aspiring", "quasi-socially-aspiring"],
   magnitude: [
-    "magnitude-1-10",
-    "magnitude-11-100",
-    "magnitude-101-1000",
-    "magnitude-1001-10000",
-    "magnitude-10001-100000",
-    "magnitude-100001-1000000",
+    "magnitude-1-9",
+    "magnitude-10-99",
+    "magnitude-100-999",
+    "magnitude-1000-9999",
+    "magnitude-10000-99999",
+    "magnitude-100000-999999",
+    "magnitude-1000000-9999999",
   ],
   "multi-perfect": ["perfect", "tri-perfect", "quad-perfect"],
   "near-misses": ["almost-perfect", "near-perfect", "quasi-perfect"],
@@ -177,7 +178,7 @@ describe("catalog", () => {
           "aliquot-fate",
           "quasi-aliquot-fate",
           "friendliness-unknown",
-          "magnitude-101-1000",
+          "magnitude-100-999",
         ] as const
       ).map((slug) => tagOf(slug).name);
 
@@ -185,7 +186,7 @@ describe("catalog", () => {
         "Fate",
         "Quasi-fate",
         "Friendliness unknown",
-        "101–1,000",
+        "100–999",
       ]);
     });
   });

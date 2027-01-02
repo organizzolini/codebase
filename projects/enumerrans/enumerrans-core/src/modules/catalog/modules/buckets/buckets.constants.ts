@@ -10,8 +10,7 @@ export const BELOW_ONE = "below-1";
 /** Each power-of-ten bucket's start, in order; 0 stands for `BELOW_ONE`. */
 export const POWER_OF_TEN_STARTS: readonly number[] = [
   0,
-  1,
-  ...Array.from({ length: 14 }, (_, index) => 10 ** (index + 1) + 1),
+  ...Array.from({ length: 15 }, (_, index) => 10 ** index),
 ];
 
 /**

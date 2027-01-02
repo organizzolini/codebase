@@ -17,7 +17,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **groupable**: In `isGroupable` on the API's `Attribute`, one a query's grouping may use as a facet.
 - **ingress**: A tunnel route into the cluster: `ingress_rules` sends the public host's paths to the API or the web.
 - **large**: One of the two example headings the web tests group by size.
-- **magnitude**: How large a number is: one of six ranges ending at powers of ten up to 1,000,000.
+- **magnitude**: How large a number is: one range per order of magnitude, 1–9 to 1,000,000–9,999,999.
 - **multivalued**: In `isMultivalued` on the API's `Attribute`, one a number may hold several values of, which "all of" needs.
 - **oei**: The On-Line Encyclopedia of Integer Sequences, whose A-number sequences enumerrans links to its tags, groups and fields.
 - **pager**: Presentation's [pager](../../../common/presentation/documentation/coinagerie.md), as drawn under an opened heading.
