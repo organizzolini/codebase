@@ -75,10 +75,13 @@ export function useNotificationQuery(): UseNotificationQueryResult {
 
     return extensions;
   };
-  const openLink: UseNotificationQueryResult["openLink"] = (opened) => {
+  const openLink: UseNotificationQueryResult["openLink"] = (
+    opened,
+    replace = false,
+  ) => {
     void navigate({
-      replace: true,
-      resetScroll: false,
+      replace,
+      resetScroll: !replace,
       // Another query may be open by the time the server answers.
       search: (current) =>
         toLink(current) === link

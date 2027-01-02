@@ -808,6 +808,8 @@ together; closing the menu clears it, and changing it reads nothing again.
 - **Ticks save at once** while the page's query is on, as every other menu's do. While it is off they
   are a choice kept until it is ticked (`useNotificationChoice`). Changes are sent one at a time, and
   the time field tells of a time only as it is left, since a browser reports each digit.
+- **The subscribed query is always one press away.** While the page shows another, the branch's note
+  says so and its first row goes there, as a visit Back returns from. On that query, its tick says so.
 - **The estimate is a component of its own row**, so it is asked for only while that row is drawn.
 
 - **The browser's side** is `usePushBrowser`, and `useNotifications` joins it to the API. The row

@@ -1,5 +1,5 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
-import { Bell } from "lucide-react";
+import { ArrowRight, Bell } from "lucide-react";
 import { createElement } from "react";
 
 import { NotificationEstimate } from "../../components/notification-estimate/notification-estimate";
@@ -71,9 +71,10 @@ export function useNotificationsRow(
 
       chosen.send(asked, () => {
         // The page's own query keeps pace with the subscribed one.
-        if (isCurrent) query.openLink(request.link);
+        if (isCurrent) query.openLink(request.link, true);
       });
     },
+    onOpen: query.openLink,
   };
 
   // 💪 Handlers
@@ -122,6 +123,29 @@ export function useNotificationsRow(
 
 // 🔏 Private Functions
 
+/** The way to the query subscribed to, while the page shows another. */
+function listOtherRows({
+  days,
+  hasOther,
+  notifications: { isOn, subscription },
+  onOpen,
+}: Readonly<NotificationRowsState>): QueryMenuNode[] {
+  if (subscription === null || !hasOther) return [];
+
+  return [
+    {
+      icon: createElement(ArrowRight, { "aria-hidden": "true" }),
+      keywords: KEYWORDS,
+      label: "Go to your subscribed query",
+      note: toRunNote(isOn, days),
+      onPress: () => {
+        onOpen(subscription.link);
+      },
+      value: "notifications:open",
+    },
+  ];
+}
+
 /** The rows ticked. */
 function listPicked({
   choice,
@@ -153,6 +177,7 @@ function listRows(state: Readonly<NotificationRowsState>): QueryMenuNode[] {
             ),
           ),
         ]),
+    ...listOtherRows(state),
     {
       disabled: !chosen.isOn && (link === undefined || chosen.isEmpty),
       keywords: KEYWORDS,
@@ -196,7 +221,7 @@ function listSubscribedRows({
   notifications: { isOn, subscription },
   onExtend,
 }: Readonly<NotificationRowsState>): QueryMenuNode[] {
-  const note = `${isOn ? "Runs" : "Ended, ran"} ${days}.`;
+  const note = toRunNote(isOn, days);
   const rows: QueryMenuNode[] = [];
 
   if (extensions.length > 0) {
@@ -219,8 +244,7 @@ function listSubscribedRows({
   if (subscription !== null && !chosen.isOn) {
     rows.push({
       keywords: KEYWORDS,
-      label: "Turn off the query you chose",
-      links: [{ href: `/${subscription.link}`, label: "Open it" }],
+      label: "Turn off your subscribed query",
       note,
       onPress: chosen.turnOff,
       value: "notifications:off",
@@ -263,17 +287,25 @@ function toNotificationsBranch(
   state: Readonly<NotificationRowsState>,
   { isOpen, isReady }: Readonly<{ isOpen: boolean; isReady: boolean }>,
 ): QueryMenuNode {
-  const { notifications } = state;
+  const { hasOther, notifications } = state;
+  const isElsewhere = hasOther && notifications.isOn;
 
   return {
     children: isReady ? listRows(state) : listUnavailableRows(notifications),
     defaultOpen: isOpen,
     icon: createElement(Bell, { "aria-hidden": "true" }),
     label: "Notifications",
-    note: "Be notified when this query's events happen, start or end.",
+    note: isElsewhere
+      ? "You are subscribed to another query."
+      : "Be notified when this query's events happen, start or end.",
     trailing: notifications.isOn ? "On" : "Off",
     value: "notifications",
   };
+}
+
+/** The days a subscription runs, or ran. */
+function toRunNote(isOn: boolean, days: string): string {
+  return `${isOn ? "Runs" : "Ended, ran"} ${days}.`;
 }
 
 /** The daily summary's rows: whether to send one, and at what time. */
@@ -333,11 +365,11 @@ function toToggleNote({
   hasOther,
   link,
 }: Readonly<NotificationRowsState>): string {
-  if (isOn) return `On ${days}.`;
+  if (isOn) return `You are subscribed to this query, ${days}.`;
   if (link === undefined) return "Add a filter besides the dates first.";
   if (isEmpty) return "Choose events or a daily summary first.";
   if (hasOther) {
-    return "Replaces the query you chose before.";
+    return "Replaces your subscribed query.";
   }
 
   return "Sent to this browser, even with the calendar closed.";

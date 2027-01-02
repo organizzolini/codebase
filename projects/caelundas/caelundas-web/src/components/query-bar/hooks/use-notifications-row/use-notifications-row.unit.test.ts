@@ -48,6 +48,7 @@ const SUBSCRIPTION = {
 /** The hook on a page, and what finds and presses its rows. */
 interface Rows {
   find: (label: string) => QueryMenuNode | undefined;
+  getHistoryLength: () => number;
   getSearch: RenderedSearch["getSearch"];
   /** What the row of a label holds, in words. */
   read: (label: string) => null | string;
@@ -75,7 +76,8 @@ function findRow(
 async function renderRows(
   search: Readonly<Record<string, unknown>> = {},
 ): Promise<Rows> {
-  const { getSearch, wrapper } = await createSearchWrapper(search);
+  const { getHistoryLength, getSearch, wrapper } =
+    await createSearchWrapper(search);
   const { result } = renderHook(() => useNotificationsRow(SKY), {
     wrapper,
   });
@@ -83,6 +85,7 @@ async function renderRows(
 
   return {
     find,
+    getHistoryLength,
     getSearch,
     read: (label) => {
       const input = find(label)?.input;
@@ -239,7 +242,7 @@ describe(useNotificationsRow, () => {
 
     expect(result.current.picked).toContain("notifications:on");
     expect(find("Notifications")?.trailing).toBe("On");
-    expect(find("Turn off the query you chose")).toBeUndefined();
+    expect(find("Turn off your subscribed query")).toBeUndefined();
 
     use("Extend by 3 months");
 
@@ -296,8 +299,7 @@ describe(useNotificationsRow, () => {
     const sent = serveNotificationsApi({ subscription: SUBSCRIPTION });
     const { find, getSearch, use } = await renderRows({ layout: "table" });
     await waitFor(() => {
-      expect(find("Turn off the query you chose")).toMatchObject({
-        links: [{ href: `/${SUBSCRIPTION.link}`, label: "Open it" }],
+      expect(find("Turn off your subscribed query")).toMatchObject({
         note: "Runs from Jan 1, 2027 until Jan 31, 2099.",
       });
     });
@@ -309,12 +311,45 @@ describe(useNotificationsRow, () => {
     });
     expect(getSearch()).toStrictEqual({ layout: "table" });
 
-    use("Turn off the query you chose");
+    use("Turn off your subscribed query");
 
     await waitFor(() => {
-      expect(find("Turn off the query you chose")).toBeUndefined();
+      expect(find("Turn off your subscribed query")).toBeUndefined();
     });
     expect(sent.unsubscribed).toHaveLength(1);
+  });
+
+  it("goes to the subscribed query, and tells once the page shows it", async () => {
+    stubPushBrowser({ isSubscribed: true });
+    serveNotificationsApi({
+      subscription: {
+        ...SUBSCRIPTION,
+        link: `${SUBSCRIPTION.link}&layout=timeline`,
+      },
+    });
+    const { find, getHistoryLength, getSearch, use } = await renderRows({
+      layout: "table",
+    });
+    await waitFor(() => {
+      expect(find("Go to your subscribed query")).toBeDefined();
+    });
+    const before = getHistoryLength();
+
+    expect(find("Notifications")?.note).toBe(
+      "You are subscribed to another query.",
+    );
+
+    use("Go to your subscribed query");
+
+    await waitFor(() => {
+      expect(getSearch()).toStrictEqual(MOON);
+    });
+    // Back returns to the query left.
+    expect(getHistoryLength()).toBe(before + 1);
+    expect(find("Go to your subscribed query")).toBeUndefined();
+    expect(find("Notify me of this query")?.note).toMatch(
+      /^You are subscribed to this query/u,
+    );
   });
 
   it("warns that a browser is notified of one query, and says one has ended", async () => {
@@ -331,10 +366,10 @@ describe(useNotificationsRow, () => {
 
     await waitFor(() => {
       expect(find("Notify me of this query")?.note).toMatch(
-        /^Replaces the query you chose/u,
+        /^Replaces your subscribed query/u,
       );
     });
-    expect(find("Turn off the query you chose")?.note).toBe(
+    expect(find("Turn off your subscribed query")?.note).toBe(
       "Ended, ran until Jan 31, 2020.",
     );
     expect(find("Notifications")?.trailing).toBe("Off");

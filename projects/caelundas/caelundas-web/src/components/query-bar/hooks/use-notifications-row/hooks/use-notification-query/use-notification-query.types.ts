@@ -21,6 +21,6 @@ export interface UseNotificationQueryResult {
   listExtensions: (
     subscription: NotificationSubscriptionFieldsFragment,
   ) => NotificationExtension[];
-  /** Turns the page to a query, leaving a menu the link opened open. */
-  openLink: (link: string) => void;
+  /** Turns the page to a query, as a new visit unless it replaces this one; a menu stays open. */
+  openLink: (link: string, replace?: boolean) => void;
 }

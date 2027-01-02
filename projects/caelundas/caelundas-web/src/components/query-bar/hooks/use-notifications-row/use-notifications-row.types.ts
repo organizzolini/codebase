@@ -17,6 +17,8 @@ export interface NotificationRowsState {
   link: string | undefined;
   notifications: UseNotificationsResult;
   onExtend: (request: NotificationExtension["request"]) => void;
+  /** Turns the page to a query. */
+  onOpen: (link: string) => void;
 }
 
 /** The rows Notifications joins. */
