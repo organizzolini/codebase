@@ -42,7 +42,7 @@ describe(useDisplayProjection, () => {
       items: expect.any(Array) as unknown,
       onPick: expect.any(Function) as unknown,
       picked: ["projection:stereographic", "pole:north"],
-      pole: expect.any(Array) as unknown,
+      poles: expect.any(Array) as unknown,
     });
   });
 
@@ -55,7 +55,7 @@ describe(useDisplayProjection, () => {
       const { result } = await draw({ "skyfield.projection": projection });
 
       expect(result.current.items).toHaveLength(9);
-      expect(result.current.pole).toHaveLength(poles);
+      expect(result.current.poles).toHaveLength(poles);
     },
   );
 

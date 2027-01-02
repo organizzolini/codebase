@@ -59,7 +59,7 @@ export function useDisplaySky(): UseDisplaySkyResult {
     onPick,
     parallel,
     picked: projection.picked,
-    pole: projection.pole,
+    poles: projection.poles,
     projection: projection.items,
     reset: toNode("Default skyfield", "sky:reset", {
       icon: createElement(RotateCcw, { "aria-hidden": "true" }),

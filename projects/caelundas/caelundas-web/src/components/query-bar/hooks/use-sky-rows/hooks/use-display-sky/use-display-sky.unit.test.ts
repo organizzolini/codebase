@@ -19,7 +19,7 @@ describe(useDisplaySky, () => {
       onPick: expect.any(Function),
       parallel: [],
       picked: expect.any(Array),
-      pole: [expect.objectContaining({ label: "Pole" })],
+      poles: [expect.objectContaining({ label: "Pole" })],
       projection: expect.any(Array),
       reset: expect.objectContaining({ label: "Default skyfield" }),
       stars: expect.any(Array),

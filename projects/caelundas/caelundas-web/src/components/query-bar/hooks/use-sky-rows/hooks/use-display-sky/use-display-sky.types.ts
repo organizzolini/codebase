@@ -33,7 +33,7 @@ export interface UseDisplaySkyResult {
   /** The projection and pole ticked. */
   picked: readonly string[];
   /** A polar map's poles to pick; none for another map. */
-  pole: readonly QueryMenuNode[];
+  poles: readonly QueryMenuNode[];
   /** The projections to pick. */
   projection: readonly QueryMenuNode[];
   /** Puts every setting back to its default. */

@@ -28,5 +28,5 @@ export interface UseDisplayProjectionResult {
   /**
    * The pole's row, for a polar projection alone.
    */
-  pole: readonly QueryMenuNode[];
+  poles: readonly QueryMenuNode[];
 }

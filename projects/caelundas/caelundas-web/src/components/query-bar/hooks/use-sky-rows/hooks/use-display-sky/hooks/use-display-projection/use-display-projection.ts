@@ -94,6 +94,6 @@ export function useDisplayProjection(
     items,
     onPick,
     picked: [`projection:${projection}`, `pole:${pole}`],
-    pole: poles,
+    poles,
   };
 }

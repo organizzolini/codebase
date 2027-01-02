@@ -265,7 +265,7 @@ function buildSkyRows(
           ...row,
           icon: createElement(Globe, { "aria-hidden": "true" }),
         }))),
-    ...(hasPole ? sky.pole : []),
+    ...(hasPole ? sky.poles : []),
     {
       checkable: true,
       children: sky.stars,
