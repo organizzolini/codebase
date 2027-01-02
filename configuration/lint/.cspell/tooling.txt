@@ -62,6 +62,10 @@ effectful
 elipssis
 embla
 emotable
+endcall
+endfor
+endmacro
+endmaterialization
 enumerrans
 epubs
 esconfig
@@ -109,6 +113,7 @@ isort
 isupper
 itertools
 jimmypaolini
+jinjafmt
 joor
 jsts
 jupyter
@@ -232,6 +237,8 @@ smol
 splitlines
 sqlfluff
 sqlfluffignore
+sqlfluffignores
+sqlfmt
 sqltools
 srow
 srvx

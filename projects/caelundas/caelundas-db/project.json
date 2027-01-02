@@ -17,6 +17,78 @@
       "executor": "@nx/js:tsc"
     },
     "build-projects": {},
+    "dbt": {
+      "cache": false,
+      "description": "PROTOTYPE: build and test the DuckLake rollups in caelundas_rollups with dbt, in the database the CAELUNDAS_POSTGRES_* variables name (local by default); pass another dbt command as --args, for example --args=\"run --select event_days\"",
+      "executor": "nx:run-commands",
+      "options": {
+        "args": "build",
+        "command": "uv run --project ../../../../configuration/python --group dbt dbt {args} --profiles-dir .",
+        "cwd": "{projectRoot}/dbt",
+        "env": {
+          "DBT_ALLOW_EXPERIMENTAL_ADAPTERS": "true",
+          "DBT_LOG_PATH": "../../../../dist/caelundas-db/dbt/logs",
+          "DBT_SEND_ANONYMOUS_USAGE_STATS": "false",
+          "DBT_TARGET_PATH": "../../../../dist/caelundas-db/dbt/target"
+        }
+      }
+    },
+    "dbt-format": {
+      "cache": true,
+      "configurations": {
+        "check": {
+          "args": "--check --diff"
+        },
+        "write": {
+          "args": ""
+        }
+      },
+      "defaultConfiguration": "check",
+      "description": "Check or write the format of the dbt models, tests and macros, the shared ones in persistence included, with sqlfmt. sqlfluff cannot format them: a macro is not SQL until dbt renders it. Part of format-code",
+      "executor": "nx:run-commands",
+      "inputs": [
+        "{projectRoot}/dbt/**/*.sql",
+        "{workspaceRoot}/configuration/python/pyproject.toml",
+        "{workspaceRoot}/configuration/python/uv.lock",
+        "{workspaceRoot}/projects/common/persistence/dbt/**/*.sql",
+        {
+          "externalDependencies": []
+        }
+      ],
+      "options": {
+        "command": "uv run --project configuration/python sqlfmt {args} --config configuration/python/pyproject.toml {projectRoot}/dbt/macros {projectRoot}/dbt/models {projectRoot}/dbt/tests projects/common/persistence/dbt",
+        "cwd": "{workspaceRoot}"
+      }
+    },
+    "dbt-lint": {
+      "cache": true,
+      "description": "Compile every dbt model and test, which needs no database and fails on an unknown reference, macro or variable in a model or test, then lint the SQL dbt would run with sqlfluff. Its layout is the macros', and its quotes dbt's, so neither is judged. The ducklake materialization and the batches query run only in a build. Part of lint-code",
+      "executor": "nx:run-commands",
+      "inputs": [
+        "{projectRoot}/dbt/**/*.{sql,yml}",
+        "{workspaceRoot}/configuration/python/pyproject.toml",
+        "{workspaceRoot}/configuration/python/uv.lock",
+        "{workspaceRoot}/projects/common/persistence/dbt/**/*.sql",
+        {
+          "externalDependencies": []
+        }
+      ],
+      "options": {
+        "commands": [
+          "rm -rf ../../../../dist/caelundas-db/dbt/lint",
+          "uv run --project ../../../../configuration/python --group dbt dbt compile --profiles-dir .",
+          "uv run --project ../../../../configuration/python sqlfluff lint --disregard-sqlfluffignores --exclude-rules layout,RF05,RF06 --config ../../../../configuration/python/pyproject.toml ../../../../dist/caelundas-db/dbt/lint/compiled"
+        ],
+        "cwd": "{projectRoot}/dbt",
+        "env": {
+          "DBT_ALLOW_EXPERIMENTAL_ADAPTERS": "true",
+          "DBT_LOG_PATH": "../../../../dist/caelundas-db/dbt/logs",
+          "DBT_SEND_ANONYMOUS_USAGE_STATS": "false",
+          "DBT_TARGET_PATH": "../../../../dist/caelundas-db/dbt/lint"
+        },
+        "parallel": false
+      }
+    },
     "dependency-cruiser": {},
     "deprecate-code": {},
     "erd": {},

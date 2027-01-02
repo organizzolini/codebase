@@ -18,6 +18,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **collide**: A new source row, matched on the match key, taking a primary key another target row already holds; `PostgresqlMergeRowsService` refuses it with `primaryKeyCollisionMessage`.
 - **creatable**: The entity base layer that adds create-time columns, sitting second in the identifiable, creatable, updatable, deletable chain.
 - **db**: A stray fragment for database; this package's code and docs use the full word, so the headword carries no local role.
+- **dbt**: The tool that builds the rollups from SQL models, with the macros in `dbt/`.
 - **degree**:
 - **deletable**: The entity base layer that adds soft-delete support, last in the identifiable, creatable, updatable, deletable chain.
 - **department**: A fixture entity with a customized table name and nullable text column, defined by `ErdDepartment` in `department.entities.ts`.
@@ -28,10 +29,14 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **ducklake**:
 - **emotable**:
 - **employee**: A fixture entity with an inherited identifier and a many-to-one department relation, defined by `ErdEmployee` in `employee.entities.ts`.
+- **endcall**: The Jinja tag closing a `call` block, which hands dbt a statement to run.
+- **endmacro**: The Jinja tag closing a dbt macro.
+- **endmaterialization**: The Jinja tag closing a dbt materialization.
 - **entrypoint**: The Postgres image's startup script, which runs `/docker-entrypoint-initdb.d` on an empty volume; `databases.sh` there creates the project databases, and `recreate-database.sh` runs it again for one.
 - **errand**: A root in the render tests' sample tree, the fixture label `--page` tests draw alone.
 - **filetree**:
 - **forest**: The rows of a tree table taken together, whose roots `--limit` and `--page` count and page.
+- **former**: The columns a rollup's table had before this build, compared with the model's to tell whether to recreate it.
 - **gamma**: A placeholder project name in the extractor's unit test fixtures, with no meaning beyond the test.
 - **gap**:
 - **grade**: The property of the query SQL fixture's entities that is stored as a linked number, 0 where none is linked, in `query-sql.fixtures.ts`.
@@ -42,6 +47,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **identifiable**: The entity base layer that adds a primary id, first in the identifiable, creatable, updatable, deletable chain.
 - **ingest**: Copying a schema's tables into their DuckLake analytical twins, by the procedure `AnalyticalIngestService.install` creates and schedules with pg_cron; `ingest-analytical-data` runs it on demand.
 - **initdb**:
+- **instant**: The point in time an entity is batched by, which `in_batch` in `ducklake.sql` compares with a batch's bounds.
 - **isready**:
 - **jobid**: The id pg_cron gives a scheduled job, in `cron.job` and `cron.job_run_details`, which the DuckLake tests poll and then unschedule.
 - **jobname**: The name a pg_cron job is scheduled under, unique per role, which the scheduling test reads back from `cron.job`.
@@ -51,11 +57,14 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **lake**: The DuckLake fixture table in the test schema, as in `lake_a`, which copies from the plain Postgres table of the same letter.
 - **launcher**: pg_cron's background process that starts, watches and cancels job runs; `pauseCronJob` allows for its lag.
 - **letter**:
+- **macro**: A reusable dbt template that writes SQL, kept in `dbt/macros/` for every project's rollups.
 - **maintenance**: DuckLake's background upkeep, which flushes, compacts and expires a table's files; off in test containers.
 - **material**: The link attribute of the query SQL fixture, whose values such as `wood` stand for entities, in `query-sql.fixtures.ts`.
+- **materialization**: How dbt stores a model; `ducklake`, defined here, writes a DuckLake table.
 - **mem**: A stray fragment for memory; the one place it appears is the Compose service's `mem_limit` key, and the docs use the full word, so the headword carries no local role.
 - **migrator**:
 - **mislabelled**:
+- **multivalued**: Said of an attribute an entity may hold several values of, which `facets.sql` stores as an array.
 - **nameable**:
 - **neighborhood**: One weakly connected group of nodes in a drawn graph, each tree of a forest or connected group, which gets its own Mermaid subgraph when the diagram has two or more.
 - **nullability**: Whether a database column accepts SQL `NULL`; the
@@ -74,6 +83,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **recycle**: Restarting a session's DuckDB with `ducklake.recycle_ddb()`, which reloads the DuckLake catalogue that a rollback wiped.
 - **redeclared**: A subclass property that repeats a base class's endpoint name, which counts once rather than as a second endpoint.
 - **redeclaring**: A subclass property that gives a base class's endpoint a new name, which leaves two endpoints for one role.
+- **regclass**: The Postgres type naming a table, which DuckLake's layout procedures take.
 - **relabelled**:
 - **repair**: Rolling back a failed analytical query and recycling its session, so the pooled connection answers again.
 - **routine**:
@@ -105,6 +115,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **uninstall**:
 - **unmarked**:
 - **unnamed**: An entity with no `@Entity` name in the `expectNaturalKeys` fixtures, so TypeORM's naming strategy names its table and its `_natural_key` constraint.
+- **unnest**: The SQL function giving an array's values a row each, which `facet_members` in `facets.sql` splits a facet by.
 - **unplaced**: A row that a sort rank does not name, which keeps its place after every ranked row.
 - **unquoted**: A schema name written bare in SQL, which only names matching `PROJECT_NAME_PATTERN` can be; `postgresSearchPathOption` and `postgresSetLocalSearchPath` refuse any other.
 - **unreached**: A row no root's walk reaches, such as one in a cycle, which the batched loader reads by id.

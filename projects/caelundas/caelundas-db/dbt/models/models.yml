@@ -1,0 +1,15 @@
+version: 2
+
+models:
+  - name: event_facets
+    description: Each event with its value of every facet.
+  - name: event_days
+    description: The events added up by the days they start and end, and every facet.
+  - name: event_months
+    description: The events added up by the months they start and end, and every facet.
+  - name: event_years
+    description: The events added up by the years they start and end, and every facet.
+  - name: body_days
+    description: The rows of event_days once for each of their bodies, for reads of one body.
+  - name: body_months
+    description: The rows of event_months once for each of their bodies, for reads of one body.

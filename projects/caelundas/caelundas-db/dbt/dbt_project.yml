@@ -1,0 +1,37 @@
+# PROTOTYPE: rollups over the caelundas DuckLake copies. See README.md.
+name: caelundas
+version: 0.0.0
+config-version: 2
+profile: caelundas
+
+# The rollups are written once, in persistence, for every project with EAV data.
+macro-paths: [macros, ../../../common/persistence/dbt/macros]
+
+vars:
+  # The schema holding the DuckLake copies the models read.
+  analytical_schema: caelundas_analytical
+  # The attributes rolled up: those the website's views filter and group by.
+  facets:
+    - { attribute: body, multivalued: true }
+    - { attribute: body-type, multivalued: true }
+    - { attribute: kind }
+    - { attribute: temporality }
+    - { attribute: direction }
+    - { attribute: sign }
+    - { attribute: sign-portion }
+    - { attribute: synodic-phase }
+    - { attribute: year-division }
+    - { attribute: lunar-phase }
+    - { attribute: lunar-day }
+    - { attribute: solar-day }
+    - { attribute: twilight }
+    - { attribute: eclipse-type }
+    - { attribute: aspect-type }
+
+models:
+  caelundas:
+    # Inlined, never views: an ingest rebuild drops the copies, which a view would block.
+    staging:
+      +materialized: ephemeral
+    rollups:
+      +materialized: ducklake

@@ -635,6 +635,7 @@
       },
       "defaultConfiguration": "check",
       "dependsOn": [
+        "dbt-format",
         "markdown-lint",
         "oxfmt",
         "ruff-format",
@@ -794,6 +795,7 @@
       "dependsOn": [
         "actionlint",
         "compose-config",
+        "dbt-lint",
         "eslint",
         "hadolint",
         "helm-lint",
