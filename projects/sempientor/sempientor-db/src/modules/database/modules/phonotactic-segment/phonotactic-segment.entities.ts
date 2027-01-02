@@ -20,11 +20,7 @@ import type { SyllableSlot } from "./phonotactic-segment.types";
   comment: "One segment at one syllable position with its learned probability",
   name: "phonotactic_segments",
 })
-@Unique("phonotactic_segments_slot_index_segment", [
-  "slot",
-  "slotIndex",
-  "segment",
-])
+@Unique("phonotactic_segments_natural_key", ["slot", "slotIndex", "segment"])
 export class PhonotacticSegment extends PostgresqlUpdatableEntity {
   @Column("bigint", {
     comment: "How many word transcriptions put the segment at the position",

@@ -20,7 +20,7 @@ import type { Relation } from "typeorm";
   comment: "A sound sequence a phonotactic survey found, spelled in IPA",
   name: "phonotactic_gaps",
 })
-@Unique("phonotactic_gaps_survey_form", ["surveyId", "form"])
+@Unique("phonotactic_gaps_natural_key", ["surveyId", "form"])
 export class PhonotacticGap extends PostgresqlCreatableEntity {
   @Column("text", { comment: "The sound sequence, in IPA" })
   form!: string;

@@ -19,7 +19,7 @@ import type { Relation } from "typeorm";
   comment: "One morpheme of one split of a word, in word order",
   name: "word_morphemes",
 })
-@Unique("word_morphemes_word_split_position", ["wordId", "split", "position"])
+@Unique("word_morphemes_natural_key", ["wordId", "split", "position"])
 export class WordMorpheme extends PostgresqlUpdatableEntity {
   @Column("boolean", {
     comment: "Whether Wiktionary's etymology lists this split",

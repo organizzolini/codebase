@@ -13,7 +13,7 @@ import type { Relation } from "typeorm";
   comment: "One definition of an attested word, with its examples",
   name: "senses",
 })
-@Unique("senses_word_position", ["word", "position"])
+@Unique("senses_natural_key", ["word", "position"])
 export class Sense extends PostgresqlUpdatableEntity {
   @Column({
     comment:

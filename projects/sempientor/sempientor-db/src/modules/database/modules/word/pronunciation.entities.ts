@@ -15,12 +15,7 @@ import type { Relation } from "typeorm";
   comment: "One IPA transcription of a word, from the source or a backfill",
   name: "pronunciations",
 })
-@Unique("pronunciations_word_source_accent_ipa", [
-  "word",
-  "source",
-  "accent",
-  "ipa",
-])
+@Unique("pronunciations_natural_key", ["word", "source", "accent", "ipa"])
 export class Pronunciation extends PostgresqlUpdatableEntity {
   @Column("text", {
     comment:

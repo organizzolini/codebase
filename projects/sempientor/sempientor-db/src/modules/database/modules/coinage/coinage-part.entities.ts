@@ -20,7 +20,7 @@ import type { Relation } from "typeorm";
   comment: "One morpheme of a coinage and the sense applied",
   name: "coinage_parts",
 })
-@Unique("coinage_parts_coinage_position", ["coinageId", "position"])
+@Unique("coinage_parts_natural_key", ["coinageId", "position"])
 export class CoinagePart extends PostgresqlUpdatableEntity {
   @JoinColumn({ name: "coinage_id" })
   @ManyToOne(() => Coinage, { nullable: false, onDelete: "CASCADE" })

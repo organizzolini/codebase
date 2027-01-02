@@ -46,7 +46,7 @@ import type { Relation } from "typeorm";
 @Index("coinages_survey_last_sense_judged", ["surveyId", "lastSenseId"], {
   where: `"meaning_verdict" IS NOT NULL`,
 })
-@Unique("coinages_survey_form_parts_key", ["surveyId", "form", "partsKey"])
+@Unique("coinages_natural_key", ["surveyId", "form", "partsKey"])
 export class Coinage extends PostgresqlUpdatableEntity {
   @Column("boolean", {
     comment: "Whether the form breaks English spelling",

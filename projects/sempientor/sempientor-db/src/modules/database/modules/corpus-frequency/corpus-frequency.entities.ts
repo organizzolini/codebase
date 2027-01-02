@@ -13,7 +13,7 @@ import { PostgresqlUpdatableEntity } from "@codebase/persistence";
   comment: "One word of a frequency corpus with its occurrence count",
   name: "corpus_frequencies",
 })
-@Unique("corpus_frequencies_language_word", ["language", "word"])
+@Unique("corpus_frequencies_natural_key", ["language", "word"])
 export class CorpusFrequency extends PostgresqlUpdatableEntity {
   @Column("text", {
     comment: "The language code of the corpus, such as en",

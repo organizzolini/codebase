@@ -64,7 +64,7 @@ describe("corpus frequency entities", () => {
     ]);
     await expect(
       frequencies.insert({ occurrences: 1, word: "unkind" }),
-    ).rejects.toThrow(/corpus_frequencies_language_word/);
+    ).rejects.toThrow(/corpus_frequencies_natural_key/);
     await expect(
       frequencies.insert({ language: "de", occurrences: 1, word: "unkind" }),
     ).resolves.toBeDefined();

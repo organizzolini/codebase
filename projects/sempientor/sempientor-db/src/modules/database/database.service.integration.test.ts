@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { Migration1797504000123 } from "../../../migrations/1797504000123-migration";
 import { Migration1797961727298 } from "../../../migrations/1797961727298-migration";
+import { Migration1798859282740 } from "../../../migrations/1798859282740-migration";
 import {
   SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS,
   startSempientorDatabase,
@@ -34,7 +35,11 @@ let database: DatabaseTestingModule;
 
 /** The contract migration and every later one, oldest first; a later migration joins this list. */
 function contractAndLater(): MigrationInterface[] {
-  return [new Migration1797504000123(), new Migration1797961727298()];
+  return [
+    new Migration1797504000123(),
+    new Migration1797961727298(),
+    new Migration1798859282740(),
+  ];
 }
 
 /** Runs `work` in one transaction, as the migration runner would. */

@@ -18,7 +18,7 @@ import type { Relation } from "typeorm";
   comment: "How many words split on a morpheme, per part of speech",
   name: "morpheme_speech_parts",
 })
-@Unique("morpheme_speech_parts_morpheme_part", ["morphemeId", "partOfSpeech"])
+@Unique("morpheme_speech_parts_natural_key", ["morphemeId", "partOfSpeech"])
 export class MorphemePartOfSpeech extends PostgresqlUpdatableEntity {
   @JoinColumn({ name: "morpheme_id" })
   @ManyToOne(() => Morpheme, { nullable: false, onDelete: "CASCADE" })

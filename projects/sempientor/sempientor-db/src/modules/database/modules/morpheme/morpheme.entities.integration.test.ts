@@ -95,7 +95,7 @@ describe("morpheme entities", () => {
     });
     await expect(
       parts.insert({ morphemeId: morpheme.id, partOfSpeech: "noun" }),
-    ).rejects.toThrow(/morpheme_speech_parts_morpheme_part/);
+    ).rejects.toThrow(/morpheme_speech_parts_natural_key/);
   });
 
   it("round-trips a word split and rejects a repeated place in one split", async () => {
@@ -130,7 +130,7 @@ describe("morpheme entities", () => {
         split: 0,
         wordId: word.id,
       }),
-    ).rejects.toThrow(/word_morphemes_word_split_position/);
+    ).rejects.toThrow(/word_morphemes_natural_key/);
     await expect(
       splits.insert({
         morphemeId: morpheme.id,

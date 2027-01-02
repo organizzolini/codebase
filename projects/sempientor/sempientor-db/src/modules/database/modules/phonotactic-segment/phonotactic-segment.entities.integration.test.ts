@@ -73,7 +73,7 @@ describe("phonotactic segment entities", () => {
     ]);
     await expect(
       segments.insert({ ...row, occurrences: 1, probability: 1 }),
-    ).rejects.toThrow(/phonotactic_segments_slot_index_segment/);
+    ).rejects.toThrow(/phonotactic_segments_natural_key/);
     await expect(
       segments.insert({ ...row, occurrences: 1, probability: 1, slotIndex: 1 }),
     ).resolves.toBeDefined();
@@ -94,6 +94,6 @@ describe("phonotactic segment entities", () => {
     ]);
     await expect(
       biphones.insert({ ...pair, occurrences: 1, probability: 1 }),
-    ).rejects.toThrow(/phonotactic_biphones_preceding_following/);
+    ).rejects.toThrow(/phonotactic_biphones_natural_key/);
   });
 });

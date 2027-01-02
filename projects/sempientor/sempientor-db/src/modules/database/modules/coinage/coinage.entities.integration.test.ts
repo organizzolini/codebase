@@ -180,7 +180,7 @@ describe("coinage entities", () => {
 
     await expect(
       readings.insert(reading(survey.id, "unkindly", "a:b")),
-    ).rejects.toThrow(/coinages_survey_form_parts_key/);
+    ).rejects.toThrow(/coinages_natural_key/);
     await expect(
       readings.insert(reading(survey.id, "unkindly", "a:c")),
     ).resolves.toBeDefined();
@@ -232,7 +232,7 @@ describe("coinage entities", () => {
         morphemeId: morpheme.id,
         position: 0,
       }),
-    ).rejects.toThrow(/coinage_parts_coinage_position/);
+    ).rejects.toThrow(/coinage_parts_natural_key/);
     await expect(
       parts.findOneByOrFail({ coinageId: saved.id }),
     ).resolves.toMatchObject({

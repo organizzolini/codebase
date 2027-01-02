@@ -17,7 +17,7 @@ import type { SurveyKind } from "./survey.types";
   comment: "One survey of a kind, with the parameters it ran under",
   name: "surveys",
 })
-@Unique("surveys_kind_parameters", ["kind", "parameters"])
+@Unique("surveys_natural_key", ["kind", "parameters"])
 export class Survey extends PostgresqlUpdatableEntity {
   @Column({
     comment: "The kind of gap the survey looks for",

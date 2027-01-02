@@ -20,7 +20,7 @@ import type { Relation } from "typeorm";
   comment: "The induced sense of a morpheme realized by one split word",
   name: "morpheme_sense_members",
 })
-@Unique("morpheme_sense_members_word_morpheme", ["wordMorphemeId"])
+@Unique("morpheme_sense_members_natural_key", ["wordMorphemeId"])
 export class MorphemeSenseMember extends PostgresqlUpdatableEntity {
   @JoinColumn({ name: "sense_id" })
   @ManyToOne(() => MorphemeSense, { nullable: false, onDelete: "CASCADE" })

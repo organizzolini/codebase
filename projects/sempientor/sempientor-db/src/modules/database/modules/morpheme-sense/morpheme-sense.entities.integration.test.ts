@@ -181,7 +181,7 @@ describe("morpheme sense entities", () => {
     await saveSense(ing, 0, "the act of");
 
     await expect(saveSense(er, 0, "more than")).rejects.toThrow(
-      /morpheme_senses_morpheme_position/u,
+      /morpheme_senses_natural_key/u,
     );
   });
 
@@ -238,7 +238,7 @@ describe("morpheme sense entities", () => {
     await assign(wordMorpheme, agent);
 
     await expect(assign(wordMorpheme, comparative)).rejects.toThrow(
-      /morpheme_sense_members_word_morpheme/u,
+      /morpheme_sense_members_natural_key/u,
     );
   });
 

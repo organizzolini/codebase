@@ -82,7 +82,7 @@ describe("survey gap entities", () => {
 
     await expect(
       gaps.insert({ form: "bæt", score: 0.6, surveyId: survey.id }),
-    ).rejects.toThrow(/phonotactic_gaps_survey_form/);
+    ).rejects.toThrow(/phonotactic_gaps_natural_key/);
   });
 
   it("round-trips a semantic gap and drops it with its survey", async () => {

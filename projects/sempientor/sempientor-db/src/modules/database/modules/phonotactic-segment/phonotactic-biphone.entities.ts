@@ -16,7 +16,7 @@ import { COUNT_TRANSFORMER } from "./phonotactic-segment.constants";
     "One adjacent segment pair in a syllable with its learned probability",
   name: "phonotactic_biphones",
 })
-@Unique("phonotactic_biphones_preceding_following", ["preceding", "following"])
+@Unique("phonotactic_biphones_natural_key", ["preceding", "following"])
 export class PhonotacticBiphone extends PostgresqlUpdatableEntity {
   @Column("text", {
     comment: "The segment that comes second, or the end marker",

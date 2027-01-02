@@ -17,7 +17,7 @@ import type { Relation } from "typeorm";
   comment: "One induced sense of a morpheme, with its induced definition",
   name: "morpheme_senses",
 })
-@Unique("morpheme_senses_morpheme_position", ["morphemeId", "position"])
+@Unique("morpheme_senses_natural_key", ["morphemeId", "position"])
 export class MorphemeSense extends PostgresqlUpdatableEntity {
   @Column("text", {
     comment: "The induced definition of the sense, null until it is induced",
