@@ -77,26 +77,30 @@ describe(PostgresqlNormalizationCandidatesService, () => {
         candidate.kind === kind,
     );
 
-  /** Each dependency as `determinant > dependents (form)`. */
+  /** Each dependency as `determinant > dependents`. */
   const listDependencies = (
     ...tables: PostgresNormalizationTable[]
   ): string[] =>
     listKind("dependency", ...tables).map(
-      ({ breaks, dependents, determinant }) =>
-        `${determinant.join("+")} > ${dependents.join("+")} (${breaks})`,
+      ({ dependents, determinant }) =>
+        `${determinant.join("+")} > ${dependents.join("+")}`,
     );
 
   beforeAll(async () => {
     ({ instance: service } = await buildTestingModule(
       PostgresqlNormalizationCandidatesService,
-      { providers: [PostgresqlNormalizationReferencesService] },
+      {
+        providers: [PostgresqlNormalizationReferencesService],
+      },
     ));
   });
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(
       PostgresqlNormalizationCandidatesService,
-      { mocks: [PostgresqlNormalizationReferencesService] },
+      {
+        mocks: [PostgresqlNormalizationReferencesService],
+      },
     );
 
     expect(instance).toBeInstanceOf(PostgresqlNormalizationCandidatesService);
@@ -200,9 +204,7 @@ describe(PostgresqlNormalizationCandidatesService, () => {
         },
       ]);
       expect(listDependencies(people).join(" ")).not.toContain("total");
-      expect(listDependencies(people)).toContain(
-        "first > described+plain (3NF/BCNF)",
-      );
+      expect(listDependencies(people)).toContain("first > described+plain");
     });
 
     it("lists a closure table once, as maintained, and nothing else of it", () => {
@@ -260,7 +262,7 @@ describe(PostgresqlNormalizationCandidatesService, () => {
   });
 
   describe("dependencies", () => {
-    it("breaks 2NF when part of a key may determine a column of no key", () => {
+    it("lists every column outside a determinant as its dependent", () => {
       expect(
         listDependencies(
           table("enrollments", ["student", "course", "grade"], {
@@ -269,13 +271,11 @@ describe(PostgresqlNormalizationCandidatesService, () => {
           }),
         ),
       ).toStrictEqual([
-        "course > grade (2NF)",
-        "course > student (3NF/BCNF)",
-        "grade > course+student (3NF/BCNF)",
-        "student > grade (2NF)",
-        "student > course (3NF/BCNF)",
-        "course+grade > student (3NF/BCNF)",
-        "grade+student > course (3NF/BCNF)",
+        "course > grade+student",
+        "grade > course+student",
+        "student > course+grade",
+        "course+grade > student",
+        "grade+student > course",
       ]);
     });
 
@@ -286,8 +286,13 @@ describe(PostgresqlNormalizationCandidatesService, () => {
         }),
       );
 
-      expect(dependencies).toContain("course > grade (2NF)");
-      expect(dependencies).toContain("student > grade (2NF)");
+      expect(dependencies).toStrictEqual([
+        "course > grade+student",
+        "grade > course+student",
+        "student > course+grade",
+        "course+grade > student",
+        "grade+student > course",
+      ]);
     });
 
     it("lists every proper part of a key once, without one holding a whole key", () => {
@@ -301,7 +306,7 @@ describe(PostgresqlNormalizationCandidatesService, () => {
           ],
         }),
       )
-        .filter(({ breaks }) => breaks === "2NF")
+        .filter(({ determinant }) => !determinant.includes("note"))
         .map(({ determinant }) => determinant.join("+"));
 
       expect(determinants).toStrictEqual([
@@ -340,7 +345,8 @@ describe(PostgresqlNormalizationCandidatesService, () => {
         expect(
           candidates.filter(
             (candidate) =>
-              candidate.kind === "dependency" && candidate.breaks === "2NF",
+              candidate.kind === "dependency" &&
+              candidate.determinant.every((name) => key.includes(name)),
           ),
         ).toHaveLength(parts);
         expect(
@@ -356,7 +362,7 @@ describe(PostgresqlNormalizationCandidatesService, () => {
       },
     );
 
-    it("never lets a timestamp, float, JSON, generated, or unique column determine", () => {
+    it("never lets a timestamp, float, vector, JSON, generated, or unique column determine", () => {
       const determinants = listKind(
         "dependency",
         table(
@@ -369,6 +375,8 @@ describe(PostgresqlNormalizationCandidatesService, () => {
             column("day", { type: "date" }),
             column("heat", { type: "double precision" }),
             column("light", { type: "real" }),
+            column("meaning", { type: "halfvec(4096)" }),
+            column("sense", { type: "sample.vector(3)" }),
             column("raw", { type: "json" }),
             column("options", { type: "jsonb" }),
             column("total", { generated: true }),
@@ -378,36 +386,53 @@ describe(PostgresqlNormalizationCandidatesService, () => {
       );
 
       expect(
-        determinants.map(({ breaks, dependents, determinant }) => ({
-          breaks,
+        determinants.map(({ dependents, determinant }) => ({
           dependents,
           determinant,
         })),
       ).toStrictEqual([
         {
-          breaks: "3NF/BCNF",
-          dependents: ["heat", "light", "options", "raw", "seen", "station"],
+          dependents: [
+            "heat",
+            "light",
+            "meaning",
+            "options",
+            "raw",
+            "seen",
+            "sense",
+            "station",
+          ],
           determinant: ["day"],
         },
         {
-          breaks: "2NF",
-          dependents: ["day", "heat", "light", "options", "raw"],
+          dependents: [
+            "day",
+            "heat",
+            "light",
+            "meaning",
+            "options",
+            "raw",
+            "seen",
+            "sense",
+          ],
           determinant: ["station"],
         },
         {
-          breaks: "3NF/BCNF",
-          dependents: ["seen"],
-          determinant: ["station"],
-        },
-        {
-          breaks: "3NF/BCNF",
-          dependents: ["heat", "light", "options", "raw", "seen"],
+          dependents: [
+            "heat",
+            "light",
+            "meaning",
+            "options",
+            "raw",
+            "seen",
+            "sense",
+          ],
           determinant: ["day", "station"],
         },
       ]);
     });
 
-    it("lets a flag determine only beside another column, and never a flag", () => {
+    it("lets no flag determine, alone or beside another column", () => {
       const flag = { type: "boolean" };
 
       expect(
@@ -421,13 +446,28 @@ describe(PostgresqlNormalizationCandidatesService, () => {
           ]),
         ),
       ).toStrictEqual([
-        "label > is_groupable+is_selectable+rank (3NF/BCNF)",
-        "rank > is_groupable+is_selectable+label (3NF/BCNF)",
-        "is_groupable+label > rank (3NF/BCNF)",
-        "is_groupable+rank > label (3NF/BCNF)",
-        "is_selectable+label > rank (3NF/BCNF)",
-        "is_selectable+rank > label (3NF/BCNF)",
-        "label+rank > is_groupable+is_selectable (3NF/BCNF)",
+        "label > is_groupable+is_selectable+rank",
+        "rank > is_groupable+is_selectable+label",
+        "label+rank > is_groupable+is_selectable",
+      ]);
+    });
+
+    it("lets a flag determine as part of a key, and not beside a column outside it", () => {
+      expect(
+        listDependencies(
+          table(
+            "doors",
+            [column("is_open", { type: "boolean" }), "name", "note"],
+            {
+              uniqueKeys: [["is_open", "name"]],
+            },
+          ),
+        ),
+      ).toStrictEqual([
+        "is_open > name+note",
+        "name > is_open+note",
+        "note > is_open+name",
+        "name+note > is_open",
       ]);
     });
 
@@ -483,113 +523,63 @@ describe(PostgresqlNormalizationCandidatesService, () => {
     });
   });
 
-  describe("independent lists", () => {
+  describe("joins", () => {
     const skills = (
       columns: string[],
       uniqueKeys: string[][],
-    ): PostgresNormalizationTable => table("skills", columns, { uniqueKeys });
+    ): PostgresNormalizationTable =>
+      table("skills", columns, { primaryKey: ["id"], uniqueKeys });
 
-    it("lists each split of a table whose key is all its columns", () => {
+    it.each([
+      ["whose key is all of its columns", ["a", "b", "c"], [["a", "b", "c"]]],
+      ["with one column outside its keys", ["a", "b", "c"], [["a", "b"]]],
+      [
+        "whose key beside an id is such",
+        ["id", "a", "b", "c"],
+        [["id"], ["a", "b"]],
+      ],
+    ])("lists the widest split of a table %s", (_, columns, uniqueKeys) => {
       expect(
-        listKind(
-          "independent-lists",
-          skills(
-            ["person", "language", "sport"],
-            [["person", "language", "sport"]],
-          ),
-        ),
-      ).toStrictEqual(
-        [
-          ["language", "person", "sport"],
-          ["person", "language", "sport"],
-          ["sport", "language", "person"],
-        ].map(([determinant, left, right]) => ({
-          determinant: [determinant],
-          kind: "independent-lists",
-          lists: [[left], [right]],
-          table: "sample.skills",
-        })),
-      );
-    });
-
-    it("splits four columns around one and around two", () => {
-      const listed = listKind(
-        "independent-lists",
-        skills(["a", "b", "c", "d"], [["a", "b", "c", "d"]]),
-      );
-
-      expect(listed).toHaveLength(18);
-      expect(
-        listed
-          .filter(({ determinant }) => determinant.join("") === "a")
-          .map(({ lists }) => lists),
+        listKind("join-dependency", skills(columns, uniqueKeys)),
       ).toStrictEqual([
-        [["b"], ["c", "d"]],
-        [["b", "c"], ["d"]],
-        [["b", "d"], ["c"]],
+        {
+          components: [
+            ["b", "c"],
+            ["a", "c"],
+            ["a", "b"],
+          ],
+          kind: "join-dependency",
+          table: "sample.skills",
+        },
       ]);
     });
 
     it.each([
-      [
-        "a shorter key",
-        ["a", "b", "c"],
-        [
-          ["a", "b", "c"],
-          ["a", "b"],
-        ],
-      ],
+      ["two columns", ["a", "b"], [["a", "b"]]],
       ["no key", ["a", "b", "c"], []],
-      ["a column outside the key", ["a", "b", "c", "note"], [["a", "b", "c"]]],
-    ])("lists none for %s", (_, columns, uniqueKeys) => {
+      ["keys of one column", ["id", "a", "b", "c"], [["id"]]],
+      [
+        "another key of one column",
+        ["id", "a", "b", "c"],
+        [["id"], ["a"], ["b", "c"]],
+      ],
+      ["two columns outside a key", ["a", "b", "c", "d"], [["a", "b"]]],
+    ])("lists none for a table with %s", (_, columns, uniqueKeys) => {
       expect(
-        listKind("independent-lists", skills(columns, uniqueKeys)),
+        listKind("join-dependency", skills(columns, uniqueKeys)),
       ).toStrictEqual([]);
     });
 
-    it("tries no list around flags alone", () => {
-      const flag = { type: "boolean" };
-      const key = ["course", "is_open", "is_public", "teacher"];
-      const courses = table(
-        "courses",
-        [
-          "course",
-          column("is_open", flag),
-          column("is_public", flag),
-          "teacher",
-        ],
-        { primaryKey: key, uniqueKeys: [key] },
-      );
-
-      expect(
-        new Set(
-          listKind("independent-lists", courses).map(({ determinant }) =>
-            determinant.join("+"),
-          ),
-        ),
-      ).toStrictEqual(
-        new Set([
-          "course",
-          "course+is_open",
-          "course+is_public",
-          "course+teacher",
-          "is_open+teacher",
-          "is_public+teacher",
-          "teacher",
-        ]),
-      );
-    });
-
-    it("skips a key of more than 6 columns, by name", () => {
+    it("skips more than 6 columns, by name", () => {
       const columns = ["a", "b", "c", "d", "e", "f", "g"];
       const listed = list(skills(columns, [columns]));
 
       expect(listed.candidates.map(({ kind }) => kind)).not.toContain(
-        "independent-lists",
+        "join-dependency",
       );
       expect(listed.skipped).toContainEqual({
         columns,
-        reason: "independent lists, since the key has more than 6 columns",
+        reason: expect.stringContaining("Fourth and Fifth Normal Form"),
         table: "sample.skills",
       });
     });

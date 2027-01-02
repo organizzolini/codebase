@@ -1,9 +1,16 @@
-import type { PostgresNormalizationBrokenForm } from "./postgresql-normalization-form.types";
+import type { PostgresNormalizationForm } from "../../../../postgresql-normalization.types";
 
 // 🔐 Private Constants
 
 // 🔑 Public Constants
 
-/** What a broken rule may leave, lowest first. */
-export const POSTGRES_NORMALIZATION_BROKEN_FORMS: readonly PostgresNormalizationBrokenForm[] =
-  ["1NF", "2NF", "3NF", "BCNF"];
+/** Every normal form, lowest first. */
+export const POSTGRES_NORMALIZATION_FORMS: readonly PostgresNormalizationForm[] =
+  [
+    "First Normal Form",
+    "Second Normal Form",
+    "Third Normal Form",
+    "Boyce-Codd Normal Form",
+    "Fourth Normal Form",
+    "Fifth Normal Form",
+  ];
