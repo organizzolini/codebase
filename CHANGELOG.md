@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.47.1](https://github.com/organizzolini/codebase/compare/v8.47.0...v8.47.1) (2027-01-02)
+
+### ♻️ Code Refactoring
+
+* **enumerrans:** 🔥 drop the columns of the old magnitudes ([#4633](https://github.com/organizzolini/codebase/issues/4633)) ([a83e4d7](https://github.com/organizzolini/codebase/commit/a83e4d7b794809f645ec5bd42b7bfea1b90f2995)), closes [#4631](https://github.com/organizzolini/codebase/issues/4631), references [#4629](https://github.com/organizzolini/codebase/issues/4629) [#4629](https://github.com/organizzolini/codebase/issues/4629)
+
 ## [8.47.0](https://github.com/organizzolini/codebase/compare/v8.46.0...v8.47.0) (2027-01-02)
 
 ### ✨ Features

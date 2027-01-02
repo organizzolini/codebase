@@ -1,3 +1,13 @@
+## 0.0.57 (2027-01-02)
+
+### 💅 Refactors
+
+- **enumerrans:** 🔥 drop the columns of the old magnitudes ([#4633](https://github.com/organizzolini/codebase/pull/4633), [#4631](https://github.com/organizzolini/codebase/issues/4631))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.58
+
 ## 0.0.56 (2027-01-02)
 
 ### 🧱 Updated Dependencies

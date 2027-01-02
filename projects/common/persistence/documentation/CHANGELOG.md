@@ -1,3 +1,7 @@
+## 0.0.58 (2027-01-02)
+
+This was a version bump only for persistence to align it with other projects, there were no code changes.
+
 ## 0.0.57 (2027-01-02)
 
 This was a version bump only for persistence to align it with other projects, there were no code changes.
