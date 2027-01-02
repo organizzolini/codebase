@@ -12,7 +12,7 @@
 ### Measured Targets
 
 ![Compiled JavaScript Size](https://img.shields.io/badge/Compiled_JavaScript_Size-212.73_kB_gzip-6b7280?style=flat-square)
-![Application Bundle Size](https://img.shields.io/badge/Application_Bundle_Size-28.50_MB-6b7280?style=flat-square)
+![Application Bundle Size](https://img.shields.io/badge/Application_Bundle_Size-28.53_MB-6b7280?style=flat-square)
 
 ### TypeScript
 

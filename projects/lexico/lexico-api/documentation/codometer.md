@@ -11,7 +11,7 @@
 
 ### Measured Targets
 
-![Application Bundle Size](https://img.shields.io/badge/Application_Bundle_Size-69.09_MB-6b7280?style=flat-square)
+![Application Bundle Size](https://img.shields.io/badge/Application_Bundle_Size-68.16_MB-6b7280?style=flat-square)
 
 ### TypeScript
 
