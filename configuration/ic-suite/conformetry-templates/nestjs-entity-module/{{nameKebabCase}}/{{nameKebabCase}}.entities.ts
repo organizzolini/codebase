@@ -1,8 +1,6 @@
 {{#project}}
-{{^abstract}}
 import { Entity } from "typeorm";
 
-{{/abstract}}
 {{/project}}
 // 🧬 Entities
 {{#project}}
@@ -10,8 +8,6 @@ import { Entity } from "typeorm";
 /**
  * TODO: Document the {{namePascalCase}} entity.
  */
-{{^abstract}}
 @Entity()
-{{/abstract}}
-export {{#abstract}}abstract {{/abstract}}class {{namePascalCase}} {}
+export class {{namePascalCase}} {}
 {{/project}}

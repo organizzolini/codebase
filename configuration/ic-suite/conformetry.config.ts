@@ -17,13 +17,7 @@ const CLASS_NAME_INPUT = z
   .regex(/^[A-Z][A-Za-z0-9]*$/u)
   .describe("Entity class name in PascalCase, such as CalendarEvent");
 
-/** Makes the class a base with no table of its own. */
-const ABSTRACT_INPUT = z
-  .literal("true")
-  .optional()
-  .describe("Pass true for an abstract base class, which has no table");
-
-/** Folders whose entities file declares an abstract base, not a table. */
+/** Folders whose entities file declares an abstract base, which has no table to check. */
 const ABSTRACT_ENTITY_FOLDERS = [
   "projects/affirmancy/affirmancy-db/src/modules/subject/modules/lookup-base",
   "projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject",
@@ -356,7 +350,6 @@ const generators: ConformetryNxConfiguration["generators"] = [
     description:
       "An entity module template — a folder holding one TypeORM entities file — for an existing NestJS database project",
     inputs: defineInputs({
-      abstract: ABSTRACT_INPUT,
       name: z.string().describe("Entity module name in kebab-case"),
       parent: PARENT_INPUT,
       project: z.string().describe("Parent project name in kebab-case"),
@@ -375,7 +368,6 @@ const generators: ConformetryNxConfiguration["generators"] = [
     description:
       "A TypeORM entities file — one documented database entity under the section banner — added to an existing module of a NestJS database project",
     inputs: defineInputs({
-      abstract: ABSTRACT_INPUT,
       className: CLASS_NAME_INPUT,
       module: z.string().describe("Module to add the file to, in kebab-case"),
       name: z.string().describe("File name stem in kebab-case"),
@@ -386,12 +378,6 @@ const generators: ConformetryNxConfiguration["generators"] = [
         exclude: ABSTRACT_ENTITY_FOLDERS.map((folder) => `${folder}/*`),
         patterns: ["src/modules/**/*.entities.ts"],
         tags: ["framework:nestjs", "framework:typeorm"],
-      },
-      {
-        patterns: ABSTRACT_ENTITY_FOLDERS.map(
-          (folder) => `${folder}/*.entities.ts`,
-        ),
-        substitutions: { abstract: "true" },
       },
     ],
     name: "nestjs-entity-file",
