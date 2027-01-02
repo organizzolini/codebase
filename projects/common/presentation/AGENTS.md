@@ -284,7 +284,9 @@ Settings takes `settingsRows`: `facets.before` and `facets.after`, and `items`, 
 its opener's menu; only the catalog's picks reach the query. It
 ticks the rows in `picked` and hands `onPick` every one a menu change toggles. A
 strip of your own does the same by giving `QueryStrip` those three as `caller`.
-The settings strip ticks its picks in its menu alone, with no facet of its own.
+The settings strip ticks its picks in its menu alone, with no facet of its own. Beside
+a page's `items` the catalog's displays are a section named Display, so give `items` as sections too,
+each a branch; without `items` they are plain rows. Keep to three columns: a branch in a section holds leaves.
 With `isOpen` its menu, or the sheet at Settings, opens from outside until `onClose`,
 as for a link that leads there; a row's `defaultOpen` then says which branch.
 
@@ -301,7 +303,8 @@ whatever `revealPicks` says. Until something is typed, Down goes from the search
 open row, where the arrows move between rows and columns; a search lists its matches
 in one list, with the keys below. The Layout strip sets it when a layout has `children`,
 in its opener's menu and its facet's, and the Settings strip when any of its rows does;
-the sheet, one column wide, never does, and opens a branch's rows beneath it.
+the sheet, one column wide, never does, and opens a branch's rows beneath it. A popover is as wide
+as the columns open, up to three.
 
 Neighbors sharing a `header` (a `QueryMenuNode`'s or an option's) are listed under it, drawn by
 `QueryMenuHeading` as in the attribute menu: text and no row, so the arrows pass over it and a

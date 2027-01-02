@@ -1,7 +1,10 @@
+import { Monitor } from "lucide-react";
+
 import { useMenuNodes } from "../../../../../query-menu-nodes/hooks/use-menu-nodes/use-menu-nodes";
 import { QueryStrip } from "../../../../../query-strip/query-strip";
 import { STRIP_ICONS, STRIP_MENUS } from "../../../../query-bar.constants";
 
+import type { QueryMenuNode } from "../../../../../query-menu-tree/query-menu-tree.types";
 import type {
   QueryBarPickStripProperties,
   QueryBarStripProperties,
@@ -37,7 +40,7 @@ export function SettingsStrip(
   const { toNodes } = useMenuNodes();
 
   // 🏗 Setup
-  const items = toNodes(catalog.displays);
+  const items = toItems(toNodes(catalog.displays), added);
 
   // 💪 Handlers
   const handleChange = (display: readonly string[]): void => {
@@ -82,4 +85,24 @@ export function SettingsStrip(
       renderInPlace={properties.renderInPlace}
     />
   );
+}
+
+// 🔏 Private Functions
+
+/** The displays as rows, or in a section of their own beside a page's rows. */
+function toItems(
+  displays: readonly QueryMenuNode[],
+  added: readonly QueryMenuNode[],
+): readonly QueryMenuNode[] {
+  if (displays.length === 0 || added.length === 0) return displays;
+
+  return [
+    {
+      children: displays,
+      icon: <Monitor aria-hidden="true" />,
+      label: "Display",
+      note: "How the results are drawn.",
+      value: "section:display",
+    },
+  ];
 }
