@@ -283,6 +283,9 @@ tests:
       - equal:
           path: spec.plugins[0].parameters.barmanObjectName
           value: postgres-backups
+      - equal:
+          path: spec.plugins[0].parameters.serverName
+          value: postgres-19
 
   - it: object store targets the Linode bucket with 30-day retention
     template: templates/object-store.yaml

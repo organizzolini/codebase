@@ -32,8 +32,8 @@ image:
 cluster:
   name: postgres
   instances: 1
-  # Exact PostgreSQL 18 minor, pinned
-  imageName: ghcr.io/cloudnative-pg/postgresql:18.4-standard-trixie
+  # Exact PostgreSQL 19 minor, pinned
+  imageName: ghcr.io/cloudnative-pg/postgresql:19.0-standard-trixie
   # Pulls the extension image as well as the operand, from GHCR
   imagePullSecrets:
     - ghcr-pull
@@ -60,6 +60,9 @@ cluster:
 
 backup:
   objectStoreName: postgres-backups
+  # The bucket's folder for this major version's backups. A new major starts an
+  # empty one: recovery cannot cross majors, and archiving refuses a used folder.
+  serverName: postgres-19
   destinationPath: s3://organizzolini-postgres-backups/
   endpointURL: https://us-iad-18.linodeobjects.com
   retentionPolicy: 30d

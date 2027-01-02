@@ -9,7 +9,7 @@ import type { PostgresUriConnection } from "../../src/modules/postgresql-utiliti
 import type { PostgresConnection } from "../../src/modules/postgresql/postgresql.types";
 import type { StartedPostgresContainer } from "../postgres-container/postgres-container.types";
 
-/** Throwaway Postgres 18 holding `fixture`'s `widgets` and child `parts`. */
+/** throwaway Postgres 19 holding `fixture`'s `widgets` and child `parts`. */
 export interface FixtureDatabase {
   /** The container's admin login, for what the fixture role may not do. */
   readonly admin: StartedPostgresContainer["admin"];
@@ -71,7 +71,7 @@ export function postgresUri(connection: PostgresConnection): string {
 }
 
 /**
- * Starts a throwaway Postgres 18 with the `fixture` schema built by running
+ * Starts a throwaway Postgres 19 with the `fixture` schema built by running
  * the fixture migrations, so a test seeds and reads real tables.
  */
 export async function startFixtureDatabase(): Promise<FixtureDatabase> {

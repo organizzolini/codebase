@@ -47,6 +47,9 @@ its data. Reusing the
 volume instead needs `REINDEX DATABASE` per database, since the Debian image's
 glibc collation differs from the Alpine image's.
 
+A volume from PostgreSQL 18 stops the container from starting on 19. Run the same
+command once to remove the old data, then migrate and seed each database again.
+
 ### Recreating one project's local database
 
 Every `*-db` project has a `recreate` target. It replaces that project's local
@@ -114,7 +117,7 @@ Key exports and responsibilities:
 - `PostgresqlIdentifiableEntity` …: Base entities: a `uuidv7()` id, then created,
   updated, and soft-deleted columns
 - `startPostgresContainer`: From `@codebase/persistence/testing`: a migrated
-  Postgres 18 container laid out like local Docker, DuckLake included
+  Postgres 19 container laid out like local Docker, DuckLake included
 - `startDatabaseTestingModule`: From `@codebase/persistence/testing`: a Nest
   testing module connected to such a container
 - `AnalyticalIngestService`, from `AnalyticalIngestModule`: `install` and
@@ -1001,7 +1004,7 @@ keep `--ddl` and leave out `--clean`.
 
 ### Requirements
 
-Both commands need the PostgreSQL 18 client tools, `pg_dump` for export,
+Both commands need the PostgreSQL 19 client tools, `pg_dump` for export,
 `pg_restore` for import, and all three with `psql` for an import with `--ddl`,
 and check their version before any database work. A
 missing tool or another major version fails with the setup script to run:
@@ -1222,7 +1225,7 @@ reporting rows inserted and updated per table.
 
 `replace` drops the tables and creates them again from the source's
 definitions and rows, through `pg_dump`, `pg_restore` and `psql`, so the target ends
-as the source, extra rows and columns gone. It needs the PostgreSQL 18 client
+as the source, extra rows and columns gone. It needs the PostgreSQL 19 client
 tools, and the tables the selection leaves out must not reference the ones it
 drops. Views and materialized views in the target that read the tables are
 dropped with them and put back as they were, in the same transaction, with

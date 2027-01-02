@@ -236,7 +236,7 @@ export class PostgresqlUtilitiesService {
   }
 
   /**
-   * Checks that `tool` is installed at major version 18, before any connection.
+   * Checks that `tool` is installed at major version 19, before any connection.
    * @throws PostgresClientToolError when it is missing or the wrong version.
    */
   async ensureTool(tool: PostgresClientTool): Promise<void> {
@@ -324,7 +324,7 @@ export class PostgresqlUtilitiesService {
   }
 
   /**
-   * The major version a client tool's `--version` output reports, such as 18
+   * The major version a client tool's `--version` output reports, such as 19
    * for `18beta1`; `undefined` for unrecognized output.
    */
   parsePostgresMajorVersion(output: string): number | undefined {

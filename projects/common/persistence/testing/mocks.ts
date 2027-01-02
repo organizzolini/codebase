@@ -58,7 +58,7 @@ interface ProcessOutcome {
 
   /**
    * How a `--version` check exits, which never follows the rest of the
-   * outcome; by default the tool reports version 18.
+   * outcome; by default the tool reports version 19.
    */
   readonly version?: StepOutcome;
 }
@@ -182,7 +182,7 @@ function outcomeFor(
   outcome: ProcessOutcome,
 ): StepOutcome {
   if (args.length === 1 && args[0] === "--version") {
-    return outcome.version ?? { stdout: `${file} (PostgreSQL) 18.6\n` };
+    return outcome.version ?? { stdout: `${file} (PostgreSQL) 19.6\n` };
   }
   if (args.includes("--list")) return outcome.list ?? outcome;
   return outcome;

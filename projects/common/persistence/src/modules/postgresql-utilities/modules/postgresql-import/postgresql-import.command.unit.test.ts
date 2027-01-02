@@ -282,7 +282,7 @@ describe(PostgresqlImportCommand, () => {
       [
         "a wrong major version",
         { stdout: "pg_restore (PostgreSQL) 16.4\n" },
-        "pg_restore is major version 16, but 18 is required",
+        "pg_restore is major version 16, but 19 is required",
       ],
     ])("stops at %s", async (_case, version, message) => {
       const spawned = mockProcesses({ list: { stdout: LISTING }, version });

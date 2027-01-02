@@ -102,7 +102,7 @@ describe("postgresql-import preflight, before any connection", () => {
 
       expect(result.exitCode).toBe(1);
       expect(result.stderr).toContain(
-        "pg_restore is major version 16, but 18 is required",
+        "pg_restore is major version 16, but 19 is required",
       );
       expect(result.stderr).toContain(SETUP_SCRIPT);
       expect(fs.readFileSync(fake.runs, "utf8")).toBe("--version\n");

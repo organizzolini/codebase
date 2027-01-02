@@ -45,6 +45,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **isready**:
 - **jobid**: The id pg_cron gives a scheduled job, in `cron.job` and `cron.job_run_details`, which the DuckLake tests poll and then unschedule.
 - **jobname**: The name a pg_cron job is scheduled under, unique per role, which the scheduling test reads back from `cron.job`.
+- **jsonpath**: The kubectl output format that prints one field of a resource, which `upgrade-postgres-major.sh` reads the live `Cluster` with.
 - **keyless**:
 - **kid**:
 - **kin**: The property of the query SQL fixture's entities that is stored as links, `near` or `far`, in `query-sql.fixtures.ts`.
@@ -110,6 +111,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **unreached**: A row no root's walk reaches, such as one in a cycle, which the batched loader reads by id.
 - **untold**: The property of the query SQL fixture's entities that has no sort key, so sorting by it is refused, in `query-sql.fixtures.ts`.
 - **updatable**: The entity base layer that adds update tracking columns, third in the identifiable, creatable, updatable, deletable chain.
+- **vacuumdb**: The PostgreSQL client program that runs `VACUUM` or `ANALYZE` over every database; `upgrade-postgres-major.sh` gathers statistics with it after an upgrade.
 - **verb**: The verb in a log message that the export log convention test expects after the subject emoji, such as exists.
 - **vertex**: A node in the cycle search of a directed acyclic graph's edges, which holds its visit order and the nodes its edges reach.
 - **via**: The node a cap walk first reached another node from, kept as `GraphEdgesWalk.via` in `render-edges.types.ts` and set by `walkEdges` in `render-edges-limits.utilities.ts`; roots have none. Everyday "via" means "by way of"; here it is the discovery parent, which an undirected walk uses so a node is not drawn back to where it came from.

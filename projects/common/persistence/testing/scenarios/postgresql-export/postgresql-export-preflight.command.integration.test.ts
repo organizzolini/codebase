@@ -83,7 +83,7 @@ describe("postgresql-export client-tool preflight", () => {
 
       expect(result.exitCode).toBe(1);
       expect(result.stderr).toContain(
-        "pg_dump is major version 16, but 18 is required",
+        "pg_dump is major version 16, but 19 is required",
       );
       expect(result.stderr).toContain(SETUP_SCRIPT);
       expect(result.stderr).not.toContain("was not found");
@@ -94,9 +94,9 @@ describe("postgresql-export client-tool preflight", () => {
   );
 
   it(
-    "goes on to dump once pg_dump is major version 18",
+    "goes on to dump once pg_dump is major version 19",
     async () => {
-      const fake = fakePgDump("pg_dump (PostgreSQL) 18.6");
+      const fake = fakePgDump("pg_dump (PostgreSQL) 19.6");
 
       const result = await runExport(fake.path);
 
