@@ -2,10 +2,9 @@ import { Emotable, Nameable, Sluggable } from "@codebase/persistence";
 
 import { SymbolicEntity } from "../symbolic/symbolic.entities";
 
-// 🧬 Entities
+import { LOOKUP_TEXT_LENGTH } from "./lookup-base.constants";
 
-/** The widest name and slug a lookup holds, in characters. */
-const LOOKUP_TEXT_LENGTH = 64;
+// 🧬 Entities
 
 /**
  * The base of every lookup table: a named value, such as a season or a suit.

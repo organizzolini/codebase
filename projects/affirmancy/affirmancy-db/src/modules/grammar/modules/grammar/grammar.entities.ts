@@ -8,23 +8,20 @@ import {
   Sluggable,
 } from "@codebase/persistence";
 
-import type {
-  GrammaticalAspect,
-  GrammaticalDeixis,
-  GrammaticalForm,
-  GrammaticalMood,
-  GrammaticalNumber,
-  GrammaticalPerson,
-  GrammaticalPolarity,
-  GrammaticalTense,
-  GrammaticalVoice,
-} from "../grammatical-axis/grammatical-axis.entities";
+import { GRAMMAR_EMOJI_LENGTH } from "./grammar.constants";
+
+import type { GrammaticalAspect } from "../grammatical-axis/modules/grammatical-aspect/grammatical-aspect.entities";
+import type { GrammaticalDeixis } from "../grammatical-axis/modules/grammatical-deixis/grammatical-deixis.entities";
+import type { GrammaticalForm } from "../grammatical-axis/modules/grammatical-form/grammatical-form.entities";
+import type { GrammaticalMood } from "../grammatical-axis/modules/grammatical-form/modules/grammatical-mood/grammatical-mood.entities";
+import type { GrammaticalNumber } from "../grammatical-axis/modules/grammatical-number/grammatical-number.entities";
+import type { GrammaticalPerson } from "../grammatical-axis/modules/grammatical-person/grammatical-person.entities";
+import type { GrammaticalPolarity } from "../grammatical-axis/modules/grammatical-polarity/grammatical-polarity.entities";
+import type { GrammaticalTense } from "../grammatical-axis/modules/grammatical-tense/grammatical-tense.entities";
+import type { GrammaticalVoice } from "../grammatical-axis/modules/grammatical-voice/grammatical-voice.entities";
 import type { Relation } from "typeorm";
 
 // 🧬 Entities
-
-/** The width of a grammar emoji, in characters. */
-const GRAMMAR_EMOJI_LENGTH = 16;
 
 /**
  * One affirmation grammar: a value on each axis, or none. The seed builds its

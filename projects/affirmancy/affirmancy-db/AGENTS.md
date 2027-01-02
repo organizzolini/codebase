@@ -26,9 +26,11 @@ integration tests co-located beside the service they test. The domains are:
 - `database`: the data source, the number transformers and the nested
   `database-seeding` module (`DatabaseSeedingService.slugify`).
 - `grammar`: the grammars, `grammatical-axis` (the
-  `GrammaticalAxis` and `GrammaticalExample` bases, all nine grammatical axes,
-  their example tables and their seed constants), and the nested `generation`
-  domain, the affirmations, because an affirmation is generated in one grammar.
+  `GrammaticalAxis` and `GrammaticalExample` bases and the seed constants, with
+  each axis nested in its own folder beside its example table), and the nested
+  `generation` domain, the affirmations, because an affirmation is generated in
+  one grammar. The form holds the mood, because only a finite form takes one;
+  the form and the other seven axes sit side by side.
 - `subject`: the `Subject` base, `SubjectService` (`findSubject`,
   `subjectEntityOf` and the seeding helpers), the subject type list and the
   lookup base, with the eight subject domains nested under
@@ -64,9 +66,9 @@ content between the PostgreSQL entity relationship diagram markers.
 ## Grammar
 
 `src/modules/grammar` holds the nine grammatical axis tables and their
-`<axis>_examples` child tables (defined together under
-`src/modules/grammar/modules/grammatical-axis` alongside their `GrammaticalAxis`
-and `GrammaticalExample` bases), and `grammars`, which chooses one
+`<axis>_examples` child tables (each pair in its axis' folder under
+`src/modules/grammar/modules/grammatical-axis/modules`, extending the
+`GrammaticalAxis` and `GrammaticalExample` bases), and `grammars`, which chooses one
 value or none on each axis. An axis row has a Title Case `name` ("Future in the
 Past"), a kebab `slug` that the seed derives from it, and a `note` saying what the
 value means; an example is ranked from 1 within its value. `GrammarService.seed(entityManager)` fills them from the

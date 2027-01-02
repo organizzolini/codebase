@@ -10,28 +10,32 @@ import { DatabaseSeedingService } from "../database/modules/database-seeding/dat
 import { SubjectService } from "../subject/subject.service";
 
 import { GrammarService } from "./grammar.service";
-import { GrammaticalMood } from "./modules/grammatical-axis/grammatical-axis.entities";
+import { GrammaticalMood } from "./modules/grammatical-axis/modules/grammatical-form/modules/grammatical-mood/grammatical-mood.entities";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
-vi.mock("./modules/grammar/grammar.constants", () => ({
-  GRAMMAR_SEEDS: [
-    {
-      aspect: null,
-      deixis: null,
-      emoji: "🧪",
-      examples: [],
-      form: null,
-      mood: "Not a Mood",
-      note: "names a mood no axis has",
-      number: null,
-      person: null,
-      polarity: null,
-      tense: null,
-      voice: null,
-    },
-  ],
-}));
+vi.mock(
+  import("./modules/grammar/grammar.constants"),
+  async (importOriginal) => ({
+    ...(await importOriginal()),
+    GRAMMAR_SEEDS: [
+      {
+        aspect: null,
+        deixis: null,
+        emoji: "🧪",
+        examples: [],
+        form: null,
+        mood: "Not a Mood",
+        note: "names a mood no axis has",
+        number: null,
+        person: null,
+        polarity: null,
+        tense: null,
+        voice: null,
+      },
+    ],
+  }),
+);
 
 /** Starting Postgres and running every migration takes longer than a test. */
 const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;

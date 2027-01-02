@@ -13,28 +13,24 @@ import {
   GRAMMATICAL_PERSON_SEEDS,
   GRAMMATICAL_POLARITY_SEEDS,
 } from "./modules/grammatical-axis/grammatical-axis-third.constants";
-import {
-  GrammaticalAspect,
-  GrammaticalDeixis,
-  GrammaticalForm,
-  GrammaticalMood,
-  GrammaticalNumber,
-  GrammaticalPerson,
-  GrammaticalPolarity,
-  GrammaticalTense,
-  GrammaticalVoice,
-} from "./modules/grammatical-axis/grammatical-axis.entities";
-import {
-  GrammaticalAspectExample,
-  GrammaticalDeixisExample,
-  GrammaticalFormExample,
-  GrammaticalMoodExample,
-  GrammaticalNumberExample,
-  GrammaticalPersonExample,
-  GrammaticalPolarityExample,
-  GrammaticalTenseExample,
-  GrammaticalVoiceExample,
-} from "./modules/grammatical-axis/grammatical-example.entities";
+import { GrammaticalAspectExample } from "./modules/grammatical-axis/modules/grammatical-aspect/grammatical-aspect-example.entities";
+import { GrammaticalAspect } from "./modules/grammatical-axis/modules/grammatical-aspect/grammatical-aspect.entities";
+import { GrammaticalDeixisExample } from "./modules/grammatical-axis/modules/grammatical-deixis/grammatical-deixis-example.entities";
+import { GrammaticalDeixis } from "./modules/grammatical-axis/modules/grammatical-deixis/grammatical-deixis.entities";
+import { GrammaticalFormExample } from "./modules/grammatical-axis/modules/grammatical-form/grammatical-form-example.entities";
+import { GrammaticalForm } from "./modules/grammatical-axis/modules/grammatical-form/grammatical-form.entities";
+import { GrammaticalMoodExample } from "./modules/grammatical-axis/modules/grammatical-form/modules/grammatical-mood/grammatical-mood-example.entities";
+import { GrammaticalMood } from "./modules/grammatical-axis/modules/grammatical-form/modules/grammatical-mood/grammatical-mood.entities";
+import { GrammaticalNumberExample } from "./modules/grammatical-axis/modules/grammatical-number/grammatical-number-example.entities";
+import { GrammaticalNumber } from "./modules/grammatical-axis/modules/grammatical-number/grammatical-number.entities";
+import { GrammaticalPersonExample } from "./modules/grammatical-axis/modules/grammatical-person/grammatical-person-example.entities";
+import { GrammaticalPerson } from "./modules/grammatical-axis/modules/grammatical-person/grammatical-person.entities";
+import { GrammaticalPolarityExample } from "./modules/grammatical-axis/modules/grammatical-polarity/grammatical-polarity-example.entities";
+import { GrammaticalPolarity } from "./modules/grammatical-axis/modules/grammatical-polarity/grammatical-polarity.entities";
+import { GrammaticalTenseExample } from "./modules/grammatical-axis/modules/grammatical-tense/grammatical-tense-example.entities";
+import { GrammaticalTense } from "./modules/grammatical-axis/modules/grammatical-tense/grammatical-tense.entities";
+import { GrammaticalVoiceExample } from "./modules/grammatical-axis/modules/grammatical-voice/grammatical-voice-example.entities";
+import { GrammaticalVoice } from "./modules/grammatical-axis/modules/grammatical-voice/grammatical-voice.entities";
 
 import type {
   GrammaticalAxisDefinition,
