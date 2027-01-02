@@ -105,19 +105,23 @@ no name: each is identified by its parent and a rank or a position, and a name
 would only repeat them.
 
 TypeORM cannot declare `NULLS NOT DISTINCT`, so the `grammars_natural_key`
-constraint in the migration carries it by hand, along with the lock and
-statement timeouts squawk wants. Keep both edits when you regenerate a
-migration, and keep the `grammar.service.integration.test.ts` cases that prove
+constraint in the initial migration carries it by hand, along with the lock and
+statement timeouts squawk wants. Repeat both edits in any migration that touches
+it, and keep the `grammar.service.integration.test.ts` cases that prove
 them.
 
-The migrations are one fresh initial migration, generated from the entities. When
-the schema changes before anything has shipped, regenerate it (delete the files, then run `affirmancy-db:migration:generate`
-against a scratch database, never `affirmancy_development`) and re-apply the hand edits
-above. A database that ran the old one can neither migrate nor revert: recreate it with
-`nx run affirmancy-db:recreate`, which erases its affirmations. The generate target also runs `eslint --fix` over the project; format the migration
-by hand instead, then run `sqlfluff-format:write` for the extracted SQL. Setting
-`AFFIRMANCY_POSTGRES_DATABASE` points the command at the scratch database. `database.service.integration.test.ts` runs it up and down and fails when
-the entities would change anything.
+Databases hold affirmations that must survive, so never regenerate a migration:
+when the schema changes, add one with `affirmancy-db:migration:generate` against a
+scratch database, never `affirmancy_development`. Setting
+`AFFIRMANCY_POSTGRES_DATABASE` points the command at the scratch database. The
+generate target also runs `eslint --fix` over the project; format the migration by
+hand instead, then run `sqlfluff-format:write` for the extracted SQL.
+
+`1798863600000` only names the natural keys: it renames 60 constraints and adopts
+ten unique indexes, so it reads no row. It locks every table for a moment, and
+gives up after 10 seconds behind a running generation. `database.service.integration.test.ts`
+runs every migration up and down, proves stored rows survive, and fails when the
+entities would change anything.
 
 ## Subjects
 

@@ -2,14 +2,18 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
-import { Migration1798857754558 } from "../../../migrations/1798857754558-migration";
+import { Migration1796320189463 } from "../../../migrations/1796320189463-migration";
+import { Migration1798863600000 } from "../../../migrations/1798863600000-migration";
 import { AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS } from "../../../testing/affirmancy-database.fixture";
 
 import { DATABASE_ENTITIES, databaseDataSource } from "./data-source.constants";
 import { DatabaseService } from "./database.service";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
-import type { QueryRunner } from "typeorm";
+import type { MigrationInterface, QueryRunner } from "typeorm";
+
+const initial = new Migration1796320189463();
+const naturalKeys = new Migration1798863600000();
 
 let database: DatabaseTestingModule;
 
@@ -20,15 +24,30 @@ async function pendingQueries(): Promise<string[]> {
   return pending.upQueries.map(({ query }) => query);
 }
 
-/** Runs one direction of the initial migration. */
-async function runMigration(direction: "down" | "up"): Promise<void> {
+/** Runs one direction of a migration in a transaction, as the command does. */
+async function runMigration(
+  migration: MigrationInterface,
+  direction: "down" | "up",
+): Promise<void> {
   const queryRunner: QueryRunner = database.dataSource.createQueryRunner();
 
   try {
-    await new Migration1798857754558()[direction](queryRunner);
+    await queryRunner.startTransaction();
+    await migration[direction](queryRunner);
+    await queryRunner.commitTransaction();
   } finally {
     await queryRunner.release();
   }
+}
+
+/** Every row of the four tables the migration test fills. */
+async function storedRows(): Promise<unknown[]> {
+  return await database.dataSource.query(
+    `SELECT to_jsonb(r) AS row FROM affirmancy.grammatical_forms r
+      UNION ALL SELECT to_jsonb(r) FROM affirmancy.grammatical_form_examples r
+      UNION ALL SELECT to_jsonb(r) FROM affirmancy.grammars r
+      UNION ALL SELECT to_jsonb(r) FROM affirmancy.affirmations r`,
+  );
 }
 
 /** The names of the tables the schema holds, the migration bookkeeping table left out. */
@@ -61,7 +80,8 @@ describe(DatabaseService, () => {
   });
 
   it("creates a schema that leaves nothing for the entities to change", async () => {
-    await runMigration("up");
+    await runMigration(initial, "up");
+    await runMigration(naturalKeys, "up");
 
     await expect(tableNames()).resolves.toContain("affirmations");
     await expect(pendingQueries()).resolves.toStrictEqual([]);
@@ -95,12 +115,38 @@ describe(DatabaseService, () => {
     ]);
   });
 
+  it("keeps every stored row when the natural keys are named and unnamed", async () => {
+    await runMigration(naturalKeys, "down");
+    await database.dataSource.query(
+      `WITH form AS (INSERT INTO affirmancy.grammatical_forms (name, slug, note) VALUES ('Finite', 'finite', 'A form') RETURNING id),
+        example AS (INSERT INTO affirmancy.grammatical_form_examples (form_id, rank, text) SELECT id, 1, 'I rest.' FROM form),
+        grammar AS (INSERT INTO affirmancy.grammars (name, slug, note, emoji, form_id) SELECT 'Finite', 'finite', 'A grammar', '🌱', id FROM form RETURNING id)
+        INSERT INTO affirmancy.affirmations (grammar_id, rank, subject_id, subject_type, text, thread_id)
+        SELECT id, 1, uuidv7(), 'angelic-choir', 'I rest.', uuidv7() FROM grammar`,
+    );
+    const before = await storedRows();
+
+    expect(before).toHaveLength(4);
+
+    await runMigration(naturalKeys, "up");
+
+    await expect(storedRows()).resolves.toStrictEqual(before);
+
+    await runMigration(naturalKeys, "down");
+
+    await expect(storedRows()).resolves.toStrictEqual(before);
+
+    await runMigration(naturalKeys, "up");
+  });
+
   it("reverts to an empty schema and applies again", async () => {
-    await runMigration("down");
+    await runMigration(naturalKeys, "down");
+    await runMigration(initial, "down");
 
     await expect(tableNames()).resolves.toStrictEqual([]);
 
-    await runMigration("up");
+    await runMigration(initial, "up");
+    await runMigration(naturalKeys, "up");
 
     await expect(pendingQueries()).resolves.toStrictEqual([]);
   });
