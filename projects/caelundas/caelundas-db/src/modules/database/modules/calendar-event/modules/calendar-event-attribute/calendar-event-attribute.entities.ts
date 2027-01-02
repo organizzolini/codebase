@@ -13,7 +13,10 @@ import type { Relation } from "typeorm";
  *
  * The key is the pair, so an event carries an attribute once; both sides cascade on delete. The primary key leads with the event; a second index leads with the attribute.
  */
-@Entity()
+@Entity({
+  comment: "An attribute that a calendar event carries",
+  name: "calendar_event_attributes",
+})
 @Index("calendar_event_attributes_attribute_id_calendar_event_id", [
   "attributeId",
   "calendarEventId",

@@ -19,7 +19,10 @@ import type { CalendarEdge } from "./calendar-event.types";
 /**
  * One row of the `calendar_events` table: a single astronomical event as detected for one observer location, upserted on its natural key.
  */
-@Entity()
+@Entity({
+  comment: "An astronomical event detected for one observer location",
+  name: "calendar_events",
+})
 @Index("calendar_events_start_end", ["start", "end"])
 @Index("calendar_events_end", ["end"])
 @Index("calendar_events_start_local_day", ["startLocalDay"])

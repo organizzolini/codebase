@@ -15,7 +15,10 @@ import type { Relation } from "typeorm";
  *
  * Its color index, magnitude and coordinates are Postgres `real`s, 4-byte floats.
  */
-@Entity()
+@Entity({
+  comment: "A star of the HYG catalog",
+  name: "stars",
+})
 export class Star {
   /** The B−V color index (blue minus visual magnitude): −0.3 hot, +2 red. */
   @Column("real")

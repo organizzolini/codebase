@@ -22,7 +22,10 @@ import type { Relation } from "typeorm";
  * A hand-written `@Graph` edge: the constellation owns its segments, so the
  * edge carries its own `constellation_id`, which titles the figure's diagram.
  */
-@Entity()
+@Entity({
+  comment: "A line between two stars in the figure of a constellation",
+  name: "constellation_edges",
+})
 @Graph({ directed: false })
 @Index("constellation_edges_source_node", ["sourceNode"])
 @Index("constellation_edges_target_node", ["targetNode"])

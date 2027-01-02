@@ -15,7 +15,10 @@ import type { Relation } from "typeorm";
  * its designation (`constellation_id`) and the pair of stars, which a save of
  * the constellation writes through `edges`.
  */
-@Entity()
+@Entity({
+  comment: "One of the 88 IAU constellations",
+  name: "constellations",
+})
 export class Constellation {
   /** The IAU designation, such as `UMa`. */
   @PrimaryColumn("text")

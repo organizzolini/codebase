@@ -124,8 +124,9 @@ application's `ConfigModule` must be global, and spreads
 | `Metric`                 | `metrics`                                          | Seeded catalog: a number shown, and the root of its expression tree                                   |
 | `MetricExpression`       | `metric_expressions`, `metric_expressions_closure` | Seeded closure-table tree: how a metric is composed                                                   |
 
-Entities are named by class: the shared naming strategy makes the tables
-plural and the columns snake case, so no entity names a table or a schema.
+Each entity states its table's name and a comment saying what a row is, which
+Postgres stores. The shared naming strategy makes the columns snake case, and no
+entity names a schema.
 
 - **Ids are `uuidv7`s the database assigns,** through
   `@codebase/persistence`'s `PostgresqlUpdatableEntity`, for `calendar_events`,
@@ -258,6 +259,9 @@ such events need and lack. Its `down` removes those links and the Earth.
 `lunar-phase_full-moon`, and spells CMB in capitals in the stored events too, so a later detection finds them again.
 `1799200000000` renames the Event Type attribute to Kind, its key `event-type` to `kind` and its values' `event-type_…` to `kind_…`,
 keeping every id and link.
+`1799400000000` turns the unique indexes that were the natural keys of `attributes`, `measures`, `metrics` and
+`metric_expressions` into unique constraints over the same indexes, and comments each table. It changes no row and builds no
+index, so old pods keep working. It waits for a running ingest, then up to 10 seconds for a table's readers.
 The first carries hand edits
 after `generate`: it creates `typeorm_metadata` for the generated columns' and the view's rows (the
 generated columns' use `current_database()`), and its files open with the lock and statement timeouts

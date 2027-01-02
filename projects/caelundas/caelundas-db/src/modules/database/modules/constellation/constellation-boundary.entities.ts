@@ -19,7 +19,10 @@ import type { Relation } from "typeorm";
  * A pair with several disjoint borders, such as `Cen,Mus`, has one row per
  * border, told apart by `sequence`.
  */
-@Entity()
+@Entity({
+  comment: "A segment of the border between two constellations",
+  name: "constellation_boundaries",
+})
 @Index("constellation_boundaries_first_constellation_id", [
   "firstConstellationId",
 ])

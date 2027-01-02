@@ -1,4 +1,4 @@
-import { Column, Entity, Index } from "typeorm";
+import { Column, Entity, Index, Unique } from "typeorm";
 
 import {
   Graph,
@@ -18,10 +18,13 @@ import type { Relation } from "typeorm";
  *
  * `attribute_edges` holds parent to child and `attribute_trees` every ancestor. Its natural key is `key`, its field's slug and its own, because `slug` repeats across fields.
  */
-@Entity()
+@Entity({
+  comment: "A field that describes calendar events, or one of its values",
+  name: "attributes",
+})
 @Graph({ directed: true, edge: "AttributeEdge", nodes: () => Attribute })
 @Index("attributes_slug", ["slug"])
-@Index("attributes_natural_key", ["key"], { unique: true })
+@Unique("attributes_natural_key", ["key"])
 export class Attribute extends FacetEntity {
   /** The edges to the attributes this one refines into. */
   @GraphOutgoingEdges("AttributeEdge")
