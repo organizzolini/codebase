@@ -30,7 +30,7 @@ removed groups and filters. Reverting it recreates them empty, with `filters.num
 as `bytea`. `1798039131618` writes the DuckLake copy delta-encoded and uncompressed,
 and marks it to be written again.
 
-`1798858435626` comments every table and declares the natural keys, which the sync
+`1798858435626` comments every entity's table and declares the natural keys, which the sync
 merges on, as unique constraints: `slug` for tags, measures and metrics, and
 `path` for metric expressions. Every other table's primary key is its natural key.
 
