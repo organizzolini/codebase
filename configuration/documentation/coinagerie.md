@@ -15,10 +15,12 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **db**: A banned abbreviation for database, which the naming rule rewrites to database and cspell flags in prose.
 - **depth**: Callidescope metric for the longest call stack, gated per project by maximumDepth in callidescope configuration.
 - **dictionary**: A cspell word list that the spell checker loads by name, configured under dictionaries in cspell.config.yaml.
+- **duplication**: The fallow analysis that finds blocks of code repeated between files, and the section of `fallow.config.jsonc` that sets how long a repeat must be to count and which files it skips.
 - **forbid**: A codependix boundary rule kind that disallows matching dependency edges outright, instead of allowing them under a selector.
 - **gap**: A missing lexical slot that the lexico gap discovery CLI searches English for, the subject of its gap-finding tooling.
 - **imply**: Describes code run from a string without naming `eval`, such as `setTimeout("…")`, which a typed lint rule forbids.
 - **meander**: Greek key or fret border motif that the meanderaw project generates as SVG from composable motif and modifier definitions.
+- **misconfigured**: Describes a pnpm dependency override that fallow cannot read as a valid package and version, which `fallow.config.jsonc` makes a failure.
 - **modifier**: A declaration keyword such as `static` or `shorthand` that a configuration rule matches on, as in a codometer symbol selector or an ESLint sort group.
 - **outgrow**: What a staged-file list does when it exceeds the argument-length limit of the Node version that runs the commit hook, which is why lint-staged batches its arguments.
 - **restrict**: The verb a tool gives an option or a lint rule that narrows what is allowed.
