@@ -1,3 +1,9 @@
+## 0.0.62 (2027-01-02)
+
+### 🚀 Features
+
+- **presentation,caelundas,lexico:** ✨ rename the display menu to settings ([#4599](https://github.com/organizzolini/codebase/pull/4599), [#4598](https://github.com/organizzolini/codebase/issues/4598))
+
 ## 0.0.61 (2027-01-01)
 
 This was a version bump only for enumerrans-web to align it with other projects, there were no code changes.

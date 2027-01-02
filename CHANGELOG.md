@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.45.0](https://github.com/organizzolini/codebase/compare/v8.44.1...v8.45.0) (2027-01-02)
+
+### ✨ Features
+
+* **presentation,caelundas,lexico:** ✨ rename the display menu to settings ([#4599](https://github.com/organizzolini/codebase/issues/4599)) ([d3cee76](https://github.com/organizzolini/codebase/commit/d3cee76e77d978430f1c2c9467eb3f10fd646f63)), closes [#4598](https://github.com/organizzolini/codebase/issues/4598)
+
 ## [8.44.1](https://github.com/organizzolini/codebase/compare/v8.44.0...v8.44.1) (2027-01-01)
 
 ## [8.44.0](https://github.com/organizzolini/codebase/compare/v8.43.0...v8.44.0) (2027-01-01)
