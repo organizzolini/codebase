@@ -1,6 +1,6 @@
 import type { PostgresNormalizationCandidate } from "../../../../postgresql-normalization.types";
 import type { PostgresNormalizationTableTest } from "../../postgresql-normalization-tables.types";
-import type { POSTGRES_NORMALIZATION_SPREAD_SCHEMA } from "./postgresql-normalization-dependencies.constants";
+import type { POSTGRES_NORMALIZATION_SPREAD_SCHEMA } from "./table-dependencies.constants";
 import type { z } from "zod";
 
 // 🏷️ Types

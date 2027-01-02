@@ -11,14 +11,14 @@ import {
 } from "../postgresql-normalization-query/postgresql-normalization-query.constants";
 import { PostgresqlNormalizationQueryService } from "../postgresql-normalization-query/postgresql-normalization-query.service";
 
-import { PostgresqlNormalizationCountsService } from "./modules/postgresql-normalization-counts/postgresql-normalization-counts.service";
+import { FactCountsService } from "./modules/fact-counts/fact-counts.service";
 import {
   POSTGRES_NORMALIZATION_DISCARD_MINIMUM_ROWS,
   POSTGRES_NORMALIZATION_DISCARD_ROWS,
   POSTGRES_NORMALIZATION_DISCARD_SHARE,
   POSTGRES_NORMALIZATION_MINIMUM_SUPPORT,
   POSTGRES_NORMALIZATION_UNREPEATED_REASON,
-} from "./postgresql-normalization-dependencies.constants";
+} from "./table-dependencies.constants";
 
 import type { PostgresNormalizationFinding } from "../../../../postgresql-normalization.types";
 import type { PostgresNormalizationTableTest } from "../../postgresql-normalization-tables.types";
@@ -31,17 +31,17 @@ import type {
   PostgresNormalizationScore,
   PostgresNormalizationSpread,
   PostgresNormalizationTableRun,
-} from "./postgresql-normalization-dependencies.types";
+} from "./table-dependencies.types";
 
 /**
  * Tests the candidates inside one table against its rows. Rows with an empty determinant are left out, and an empty dependent counts as a value of its own.
  */
 @Injectable()
-export class PostgresqlNormalizationDependenciesService {
+export class TableDependenciesService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly counts: PostgresqlNormalizationCountsService,
+    private readonly counts: FactCountsService,
     private readonly queries: PostgresqlNormalizationQueryService,
   ) {}
 

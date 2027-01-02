@@ -9,8 +9,8 @@ import { PostgresqlNormalizationJoinsService } from "../postgresql-normalization
 import { PostgresqlNormalizationLinksService } from "../postgresql-normalization-links/postgresql-normalization-links.service";
 import { PostgresqlNormalizationQueryService } from "../postgresql-normalization-query/postgresql-normalization-query.service";
 
-import { PostgresqlNormalizationCountsService } from "./modules/postgresql-normalization-counts/postgresql-normalization-counts.service";
-import { PostgresqlNormalizationDependenciesService } from "./postgresql-normalization-dependencies.service";
+import { FactCountsService } from "./modules/fact-counts/fact-counts.service";
+import { TableDependenciesService } from "./table-dependencies.service";
 
 import type { StartedPostgresContainer } from "../../../../../../../../../testing/postgres-container/postgres-container.types";
 import type { PostgresQuery } from "../../../../../../../postgresql-utilities/postgresql-utilities.types";
@@ -94,14 +94,11 @@ const TABLES = {
   void: "(zip int, city int) AS SELECT 1, 1 WHERE false",
 };
 
-describe(PostgresqlNormalizationDependenciesService, () => {
+describe(TableDependenciesService, () => {
   const quoting = new PostgresqlTablesService();
   const queries = new PostgresqlNormalizationQueryService(quoting);
   const service = new PostgresqlNormalizationTablesService(
-    new PostgresqlNormalizationDependenciesService(
-      new PostgresqlNormalizationCountsService(queries),
-      queries,
-    ),
+    new TableDependenciesService(new FactCountsService(queries), queries),
     new PostgresqlNormalizationJoinsService(queries),
     new PostgresqlNormalizationLinksService(
       queries,

@@ -5,7 +5,7 @@ import {
   POSTGRES_NORMALIZATION_GROUPS_SCHEMA,
   POSTGRES_NORMALIZATION_MEASURE_SCHEMA,
   POSTGRES_NORMALIZATION_SPREAD_SCHEMA,
-} from "../../postgresql-normalization-dependencies.constants";
+} from "../../table-dependencies.constants";
 
 import type {
   PostgresNormalizationQuery,
@@ -17,13 +17,13 @@ import type {
   PostgresNormalizationDeterminant,
   PostgresNormalizationMeasure,
   PostgresNormalizationSpread,
-} from "../../postgresql-normalization-dependencies.types";
+} from "../../table-dependencies.types";
 
 /**
  * Reads what the rows show of dependencies. Rows with an empty determinant are left out, and an empty dependent counts as a value of its own.
  */
 @Injectable()
-export class PostgresqlNormalizationCountsService {
+export class FactCountsService {
   // 🏗 Dependency Injection
 
   constructor(private readonly queries: PostgresqlNormalizationQueryService) {}

@@ -5,10 +5,10 @@ import { startPostgresContainer } from "../../../../../../../../../testing/postg
 import { PostgresqlTablesService } from "../../../../../../../postgresql-utilities/modules/postgresql-tables/postgresql-tables.service";
 import { PostgresqlNormalizationReferencesService } from "../../../postgresql-normalization-candidates/modules/postgresql-normalization-references/postgresql-normalization-references.service";
 import { PostgresqlNormalizationTablesService } from "../../postgresql-normalization-tables.service";
-import { PostgresqlNormalizationCountsService } from "../postgresql-normalization-dependencies/modules/postgresql-normalization-counts/postgresql-normalization-counts.service";
-import { PostgresqlNormalizationDependenciesService } from "../postgresql-normalization-dependencies/postgresql-normalization-dependencies.service";
 import { PostgresqlNormalizationJoinsService } from "../postgresql-normalization-joins/postgresql-normalization-joins.service";
 import { PostgresqlNormalizationQueryService } from "../postgresql-normalization-query/postgresql-normalization-query.service";
+import { FactCountsService } from "../table-dependencies/modules/fact-counts/fact-counts.service";
+import { TableDependenciesService } from "../table-dependencies/table-dependencies.service";
 
 import { PostgresqlNormalizationLinksService } from "./postgresql-normalization-links.service";
 
@@ -82,10 +82,7 @@ describe(PostgresqlNormalizationLinksService, () => {
   const quoting = new PostgresqlTablesService();
   const queries = new PostgresqlNormalizationQueryService(quoting);
   const service = new PostgresqlNormalizationTablesService(
-    new PostgresqlNormalizationDependenciesService(
-      new PostgresqlNormalizationCountsService(queries),
-      queries,
-    ),
+    new TableDependenciesService(new FactCountsService(queries), queries),
     new PostgresqlNormalizationJoinsService(queries),
     new PostgresqlNormalizationLinksService(
       queries,
