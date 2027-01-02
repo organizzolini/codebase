@@ -30,12 +30,14 @@
         "module": "src/modules/database"
       }
     },
-    "normalization": {
+    "normalization-compare": {
       "options": {
-        "args": [
-          "--project affirmancy",
-          "--seed-command 'pnpm exec nx run affirmancy-cli:start:seed'"
-        ]
+        "args": ["--seed-command 'pnpm exec nx run affirmancy-cli:start:seed'"]
+      }
+    },
+    "normalization-measure": {
+      "options": {
+        "args": ["--seed-command 'pnpm exec nx run affirmancy-cli:start:seed'"]
       }
     },
     "oxfmt": {},
