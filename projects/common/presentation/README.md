@@ -179,7 +179,7 @@ reversed, and is never written while it stands.
 The select strip offers the selectable attributes and values, in the same columns as
 group, sort and filter, and the `metrics` when there are any: they are worked out
 for each group, so `toQueryInput` leaves them out for the caller to send. The
-display strip is for how results are presented, and is not drawn when nothing is
+settings strip is for how results are presented, and is not drawn when nothing is
 offered.
 
 A catalog may set `requiresSelect`, keeping the last pick.

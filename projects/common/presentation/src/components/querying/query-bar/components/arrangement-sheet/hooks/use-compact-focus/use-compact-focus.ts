@@ -38,7 +38,7 @@ export function useCompactFocus(value: QueryState): UseCompactFocusResult {
       ?.querySelector<HTMLElement>(
         compact
           ? '[data-testid="query-sheet-bar"] button'
-          : '[aria-label="Display"] button',
+          : '[aria-label="Settings"] button',
       )
       ?.focus();
   }, [compact]);

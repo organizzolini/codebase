@@ -66,7 +66,7 @@ export const OFFERED_DISPLAYS: Readonly<
   totals: ["emojis", "colors", "compare", "compact"],
 };
 
-/** The Display menu's rows, in order, with what each does. */
+/** The Settings menu's rows, in order, with what each does. */
 export const DISPLAY_OPTIONS = [
   {
     icon: "smile",

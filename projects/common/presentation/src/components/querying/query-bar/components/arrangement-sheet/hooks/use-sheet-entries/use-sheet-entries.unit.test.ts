@@ -93,13 +93,13 @@ describe("arrangement-sheet utilities", () => {
 
       expect(listed(catalog, value, "recent")).toStrictEqual([
         ["Layout", "Cards"],
-        ["Display", "Icons, Stars"],
+        ["Settings", "Icons, Stars"],
         ["View", "Recent"],
         ["Page", "Page 1,200"],
       ]);
       expect(listed(catalog, { ...EMPTY, layout: "cards" })).toStrictEqual([
         ["Layout", "Cards"],
-        ["Display", "None"],
+        ["Settings", "None"],
         ["View", "Custom"],
         ["Page", "Page 1"],
       ]);

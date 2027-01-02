@@ -11,7 +11,7 @@ export interface SkyTools {
 }
 
 /**
- * The Display menu's rows for the sky's settings.
+ * The Settings menu's rows for the sky's settings.
  */
 export interface UseDisplaySkyResult {
   /** What only the sky behind a layout sets. */

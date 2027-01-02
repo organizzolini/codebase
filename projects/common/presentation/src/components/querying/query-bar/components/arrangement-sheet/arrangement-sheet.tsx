@@ -37,8 +37,6 @@ export interface ArrangementSheetProperties extends Pick<
   className?: string | undefined;
   /** The date range, drawn first in Filter. */
   date?: QuerySheetProperties["date"];
-  /** A page's own rows of Display. */
-  displayRows?: PresentationStripsProperties["displayRows"];
   /** A page's own entries, listed after the strips'. */
   entries?: readonly QuerySheetEntry[] | undefined;
   /** The strips a page does not draw now. */
@@ -51,6 +49,8 @@ export interface ArrangementSheetProperties extends Pick<
   locked?: QuerySheetProperties["locked"];
   /** How the listed strips' menus search and open. */
   menus?: QueryMenuOptions | undefined;
+  /** A page's own rows of Settings. */
+  settingsRows?: PresentationStripsProperties["settingsRows"];
   /** How many results, or groups of them, the closing button says. */
   total?: number | undefined;
 }
@@ -64,7 +64,7 @@ export function ArrangementSheet(
   properties: Readonly<ArrangementSheetProperties>,
 ): ReactNode {
   const { catalog, className, total, value } = properties;
-  const { displayRows, hidden = [], icons = STRIP_ICONS } = properties;
+  const { hidden = [], icons = STRIP_ICONS, settingsRows } = properties;
 
   // 🪝 Hooks
   const { findOption, nameOf } = useQueryCatalog();
@@ -84,8 +84,8 @@ export function ArrangementSheet(
     (setting) => (
       <SheetSetting
         {...bound}
-        displayRows={displayRows}
         setting={setting}
+        settingsRows={settingsRows}
       />
     ),
   );

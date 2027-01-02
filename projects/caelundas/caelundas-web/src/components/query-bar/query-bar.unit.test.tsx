@@ -68,9 +68,12 @@ function listGroups(): string[] {
 
 async function openDisplay(): Promise<void> {
   fireEvent.click(
-    within(screen.getByRole("group", { name: "Display" })).getByRole("button", {
-      name: "Display",
-    }),
+    within(screen.getByRole("group", { name: "Settings" })).getByRole(
+      "button",
+      {
+        name: "Settings",
+      },
+    ),
   );
   await screen.findByRole("tree");
 }
@@ -123,7 +126,7 @@ describe(QueryBar, () => {
 
     expect(listGroups()).toStrictEqual([
       "Layout",
-      "Display",
+      "Settings",
       "View",
       "Group",
       "Sort",
@@ -143,12 +146,12 @@ describe(QueryBar, () => {
     expect(screen.getByRole("group", { name: "Select" })).toBeDefined();
   });
 
-  it("draws Layout, Display, View, Filter, and Skyfield strips in the skyfield layout", async () => {
+  it("draws Layout, Settings, View, Filter, and Skyfield strips in the skyfield layout", async () => {
     await renderBar({ layout: "skyfield" });
 
     expect(listGroups()).toStrictEqual([
       "Layout",
-      "Display",
+      "Settings",
       "View",
       "Filter",
       "Altitude",
@@ -174,7 +177,7 @@ describe(QueryBar, () => {
 
       expect(listGroups()).toStrictEqual([
         "Layout",
-        "Display",
+        "Settings",
         "View",
         "Select",
         "Group",
@@ -240,7 +243,7 @@ describe(QueryBar, () => {
     // The shared Page strip groups its arrows apart.
     expect(listGroups()).toStrictEqual([
       "Layout",
-      "Display",
+      "Settings",
       "View",
       "Select",
       "Group",
@@ -356,7 +359,7 @@ describe(QueryBar, () => {
         "Sort",
         "Group",
         "View",
-        "Display",
+        "Settings",
         "Layout",
       ]);
     });
@@ -381,7 +384,7 @@ describe(QueryBar, () => {
         "Skyfield",
         "Filter",
         "View",
-        "Display",
+        "Settings",
         "Layout",
       ]);
 
@@ -499,9 +502,9 @@ describe(QueryBar, () => {
   describe("display", () => {
     it("draws one facet, the symbols, which a press switches and no menu or ellipsis joins", async () => {
       const { getSearch } = await renderBar({ layout: "table" });
-      const strip = screen.getByRole("group", { name: "Display" });
+      const strip = screen.getByRole("group", { name: "Settings" });
 
-      expect(strip.textContent).toBe("DisplayGlyphs");
+      expect(strip.textContent).toBe("SettingsGlyphs");
       expect(within(strip).getAllByRole("button")).toHaveLength(2);
 
       fireEvent.click(within(strip).getByRole("button", { name: /^Glyphs/u }));
@@ -510,13 +513,13 @@ describe(QueryBar, () => {
         expect(getSearch().display).toStrictEqual(["colors", "emojis"]);
       });
 
-      expect(strip.textContent).toBe("DisplayEmojis");
+      expect(strip.textContent).toBe("SettingsEmojis");
       expect(screen.queryByRole("tree")).toBeNull();
 
       fireEvent.click(within(strip).getByRole("button", { name: /^Emojis/u }));
 
       await waitFor(() => {
-        expect(strip.textContent).toBe("DisplayGlyphs");
+        expect(strip.textContent).toBe("SettingsGlyphs");
       });
     });
 

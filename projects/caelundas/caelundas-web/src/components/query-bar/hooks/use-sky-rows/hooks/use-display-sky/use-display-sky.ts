@@ -20,7 +20,7 @@ import type { QueryMenuNode } from "@codebase/presentation";
 // 🧩 Hook
 
 /**
- * Gives the Display menu's rows for the sky's settings, each a switch, slider or color picker written to the link.
+ * Gives the Settings menu's rows for the sky's settings, each a switch, slider or color picker written to the link.
  */
 export function useDisplaySky(): UseDisplaySkyResult {
   // 🪝 Hooks

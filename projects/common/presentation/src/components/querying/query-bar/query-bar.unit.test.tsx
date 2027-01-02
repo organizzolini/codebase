@@ -14,9 +14,9 @@ import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SAMPLE_ATTRIBUTES } from "./components/attribute-menu/attribute-menu.fixtures";
-import { DisplayStrip } from "./components/presentation-strips/components/display-strip/display-strip";
 import { LayoutStrip } from "./components/presentation-strips/components/layout-strip/layout-strip";
 import { PageStrip } from "./components/presentation-strips/components/page-strip/page-strip";
+import { SettingsStrip } from "./components/presentation-strips/components/settings-strip/settings-strip";
 import { ViewStrip } from "./components/presentation-strips/components/view-strip/view-strip";
 import { QueryBar } from "./query-bar";
 import { BARE_ATTRIBUTE } from "./query-bar.constants";
@@ -37,7 +37,7 @@ const FIRST_PAGE_QUERY: QueryState = {
 /** The strips' titles, in the order they are drawn. */
 const STRIP_TITLES = [
   "Layout",
-  "Display",
+  "Settings",
   "View",
   "Select",
   "Group",
@@ -81,15 +81,6 @@ function nth<T>(items: readonly T[], index: number): T {
   return item;
 }
 
-/** Opens the Display strip's menu, giving its compact row. */
-async function openDisplayMenu(): Promise<HTMLElement> {
-  fireEvent.click(screen.getByRole("button", { name: "Display" }));
-
-  return await screen.findByRole("treeitem", {
-    name: /^Compact query controls/,
-  });
-}
-
 /** Opens the list of the rest, and one of its entries. */
 async function openEntry(label: string): Promise<HTMLElement> {
   fireEvent.click(
@@ -131,6 +122,15 @@ async function openOptions(strip: string, facet: string): Promise<HTMLElement> {
 async function openSelect(): Promise<void> {
   pressButton("Select", "Select");
   await screen.findByTestId("attribute-menu");
+}
+
+/** Opens the Settings strip's menu, giving its compact row. */
+async function openSettingsMenu(): Promise<HTMLElement> {
+  fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+
+  return await screen.findByRole("treeitem", {
+    name: /^Compact query controls/,
+  });
 }
 
 /** Presses a row of an open tree, by the start of its name. */
@@ -517,22 +517,22 @@ describe(QueryBar, () => {
     });
   });
 
-  it("draws no display strip when the catalog offers no displays", () => {
+  it("draws no settings strip when the catalog offers no displays", () => {
     render(
-      <DisplayStrip
+      <SettingsStrip
         catalog={{ ...CATALOG, displays: [] }}
         onChange={() => {}}
         value={EMPTY_QUERY}
       />,
     );
 
-    expect(screen.queryByRole("group", { name: "Display" })).toBeNull();
+    expect(screen.queryByRole("group", { name: "Settings" })).toBeNull();
   });
 
   it("toggles display options", async () => {
     const onChange = renderBar(FULL_QUERY);
 
-    press(await openMenu("Display"), "Compact");
+    press(await openMenu("Settings"), "Compact");
 
     expect(changed(onChange)).toStrictEqual({
       ...FULL_QUERY,
@@ -543,8 +543,8 @@ describe(QueryBar, () => {
   it("draws no facet for a display option picked", () => {
     renderBar(FULL_QUERY);
 
-    expect(screen.getByRole("group", { name: "Display" }).textContent).toBe(
-      "Display",
+    expect(screen.getByRole("group", { name: "Settings" }).textContent).toBe(
+      "Settings",
     );
   });
 
@@ -564,7 +564,7 @@ describe(QueryBar, () => {
 
   it("exposes picks as checked in a multi-pick tree and selected in a single-pick one", async () => {
     renderBar(FULL_QUERY);
-    const multi = await openMenu("Display");
+    const multi = await openMenu("Settings");
 
     expect(multi.getAttribute("aria-multiselectable")).toBe("true");
     expect(
@@ -667,7 +667,7 @@ describe(QueryBar, () => {
 
     it.each([
       ["Layout", LayoutStrip],
-      ["Display", DisplayStrip],
+      ["Settings", SettingsStrip],
       ["View", ViewStrip],
       ["Page", PageStrip],
     ])("draws facets around those of %s", (title, Strip) => {
@@ -693,7 +693,7 @@ describe(QueryBar, () => {
 
     it.each([
       ["Layout", LayoutStrip],
-      ["Display", DisplayStrip],
+      ["Settings", SettingsStrip],
     ])("appends rows to the menu of %s", async (title, Strip) => {
       const onChange = vi.fn<(next: QueryState) => void>();
 
@@ -717,7 +717,7 @@ describe(QueryBar, () => {
   describe("how its menus search", () => {
     it.each([
       ["Layout", "Search layouts…"],
-      ["Display", "Search displays…"],
+      ["Settings", "Search settings…"],
       ["View", "Search views…"],
     ])(
       "words %s's search box, and marks its first match",
@@ -916,12 +916,6 @@ describe(QueryBar, () => {
             today: vi.fn<() => void>(),
           },
         },
-        displayRows: {
-          facets: { after: [{ key: "symbols", label: "Glyphs" }] },
-          items: [{ label: "Stars", value: "stars" }],
-          onPick: vi.fn<(slugs: readonly string[]) => void>(),
-          picked: [],
-        },
         entries: [{ label: "Sky", render: () => <p>Every star</p> }],
         hidden: ["sort", "page", "select"],
         hint: "Weeks come first",
@@ -931,6 +925,12 @@ describe(QueryBar, () => {
           ],
         },
         ownStrips: <p>Zoom</p>,
+        settingsRows: {
+          facets: { after: [{ key: "symbols", label: "Glyphs" }] },
+          items: [{ label: "Stars", value: "stars" }],
+          onPick: vi.fn<(slugs: readonly string[]) => void>(),
+          picked: [],
+        },
       } satisfies Partial<QueryBarProperties>;
       const grouped: QueryState = {
         ...empty,
@@ -956,8 +956,8 @@ describe(QueryBar, () => {
           screen
             .getAllByTestId("query-strip")
             .map((drawn) => drawn.getAttribute("aria-label")),
-        ).toStrictEqual(["Layout", "Display", "View", "Group", "Filter"]);
-        expect(strip("Display")).toBe("DisplayGlyphs");
+        ).toStrictEqual(["Layout", "Settings", "View", "Group", "Filter"]);
+        expect(strip("Settings")).toBe("SettingsGlyphs");
         expect(strip("Group")).toMatch(/^GroupWeek.*color/u);
         expect(strip("Filter")).toMatch(/^Filter.*December 2026.*and.*color/u);
         expect(
@@ -965,10 +965,10 @@ describe(QueryBar, () => {
         ).toBe("Weeks come first");
         expect(screen.getByText("Zoom")).toBeDefined();
 
-        await openMenu("Display");
+        await openMenu("Settings");
         fireEvent.click(screen.getByRole("treeitem", { name: /^Stars/ }));
 
-        expect(own.displayRows.onPick).toHaveBeenCalledWith(["stars"]);
+        expect(own.settingsRows.onPick).toHaveBeenCalledWith(["stars"]);
 
         fireEvent.keyDown(document.activeElement ?? document.body, {
           key: "Escape",
@@ -1020,7 +1020,7 @@ describe(QueryBar, () => {
 
       expect(screen.queryByTestId("query-sheet")).toBeNull();
 
-      fireEvent.click(await openDisplayMenu());
+      fireEvent.click(await openSettingsMenu());
 
       expect(emitted.at(-1)?.display).toStrictEqual(["compact"]);
       expect(screen.queryByTestId("attribute-query-strip")).toBeNull();
@@ -1035,7 +1035,7 @@ describe(QueryBar, () => {
         results.compareDocumentPosition(screen.getByTestId("query-sheet")),
       ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
 
-      const entry = await openEntry("Display");
+      const entry = await openEntry("Settings");
       fireEvent.click(within(entry).getByRole("treeitem", { name: COMPACT }));
 
       expect(emitted.at(-1)?.display).toStrictEqual([]);
@@ -1045,7 +1045,7 @@ describe(QueryBar, () => {
 
     it("moves the focus to the first button as Compact is turned on", async () => {
       render(<Page />);
-      const row = await openDisplayMenu();
+      const row = await openSettingsMenu();
       row.focus();
       fireEvent.click(row);
 
@@ -1056,16 +1056,16 @@ describe(QueryBar, () => {
       });
     });
 
-    it("moves the focus to the Display opener as Compact is turned off", async () => {
+    it("moves the focus to the Settings opener as Compact is turned off", async () => {
       render(<Page initial={compact} />);
-      const entry = await openEntry("Display");
+      const entry = await openEntry("Settings");
       const row = within(entry).getByRole("treeitem", { name: COMPACT });
       row.focus();
       fireEvent.click(row);
 
       await waitFor(() => {
         expect(document.activeElement).toBe(
-          screen.getByRole("button", { name: "Display" }),
+          screen.getByRole("button", { name: "Settings" }),
         );
       });
     });
@@ -1101,7 +1101,7 @@ describe(QueryBar, () => {
 
     it.each([
       { held: "searchbox", options: {} },
-      { held: "button", options: { name: "Display" } },
+      { held: "button", options: { name: "Settings" } },
     ] as const)(
       "hydrates a phone's page with the $held focused before, without an error",
       async ({ held, options }) => {
@@ -1148,8 +1148,8 @@ describe(QueryBar, () => {
           .compareDocumentPosition(screen.getByTestId("query-sheet")),
       ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
 
-      // Compact does nothing on a phone, so Display leaves it out.
-      const entry = await openEntry("Display");
+      // Compact does nothing on a phone, so Settings leaves it out.
+      const entry = await openEntry("Settings");
 
       expect(
         within(entry).queryByRole("treeitem", { name: COMPACT }),
@@ -1198,7 +1198,7 @@ describe(QueryBar, () => {
         "GroupNone",
         "SelectDefault",
         "ViewCustom",
-        "DisplayIcons",
+        "SettingsIcons",
         "LayoutTable",
       ]);
       expect(
@@ -1233,7 +1233,7 @@ describe(QueryBar, () => {
 
       expect(emitted.at(-1)?.layout).toBe("cards");
 
-      await press("Display", /^Icons/);
+      await press("Settings", /^Icons/);
 
       expect(emitted.at(-1)?.display).toStrictEqual([]);
 

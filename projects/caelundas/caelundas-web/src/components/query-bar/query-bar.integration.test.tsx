@@ -69,12 +69,12 @@ function readLink(): Record<string, unknown> {
 }
 
 describe("the query bar", () => {
-  describe("the Display menu", () => {
+  describe("the Settings menu", () => {
     afterEach(() => {
       cleanup();
     });
 
-    it("draws a row of the Display menu as the Layout menu's", async () => {
+    it("draws a row of the Settings menu as the Layout menu's", async () => {
       await renderCalendarRoute(TABLE);
 
       const classesOfFirstRow = async (menu: string): Promise<string> => {
@@ -92,7 +92,7 @@ describe("the query bar", () => {
       };
       const layout = await classesOfFirstRow("Layout");
 
-      await expect(classesOfFirstRow("Display")).resolves.toBe(layout);
+      await expect(classesOfFirstRow("Settings")).resolves.toBe(layout);
     });
   });
 

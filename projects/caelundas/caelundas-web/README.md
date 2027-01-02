@@ -109,7 +109,7 @@ only says how events nest; `filtering` alone narrows them. `sorting` is
 ## Skyfield link parameters
 
 The backdrop reads these from the page link; a value that does not parse shows
-the error screen. The toolbar's Display menu sets those the layout
+the error screen. The toolbar's Settings menu sets those the layout
 draws by, reading the link and writing it back as a control moves, and
 removes a key set back to its default. Its Default button removes them all
 but `skyfield.debug`. Colors are text of three or six hexadecimal digits,
@@ -120,7 +120,7 @@ which cannot be told from the color it was meant to be, so a number is refused.
 - `skyfield=off` removes the backdrop.
 - `skyfield.projection` names the map the sky is drawn as, `stereographic` by
   default. The Layout menu lists all nine beside
-  Skyfield, and the Display menu beneath the backdrop's Projection:
+  Skyfield, and the Settings menu beneath the backdrop's Projection:
 
   | Header    | Menu                        | Link                   | Also known as                | Family      | Shows                                |
   | --------- | --------------------------- | ---------------------- | ---------------------------- | ----------- | ------------------------------------ |
@@ -226,7 +226,7 @@ which cannot be told from the color it was meant to be, so a number is refused.
 The API builds the skyfield from its `stars`, `constellations` and
 `constellation_edges` tables, which `caelundas-cli`'s `skyfield` command fills,
 and this app draws on a canvas the coordinates its `skyfield` query returns.
-The list of all 88 constellations in the Display menu is a constant in
+The list of all 88 constellations in the Settings menu is a constant in
 `skyfield.constants.ts`.
 
 The stars are the [HYG star database](https://github.com/astronexus/HYG-Database)

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { CATALOG, EMPTY_QUERY } from "../../../../query-bar.fixtures";
 
-import { DisplayStrip } from "./display-strip";
+import { SettingsStrip } from "./settings-strip";
 
 import type { QueryMenuNode } from "../../../../../query-menu-tree/query-menu-tree.types";
 import type { QueryState } from "../../../../query-bar.types";
@@ -47,7 +47,7 @@ async function openDisplay(picked: readonly string[] = []): Promise<{
   const onPick = vi.fn<(slugs: readonly string[]) => void>();
 
   render(
-    <DisplayStrip
+    <SettingsStrip
       catalog={CATALOG}
       items={ITEMS}
       onChange={onChange}
@@ -56,7 +56,7 @@ async function openDisplay(picked: readonly string[] = []): Promise<{
       value={{ ...EMPTY_QUERY, display: ["compact"] }}
     />,
   );
-  fireEvent.click(screen.getByRole("button", { name: "Display" }));
+  fireEvent.click(screen.getByRole("button", { name: "Settings" }));
 
   return { onChange, onPick, tree: await screen.findByRole("tree") };
 }
@@ -66,7 +66,7 @@ function row(tree: HTMLElement, name: RegExp): HTMLElement {
   return within(tree).getByRole("treeitem", { name });
 }
 
-describe(DisplayStrip, () => {
+describe(SettingsStrip, () => {
   it("ticks what the caller picked beside its own", async () => {
     const { tree } = await openDisplay(["stars"]);
 
@@ -120,7 +120,7 @@ describe(DisplayStrip, () => {
     const onPick = vi.fn<(slugs: readonly string[]) => void>();
 
     render(
-      <DisplayStrip
+      <SettingsStrip
         catalog={CATALOG}
         items={[{ label: "Mine", value: "compact" }]}
         onChange={onChange}
@@ -129,7 +129,7 @@ describe(DisplayStrip, () => {
         value={EMPTY_QUERY}
       />,
     );
-    fireEvent.click(screen.getByRole("button", { name: "Display" }));
+    fireEvent.click(screen.getByRole("button", { name: "Settings" }));
     const tree = await screen.findByRole("tree");
 
     expect(row(tree, /^Mine/).getAttribute("aria-checked")).toBe("true");

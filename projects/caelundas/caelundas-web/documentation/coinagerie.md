@@ -65,7 +65,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **ccw**:
 - **centaur**: A minor planet orbiting between Jupiter and Neptune, such as Chiron, and the value and icon that group them.
 - **century**: The longest length an event is tagged with, beneath Progressive, with its own icon.
-- **checkable**: A Display menu branch's own box, which the sky's rows tick together with what is beneath them.
+- **checkable**: A Settings menu branch's own box, which the sky's rows tick together with what is beneath them.
 - **chiron**: Centaur asteroid whose symbol maps to chiron-icon.svg in the calendar glyph constants and utility tests.
 - **chord**:
 - **civil**: Twilight stage of dawn or dusk labeled Civil Dawn or Civil Dusk, each with its own calendar glyph icon.

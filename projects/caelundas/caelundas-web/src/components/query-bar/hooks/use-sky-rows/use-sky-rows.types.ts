@@ -20,7 +20,7 @@ export interface UseSkyRowsProperties {
   layout: LayoutName;
 }
 
-/** The sky's rows of the Display strip. */
+/** The sky's rows of the Settings strip. */
 export interface UseSkyRowsResult {
   /**
    * The rows added after the catalog's.

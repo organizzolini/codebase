@@ -13,7 +13,7 @@ import type { QueryMenuNode } from "@codebase/presentation";
 // 🧩 Hook
 
 /**
- * Gives the projections as Display menu rows, with a polar one's pole, and writes a pick to the link.
+ * Gives the projections as Settings menu rows, with a polar one's pole, and writes a pick to the link.
  */
 export function useDisplayProjection(
   parameters: Readonly<UseDisplayProjectionParameters>,

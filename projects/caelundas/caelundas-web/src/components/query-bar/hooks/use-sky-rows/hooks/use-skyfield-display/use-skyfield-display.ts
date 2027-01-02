@@ -32,7 +32,7 @@ import type { QueryMenuNode } from "@codebase/presentation";
 // 🧩 Hook
 
 /**
- * Builds the skyfield's Display rows, ending in the projection's own settings, behind a layout in one branch with the backdrop's own.
+ * Builds the skyfield's Settings rows, ending in the projection's own settings, behind a layout in one branch with the backdrop's own.
  */
 export function useSkyfieldDisplay(
   parameters: Readonly<UseSkyfieldDisplayParameters>,

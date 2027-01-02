@@ -11,9 +11,9 @@ import type { ReactNode } from "react";
 // 🧩 Component
 
 /**
- * Renders the display strip: how the results are presented, ticked in its menu alone, or nothing when the catalog offers no way.
+ * Renders the settings strip: how the results are presented, ticked in its menu alone, or nothing when the catalog offers no way.
  */
-export function DisplayStrip(
+export function SettingsStrip(
   properties: Readonly<
     Pick<QueryBarPickStripProperties, "items" | "onPick" | "picked"> &
       QueryBarStripProperties
@@ -22,7 +22,7 @@ export function DisplayStrip(
   const {
     catalog,
     className,
-    icon = STRIP_ICONS.display,
+    icon = STRIP_ICONS.settings,
     items: added = [],
     onChange,
     onPick,
@@ -59,7 +59,7 @@ export function DisplayStrip(
       added={properties.facets}
       caller={{ items: added, onPick, picked }}
       className={className}
-      menus={{ ...STRIP_MENUS.display, ...properties.menus }}
+      menus={{ ...STRIP_MENUS.settings, ...properties.menus }}
       model={{
         facets: [],
         icon,
@@ -69,7 +69,7 @@ export function DisplayStrip(
           onValueChange: handleChange,
           value: value.display,
         },
-        title: "Display",
+        title: "Settings",
       }}
       renderInPlace={properties.renderInPlace}
     />

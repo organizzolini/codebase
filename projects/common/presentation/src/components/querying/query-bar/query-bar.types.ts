@@ -17,7 +17,7 @@ import type { ReactNode } from "react";
 /** Icons in place of the strips' own, by strip; null draws none. */
 export type QueryBarIcons = Partial<
   Record<
-    "display" | "layout" | "page" | "view" | AttributeStrip,
+    "layout" | "page" | "settings" | "view" | AttributeStrip,
     LucideIcon | null
   >
 >;

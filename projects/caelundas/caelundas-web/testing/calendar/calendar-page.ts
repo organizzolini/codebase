@@ -53,29 +53,6 @@ export async function findDayCell(day: string): Promise<HTMLElement> {
   });
 }
 
-/**
- * Finds a top-level row of the Display menu, such as a switch, opening the menu as needed.
- */
-export async function findDisplayRow(label: string): Promise<HTMLElement> {
-  await openDisplayMenu();
-
-  return waitFor(() => {
-    const row = screen
-      .getAllByRole("treeitem")
-      .find(
-        (item) =>
-          item.getAttribute("aria-level") === "1" &&
-          readRowName(item) === label,
-      );
-
-    if (row === undefined) {
-      throw new Error(`No row named ${label}`);
-    }
-
-    return row;
-  }, BUILDER_WAIT);
-}
-
 /** The name of a Group facet, which opens its actions; facets of one date share it, told apart by place. */
 export async function findFacetName(
   name: string,
@@ -84,7 +61,9 @@ export async function findFacetName(
   return waitFor(() => {
     const found = within(
       screen.getByRole("group", { name: "Group" }),
-    ).getAllByRole("button", { name })[at];
+    ).getAllByRole("button", {
+      name,
+    })[at];
 
     if (found === undefined) throw new Error(`No facet named ${name}`);
 
@@ -155,6 +134,29 @@ export async function findMonthEvents(name: RegExp): Promise<HTMLElement[]> {
 
     return found;
   }, MONTH_WAIT);
+}
+
+/**
+ * Finds a top-level row of the Settings menu, such as a switch, opening the menu as needed.
+ */
+export async function findSettingsRow(label: string): Promise<HTMLElement> {
+  await openSettingsMenu();
+
+  return waitFor(() => {
+    const row = screen
+      .getAllByRole("treeitem")
+      .find(
+        (item) =>
+          item.getAttribute("aria-level") === "1" &&
+          readRowName(item) === label,
+      );
+
+    if (row === undefined) {
+      throw new Error(`No row named ${label}`);
+    }
+
+    return row;
+  }, BUILDER_WAIT);
 }
 
 /**
@@ -260,16 +262,16 @@ export async function tickAttributeRow(slug: string): Promise<void> {
 }
 
 /**
- * Opens the toolbar's Display menu unless it is open already.
+ * Opens the toolbar's Settings menu unless it is open already.
  */
-async function openDisplayMenu(): Promise<void> {
-  if (screen.queryByLabelText("Display menu") === null) {
+async function openSettingsMenu(): Promise<void> {
+  if (screen.queryByLabelText("Settings menu") === null) {
     fireEvent.click(
-      within(await findToolbar()).getByRole("button", { name: "Display" }),
+      within(await findToolbar()).getByRole("button", { name: "Settings" }),
     );
   }
 
-  await screen.findByLabelText("Display menu", {}, BUILDER_WAIT);
+  await screen.findByLabelText("Settings menu", {}, BUILDER_WAIT);
 }
 
 /** A row of the open Layout menu by its value, if it shows. */

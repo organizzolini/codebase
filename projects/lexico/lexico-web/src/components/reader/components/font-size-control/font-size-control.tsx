@@ -1,4 +1,4 @@
-import { EyeIcon } from "lucide-react";
+import { SlidersHorizontalIcon } from "lucide-react";
 
 import {
   Button,
@@ -27,7 +27,7 @@ export interface FontSizeControlProperties {
 // 🧩 Component
 
 /**
- * The Display button and its menu, which makes the reader's text smaller or larger.
+ * The Settings button and its menu, which makes the reader's text smaller or larger.
  */
 export function FontSizeControl(
   properties: Readonly<FontSizeControlProperties>,
@@ -60,8 +60,8 @@ export function FontSizeControl(
             />
           }
         >
-          <EyeIcon aria-hidden="true" />
-          Display
+          <SlidersHorizontalIcon aria-hidden="true" />
+          Settings
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start">
           <DropdownMenuItem

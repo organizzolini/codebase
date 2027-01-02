@@ -194,9 +194,9 @@ is loading, the search box holds its text, and `QueryResults` reads nothing and
 draws skeletons. Keep the page mounted when the catalog lands, so that an open
 menu and its search stay.
 
-**The bar.** `QueryBar` draws the search box, then Layout, Display, View, Select,
+**The bar.** `QueryBar` draws the search box, then Layout, Settings, View, Select,
 Group, Sort, Filter and Page. Give the page's results as its `children`. A phone,
-or the display `compact` (which the bar lists under Display and `toQueryInput`
+or the display `compact` (which the bar lists under Settings and `toQueryInput`
 never sends), draws `QuerySheet` in the strips' place; only the search box stays.
 The buttons float at the bottom, and are drawn after the results with room beneath
 them, so a page that gives the bar no `children` has to put it after its content.
@@ -206,7 +206,7 @@ sheet's closing button, which calls groups and rows alike "results". The sheet s
 height: `Drawer` fits every bottom sheet to its content, so give none a height of its own.
 
 A page adds to the bar rather than building its own: `date` (the days shown,
-first in Filter), `displayRows` (its own rows and facets of Display), `locked`
+first in Filter), `settingsRows` (its own rows and facets of Settings), `locked`
 facets and a `hint` in Group, `toHref` for the views' links, `hidden` strips, and
 `ownStrips` after the last, whose place in a sheet its `entries` take. `STRIP_ICONS`
 and `STRIP_MENUS` hold every strip's icon and menu search, the same on every site
@@ -276,13 +276,13 @@ with `toRelativeRange(word, new Date())`; `isRelativePeriod` and
 **Your own strips.** `QueryBar` alone is exported, never its strips. A strip only one site
 has is a `QueryStrip` or `QueryMenuTree` of its own, given as `ownStrips`. Group takes a `hint`, its
 opener's tooltip, `locked` facets, and `canCollapse` and `canExpand`; Filter leads with `date`.
-Display takes `displayRows`: `facets.before` and `facets.after`, and `items`, rows appended to
+Settings takes `settingsRows`: `facets.before` and `facets.after`, and `items`, rows appended to
 its opener's menu; only the catalog's picks reach the query. It
 ticks the rows in `picked` and hands `onPick` every one a menu change toggles. A
 strip of your own does the same by giving `QueryStrip` those three as `caller`.
-The display strip ticks its picks in its menu alone, with no facet of its own.
+The settings strip ticks its picks in its menu alone, with no facet of its own.
 
-The layout, display and view strips take `menus`, over `STRIP_MENUS`: a search `placeholder`,
+The layout, settings and view strips take `menus`, over `STRIP_MENUS`: a search `placeholder`,
 `revealPicks` (open the branches leading to a pick), `noteBranches` (tell apart
 matches sharing a name) and `pickOnEnter`. A `QueryMenuTree` also takes
 `focusSearch` for its search box where nothing else focuses it, and `listClassName`
