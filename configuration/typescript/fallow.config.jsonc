@@ -2,20 +2,28 @@
   "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json",
   "audit": {
     "cacheMaxAgeDays": 7,
-    "deadCodeBaseline": null,
     "gate": "all",
-    "healthBaseline": null,
   },
-  "duplicates": {
+  "duplication": {
     "crossLanguage": true,
-    "ignore": ["projects/**/migrations/**/*.ts"],
+    "ignore": [
+      "projects/**/migrations/**/*.ts",
+      "**/*.test.*",
+      "**/*.spec.*",
+      "**/__tests__/**",
+      "**/__mocks__/**",
+    ],
     "ignoreDefaults": true,
     "ignoreImports": true,
+    "ignoreSymlinks": false,
     "minLines": 12,
     "minOccurrences": 2,
     "minTokens": 24,
-    "mode": "mild",
+    "mode": "exact",
     "skipLocal": true,
+    "tests": {
+      "ignore": false,
+    },
     "threshold": 6,
   },
   "entry": [
@@ -344,7 +352,7 @@
         "**/src/**/*.utilities.ts",
       ],
       "rules": {
-        "unused-files": "off",
+        "unused-file": "off",
       },
     },
     {
@@ -357,7 +365,7 @@
         "projects/common/presentation/src/components/ui/**",
       ],
       "rules": {
-        "unused-component-props": "off",
+        "unused-component-prop": "off",
       },
     },
   ],
@@ -368,20 +376,32 @@
   // does nothing. Everything else stays advisory: cycles are dependency-cruiser's
   // gate, and coverage-gaps, prop-drilling, and thin-wrapper belong to
   // `fallow-health`, which is still advisory.
+  // Version 4 stopped failing on several of these by default, so each is named.
   "rules": {
     "boundary-violation": "warn",
-    "circular-dependencies": "warn",
+    "circular-dependency": "warn",
     "coverage-gaps": "warn",
+    "duplicate-export": "error",
+    "dynamic-segment-name-conflict": "error",
+    "high-cognitive-complexity": "error",
+    "high-crap-score": "error",
+    "high-cyclomatic-complexity": "error",
+    "long-file": "error",
+    "misconfigured-dependency-override": "error",
     "prop-drilling": "warn",
     "re-export-cycle": "warn",
+    "route-collision": "error",
     "thin-wrapper": "warn",
-    "unprovided-injects": "warn",
-    "unresolved-imports": "error",
-    "unused-dependencies": "error",
-    "unused-dev-dependencies": "error",
-    "unused-exports": "error",
-    "unused-files": "error",
-    "unused-types": "error",
+    "unprovided-inject": "warn",
+    "unresolved-catalog-reference": "error",
+    "unresolved-import": "error",
+    "unused-class-member": "error",
+    "unused-dependency": "error",
+    "unused-dev-dependency": "error",
+    "unused-enum-member": "error",
+    "unused-export": "error",
+    "unused-file": "error",
+    "unused-type": "error",
   },
   "usedClassMembers": [
     {
