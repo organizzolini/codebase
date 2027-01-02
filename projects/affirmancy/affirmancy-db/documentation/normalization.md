@@ -10,7 +10,7 @@ A fully denormalized fact holds in every row tested, or the database keeps it so
 
 | Table                                          | Normal form                                 | Repeated cells | Denormalized facts  |
 | ---------------------------------------------- | ------------------------------------------- | -------------- | ------------------- |
-| `affirmancy.pitches`                           | no violation found up to Second Normal Form | 210 (9%)       | 2 fully             |
+| `affirmancy.pitches`                           | no violation found up to Second Normal Form | 210 (9%)       | 3 fully             |
 | `affirmancy.tarot_cards`                       | no violation found up to Second Normal Form | 150 (8%)       | 4 fully, 4 possibly |
 | `affirmancy.lenormand_cards`                   | no violation found up to Second Normal Form | 130 (15%)      | 4 fully             |
 | `affirmancy.hebrew_letters`                    | no violation found up to Second Normal Form | 19 (5%)        | 1 fully, 2 possibly |
@@ -85,10 +85,11 @@ A fully denormalized fact holds in every row tested, or the database keeps it so
 
 Fully denormalized:
 
-| Repeated fact                                    | How much                              |
-| ------------------------------------------------ | ------------------------------------- |
-| `letter` and `symbol` follow from `pitch_class`  | `letter` 120 times, `symbol` 48 times |
-| `pitch_class` follows from `letter` and `symbol` | 48 times                              |
+| Repeated fact                                    | How much  |
+| ------------------------------------------------ | --------- |
+| `letter` follows from `pitch_class`              | 120 times |
+| `pitch_class` follows from `letter` and `symbol` | 48 times  |
+| `symbol` follows from `pitch_class`              | 48 times  |
 
 ## `affirmancy.tarot_cards`
 
