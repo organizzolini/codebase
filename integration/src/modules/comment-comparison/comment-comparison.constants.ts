@@ -57,6 +57,12 @@ export const COMPARISON_TOOLS: readonly ComparisonTool[] = [
     name: "coinagerie",
     target: "configuration:coinagerie-compare",
   },
+  {
+    hasLink: false,
+    hasOldSection: false,
+    name: "normalization",
+    target: "integration:normalization-comparison",
+  },
 ];
 
 /** The login comments are posted as in a workflow. */
@@ -143,18 +149,22 @@ export const maximumReportCharacters = (tool: string, note = ""): number =>
   1 -
   (note === "" ? 0 : note.length + 2);
 
-/** The report, shortened to fit, then any note. */
-export const fitReport = (report: string, tool: string, note = ""): string => {
-  const limit = maximumReportCharacters(tool, note);
-  let kept = report;
-
-  if (report.length > limit) {
-    const head = report.slice(0, limit - SHORTENED_NOTE.length);
-    kept = `${head.slice(0, head.lastIndexOf("\n"))}${SHORTENED_NOTE}`;
+/** A report over the limit, cut at a line's end. */
+export const shortenReport = (report: string, limit: number): string => {
+  if (report.length <= limit) {
+    return report;
   }
 
-  return [kept, note].filter(Boolean).join("\n\n");
+  const head = report.slice(0, Math.max(0, limit - SHORTENED_NOTE.length));
+
+  return `${head.slice(0, Math.max(0, head.lastIndexOf("\n")))}${SHORTENED_NOTE}`;
 };
+
+/** The report, shortened to fit, then any note. */
+export const fitReport = (report: string, tool: string, note = ""): string =>
+  [shortenReport(report, maximumReportCharacters(tool, note)), note]
+    .filter(Boolean)
+    .join("\n\n");
 
 /** What an earlier comment says once nothing changes. */
 export const unchangedComment = (tool: string): string =>

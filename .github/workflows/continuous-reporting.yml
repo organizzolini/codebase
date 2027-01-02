@@ -28,8 +28,12 @@ jobs:
   reports:
     name: 🧝 Reports
     runs-on: ubuntu-latest
-    # Writing takes about 8 minutes, and 🛬 Land Reports waits for at most an hour.
+    # Writing takes about 20 minutes, 15 of them for normalization, and at most
+    # about 30. 🛬 Land Reports waits for the merge queue in what is left.
     timeout-minutes: 80
+    permissions:
+      contents: read
+      packages: read
 
     steps:
       # The newest `main`, not this push's commit, so a run that waited or was
@@ -70,6 +74,48 @@ jobs:
 
       - name: 🪙 Coinagerie Measure
         run: pnpm exec nx run-many --target=coinagerie-measure --configuration=write
+
+      # The normalization reports pull the analytical Postgres image. Neither this
+      # nor the cluster may keep the other reports from landing.
+      - name: 🔐 Login to GitHub Container Registry
+        continue-on-error: true
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: 🔭 Setup Cluster Reader
+        id: cluster-reader
+        continue-on-error: true
+        uses: ./.github/actions/setup-cluster-reader
+        with:
+          kubeconfig: ${{ secrets.CLUSTER_READER_KUBECONFIG }}
+
+      # One project at a time, since they read production. Without rows a report
+      # would lose its findings, so nothing is written. A project that fails keeps
+      # the report it has, as all do when the Postgres image is not published yet.
+      - name: 🧮 Normalization Measure
+        continue-on-error: true
+        timeout-minutes: 24
+        env:
+          CLUSTER_READY: ${{ steps.cluster-reader.outputs.ready }}
+        run: |
+          if [ "$CLUSTER_READY" != "true" ]; then
+            echo "::warning::The cluster cannot be read, so the normalization reports stay as they are."
+            exit 0
+          fi
+          pnpm exec nx run-many --target=normalization-measure --configuration=write --parallel=1 ||
+            echo "::warning::A normalization report could not be written, so it stays as it was."
+
+      # The steps after this one, which push to `main`, need no cluster.
+      - name: 🧹 Remove Cluster Reader
+        if: always()
+        run: |
+          if [ -n "${KUBECONFIG:-}" ]; then
+            rm -f "$KUBECONFIG"
+            echo "KUBECONFIG=" >> "$GITHUB_ENV"
+          fi
 
       # Runs last, since it also counts the lines of the reports above. It reads
       # Python files through uv, and counts none of them without it.

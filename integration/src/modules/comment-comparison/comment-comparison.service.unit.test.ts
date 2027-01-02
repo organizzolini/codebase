@@ -71,11 +71,14 @@ describe(CommentComparisonService, () => {
     {
       environment = {},
       report = "## Report\n",
+      status = 0,
       tool = "codometer",
     }: {
       environment?: Record<string, string | undefined>;
       /** Null for a comparison that writes no file. */
       report?: null | string;
+      /** What the comparison exits with. */
+      status?: number;
       tool?: string;
     } = {},
   ): Promise<{
@@ -119,6 +122,8 @@ describe(CommentComparisonService, () => {
         if (report !== null) {
           fs.writeFileSync(output, report);
         }
+
+        return status === 0 ? {} : failed("", status);
       }
 
       if (command.join(" ").startsWith(LIST)) return succeeded("[]");
@@ -179,7 +184,7 @@ describe(CommentComparisonService, () => {
     expect(outcome).toStrictEqual({
       exitCode: 1,
       lines: [
-        "❌ unknown is no tool with a comparison to comment; name one of: codometer, callidescope, codependix, coinagerie",
+        "❌ unknown is no tool with a comparison to comment; name one of: codometer, callidescope, codependix, coinagerie, normalization",
       ],
     });
     expect(commands).toStrictEqual([]);
@@ -419,6 +424,25 @@ describe(CommentComparisonService, () => {
       ],
     });
     expect(fake.commands.join("\n")).not.toContain("issues");
+  });
+
+  it("comments what a failed comparison still found, and fails", async () => {
+    expect.hasAssertions();
+
+    const { bodies, commands, outcome } = await comment(
+      {},
+      { report: "## Partly\n", status: 1, tool: "normalization" },
+    );
+
+    expect(bodies).toStrictEqual(["<!-- normalization-compare -->\n## Partly"]);
+    expect(commands).toContain(POST);
+    expect(outcome).toStrictEqual({
+      exitCode: 1,
+      lines: [
+        "💬 Commented the normalization comparison on pull request 7.",
+        "❌ Comparing normalization failed",
+      ],
+    });
   });
 
   it("fails when the comparison writes no report", async () => {
