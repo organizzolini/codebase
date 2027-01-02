@@ -30,6 +30,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **themself**: Appears only inside the word themselves in comments.
 - **trace**: Callidescope step that follows calls from entry points to record each stack depth and each callable breadth.
 - **unary**: Describes an operator with one operand, such as the minus in `-value`, which a typed lint rule allows only on numbers and bigints.
+- **updatable**: The `PostgresqlUpdatableEntity` base from `@codebase/persistence`, which a generated entity extends for its id and audit columns.
 - **verb**: Grammatical form a log message must use after its subject, present progressive or past tense, checked by the logger convention rule.
 
 <!-- coinagerie:end -->

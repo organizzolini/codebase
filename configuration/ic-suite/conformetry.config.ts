@@ -11,11 +11,18 @@ const PARENT_INPUT = UNIT_NAME.optional().describe(
   "Existing unit to nest the new one in, in kebab-case",
 );
 
-/** Names an entity class, which need not match its file's name. */
-const CLASS_NAME_INPUT = z
-  .string()
-  .regex(/^[A-Z][A-Za-z0-9]*$/u)
-  .describe("Entity class name in PascalCase, such as CalendarEvent");
+/** What a new entity calls and says about its table. */
+const TABLE_INPUTS = {
+  tableComment: z
+    .string()
+    // Written between double quotes, so nothing that would end or escape them.
+    .regex(/^[^"\\\r\n]+$/u)
+    .describe("What one row of the table is, without double quotes"),
+  tableName: z
+    .string()
+    .regex(/^[a-z][a-z0-9_]*$/u)
+    .describe("Table name in plural snake_case, such as calendar_events"),
+};
 
 /** Entity files left unchecked: abstract bases, views and single-table children. */
 const EXCLUDED_ENTITY_FILES = [
@@ -32,6 +39,19 @@ const EXCLUDED_ENTITY_FILES = [
   "projects/enumerrans/enumerrans-db/src/modules/database/modules/tag/tag-tree.entities.ts",
   "projects/lexico/lexico-db/src/modules/dictionary/modules/form/modules/*/*.entities.ts",
   "projects/lexico/lexico-db/src/modules/dictionary/modules/inflection/*-inflection.entities.ts",
+];
+
+/** Entity files whose primary key is already the natural key. */
+const NATURAL_PRIMARY_KEY_FILES = [
+  // Conformetry names an entity by what a wildcard matched, so each pattern has one.
+  "projects/caelundas/caelundas-db/src/modules/database/modules/calendar-event/modules/calendar-event-attribute/calendar-event-attribute*.entities.ts",
+  "projects/caelundas/caelundas-db/src/modules/database/modules/constellation/constellation*.entities.ts",
+  "projects/caelundas/caelundas-db/src/modules/database/modules/constellation/star*.entities.ts",
+  "projects/enumerrans/enumerrans-db/src/modules/database/modules/number-entity/aliquot-edge*.entities.ts",
+  "projects/enumerrans/enumerrans-db/src/modules/database/modules/number-entity/divisor-edge*.entities.ts",
+  "projects/enumerrans/enumerrans-db/src/modules/database/modules/number-entity/number-entity*.entities.ts",
+  "projects/enumerrans/enumerrans-db/src/modules/database/modules/number-entity/number-tag*.entities.ts",
+  "projects/enumerrans/enumerrans-db/src/modules/database/modules/tag/*oeis-sequence*.entities.ts",
 ];
 
 export const CONFORMETRY_PATTERNS = [
@@ -363,6 +383,7 @@ const generators: ConformetryNxConfiguration["generators"] = [
       name: z.string().describe("Entity module name in kebab-case"),
       parent: PARENT_INPUT,
       project: z.string().describe("Parent project name in kebab-case"),
+      ...TABLE_INPUTS,
     }),
     instances: [
       {
@@ -376,18 +397,23 @@ const generators: ConformetryNxConfiguration["generators"] = [
   },
   {
     description:
-      "A TypeORM entities file — one documented database entity under the section banner — added to an existing module of a NestJS database project",
+      "A TypeORM entities file — one documented database entity with its table name, comment and natural key — added to an existing module of a NestJS database project",
     inputs: defineInputs({
-      className: CLASS_NAME_INPUT,
       module: z.string().describe("Module to add the file to, in kebab-case"),
-      name: z.string().describe("File name stem in kebab-case"),
+      name: z.string().describe("Entity name in kebab-case"),
       project: z.string().describe("Parent project name in kebab-case"),
+      ...TABLE_INPUTS,
     }),
     instances: [
       {
-        exclude: EXCLUDED_ENTITY_FILES,
+        exclude: [...EXCLUDED_ENTITY_FILES, ...NATURAL_PRIMARY_KEY_FILES],
         patterns: ["src/modules/**/*.entities.ts"],
         tags: ["framework:nestjs", "framework:typeorm"],
+      },
+      {
+        exclude: EXCLUDED_ENTITY_FILES,
+        patterns: NATURAL_PRIMARY_KEY_FILES,
+        substitutions: { naturalPrimaryKey: "true" },
       },
     ],
     name: "nestjs-entity-file",

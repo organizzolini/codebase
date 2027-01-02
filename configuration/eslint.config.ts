@@ -1448,8 +1448,8 @@ export default [
   },
 
   // 🧩 Entity Files
-  // An entities file declares the TypeORM entities or the GraphQL object and
-  // input types of one module, so several classes belong in it; the module's name, not the class count, bounds it.
+  // A GraphQL entities file declares the object and input types of one module, so several
+  // classes belong in it. Oxlint holds a database project's entities file to one class.
   {
     files: ["**/*.entities.ts"],
     rules: {

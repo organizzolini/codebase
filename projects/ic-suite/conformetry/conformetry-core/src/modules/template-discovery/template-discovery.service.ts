@@ -283,6 +283,34 @@ export class TemplateDiscoveryService {
     };
   }
 
+  /** Whether any of a template's paths or contents holds the text once rendered. */
+  public rendersText(args: {
+    substitutions: Substitutions;
+    template: TemplateDefinition;
+    text: string;
+  }): boolean {
+    const { substitutions, template, text } = args;
+
+    return template.filePaths.some((filePath) => {
+      return (
+        this.renderingService
+          .renderPath({
+            subject: filePath,
+            substitutions,
+            templatePath: path.relative(template.directoryPath, filePath),
+          })
+          .includes(text) ||
+        this.renderingService
+          .renderContent({
+            subject: filePath,
+            substitutions,
+            templateContent: fs.readFileSync(filePath, "utf8"),
+          })
+          .includes(text)
+      );
+    });
+  }
+
   /** Maps a template file path to the instance file path it governs. */
   public resolveInstanceFilePath(args: {
     instancePath: string;

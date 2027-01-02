@@ -2,7 +2,8 @@
 
 ## Database source
 
-- Keep TypeORM entities in `<module>.entities.ts` files under `src/`, several per file.
+- Keep each TypeORM entity in its own `<entity>.entities.ts` file under `src/`, with a
+  table name, a table comment and a `<table>_natural_key` unique constraint.
 - Register entities in `DATABASE_ENTITIES` in
   `src/modules/database/data-source.constants.ts`.
 - Keep project migrations under `migrations/`; the runtime never runs or
@@ -120,7 +121,7 @@ hand instead, then run `sqlfluff-format:write` for the extracted SQL.
 `1798863600000` only names the natural keys: it renames 60 constraints and adopts
 ten unique indexes, so it reads no row. It locks every table for a moment, and
 gives up after 10 seconds behind a running generation. `database.service.integration.test.ts`
-runs every migration up and down, proves stored rows survive, and fails when the
+runs every migration up and down, proves the rows of four tables survive, and fails when the
 entities would change anything.
 
 ## Subjects
