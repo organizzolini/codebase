@@ -6,6 +6,7 @@
     },
     {
       "columns": [
+        "abundancy_numerator",
         "aliquot_length",
         "aliquot_sum",
         "bi_unitary_divisor_sum",
@@ -203,6 +204,7 @@
             "table": "enumerrans.numbers"
           },
           "grade": "observed",
+          "redundantCells": 520000,
           "rows": 1000000,
           "score": 1,
           "support": 2.1
