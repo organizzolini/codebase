@@ -19,6 +19,8 @@ const CLASS_NAME_INPUT = z
 
 /** Entity files left unchecked: abstract bases, views and single-table children. */
 const EXCLUDED_ENTITY_FILES = [
+  "projects/affirmancy/affirmancy-db/src/modules/grammar/modules/grammatical-axis/grammatical-axis.entities.ts",
+  "projects/affirmancy/affirmancy-db/src/modules/grammar/modules/grammatical-axis/grammatical-example.entities.ts",
   "projects/affirmancy/affirmancy-db/src/modules/subject/modules/lookup-base/*",
   "projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/*",
   "projects/affirmancy/affirmancy-db/src/modules/subject/modules/symbolic/*",
