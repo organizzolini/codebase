@@ -12,12 +12,8 @@ vars:
   analytical_schema: caelundas_analytical
   # The attributes rolled up: those the website's views filter and group by.
   facets:
-    - attribute: body
-      multivalued: true
-      rollups: [event_days, event_months]
-    - attribute: body-type
-      multivalued: true
-      rollups: [event_days, event_months]
+    - { attribute: body, multivalued: true }
+    - { attribute: body-type, multivalued: true }
     - { attribute: kind }
     - { attribute: temporality }
     - { attribute: direction }

@@ -7,5 +7,3 @@ models:
     description: The events added up by the days they start and end, and every facet.
   - name: event_months
     description: The events added up by the months they start and end, and every facet.
-  - name: event_days_no_body
-    description: event_days without bodies, to measure what keeping them costs.

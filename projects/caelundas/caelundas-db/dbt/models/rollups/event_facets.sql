@@ -11,10 +11,10 @@
 
 {{
     facet_entities(
-        ref("stg_entities"),
+        ref("staged_entities"),
         ["event_name", "ended_at", "start_day", "end_day", "minutes"],
-        ref("stg_links"),
-        ref("stg_attribute_values"),
+        ref("staged_links"),
+        ref("staged_attribute_values"),
         var("facets"),
     )
 }}

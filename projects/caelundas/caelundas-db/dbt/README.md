@@ -2,8 +2,8 @@
 
 **Question:** can dbt keep rollups that any project with Entity-Attribute-Value data
 can share, inside Postgres and on its own disk? **Yes**, for counts, sums, minimums
-and maximums. Nothing reads these tables yet, and no cluster runs this. Which of them
-are worth keeping is still being measured.
+and maximums. Nothing reads these tables yet, and no cluster runs this. Of the
+three, `event_facets` gives most of the gain.
 
 ```bash
 nx run caelundas-db:dbt                              # build and test everything
@@ -18,12 +18,11 @@ The `facets` list in [dbt_project.yml](dbt_project.yml) names each attribute to 
 An attribute may name the `rollups` that keep it; without that, every one does. An
 attribute not listed is in none, so a query on it reads the links.
 
-| Table in `caelundas_rollups` | One row for each                                            |
-| ---------------------------- | ----------------------------------------------------------- |
-| `event_facets`               | Event, with a column for each attribute                     |
-| `event_days`                 | Start day, end day and combination of values                |
-| `event_days_no_body`         | The same without bodies, to measure what keeping them costs |
-| `event_months`               | Start month, end month and combination of values            |
+| Table in `caelundas_rollups` | One row for each                                 |
+| ---------------------------- | ------------------------------------------------ |
+| `event_facets`               | Event, with a column for each attribute          |
+| `event_days`                 | Start day, end day and combination of values     |
+| `event_months`               | Start month, end month and combination of values |
 
 The SQL is in [`persistence/dbt/macros`](../../../common/persistence/dbt/macros) and
 names nothing of Caelundas. A project supplies its entities, links and attribute values,
@@ -31,17 +30,30 @@ its list of facets, and its measures.
 
 ## What was measured
 
-Rows for 2026, which has 248,461 events:
+On 2027-01-02, in the local container (2 CPUs, 3 GB) at the shipped 256 MB cap, over
+2023 to 2032: 2,492,247 events and 31,660,315 links. Production holds 2023 to 2030; the
+last two years were computed locally. Everything builds and passes its tests in 38 s.
 
-| Rolled up by start, end and | By day  | By month |
-| --------------------------- | ------- | -------- |
-| Nothing else                | 7,819   | 154      |
-| Bodies                      | 129,873 | 23,422   |
-| Every listed attribute      | 210,545 | 68,664   |
-| Every listed one but bodies | 55,940  | 6,246    |
+| Table          | Rows      |
+| -------------- | --------- |
+| `event_facets` | 2,492,247 |
+| `event_days`   | 2,113,944 |
+| `event_months` | 692,309   |
 
-One extra attribute at a time beside the bodies takes more rows than the events:
-1,424,820 by day.
+The website's own grouped reads were recorded and replayed, through the API over HTTP
+and as plain SQL on each table. Every answer matched. Medians of the 25 reads all three
+tables can answer:
+
+| Dates     | API      | `event_facets` | `event_days` | `event_months` |
+| --------- | -------- | -------------- | ------------ | -------------- |
+| Ten years | 1,546 ms | 89 ms          | 82 ms        | 46 ms          |
+| One year  | 249 ms   | 27 ms          | 24 ms        | 15 ms          |
+| One month | 184 ms   | 16 ms          | 15 ms        | 12 ms          |
+
+Of 68 different grouped reads, `event_facets` answers 48, `event_days` 32 and
+`event_months` 25. The adding up saves little because events seldom share every value:
+without bodies, days would take 289,755 rows, but every read the rollups can answer
+uses bodies.
 
 ## dbt v2
 
@@ -55,6 +67,9 @@ materialization works around three faults:
 
 ## Known limits
 
+- The copies the models read come from `AnalyticalIngestService`, which writes each table
+  in one statement. At ten years that runs out of its 256 MB, every minute, and the
+  copies go stale. Written a year at a time, as here, they took about 40 s at 256 MB.
 - Medians, distinct counts and covered durations do not add up, so they must still read
   the events.
 - Every run replaces every table, even when nothing changed. Each commits alone.
