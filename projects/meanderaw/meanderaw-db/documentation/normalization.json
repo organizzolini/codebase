@@ -120,20 +120,6 @@
         {
           "candidate": {
             "breaks": "3NF/BCNF",
-            "dependents": ["rank"],
-            "determinant": ["name", "note"],
-            "kind": "dependency",
-            "table": "meanderaw.attributes"
-          },
-          "grade": "observed",
-          "redundantCells": 1300,
-          "rows": 1900,
-          "score": 1,
-          "support": 3.4
-        },
-        {
-          "candidate": {
-            "breaks": "3NF/BCNF",
             "dependents": ["value"],
             "determinant": ["name"],
             "kind": "dependency",
@@ -144,48 +130,6 @@
           "rows": 3200,
           "score": 1,
           "support": 6.3
-        },
-        {
-          "candidate": {
-            "breaks": "3NF/BCNF",
-            "dependents": ["is_groupable"],
-            "determinant": ["note"],
-            "kind": "dependency",
-            "table": "meanderaw.attributes"
-          },
-          "grade": "observed",
-          "redundantCells": 1300,
-          "rows": 1900,
-          "score": 1,
-          "support": 3.5
-        },
-        {
-          "candidate": {
-            "breaks": "3NF/BCNF",
-            "dependents": ["is_sortable"],
-            "determinant": ["note"],
-            "kind": "dependency",
-            "table": "meanderaw.attributes"
-          },
-          "grade": "observed",
-          "redundantCells": 1300,
-          "rows": 1900,
-          "score": 1,
-          "support": 3.5
-        },
-        {
-          "candidate": {
-            "breaks": "3NF/BCNF",
-            "dependents": ["name"],
-            "determinant": ["note", "rank"],
-            "kind": "dependency",
-            "table": "meanderaw.attributes"
-          },
-          "grade": "observed",
-          "redundantCells": 1300,
-          "rows": 1900,
-          "score": 1,
-          "support": 3.4
         },
         {
           "candidate": {
@@ -294,11 +238,83 @@
             "table": "meanderaw.attributes"
           },
           "grade": "suspected"
+        },
+        {
+          "candidate": {
+            "breaks": "3NF/BCNF",
+            "dependents": ["rank"],
+            "determinant": ["name", "note"],
+            "kind": "dependency",
+            "table": "meanderaw.attributes"
+          },
+          "doubts": {
+            "blank": false,
+            "prose": ["note"]
+          },
+          "grade": "observed",
+          "redundantCells": 1300,
+          "rows": 1900,
+          "score": 1,
+          "support": 3.4
+        },
+        {
+          "candidate": {
+            "breaks": "3NF/BCNF",
+            "dependents": ["is_groupable"],
+            "determinant": ["note"],
+            "kind": "dependency",
+            "table": "meanderaw.attributes"
+          },
+          "doubts": {
+            "blank": false,
+            "prose": ["note"]
+          },
+          "grade": "observed",
+          "redundantCells": 1300,
+          "rows": 1900,
+          "score": 1,
+          "support": 3.5
+        },
+        {
+          "candidate": {
+            "breaks": "3NF/BCNF",
+            "dependents": ["is_sortable"],
+            "determinant": ["note"],
+            "kind": "dependency",
+            "table": "meanderaw.attributes"
+          },
+          "doubts": {
+            "blank": false,
+            "prose": ["note"]
+          },
+          "grade": "observed",
+          "redundantCells": 1300,
+          "rows": 1900,
+          "score": 1,
+          "support": 3.5
+        },
+        {
+          "candidate": {
+            "breaks": "3NF/BCNF",
+            "dependents": ["name"],
+            "determinant": ["note", "rank"],
+            "kind": "dependency",
+            "table": "meanderaw.attributes"
+          },
+          "doubts": {
+            "blank": false,
+            "prose": ["note"]
+          },
+          "grade": "observed",
+          "redundantCells": 1300,
+          "rows": 1900,
+          "score": 1,
+          "support": 3.4
         }
       ],
       "name": "meanderaw.attributes",
       "normalForm": "2NF",
-      "redundantCells": 9900
+      "redundantCells": 7200
     },
     {
       "cells": 120000000,
