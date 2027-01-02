@@ -1,3 +1,9 @@
+## 0.0.142 (2027-01-02)
+
+### 🚀 Features
+
+- **caelundas,presentation:** ✨ lay out the settings menu in three columns ([#4642](https://github.com/organizzolini/codebase/pull/4642), [#4638](https://github.com/organizzolini/codebase/issues/4638))
+
 ## 0.0.141 (2027-01-02)
 
 ### 🚀 Features

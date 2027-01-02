@@ -1,3 +1,7 @@
+## 0.0.125 (2027-01-02)
+
+This was a version bump only for caelundas-api to align it with other projects, there were no code changes.
+
 ## 0.0.124 (2027-01-02)
 
 ### 🚀 Features

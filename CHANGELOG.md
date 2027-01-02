@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.49.0](https://github.com/organizzolini/codebase/compare/v8.48.0...v8.49.0) (2027-01-02)
+
+### ✨ Features
+
+* **caelundas,presentation:** ✨ lay out the settings menu in three columns ([#4642](https://github.com/organizzolini/codebase/issues/4642)) ([19f4bd2](https://github.com/organizzolini/codebase/commit/19f4bd24cc01b24e2c846449358fa4bb24848f66)), closes [#4638](https://github.com/organizzolini/codebase/issues/4638), references [#4600](https://github.com/organizzolini/codebase/issues/4600) [#4603](https://github.com/organizzolini/codebase/issues/4603)
+
 ## [8.48.0](https://github.com/organizzolini/codebase/compare/v8.47.1...v8.48.0) (2027-01-02)
 
 ### ✨ Features
