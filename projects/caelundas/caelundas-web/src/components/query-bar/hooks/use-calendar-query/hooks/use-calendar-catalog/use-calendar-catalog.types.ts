@@ -43,17 +43,13 @@ export interface LayoutContext {
 /** What the catalog hook takes. */
 export interface UseCalendarCatalogProperties {
   attributes: readonly AttributeFieldsFragment[];
-  /** The grouping as drawn, its roots not written out. */
-  grouping?: QueryState["grouping"];
   /**
    * Whether the attributes and metrics are still to be read.
    */
   isUnread?: boolean | undefined;
   layout: LayoutName;
-  /** What is selected, which narrows the table's sorts. */
-  selecting?: QueryState["selecting"];
-  /** The link's sort. */
-  sorting?: readonly SortingFacetInput[] | undefined;
+  /** The link's query, whose selection narrows the table's sorts. */
+  query?: Partial<QueryState> | undefined;
   valuedAttributes: readonly ValuedAttribute[];
 }
 

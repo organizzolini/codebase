@@ -1,3 +1,31 @@
+## 0.0.58 (2027-01-02)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.59
+
+## 0.0.57 (2027-01-02)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.58
+
+## 0.0.56 (2027-01-02)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.57
+
+## 0.0.55 (2027-01-02)
+
+### 🚀 Features
+
+- **enumerrans:** ✨ name attributes by their standard terms and group by order of magnitude ([#4629](https://github.com/organizzolini/codebase/pull/4629), [#4619](https://github.com/organizzolini/codebase/issues/4619))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.56
+
 ## 0.0.53 (2027-01-01)
 
 ### 🧱 Updated Dependencies

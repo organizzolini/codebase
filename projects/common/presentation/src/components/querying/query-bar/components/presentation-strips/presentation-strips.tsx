@@ -1,5 +1,5 @@
-import { DisplayStrip } from "./components/display-strip/display-strip";
 import { LayoutStrip } from "./components/layout-strip/layout-strip";
+import { SettingsStrip } from "./components/settings-strip/settings-strip";
 import { ViewStrip } from "./components/view-strip/view-strip";
 
 import type {
@@ -17,34 +17,34 @@ export interface PresentationStripsProperties extends Omit<
   QueryBarStripProperties,
   "className" | "facets" | "icon"
 > {
-  /** A page's own rows and facets of Display. */
-  displayRows?:
-    | Pick<
-        QueryBarPickStripProperties,
-        "facets" | "items" | "onPick" | "picked"
-      >
-    | undefined;
   /** The strips left out. */
   hidden?: readonly string[] | undefined;
   icons?: QueryBarIcons | undefined;
   /** Draws this strip alone. */
-  only?: "display" | "layout" | "view" | undefined;
+  only?: "layout" | "settings" | "view" | undefined;
+  /** A page's own rows and facets of Settings. */
+  settingsRows?:
+    | Pick<
+        QueryBarPickStripProperties,
+        "facets" | "isOpen" | "items" | "onClose" | "onPick" | "picked"
+      >
+    | undefined;
   toHref?: ViewStripProperties["toHref"];
 }
 
 // 🧩 Component
 
 /**
- * Renders the strips of how results are shown: layout, display and view.
+ * Renders the strips of how results are shown: settings, layout and view.
  */
 export function PresentationStrips(
   properties: Readonly<PresentationStripsProperties>,
 ): ReactNode {
   const {
-    displayRows,
     hidden = [],
     icons,
     only,
+    settingsRows,
     toHref,
     ...strip
   } = properties;
@@ -65,17 +65,17 @@ export function PresentationStrips(
   // 🎨 Markup
   return (
     <>
+      {isDrawn("settings") && (
+        <SettingsStrip
+          {...strip}
+          {...settingsRows}
+          icon={icons?.settings}
+        />
+      )}
       {isDrawn("layout") && (
         <LayoutStrip
           {...strip}
           icon={icons?.layout}
-        />
-      )}
-      {isDrawn("display") && (
-        <DisplayStrip
-          {...strip}
-          {...displayRows}
-          icon={icons?.display}
         />
       )}
       {isDrawn("view") && (

@@ -355,11 +355,11 @@ describe("index", () => {
     await renderRoute(router, pathOf({ grouping: { facets: [] } }));
     await screen.findByText("04x02y6a6a6a6ar12");
 
-    press(await openMenu("Display"), "Compact");
+    press(await openMenu("Settings"), "Compact");
     await waitFor(() => {
       expect(router.state.location.search.display).toStrictEqual(["compact"]);
     });
-    fireEvent.click(await screen.findByRole("button", { name: "Display" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Settings" }));
     fireEvent.keyDown(await screen.findByRole("slider", { hidden: true }), {
       key: "ArrowRight",
     });
@@ -522,7 +522,7 @@ describe("index", () => {
 
     expect(screen.getByText("04x02y6a6a6a6ar12")).toBeDefined();
 
-    await openMenu("Display");
+    await openMenu("Settings");
     fireEvent.keyDown(await screen.findByRole("slider", { hidden: true }), {
       key: "ArrowRight",
     });

@@ -6,7 +6,8 @@ import { SAMPLE_ATTRIBUTES } from "../../../attribute-menu/attribute-menu.fixtur
 
 import { useSheetEntries } from "./use-sheet-entries";
 
-import type { QueryCatalog, QueryState } from "../../../../query-bar.types";
+import type { QueryState } from "../../../../../query-link/components/query-language/query-language.types";
+import type { QueryCatalog } from "../../../../query-bar.types";
 import type { ReactNode } from "react";
 
 const {
@@ -93,13 +94,13 @@ describe("arrangement-sheet utilities", () => {
 
       expect(listed(catalog, value, "recent")).toStrictEqual([
         ["Layout", "Cards"],
-        ["Display", "Icons, Stars"],
+        ["Settings", "Icons, Stars"],
         ["View", "Recent"],
         ["Page", "Page 1,200"],
       ]);
       expect(listed(catalog, { ...EMPTY, layout: "cards" })).toStrictEqual([
         ["Layout", "Cards"],
-        ["Display", "None"],
+        ["Settings", "None"],
         ["View", "Custom"],
         ["Page", "Page 1"],
       ]);

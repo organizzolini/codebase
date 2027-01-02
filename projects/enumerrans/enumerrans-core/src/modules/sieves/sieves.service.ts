@@ -212,7 +212,7 @@ export class SievesService {
   public semiPerfectNumbers(sieve: DivisorSieve): Uint8Array {
     const flags = new Uint8Array(sieve.sigma.length);
     for (let n = 2; n < flags.length; n++) {
-      // A multiple of a semi-perfect number is semi-perfect: scale its divisors.
+      // A multiple of a semiperfect number is semiperfect: scale its divisors.
       const inherits = this.primeDivisors(n, sieve.smallestPrime).some(
         (prime) => flags[n / prime] === 1,
       );

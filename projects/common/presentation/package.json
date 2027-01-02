@@ -52,6 +52,10 @@
       "import": "./src/index.ts",
       "types": "./src/index.ts"
     },
+    "./query-language": {
+      "import": "./src/components/querying/query-link/components/query-language/query-language.utilities.ts",
+      "types": "./src/components/querying/query-link/components/query-language/query-language.utilities.ts"
+    },
     "./styles/globals.css": "./src/styles/globals.css"
   },
   "files": [

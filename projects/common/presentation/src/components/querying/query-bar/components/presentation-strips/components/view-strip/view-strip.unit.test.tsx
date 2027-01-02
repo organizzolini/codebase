@@ -5,7 +5,7 @@ import { CATALOG, EMPTY_QUERY } from "../../../../query-bar.fixtures";
 
 import { ViewStrip } from "./view-strip";
 
-import type { QueryState } from "../../../../query-bar.types";
+import type { QueryState } from "../../../../../query-link/components/query-language/query-language.types";
 
 // 🔐 Private Constants
 

@@ -14,8 +14,8 @@ import { renderCalendarRoute } from "../../../render-route";
 import { createBusyEvents, FIXTURE_EVENTS } from "../../calendar-fixture";
 import {
   BUILDER_WAIT,
-  findDisplayRow,
   findMonthEvent,
+  findSettingsRow,
   findToolbar,
   pickCalendarLayout,
   queryMonthEvent,
@@ -82,13 +82,13 @@ describe("index", () => {
       const sent = countRequests();
       const loads = vi.mocked(loadCalendar).mock.calls.length;
 
-      fireEvent.click(await findDisplayRow("Colors"));
+      fireEvent.click(await findSettingsRow("Colors"));
       await waitFor(() => {
         expect(router.state.location.search).toMatchObject({
           display: [],
         });
       });
-      fireEvent.click(await findDisplayRow("Emojis"));
+      fireEvent.click(await findSettingsRow("Emojis"));
       await waitFor(() => {
         expect(router.state.location.search).toMatchObject({
           display: ["emojis"],
@@ -116,7 +116,7 @@ describe("index", () => {
 
       const loads = vi.mocked(loadCalendar).mock.calls.length;
 
-      fireEvent.click(await findDisplayRow("Colors"));
+      fireEvent.click(await findSettingsRow("Colors"));
 
       await waitFor(() => {
         expect(vi.mocked(loadCalendar)).toHaveBeenCalledTimes(loads + 1);
@@ -359,7 +359,9 @@ describe("index", () => {
       );
       await renderCalendarRoute(
         `/?layout=calendar-month&${dateParameter("2026-03-01")}`,
-        { waitForLoad: false },
+        {
+          waitForLoad: false,
+        },
       );
       const router = getRenderedRouter();
 

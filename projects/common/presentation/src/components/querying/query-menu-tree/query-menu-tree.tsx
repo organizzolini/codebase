@@ -61,7 +61,7 @@ export interface QueryMenuTreeProperties {
 // 🧩 Component
 
 /**
- * Renders a searchable tree of options: a press picks a leaf, or opens a branch.
+ * Renders a searchable tree of options: a press picks or runs a leaf, or opens a branch.
  */
 export function QueryMenuTree(
   properties: Readonly<QueryMenuTreeProperties>,
@@ -80,11 +80,15 @@ export function QueryMenuTree(
   } = properties;
 
   // 🪝 Hooks
-  const { hasBox } = useMenuValues();
+  const { canPick, hasBox } = useMenuValues();
   const { listRows } = useMenuRows();
   const [query, setQuery] = useState("");
   // A tree has no columns to open, so its items are not walked for them.
-  const drilled = useQueryMenuColumns(columns ? items : [], value);
+  // Ticks are many, so none of them says which branch to open.
+  const drilled = useQueryMenuColumns(
+    columns ? items : [],
+    multiple ? [] : value,
+  );
   const branches = useQueryMenuOpen(items, revealPicks ? value : []);
   const { open, toggle } = columns ? drilled : branches;
   // A search lists its matches in one column.
@@ -113,8 +117,10 @@ export function QueryMenuTree(
 
     if (row.isBranch && !(isCheck && hasBox(row.node, multiple))) {
       toggle(row);
-    } else if (row.node.input === undefined) {
+    } else if (canPick(row.node)) {
       picks.pick(row);
+    } else {
+      row.node.onPress?.();
     }
   };
   const search = useQueryMenuHighlight(rows, {

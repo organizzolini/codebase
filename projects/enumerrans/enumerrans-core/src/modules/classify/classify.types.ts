@@ -12,7 +12,7 @@ export interface RangeContext extends DivisorSieve {
   readonly max: number;
   /** Flags each value some s(m) takes, up to max + 1. */
   readonly reached: Uint8Array;
-  /** Flags the semi-perfect numbers. */
+  /** Flags the semiperfect numbers. */
   readonly semiPerfect: Uint8Array;
   /** The superabundant numbers up to max. */
   readonly superabundant: ReadonlySet<number>;
@@ -35,12 +35,13 @@ export type TagSlug =
   | "hemi-perfect"
   | "highly-composite"
   | "infinitary-perfect"
-  | "magnitude-1-10"
-  | "magnitude-11-100"
-  | "magnitude-101-1000"
-  | "magnitude-1001-10000"
-  | "magnitude-10001-100000"
-  | "magnitude-100001-1000000"
+  | "magnitude-1-9"
+  | "magnitude-10-99"
+  | "magnitude-100-999"
+  | "magnitude-1000-9999"
+  | "magnitude-10000-99999"
+  | "magnitude-100000-999999"
+  | "magnitude-1000000-9999999"
   | "mersenne-prime"
   | "multi-perfect"
   | "near-perfect"

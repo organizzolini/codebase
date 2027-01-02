@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { useDateRules } from "./use-date-rules";
 
-import type { QueryFilterRule } from "../../../query-bar/query-bar.types";
+import type { QueryFilterRule } from "../../components/query-language/query-language.types";
 
 const RULE: QueryFilterRule = {
   field: "body",

@@ -2,13 +2,15 @@ import { createElement } from "react";
 
 import { VIEW_SLICES } from "../../../../../../query-bar.constants";
 
+import type {
+  QueryFilterRule,
+  QueryState,
+} from "../../../../../../../query-link/components/query-language/query-language.types";
 import type { UseQueryCatalogResult } from "../../../../../../../query-link/hooks/use-query-catalog/use-query-catalog.types";
 import type { UseMenuKeysResult } from "../../../../../../../query-menu-tree/hooks/use-menu-keys/use-menu-keys.types";
 import type {
   QueryCatalogNodeOption,
   QueryCatalogOption,
-  QueryFilterRule,
-  QueryState,
 } from "../../../../../../query-bar.types";
 import type { UseShownViewResult } from "./use-shown-view.types";
 import type { ComponentProps, MouseEvent, ReactElement } from "react";

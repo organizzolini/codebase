@@ -1072,6 +1072,65 @@ describe(QueryMenuTree, () => {
     expect(screen.getByRole("tree").textContent).toBe("Prime");
   });
 
+  describe("a row with an action", () => {
+    /** Renders a picked leaf beside an action, and returns what each calls. */
+    function renderAction(disabled = false): {
+      onPress: () => void;
+      onValueChange: (value: string[]) => void;
+    } {
+      const onPress = vi.fn<() => void>();
+      const onValueChange = vi.fn<(value: string[]) => void>();
+
+      render(
+        <QueryMenuTree
+          items={[
+            {
+              checkable: "leaves",
+              children: [
+                { label: "Stars", value: "stars" },
+                { disabled, label: "Save", onPress, value: "save" },
+              ],
+              defaultOpen: true,
+              label: "Sky",
+              value: "sky",
+            },
+          ]}
+          onValueChange={onValueChange}
+          value={["stars"]}
+          multiple
+        />,
+      );
+
+      return { onPress, onValueChange };
+    }
+
+    it("runs on a click or Enter, and picks nothing", () => {
+      const { onPress, onValueChange } = renderAction();
+
+      fireEvent.click(row(/^Save/));
+      fireEvent.keyDown(row(/^Save/), { key: "Enter" });
+
+      expect(onPress).toHaveBeenCalledTimes(2);
+      expect(onValueChange).not.toHaveBeenCalled();
+    });
+
+    it("has no box, and counts toward no branch", () => {
+      renderAction();
+
+      expect(row(/^Save/).hasAttribute("aria-checked")).toBe(false);
+      expect(row(/^Sky/).getAttribute("aria-checked")).toBe("true");
+      expect(screen.getByTestId("query-option-counts").textContent).toBe("1/1");
+    });
+
+    it("does nothing while disabled", () => {
+      const { onPress } = renderAction(true);
+
+      fireEvent.click(row(/^Save/));
+
+      expect(onPress).not.toHaveBeenCalled();
+    });
+  });
+
   describe("in columns", () => {
     it("opens on the pick, beside the branch that holds it", () => {
       renderColumns(["dome"]);
@@ -1082,6 +1141,49 @@ describe(QueryMenuTree, () => {
       ]);
       expect(row(/^Skyfield/).getAttribute("aria-expanded")).toBe("true");
       expect(row(/^Dome/).getAttribute("aria-selected")).toBe("true");
+    });
+
+    it("describes a row by the content it holds", () => {
+      render(
+        <QueryMenuTree
+          items={[
+            {
+              input: { content: "About 12 a month.", kind: "content" },
+              label: "How many",
+              value: "many",
+            },
+          ]}
+          onValueChange={() => {}}
+          value={[]}
+          columns
+          multiple
+        />,
+      );
+      const id = row(/^How many/).getAttribute("aria-describedby") ?? "";
+
+      expect(document.querySelector(`[id="${id}"]`)?.textContent).toBe(
+        "About 12 a month.",
+      );
+    });
+
+    it("keeps its column open when the pick that opened it is cleared", () => {
+      const tree = (value: readonly string[]): ReactElement => (
+        <QueryMenuTree
+          items={DRILLED}
+          onValueChange={() => {}}
+          value={value}
+          columns
+          multiple
+        />
+      );
+      const { rerender } = render(tree(["dome", "year"]));
+      const before = columns();
+
+      rerender(
+        tree(before[1]?.includes("dome") === true ? ["year"] : ["dome"]),
+      );
+
+      expect(columns()).toStrictEqual(before);
     });
 
     it("opens every column down to a deep pick", () => {
@@ -1287,17 +1389,18 @@ describe(QueryMenuTree, () => {
       expect(onValueChange).toHaveBeenCalledExactlyOnceWith(["year"]);
     });
 
-    it("scrolls to the column just opened, not as the menu opens", () => {
+    it("lets its columns shrink, so that it never scrolls sideways", () => {
       renderColumns(["dome"]);
-      const scroller = screen.getByTestId("query-menu-columns");
 
-      Object.defineProperty(scroller, "scrollWidth", { value: 768 });
+      expect(screen.getByTestId("query-menu-columns").className).not.toContain(
+        "overflow-x",
+      );
 
-      expect(scroller.scrollLeft).toBe(0);
-
-      fireEvent.click(row(/^Calendar/));
-
-      expect(scroller.scrollLeft).toBe(768);
+      for (const column of document.querySelectorAll(
+        "[data-slot=menu-column]",
+      )) {
+        expect(column.className).not.toContain("shrink-0");
+      }
     });
   });
 });

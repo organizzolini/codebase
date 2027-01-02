@@ -42,7 +42,7 @@ What this project is judged against, as declared in its own `callidescope.config
             └─> NumbersIngestService.ingestedNumber(value: number, source: NumberSource): IngestedNumber [projects/enumerrans/enumerrans-cli/src/modules/ingest/modules/numbers-ingest/numbers-ingest.service.ts:138]
                ↳ The row and tags of the number `value`, read from the source's tables.
               └─> ClassifyService.classify(n: bigint, context: RangeContext): ReadonlySet<TagSlug> [projects/enumerrans/enumerrans-core/src/modules/classify/classify.service.ts:302]
-                 ↳ Tags n carries, read from the tables. Throws a RangeError outside 1..max or above 1,000,000.
+                 ↳ Tags n carries, read from the tables. Throws a RangeError outside 1..max or above 9,999,999.
                 └─> ClassifyService.divisorSumTags(value: number, context: RangeContext): TagSlug[] [projects/enumerrans/enumerrans-core/src/modules/classify/classify.service.ts:124]
                    ↳ Tags read from the divisor sum sigma(n): abundance, perfection, identities and quasi-perfection.
                   └─> ClassifyService.identityTags(value: number, context: RangeContext): TagSlug[] [projects/enumerrans/enumerrans-core/src/modules/classify/classify.service.ts:151]

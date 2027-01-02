@@ -14,7 +14,10 @@ import { useAttributeIndex } from "../attribute-index/hooks/use-attribute-index/
 
 import { ValuePanel } from "./value-panel";
 
-import type { QueryFilterRule, QueryState } from "../../../../query-bar.types";
+import type {
+  QueryFilterRule,
+  QueryState,
+} from "../../../../../query-link/components/query-language/query-language.types";
 import type { Attribute } from "../../attribute-menu.types";
 import type { ValuePanelProperties } from "./value-panel";
 

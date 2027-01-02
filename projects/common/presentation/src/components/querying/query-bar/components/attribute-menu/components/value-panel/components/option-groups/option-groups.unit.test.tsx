@@ -13,7 +13,7 @@ import { useAttributeIndex } from "../../../attribute-index/hooks/use-attribute-
 
 import { OptionGroups } from "./option-groups";
 
-import type { QueryState } from "../../../../../../query-bar.types";
+import type { QueryState } from "../../../../../../../query-link/components/query-language/query-language.types";
 
 const { countFilterNodes } = renderHook(() => useQueryCatalog()).result.current;
 const { indexAttributes } = renderHook(() => useAttributeIndex()).result

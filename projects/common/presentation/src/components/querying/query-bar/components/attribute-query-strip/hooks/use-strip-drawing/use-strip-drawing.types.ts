@@ -1,4 +1,5 @@
-import type { QueryCatalog, QueryState } from "../../../../query-bar.types";
+import type { QueryState } from "../../../../../query-link/components/query-language/query-language.types";
+import type { QueryCatalog } from "../../../../query-bar.types";
 import type {
   AttributeIndex,
   AttributeStrip,

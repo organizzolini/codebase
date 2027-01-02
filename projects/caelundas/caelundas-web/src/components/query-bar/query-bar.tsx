@@ -1,20 +1,17 @@
 import { useRouter } from "@tanstack/react-router";
 import { Orbit } from "lucide-react";
 
-import {
-  QueryBar as SharedQueryBar,
-  useLoadingCatalog,
-} from "@codebase/presentation";
-
-import { useLayoutNames } from "../layouts-skeleton/hooks/use-index-parts/hooks/use-layout-names/use-layout-names";
+import { QueryBar as SharedQueryBar } from "@codebase/presentation";
 
 import { SkyfieldPanel } from "./components/skyfield-panel/skyfield-panel";
 import { SkyfieldStrips } from "./components/skyfield-strips/skyfield-strips";
 import { useCalendarCatalog } from "./hooks/use-calendar-query/hooks/use-calendar-catalog/use-calendar-catalog";
 import { useCalendarQuery } from "./hooks/use-calendar-query/use-calendar-query";
+import { useExportRows } from "./hooks/use-export-rows/use-export-rows";
 import { useGroupCapabilities } from "./hooks/use-group-capabilities/use-group-capabilities";
 import { useHiddenStrips } from "./hooks/use-hidden-strips/use-hidden-strips";
 import { useLayoutQuery } from "./hooks/use-layout-parameters/hooks/use-layout-query/use-layout-query";
+import { useNotificationsRow } from "./hooks/use-notifications-row/use-notifications-row";
 import { useSkyRows } from "./hooks/use-sky-rows/use-sky-rows";
 
 import type { AttributeFieldsFragment } from "../../graphql/generated/operations";
@@ -74,23 +71,25 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
   });
   const { catalog } = useCalendarCatalog({
     attributes,
-    grouping: query.value.grouping,
     isUnread,
     layout,
-    selecting: query.value.selecting,
-    sorting: query.value.sorting?.facets,
+    query: query.value,
     valuedAttributes,
   });
-  const { toLoadingCatalog } = useLoadingCatalog();
   const { hidden } = useHiddenStrips(layout, page, isLoading);
-  const sky = useSkyRows({ layout });
+  const rows = useNotificationsRow(useSkyRows({ layout }));
+  const exporting = useExportRows({
+    attributes,
+    isUnread,
+    layout,
+    value: query.value,
+    valuedAttributes,
+  });
   const grouping = useGroupCapabilities(layout, valuedAttributes);
   const { onChange: onLayoutChange } = useLayoutQuery();
-  const { readLayoutOption } = useLayoutNames();
   const { buildLocation } = useRouter();
 
   // 🏗 Setup
-  const value = { ...query.value, pagination: query.pagination };
   const isSkyfield = layout === "skyfield";
 
   // 💪 Handlers
@@ -101,8 +100,8 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
   ) => {
     const { pagination = query.pagination, ...rest } = next;
 
-    if (next.layout !== value.layout) {
-      onLayoutChange(readLayoutOption(next.layout), options?.replace);
+    if (next.layout !== query.value.layout) {
+      onLayoutChange(query.readLayoutOption(next.layout), options?.replace);
     } else if (
       JSON.stringify(rest) === JSON.stringify(query.value) &&
       JSON.stringify(pagination) !== JSON.stringify(query.pagination)
@@ -133,11 +132,10 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
     >
       <SharedQueryBar
         {...grouping}
-        catalog={isUnread ? toLoadingCatalog(catalog, query.value) : catalog}
+        catalog={catalog}
         className="contents"
         data-testid="shared-query-bar"
         date={date}
-        displayRows={{ ...sky, facets: { after: [query.symbolsFacet] } }}
         entries={
           isSkyfield
             ? [
@@ -156,10 +154,15 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
         hidden={hidden}
         onChange={handleChange}
         ownStrips={isSkyfield ? <SkyfieldStrips className="contents" /> : null}
+        settingsRows={{
+          ...rows,
+          facets: { after: [query.symbolsFacet] },
+          items: [...rows.items, ...exporting.items],
+        }}
         toHref={toHref}
         // No count is known before the events are.
         total={isLoading ? undefined : total}
-        value={value}
+        value={{ ...query.value, pagination: query.pagination }}
       />
     </div>
   );

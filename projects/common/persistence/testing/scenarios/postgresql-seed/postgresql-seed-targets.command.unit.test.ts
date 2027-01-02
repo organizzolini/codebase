@@ -49,7 +49,7 @@ const SEEDS = fs
 const valuesOf = (argv: readonly string[], flag: string): string[] =>
   argv.filter((_value, index) => argv[index - 1] === flag);
 
-/** The tables a project's migrations leave in its own schema. */
+/** The tables a project's migrations leave in its own schema, its private one never copied. */
 function tablesOf(folder: string): string[] {
   const directory = path.join(WORKSPACE_ROOT, folder, "migrations");
   const tables = new Set<string>();
@@ -67,6 +67,7 @@ function tablesOf(folder: string): string[] {
       const isAlter = verb.toLowerCase() === "alter";
       if (
         schema.endsWith("_analytical") ||
+        schema.endsWith("_private") ||
         table === "typeorm_metadata" ||
         (isAlter && renamed === undefined)
       ) {

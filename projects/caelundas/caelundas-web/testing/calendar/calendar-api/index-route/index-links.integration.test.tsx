@@ -21,8 +21,8 @@ import {
   attributeRowElement,
   BUILDER_TEST,
   BUILDER_WAIT,
-  findDisplayRow,
   findMonthEvent,
+  findSettingsRow,
   findToolbar,
   openAttributeRow,
   openStripMenu,
@@ -327,7 +327,7 @@ describe("index", () => {
     );
   });
 
-  it("turns the colors off and on again from the Display menu", async () => {
+  it("turns the colors off and on again from the Settings menu", async () => {
     await renderCalendarRoute(`/?${dateParameter("2026-03-01")}`);
     await screen.findByRole("grid", { name: "March 2026" });
 
@@ -338,7 +338,7 @@ describe("index", () => {
     ] as const;
 
     for (const [label, isSelected] of steps) {
-      fireEvent.click(await findDisplayRow(label));
+      fireEvent.click(await findSettingsRow(label));
 
       // The link now says so, and the list reads back what it holds.
       await waitFor(() => {
@@ -351,12 +351,12 @@ describe("index", () => {
     }
   });
 
-  it("switches the symbols to emojis and back from the Display menu", async () => {
+  it("switches the symbols to emojis and back from the Settings menu", async () => {
     await renderCalendarRoute(`/?${dateParameter("2026-03-01")}`);
     await screen.findByRole("heading", { level: 1 });
 
     for (const isChecked of [true, false]) {
-      fireEvent.click(await findDisplayRow("Emojis"));
+      fireEvent.click(await findSettingsRow("Emojis"));
 
       // The link now holds the pick, and the box reads it back.
       await waitFor(() => {
@@ -721,7 +721,7 @@ describe("index", () => {
     const { length } = api.requests.calendarEvents;
 
     fireEvent.click(
-      await screen.findByRole("button", { name: "Display" }, BUILDER_WAIT),
+      await screen.findByRole("button", { name: "Settings" }, BUILDER_WAIT),
     );
     fireEvent.click(await screen.findByRole("treeitem", { name: /^Icons/u }));
 

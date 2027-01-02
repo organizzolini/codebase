@@ -14,7 +14,7 @@ import {
   SAMPLE_ATTRIBUTES,
 } from "./attribute-menu.fixtures";
 
-import type { QueryState } from "../../query-bar.types";
+import type { QueryState } from "../../../query-link/components/query-language/query-language.types";
 import type { AttributeMenuProperties } from "./attribute-menu";
 import type { Attribute } from "./attribute-menu.types";
 

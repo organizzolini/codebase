@@ -520,7 +520,7 @@ What this project is judged against, as declared in its own `callidescope.config
    ↳ The dictionary, over the query its link holds.
   └─> useCatalogQuery(…): TCatalog [projects/common/presentation/src/components/querying/query-link/hooks/use-catalog-query/use-catalog-query.ts:13]
      ↳ The bar's catalog: what the query names until the attributes are read, then all. Throws a failed read to the route.
-    └─> useLoadingCatalog(): UseLoadingCatalogResult [projects/common/presentation/src/components/querying/query-link/hooks/use-loading-catalog/use-loading-catalog.ts:32]
+    └─> useLoadingCatalog(): UseLoadingCatalogResult [projects/common/presentation/src/components/querying/query-link/hooks/use-loading-catalog/use-loading-catalog.ts:34]
        ↳ Makes the catalog of a query whose attributes are unread, so that its bar shows and changes it meanwhile.
 ```
 
@@ -550,7 +550,7 @@ What this project is judged against, as declared in its own `callidescope.config
    ↳ Renders a text as a table row's cells, or as a card, its title a link to the Reader.
   └─> useLibraryValues(): UseLibraryValuesResult [projects/lexico/lexico-web/src/components/library-page/hooks/use-library-values/use-library-values.ts:13]
      ↳ Words what the library knows of a text or an author.
-    └─> useQueryCatalog(): UseQueryCatalogResult [projects/common/presentation/src/components/querying/query-link/hooks/use-query-catalog/use-query-catalog.ts:34]
+    └─> useQueryCatalog(): UseQueryCatalogResult [projects/common/presentation/src/components/querying/query-link/hooks/use-query-catalog/use-query-catalog.ts:38]
        ↳ Reads the catalog and writes slices of the query.
 ```
 
@@ -570,7 +570,7 @@ What this project is judged against, as declared in its own `callidescope.config
    ↳ The library, over the query its link holds.
   └─> useCatalogQuery(…): TCatalog [projects/common/presentation/src/components/querying/query-link/hooks/use-catalog-query/use-catalog-query.ts:13]
      ↳ The bar's catalog: what the query names until the attributes are read, then all. Throws a failed read to the route.
-    └─> useLoadingCatalog(): UseLoadingCatalogResult [projects/common/presentation/src/components/querying/query-link/hooks/use-loading-catalog/use-loading-catalog.ts:32]
+    └─> useLoadingCatalog(): UseLoadingCatalogResult [projects/common/presentation/src/components/querying/query-link/hooks/use-loading-catalog/use-loading-catalog.ts:34]
        ↳ Makes the catalog of a query whose attributes are unread, so that its bar shows and changes it meanwhile.
 ```
 
@@ -578,7 +578,7 @@ What this project is judged against, as declared in its own `callidescope.config
 
 ```text
 🚀 FontSizeControl(properties: Readonly<FontSizeControlProperties>): ReactNode [projects/lexico/lexico-web/src/components/reader/components/font-size-control/font-size-control.tsx:32]
-   ↳ The Display button and its menu, which makes the reader's text smaller or larger.
+   ↳ The Settings button and its menu, which makes the reader's text smaller or larger.
   └─> useFontSize(): UseFontSizeResult [projects/lexico/lexico-web/src/components/reader/hooks/use-font-size/use-font-size.ts:13]
      ↳ Reads, steps and writes the reader's font size.
     └─> useMemo(…)(…): { readFontSize: () => FontSize | undefined; stepFontSize: (size: FontSize, step: -1 | 1) => FontSize; writeFontSize: (size: FontSize) => void; } [projects/lexico/lexico-web/src/components/reader/hooks/use-font-size/use-font-size.ts:19]

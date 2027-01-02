@@ -14,7 +14,7 @@ import { useAttributeIndex } from "../query-bar/components/attribute-menu/compon
 
 import { QueryStrip } from "./query-strip";
 
-import type { QueryState } from "../query-bar/query-bar.types";
+import type { QueryState } from "../query-link/components/query-language/query-language.types";
 import type { QueryFacetModel, QueryStripModel } from "./query-strip.types";
 import type { ReactNode } from "react";
 

@@ -14,7 +14,7 @@ export type UseDisplayProjectionParameters = Pick<
  */
 export interface UseDisplayProjectionResult {
   /**
-   * The projections, then the pole of a polar one.
+   * The projections.
    */
   items: readonly QueryMenuNode[];
   /**
@@ -25,4 +25,8 @@ export interface UseDisplayProjectionResult {
    * The rows ticked.
    */
   picked: readonly string[];
+  /**
+   * The pole's row, for a polar projection alone.
+   */
+  poles: readonly QueryMenuNode[];
 }

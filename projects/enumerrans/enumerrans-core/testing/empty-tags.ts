@@ -8,8 +8,8 @@ export const NO_KNOWN_MEMBERS: readonly CatalogTagSlug[] = [
 
 /** Tags no stored number carries; members may lie beyond. */
 export const NO_MEMBERS_IN_RANGE: readonly CatalogTagSlug[] = [
-  "magnitude-10001-100000",
-  "magnitude-100001-1000000",
+  "magnitude-100000-999999",
+  "magnitude-1000000-9999999",
   "quad-perfect",
   "quasi-sociable",
   "quasi-unresolved",

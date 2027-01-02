@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { useEditedFilter } from "./use-edited-filter";
 
-import type { QueryFilterRule } from "../../../../query-bar.types";
+import type { QueryFilterRule } from "../../../../../query-link/components/query-language/query-language.types";
 
 const RULES: readonly QueryFilterRule[] = [
   { field: "color", operator: "IS", values: ["red"] },

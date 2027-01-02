@@ -120,12 +120,12 @@ describe(ClassifyService, () => {
 
     describe("magnitude and touchability", () => {
       it.each([
-        [1, "magnitude-1-10"],
-        [10, "magnitude-1-10"],
-        [11, "magnitude-11-100"],
-        [100, "magnitude-11-100"],
-        [101, "magnitude-101-1000"],
-        [1000, "magnitude-101-1000"],
+        [1, "magnitude-1-9"],
+        [9, "magnitude-1-9"],
+        [10, "magnitude-10-99"],
+        [99, "magnitude-10-99"],
+        [100, "magnitude-100-999"],
+        [999, "magnitude-100-999"],
       ])("tags %d as %s", (n, expected) => {
         const tags = [...service.classify(BigInt(n), context)];
 

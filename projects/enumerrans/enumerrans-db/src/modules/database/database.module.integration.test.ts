@@ -45,6 +45,15 @@ const RECORDED = [
   "Migration1798004906293",
 ];
 
+/** What an application applies to that database, in order. */
+const PENDING = [
+  "Migration1797200000001",
+  "Migration1798022796364",
+  "Migration1798039131618",
+  "Migration1798856934000",
+  "Migration1798860600000",
+];
+
 /** Every table the drop migration removes. */
 const DROPPED_TABLES = [
   "filters",
@@ -289,6 +298,120 @@ describe("enumerrans database", () => {
     }
   });
 
+  it("moves only the powers of ten between the magnitudes, and back", async () => {
+    expect.hasAssertions();
+
+    const migrator = createMigrator();
+    const magnitudes = "Migration1798856934000";
+    /** Each number with the magnitude tag it carries. */
+    const grouped = async (): Promise<Record<string, string>> => {
+      const rows = await migrator.query<{ slug: string; value: string }[]>(
+        `select link.value::text as value, tag.slug from number_tags as link
+         join tags as tag on tag.id = link.tag_id
+         join tag_edges as edge on edge.target_node = tag.id
+         join tags as parent on parent.id = edge.source_node
+         where parent.slug = 'magnitude'`,
+      );
+
+      return Object.fromEntries(rows.map(({ slug, value }) => [value, slug]));
+    };
+    const before = {
+      "1": "magnitude-1-10",
+      "10": "magnitude-1-10",
+      "11": "magnitude-11-100",
+      "100": "magnitude-11-100",
+      "1000": "magnitude-101-1000",
+      "10000": "magnitude-1001-10000",
+      "100000": "magnitude-10001-100000",
+      "999999": "magnitude-100001-1000000",
+      "1000000": "magnitude-100001-1000000",
+    };
+
+    await migrator.initialize();
+    try {
+      for (const { name } of migrator.migrations.toReversed()) {
+        await migrator.undoLastMigration();
+        if (name === magnitudes) break;
+      }
+      const magnitude = await tags.save(tag("magnitude"));
+      const saved = await tags.save(
+        [...new Set(Object.values(before))].map((slug) => tag(slug)),
+      );
+      for (const { id, slug } of saved) {
+        await edge(magnitude.id, id);
+        await migrator.query(
+          "insert into number_tags (value, tag_id) select unnest($1::bigint[]), $2",
+          [
+            Object.entries(before).flatMap(([value, held]) =>
+              held === slug ? [value] : [],
+            ),
+            id,
+          ],
+        );
+      }
+
+      await migrator.runMigrations();
+
+      await expect(grouped()).resolves.toStrictEqual({
+        "1": "magnitude-1-9",
+        "10": "magnitude-10-99",
+        "11": "magnitude-10-99",
+        "100": "magnitude-100-999",
+        "1000": "magnitude-1000-9999",
+        "10000": "magnitude-10000-99999",
+        "100000": "magnitude-100000-999999",
+        "999999": "magnitude-100000-999999",
+        "1000000": "magnitude-1000000-9999999",
+      });
+
+      for (const { name } of migrator.migrations.toReversed()) {
+        await migrator.undoLastMigration();
+        if (name === magnitudes) break;
+      }
+
+      await expect(grouped()).resolves.toStrictEqual(before);
+
+      await migrator.query("delete from tags where slug like 'magnitude%'");
+      await migrator.runMigrations();
+    } finally {
+      await migrator.destroy();
+    }
+  });
+
+  it("fills the old magnitudes' columns again when their drop is reverted", async () => {
+    expect.hasAssertions();
+
+    const migrator = createMigrator();
+    const held = await tags.save(tag("magnitude-10-99"));
+    await numbers.save(number("11"));
+    await migrator.initialize();
+    try {
+      await migrator.query(
+        "insert into number_tags (value, tag_id) values (11, $1)",
+        [held.id],
+      );
+      await migrator.undoLastMigration();
+
+      await expect(
+        migrator.query<Record<string, boolean>[]>(
+          `select magnitude_1_10, magnitude_11_100, magnitude_10_99
+           from enumerrans_analytical.numbers_source where value = 11`,
+        ),
+      ).resolves.toStrictEqual([
+        {
+          magnitude_1_10: false,
+          magnitude_10_99: true,
+          magnitude_11_100: true,
+        },
+      ]);
+    } finally {
+      await migrator.runMigrations();
+      await migrator.query("delete from tags where id = $1", [held.id]);
+      await migrator.query("delete from numbers where value = 11");
+      await migrator.destroy();
+    }
+  });
+
   describe("over an empty database", () => {
     let container: StartedPostgresContainer;
     let application: TestingModule;
@@ -428,9 +551,7 @@ describe("enumerrans database", () => {
 
       await expect(recorded()).resolves.toStrictEqual([
         ...RECORDED,
-        "Migration1797200000001",
-        "Migration1798022796364",
-        "Migration1798039131618",
+        ...PENDING,
       ]);
     });
 
@@ -466,9 +587,9 @@ describe("enumerrans database", () => {
       );
       await migrator.initialize();
       try {
-        await migrator.undoLastMigration();
-        await migrator.undoLastMigration();
-        await migrator.undoLastMigration();
+        for (const _migration of PENDING) {
+          await migrator.undoLastMigration();
+        }
 
         await expect(recorded()).resolves.toStrictEqual(RECORDED);
         await expect(rows()).resolves.toStrictEqual(before);

@@ -1,4 +1,4 @@
-import type { RefCallback } from "react";
+import type { RefCallback as ReferenceCallback } from "react";
 
 // 🏷️ Types
 
@@ -15,7 +15,7 @@ export interface CardPlace {
 /** What packs a grid's cards. */
 export interface UseMasonryResult {
   /** The ref of the grid whose children are the cards; none while not a grid. */
-  attach: RefCallback<HTMLUListElement> | undefined;
+  attach: ReferenceCallback<HTMLUListElement> | undefined;
   /** Packs a grid anew, for a card whose `data-width` changed. */
   pack: (grid: Element) => void;
 }
