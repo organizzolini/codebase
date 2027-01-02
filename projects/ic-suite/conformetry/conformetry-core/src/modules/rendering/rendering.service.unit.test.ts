@@ -125,6 +125,15 @@ describe(RenderingService, () => {
       expect(rendered).toBe(`// Tools & <utilities> "quoted"`);
     });
 
+    it("writes the value supplied for a dotted name", () => {
+      const rendered = service.renderContent({
+        substitutions: { name: "widget", "user.name": "Ada" },
+        templateContent: "{{name}} by {{user.name}}",
+      });
+
+      expect(rendered).toBe("widget by Ada");
+    });
+
     it("renders sections", () => {
       const rendered = service.renderContent({
         substitutions: { name: "widget" },
