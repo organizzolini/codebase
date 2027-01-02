@@ -150,6 +150,19 @@ describe(useNotificationsRow, () => {
     expect(getSearch()).toStrictEqual({ layout: "table" });
   });
 
+  it("waits for the server before it says that none are available", async () => {
+    stubPushBrowser();
+    serveNotificationsApi({ publicKey: null });
+    const { find } = await renderRows({ notifications: "open" });
+
+    expect(find("Loading…")).toBeDefined();
+    expect(find("Not available")).toBeUndefined();
+
+    await waitFor(() => {
+      expect(find("Not available")).toBeDefined();
+    });
+  });
+
   it("says where notifications are not available to a link that opens them", async () => {
     const { find, read, result } = await renderRows({ notifications: "open" });
 
@@ -237,6 +250,45 @@ describe(useNotificationsRow, () => {
       ]);
     });
     expect(sent.subscribed).toHaveLength(2);
+  });
+
+  it("keeps a tick and an extension asked for together, in either order", async () => {
+    vi.useFakeTimers({
+      now: new Date("2027-01-20T17:00:00Z"),
+      toFake: ["Date"],
+    });
+    stubPushBrowser({ isSubscribed: true });
+    const sent = serveNotificationsApi({
+      subscription: {
+        ...SUBSCRIPTION,
+        lastDay: "2027-01-31",
+        moments: ["START", "END"],
+      },
+    });
+    const { find, getSearch, use } = await renderRows(MOON);
+    await waitFor(() => {
+      expect(find("Extend by 1 month")).toBeDefined();
+    });
+
+    use("Ends");
+    use("Extend by 1 month");
+    use("Happens, if it has no length");
+
+    await waitFor(() => {
+      expect(sent.subscribed.map(({ moments }) => moments)).toStrictEqual([
+        ["START"],
+        ["START"],
+        ["START", "HAPPEN"],
+      ]);
+    });
+    expect(sent.subscribed[2]?.link).toBe(sent.subscribed[1]?.link);
+
+    await waitFor(() => {
+      expect(getSearch().filtering?.rules[1]?.values).toStrictEqual([
+        "2027-01-20",
+        "2027-02-28",
+      ]);
+    });
   });
 
   it("extends another query without moving the page, and turns it off", async () => {

@@ -44,6 +44,7 @@ describe(useNotifications, () => {
 
     expect(result.current).toStrictEqual({
       error: null,
+      isLoading: false,
       isOffered: false,
       isOn: false,
       pending: undefined,
@@ -116,13 +117,14 @@ describe(useNotifications, () => {
   it("sends changes one at a time, so the last one asked for stands", async () => {
     stubPushBrowser();
     const sent = serveNotificationsApi();
+    const onDone = vi.fn();
     const { result } = renderNotifications();
     await waitFor(() => {
       expect(result.current.isOffered).toBe(true);
     });
 
     act(() => {
-      result.current.turnOn(REQUEST);
+      result.current.turnOn(REQUEST, onDone);
       result.current.turnOn({ ...REQUEST, moments: ["END"] });
     });
 
@@ -134,6 +136,7 @@ describe(useNotifications, () => {
       ["END"],
     ]);
     expect(result.current.pending).toBeUndefined();
+    expect(onDone).toHaveBeenCalledExactlyOnceWith();
   });
 
   it.each([

@@ -21,8 +21,8 @@ export function useNotificationChoice(
 
   // 🪝 Hooks
   const [draft, setDraft] = useState<NotificationChoice>();
-  /** The page's query when the last change was asked for. */
-  const [askedOf, setAskedOf] = useState<string>();
+  /** The page's query at the last change asked for, else null. */
+  const [askedOf, setAskedOf] = useState<null | string | undefined>(null);
 
   // 🏗 Setup
   const { timeZone: zone } = Intl.DateTimeFormat().resolvedOptions();
@@ -47,9 +47,15 @@ export function useNotificationChoice(
     end();
   };
   const change = (next: NotificationChoice): void => {
-    if (saved === null) setDraft(next);
-    else if (isNothing(next)) stop(next);
-    else send({ ...next, link: saved.link });
+    if (saved === null) {
+      setDraft(next);
+      // A refusal was of the choice before.
+      setAskedOf(null);
+    } else if (isNothing(next)) {
+      stop(next);
+    } else {
+      send({ ...next, link: saved.link });
+    }
   };
 
   // ♻️ Lifecycle

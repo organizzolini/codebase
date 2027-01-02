@@ -79,10 +79,14 @@ export function useNotificationQuery(): UseNotificationQueryResult {
     void navigate({
       replace: true,
       resetScroll: false,
-      search: ({ notifications }) => ({
-        ...calendarSearchSchema.parse(parseSearch(opened)),
-        notifications,
-      }),
+      // Another query may be open by the time the server answers.
+      search: (current) =>
+        toLink(current) === link
+          ? {
+              ...calendarSearchSchema.parse(parseSearch(opened)),
+              notifications: current.notifications,
+            }
+          : current,
     });
   };
 

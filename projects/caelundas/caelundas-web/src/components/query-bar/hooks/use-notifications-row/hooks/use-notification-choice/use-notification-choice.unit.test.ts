@@ -21,6 +21,7 @@ const SUBSCRIPTION = {
 
 const NOTIFICATIONS: UseNotificationChoiceParameters["notifications"] = {
   error: null,
+  isLoading: false,
   isOffered: true,
   isOn: false,
   pending: undefined,
@@ -284,6 +285,20 @@ describe(useNotificationChoice, () => {
     expect(result.current.error).toBe("Too many.");
 
     rerender({ error: new Error("Too many.") }, "?body=sun");
+
+    expect(result.current.error).toBeUndefined();
+  });
+
+  it("drops a refusal once the choice it was of changes", () => {
+    const { rerender, result } = renderChoice({ isCurrent: false });
+
+    act(() => {
+      result.current.toggle();
+    });
+    rerender({ error: new Error("Too many.") });
+    act(() => {
+      result.current.toggleMoment("START");
+    });
 
     expect(result.current.error).toBeUndefined();
   });

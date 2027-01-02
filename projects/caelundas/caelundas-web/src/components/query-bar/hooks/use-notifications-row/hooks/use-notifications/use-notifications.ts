@@ -16,7 +16,7 @@ import {
 
 import type { NotificationsQuery } from "../../../../../../graphql/generated/operations";
 import type {
-  NotificationRequest,
+  NotificationChange,
   UseNotificationsResult,
 } from "./use-notifications.types";
 
@@ -30,7 +30,7 @@ export function useNotifications(): UseNotificationsResult {
   const client = useQueryClient();
   const { isSignedWith, readEndpoint, subscribe, support, unsubscribe } =
     usePushBrowser();
-  const { data } = useQuery({
+  const { data, isLoading } = useQuery({
     enabled: support !== "none",
     queryFn: async ({ signal }) => {
       const { notifications } = await queryApi(
@@ -60,7 +60,7 @@ export function useNotifications(): UseNotificationsResult {
 
   // 💪 Handlers
   const change = useMutation({
-    mutationFn: async (request: NotificationRequest | null) => {
+    mutationFn: async ({ request }: NotificationChange) => {
       if (request === null) {
         const endpoint = await readEndpoint();
 
@@ -83,7 +83,11 @@ export function useNotifications(): UseNotificationsResult {
 
       return subscribeToNotifications;
     },
-    onSuccess: keep,
+    // Not told to `mutate`, which forgets the caller once another change is asked for.
+    onSuccess: (next, { onDone }) => {
+      keep(next);
+      onDone?.();
+    },
     // One at a time, so that the last change asked for is the one kept.
     scope: { id: "notifications" },
   });
@@ -93,16 +97,17 @@ export function useNotifications(): UseNotificationsResult {
   // 🎁 Result
   return {
     error: change.error,
+    isLoading,
     isOffered: publicKey !== null,
     isOn: subscription !== null && (subscription.lastDay ?? today) >= today,
-    pending: change.isPending ? change.variables : undefined,
+    pending: change.isPending ? change.variables.request : undefined,
     subscription,
     support,
     turnOff: () => {
-      change.mutate(null);
+      change.mutate({ request: null });
     },
     turnOn: (request, onDone) => {
-      change.mutate(request, { onSuccess: () => onDone?.() });
+      change.mutate({ onDone, request });
     },
   };
 }

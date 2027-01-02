@@ -66,7 +66,10 @@ export function useNotificationsRow(
     link: query.link,
     notifications,
     onExtend: (request) => {
-      chosen.send(request, () => {
+      // A change on its way is newer than the subscription.
+      const asked = isCurrent ? { ...request, ...chosen.choice } : request;
+
+      chosen.send(asked, () => {
         // The page's own query keeps pace with the subscribed one.
         if (isCurrent) query.openLink(request.link);
       });
@@ -229,9 +232,12 @@ function listSubscribedRows({
 
 /** Why this browser cannot be notified. */
 function listUnavailableRows({
+  isLoading,
   isOffered,
   support,
 }: Readonly<UseNotificationsResult>): QueryMenuNode[] {
+  if (isLoading) return [toContentRow("loading", "Loading…", null)];
+
   const { label, note } =
     UNAVAILABLE_NOTES[isOffered && support === "install" ? "install" : "none"];
 
@@ -331,7 +337,7 @@ function toToggleNote({
   if (link === undefined) return "Add a filter besides the dates first.";
   if (isEmpty) return "Choose events or a daily summary first.";
   if (hasOther) {
-    return "Replaces the query you chose, as a browser is notified of one.";
+    return "Replaces the query you chose before.";
   }
 
   return "Sent to this browser, even with the calendar closed.";

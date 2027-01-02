@@ -6,6 +6,13 @@ import type { PushSupport } from "./hooks/use-push-browser/use-push-browser.type
 
 // 🏷️ Types
 
+/** A change to ask for, and who is told of it. */
+export interface NotificationChange {
+  onDone?: (() => void) | undefined;
+  /** What to be notified of, or null to turn notifications off. */
+  request: NotificationRequest | null;
+}
+
 /** A query's link, and what of its events to be notified of. */
 export interface NotificationRequest {
   link: string;
@@ -22,6 +29,8 @@ export interface NotificationRequest {
 export interface UseNotificationsResult {
   /** Why the last change failed. */
   error: Error | null;
+  /** Whether the server is yet to say anything. */
+  isLoading: boolean;
   /** Whether the server sends notifications; not before it says so. */
   isOffered: boolean;
   /** Whether there is a subscription whose last day is not over. */

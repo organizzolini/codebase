@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Input } from "@codebase/presentation";
 
@@ -29,6 +29,7 @@ export function SummaryTime(
 
   // 🪝 Hooks
   const [entered, setEntered] = useState<string>();
+  const save = useRef<() => void>(undefined);
 
   // 🏗 Setup
 
@@ -37,10 +38,23 @@ export function SummaryTime(
     // An unfinished time reads as empty, and gives way to the one set.
     if (entered && entered !== time) onTime(entered);
 
+    save.current = undefined;
     setEntered(undefined);
   };
 
   // ♻️ Lifecycle
+  useEffect(() => {
+    save.current = (): void => {
+      if (entered && entered !== time) onTime(entered);
+    };
+  }, [entered, onTime, time]);
+  // A field taken away while it is being written in tells of no blur.
+  useEffect(
+    () => () => {
+      save.current?.();
+    },
+    [],
+  );
 
   // 🏁 Early Returns
 
