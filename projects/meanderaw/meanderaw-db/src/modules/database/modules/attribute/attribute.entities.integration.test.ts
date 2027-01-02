@@ -16,7 +16,8 @@ import { DatabaseModule } from "../../database.module";
 import { DatabaseService } from "../../database.service";
 import { Meander } from "../meander/meander.entities";
 
-import { Attribute, AttributeExpression } from "./attribute.entities";
+import { AttributeExpression } from "./attribute-expression.entities";
+import { Attribute } from "./attribute.entities";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 

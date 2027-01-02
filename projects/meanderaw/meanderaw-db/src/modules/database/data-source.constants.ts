@@ -10,10 +10,8 @@ import { Migration1798219404736 } from "../../../migrations/1798219404736-migrat
 import { Migration1798222631561 } from "../../../migrations/1798222631561-migration";
 
 import { DATABASE_PROJECT } from "./database.constants";
-import {
-  Attribute,
-  AttributeExpression,
-} from "./modules/attribute/attribute.entities";
+import { AttributeExpression } from "./modules/attribute/attribute-expression.entities";
+import { Attribute } from "./modules/attribute/attribute.entities";
 import { Meander } from "./modules/meander/meander.entities";
 
 // 🔐 Private Constants
