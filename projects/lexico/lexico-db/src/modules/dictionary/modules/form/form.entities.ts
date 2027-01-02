@@ -1,4 +1,11 @@
-import { Entity, Index, ManyToOne, OneToMany, TableInheritance } from "typeorm";
+import {
+  Entity,
+  Index,
+  ManyToOne,
+  OneToMany,
+  TableInheritance,
+  Unique,
+} from "typeorm";
 
 import { PostgresqlDeletableEntity } from "@codebase/persistence";
 
@@ -17,8 +24,8 @@ import type { WordForm } from "../word/word-form.entities";
     "Abstract base table for normalized inflected forms using single-table inheritance",
   name: "forms",
 })
-@Index("forms_natural_key", ["id"], { unique: true })
 @TableInheritance({ column: { name: "type", type: "text" } })
+@Unique("forms_natural_key", ["id"])
 export class Form extends PostgresqlDeletableEntity {
   @Index()
   @ManyToOne("Lexeme", "forms", {

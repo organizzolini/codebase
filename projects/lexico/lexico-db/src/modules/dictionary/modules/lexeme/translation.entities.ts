@@ -1,4 +1,4 @@
-import { Column, Entity, Index, JoinColumn, ManyToOne } from "typeorm";
+import { Column, Entity, Index, JoinColumn, ManyToOne, Unique } from "typeorm";
 
 import { PostgresqlDeletableEntity } from "@codebase/persistence";
 
@@ -15,7 +15,7 @@ import type { Lexeme } from "./lexeme.entities";
   comment: "An English translation of a Latin dictionary entry",
   name: "translations",
 })
-@Index("translations_natural_key", ["lexeme", "data"], { unique: true })
+@Unique("translations_natural_key", ["lexeme", "data"])
 export class Translation extends PostgresqlDeletableEntity {
   constructor(data: string, lexeme?: Lexeme) {
     super();

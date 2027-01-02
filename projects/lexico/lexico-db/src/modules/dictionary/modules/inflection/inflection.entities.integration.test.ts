@@ -105,6 +105,7 @@ describe("analytical tables", { timeout: 60_000 }, () => {
     await owner.undoLastMigration();
     await owner.undoLastMigration();
     await owner.undoLastMigration();
+    await owner.undoLastMigration();
   }
 
   /** The rows of one copy and of its table, which a query cannot join. */
@@ -230,7 +231,8 @@ describe("analytical tables", { timeout: 60_000 }, () => {
   });
 
   it("fills the copies' sort key when it is added, before any ingest", async () => {
-    // The dropped indexes' and library copies' migrations are newer.
+    // The unique constraints', dropped indexes' and library copies' migrations are newer.
+    await owner.undoLastMigration();
     await owner.undoLastMigration();
     await owner.undoLastMigration();
     await owner.undoLastMigration();

@@ -1,4 +1,4 @@
-import { BaseEntity } from "typeorm";
+import { getMetadataArgsStorage } from "typeorm";
 import { describe, expect, it } from "vitest";
 
 import { expectNaturalKeys } from "@codebase/persistence/testing";
@@ -22,7 +22,22 @@ describe(DatabaseService, () => {
     }).not.toThrow();
   });
 
-  it("leaves Inflection out: it extends TypeORM's BaseEntity, not the persistence chain", () => {
-    expect(Object.getPrototypeOf(Inflection)).toBe(BaseEntity);
+  it("keys every table by a unique constraint, never a unique index, Inflection outside the persistence chain included", () => {
+    const storage = getMetadataArgsStorage();
+    const registered = new Set<unknown>(DATABASE_ENTITIES);
+    const tables = storage.tables.filter(
+      ({ target, type }) => type === "regular" && registered.has(target),
+    );
+    const keys = new Set(storage.uniques.map(({ name }) => name));
+
+    expect(tables).toHaveLength(18);
+    expect(
+      tables
+        .filter(({ name }) => !keys.has(`${name ?? ""}_natural_key`))
+        .map(({ name }) => name),
+    ).toStrictEqual([]);
+    expect(
+      storage.uniques.find(({ target }) => target === Inflection)?.columns,
+    ).toStrictEqual(["lexeme"]);
   });
 });

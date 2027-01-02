@@ -1,3 +1,4 @@
+// cspell:words conindid
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import "reflect-metadata";
 
@@ -662,7 +663,7 @@ describe("entity integration schema", { timeout: 60_000 }, () => {
     );
   });
 
-  it("names the natural key of every surrogate-id table, and the key migrations reverse and reapply cleanly", async () => {
+  it("names the natural key of every table, and the key migrations reverse and reapply cleanly", async () => {
     expect.hasAssertions();
 
     const naturalKeys = async (): Promise<string[]> => {
@@ -675,6 +676,7 @@ describe("entity integration schema", { timeout: 60_000 }, () => {
     const expected = [
       "authors_natural_key",
       "forms_natural_key",
+      "inflections_natural_key",
       "lexeme_embeddings_natural_key",
       "lexemes_natural_key",
       "library_sources_natural_key",
@@ -694,7 +696,7 @@ describe("entity integration schema", { timeout: 60_000 }, () => {
 
     await expect(naturalKeys()).resolves.toStrictEqual(expected);
 
-    await undoMigrations(container, integrationDataSource, 9);
+    await undoMigrations(container, integrationDataSource, 10);
 
     await expect(naturalKeys()).resolves.toStrictEqual([]);
 
@@ -703,18 +705,88 @@ describe("entity integration schema", { timeout: 60_000 }, () => {
     await expect(naturalKeys()).resolves.toStrictEqual(expected);
   });
 
+  it("makes every natural key a unique constraint, which reversal turns back into the indexes", async () => {
+    expect.hasAssertions();
+
+    const keys = async (): Promise<string[]> => {
+      const rows = await integrationDataSource.query<{ definition: string }[]>(
+        String.raw`select pg_get_indexdef(i.indexrelid) || coalesce(' as ' || k.contype::text, '') as definition from pg_index i left join pg_constraint k on k.conindid = i.indexrelid and k.contype = 'u' where i.indrelid::regclass::text in ('forms', 'inflections', 'lines', 'principal_parts', 'pronunciations', 'tokens', 'translations', 'word_forms', 'word_lexemes') and i.indisunique and not i.indisprimary order by 1`,
+      );
+      return rows.map(({ definition }) =>
+        definition.replaceAll(/^CREATE UNIQUE INDEX | USING btree/gu, ""),
+      );
+    };
+    const constraints = [
+      "forms_natural_key ON lexico.forms (id) as u",
+      "inflections_natural_key ON lexico.inflections (lexeme_id) NULLS NOT DISTINCT as u",
+      "lines_natural_key ON lexico.lines (text_id, index) NULLS NOT DISTINCT as u",
+      "principal_parts_natural_key ON lexico.principal_parts (lexeme_id, name) NULLS NOT DISTINCT as u",
+      "pronunciations_natural_key ON lexico.pronunciations (lexeme_id, variant) NULLS NOT DISTINCT as u",
+      "tokens_natural_key ON lexico.tokens (line_id, index) NULLS NOT DISTINCT as u",
+      "translations_natural_key ON lexico.translations (lexeme_id, data) NULLS NOT DISTINCT as u",
+      "word_forms_natural_key ON lexico.word_forms (word_id, form_id) as u",
+      "word_lexemes_natural_key ON lexico.word_lexemes (word_id, lexeme_id) as u",
+    ];
+
+    await expect(keys()).resolves.toStrictEqual(constraints);
+
+    await undoMigrations(container, integrationDataSource, 1);
+
+    await expect(keys()).resolves.toStrictEqual(
+      constraints
+        .map((constraint) =>
+          constraint.startsWith("inflections")
+            ? '"REL_ebe1d473505c1ffc72c57d5773" ON lexico.inflections (lexeme_id) as u'
+            : constraint.replace(/ as u$/u, ""),
+        )
+        .toSorted(),
+    );
+
+    await integrationDataSource.runMigrations();
+
+    await expect(keys()).resolves.toStrictEqual(constraints);
+  });
+
+  it("refuses, deleting nothing, to key inflections while two have no lexeme", async () => {
+    expect.hasAssertions();
+
+    const inflections = `"${INTEGRATION_SCHEMA_NAME}"."inflections"`;
+    await undoMigrations(container, integrationDataSource, 1);
+    await integrationDataSource.query(
+      `insert into ${inflections} (type) values ('uninflected'), ('uninflected')`,
+    );
+
+    await expect(integrationDataSource.runMigrations()).rejects.toThrow(
+      'could not create unique index "inflections_natural_key"',
+    );
+    await expect(
+      integrationDataSource.query<{ total: number }[]>(
+        `select count(*)::int as total from ${inflections}`,
+      ),
+    ).resolves.toStrictEqual([{ total: 2 }]);
+
+    await integrationDataSource.query(
+      `delete from ${inflections} where lexeme_id is null`,
+    );
+
+    await expect(integrationDataSource.runMigrations()).resolves.toHaveLength(
+      1,
+    );
+  });
+
   it("builds the SQL-created natural keys with NULLs equal", async () => {
     expect.hasAssertions();
 
     const rows = await integrationDataSource.query<
       { name: string; nullsNotDistinct: boolean }[]
     >(
-      `select c.relname as name, i.indnullsnotdistinct as "nullsNotDistinct" from pg_index i join pg_class c on c.oid = i.indexrelid join pg_namespace n on n.oid = c.relnamespace where n.nspname = $1 and c.relname in ('lines_natural_key', 'tokens_natural_key', 'pronunciations_natural_key', 'principal_parts_natural_key', 'translations_natural_key') order by c.relname`,
+      `select c.relname as name, i.indnullsnotdistinct as "nullsNotDistinct" from pg_index i join pg_class c on c.oid = i.indexrelid join pg_namespace n on n.oid = c.relnamespace where n.nspname = $1 and c.relname in ('inflections_natural_key', 'lines_natural_key', 'tokens_natural_key', 'pronunciations_natural_key', 'principal_parts_natural_key', 'translations_natural_key') order by c.relname`,
       [INTEGRATION_SCHEMA_NAME],
     );
 
     expect(rows).toStrictEqual(
       [
+        "inflections_natural_key",
         "lines_natural_key",
         "principal_parts_natural_key",
         "pronunciations_natural_key",
@@ -727,7 +799,7 @@ describe("entity integration schema", { timeout: 60_000 }, () => {
   it("refuses, naming the duplicates, to build a natural key over rows that already collide, and applies once they are gone", async () => {
     expect.hasAssertions();
 
-    await undoMigrations(container, integrationDataSource, 9);
+    await undoMigrations(container, integrationDataSource, 10);
     await integrationDataSource.query(
       `insert into "${INTEGRATION_SCHEMA_NAME}"."principal_parts" (name, text) values ('nominative', '[]'), ('nominative', '[]')`,
     );
@@ -741,7 +813,7 @@ describe("entity integration schema", { timeout: 60_000 }, () => {
     );
 
     await expect(integrationDataSource.runMigrations()).resolves.toHaveLength(
-      9,
+      10,
     );
   });
 
@@ -753,7 +825,7 @@ describe("entity integration schema", { timeout: 60_000 }, () => {
       `insert into ${schema}."lexemes" (lemma, part_of_speech) values ('rosa', 'noun') returning id`,
     );
 
-    await undoMigrations(container, integrationDataSource, 8);
+    await undoMigrations(container, integrationDataSource, 9);
     await integrationDataSource.query(
       `insert into ${schema}."translations" (id, data, lexeme_id, created_at) values
         ('00000000-0000-7000-8000-000000000003', 'a crossing', $1, '2024-03-01'),
@@ -786,7 +858,7 @@ describe("entity integration schema", { timeout: 60_000 }, () => {
   it("reverses the translations key to an id index, and cannot bring the deleted rows back", async () => {
     expect.hasAssertions();
 
-    await undoMigrations(container, integrationDataSource, 8);
+    await undoMigrations(container, integrationDataSource, 9);
 
     const [index] = await integrationDataSource.query<{ definition: string }[]>(
       `select pg_get_indexdef(c.oid) as definition from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = $1 and c.relname = 'translations_natural_key'`,

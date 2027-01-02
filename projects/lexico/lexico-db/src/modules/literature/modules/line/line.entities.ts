@@ -1,4 +1,4 @@
-import { Column, Entity, Index, ManyToOne, OneToMany } from "typeorm";
+import { Column, Entity, Index, ManyToOne, OneToMany, Unique } from "typeorm";
 
 import { PostgresqlDeletableEntity } from "@codebase/persistence";
 
@@ -18,7 +18,7 @@ import type { Relation } from "typeorm";
   comment: "A single line of classical Latin literature",
   name: "lines",
 })
-@Index("lines_natural_key", ["text", "index"], { unique: true })
+@Unique("lines_natural_key", ["text", "index"])
 export class Line extends PostgresqlDeletableEntity {
   @Index()
   @ManyToOne("Author", { eager: false, onDelete: "CASCADE" })

@@ -5,6 +5,7 @@ import {
   OneToOne,
   PrimaryColumn,
   TableInheritance,
+  Unique,
 } from "typeorm";
 
 import type { Lexeme } from "../lexeme/lexeme.entities";
@@ -12,7 +13,7 @@ import type { Lexeme } from "../lexeme/lexeme.entities";
 // 🧬 Entities
 
 /**
- * Base single-table-inheritance entity for inflection metadata.
+ * Base single-table-inheritance entity for inflection metadata. Its natural key is its lexeme, whose own one-to-one constraint the key replaces in the database.
  */
 @Entity({
   comment:
@@ -20,6 +21,7 @@ import type { Lexeme } from "../lexeme/lexeme.entities";
   name: "inflections",
 })
 @TableInheritance({ column: { name: "type", type: "text" } })
+@Unique("inflections_natural_key", ["lexeme"])
 export class Inflection extends BaseEntity {
   @PrimaryColumn({
     comment:

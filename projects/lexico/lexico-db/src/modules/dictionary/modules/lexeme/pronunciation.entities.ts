@@ -1,4 +1,4 @@
-import { Column, Entity, Index, JoinColumn, ManyToOne } from "typeorm";
+import { Column, Entity, Index, JoinColumn, ManyToOne, Unique } from "typeorm";
 
 import { PostgresqlDeletableEntity } from "@codebase/persistence";
 
@@ -17,7 +17,7 @@ import type { Lexeme } from "./lexeme.entities";
     "A pronunciation variant (classical, ecclesiastical, or vulgar) for a Latin lexeme",
   name: "pronunciations",
 })
-@Index("pronunciations_natural_key", ["lexeme", "variant"], { unique: true })
+@Unique("pronunciations_natural_key", ["lexeme", "variant"])
 export class Pronunciation extends PostgresqlDeletableEntity {
   @Index()
   @JoinColumn()

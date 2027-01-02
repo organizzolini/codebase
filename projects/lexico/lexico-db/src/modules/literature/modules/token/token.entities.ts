@@ -1,4 +1,4 @@
-import { Column, Entity, Index, JoinColumn, ManyToOne } from "typeorm";
+import { Column, Entity, Index, JoinColumn, ManyToOne, Unique } from "typeorm";
 
 import { PostgresqlDeletableEntity } from "@codebase/persistence";
 
@@ -20,8 +20,8 @@ import type { Relation } from "typeorm";
     "A single parsed token (word or punctuation) from a line of literature",
   name: "tokens",
 })
-@Index("tokens_natural_key", ["line", "index"], { unique: true })
 @Index(["text", "index"])
+@Unique("tokens_natural_key", ["line", "index"])
 export class Token extends PostgresqlDeletableEntity {
   @Index()
   @ManyToOne("Author", { eager: false, onDelete: "CASCADE" })
