@@ -15,8 +15,8 @@ import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
 /**
  * Round-trips phonotactic and semantic gaps through a throwaway Postgres
- * migrated by the real migrations, and asserts the phonotactic natural key and
- * the cascade from the survey.
+ * migrated by the real migrations, and asserts their natural keys and the
+ * cascade from the survey.
  */
 describe("survey gap entities", () => {
   let database: DatabaseTestingModule;
@@ -85,6 +85,28 @@ describe("survey gap entities", () => {
     ).rejects.toThrow(/phonotactic_gaps_natural_key/);
   });
 
+  it("rejects a second semantic gap of one form in one survey", async () => {
+    expect.hasAssertions();
+
+    const survey = await saveSurvey();
+    const gaps = database.repository(SemanticGap);
+    const gap = {
+      cell: {},
+      form: "size:2/5",
+      occupiedNeighbors: 3,
+      surveyId: survey.id,
+    };
+
+    await gaps.insert({ ...gap, rank: 1 });
+
+    await expect(gaps.insert({ ...gap, rank: 2 })).rejects.toThrow(
+      /semantic_gaps_natural_key/,
+    );
+    await expect(
+      gaps.insert({ ...gap, form: "size:3/5", rank: 2 }),
+    ).resolves.toBeDefined();
+  });
+
   it("round-trips a semantic gap and drops it with its survey", async () => {
     expect.hasAssertions();
 
@@ -93,6 +115,7 @@ describe("survey gap entities", () => {
     const saved = await gaps.save(
       gaps.create({
         cell: { axes: [0, 1] },
+        form: "size:2/5",
         occupiedNeighbors: 3,
         rank: 1,
         surveyId: survey.id,
@@ -102,6 +125,7 @@ describe("survey gap entities", () => {
     await expect(gaps.findOneByOrFail({ id: saved.id })).resolves.toMatchObject(
       {
         cell: { axes: [0, 1] },
+        form: "size:2/5",
         occupiedNeighbors: 3,
         rank: 1,
       },

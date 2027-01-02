@@ -1,4 +1,4 @@
-import { Column, Entity, Index, JoinColumn, ManyToOne } from "typeorm";
+import { Column, Entity, Index, JoinColumn, ManyToOne, Unique } from "typeorm";
 
 import { PostgresqlCreatableEntity } from "@codebase/persistence";
 
@@ -11,17 +11,23 @@ import type { Relation } from "typeorm";
 /**
  * An empty cell of a reduced semantic space a semantic survey found.
  *
- * The cell is context for a reviewer, never an input of an assay.
+ * The natural key is the survey and form, the label of the cell. The cell is context for a reviewer, never an input of an assay.
  */
 @Entity({
   comment: "An empty cell of a reduced semantic space a survey found",
   name: "semantic_gaps",
 })
+@Unique("semantic_gaps_natural_key", ["surveyId", "form"])
 export class SemanticGap extends PostgresqlCreatableEntity {
   @Column("jsonb", {
     comment: "The cell's bounds on each axis, its nearest senses and its grid",
   })
   cell!: Record<string, unknown>;
+
+  @Column("text", {
+    comment: "The label of the cell: each axis with its bin out of its bins",
+  })
+  form!: string;
 
   @Column("smallint", {
     comment: "How many cells next to this one a sense occupies",

@@ -27,7 +27,7 @@ application startup.
 
 ### Natural keys
 
-Every table but `semantic_gaps` has a unique constraint named `<table>_natural_key`, which the merge sync matches rows by; the class JSDoc in each entity file says what it holds. An upsert names the columns (`on conflict (survey_id, form)`), never the constraint. A semantic gap is identified by the axis, bin and bin count of each bound inside its `cell` JSON, which no column holds, so that table is matched on its `id`.
+Every table has a unique constraint named `<table>_natural_key`, which the merge sync matches rows by; the class JSDoc in each entity file says what it holds. An upsert names the columns (`on conflict (survey_id, form)`), never the constraint. A semantic gap's `form` is the label of its cell, such as `size:2/5 | heat:5/5`.
 
 ### Embeddings
 
