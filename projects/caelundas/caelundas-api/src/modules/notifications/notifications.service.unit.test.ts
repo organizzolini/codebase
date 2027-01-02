@@ -244,6 +244,27 @@ describe(NotificationsService, () => {
     );
   });
 
+  it("tells a browser of a new query alone, not of each change to its own", async () => {
+    expect.hasAssertions();
+
+    // Nothing sent would be taken, so storing it shows that nothing was.
+    const { find, save, service } = await build({ delivered: "gone" });
+
+    find.mockResolvedValue({
+      link: INPUT.link,
+      moments: ["start"],
+      summaryTime: null,
+      summaryZone: null,
+    });
+    await service.subscribe(INPUT);
+
+    expect(save).toHaveBeenCalledTimes(1);
+
+    await expect(
+      service.subscribe({ ...INPUT, link: "?filtering=two" }),
+    ).rejects.toThrow("did not take the notification");
+  });
+
   it.each([
     {
       answers: { range: { firstDay: null, lastDay: "2027-03-30" } },

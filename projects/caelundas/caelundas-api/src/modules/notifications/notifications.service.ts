@@ -90,6 +90,27 @@ export class NotificationsService {
     return result.data;
   }
 
+  /** Tells a browser of a query that is new to it, or refuses one that no push reaches. */
+  private async welcome(
+    browser: z.output<typeof SUBSCRIPTION_SCHEMA>,
+    range: NotificationRange,
+  ): Promise<void> {
+    const known = await this.pushSubscriptionsService.find(browser.endpoint);
+
+    if (known?.link === browser.link) return;
+
+    const delivered = await this.notificationDeliveryService.send(
+      browser,
+      this.notificationMessageService.welcome({ ...range, link: browser.link }),
+    );
+
+    if (delivered !== "sent") {
+      throw new BadRequestException(
+        "This browser's push service did not take the notification. Try again.",
+      );
+    }
+  }
+
   // 🌎 Public Methods
 
   /** How many notifications to expect of a query in its first days. */
@@ -128,7 +149,7 @@ export class NotificationsService {
 
   /**
    * Notifies a browser of a query from now on, in place of any other. It is
-   * told so at once, which proves that it can be.
+   * told of a new query at once, which proves that it can be.
    */
   public async subscribe(
     input: GraphQLData<NotificationSubscriptionInput>,
@@ -171,16 +192,7 @@ export class NotificationsService {
       );
     }
 
-    const delivered = await this.notificationDeliveryService.send(
-      browser,
-      this.notificationMessageService.welcome({ ...range, link: browser.link }),
-    );
-
-    if (delivered !== "sent") {
-      throw new BadRequestException(
-        "This browser's push service did not take the notification. Try again.",
-      );
-    }
+    await this.welcome(browser, range);
 
     return { ...(await this.pushSubscriptionsService.save(browser)), ...range };
   }
