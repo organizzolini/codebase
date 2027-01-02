@@ -18,6 +18,7 @@ import type {
   nounGender,
   partOfSpeech,
   prepositionCase,
+  pronunciationVariant,
   verbConjugation,
 } from "./dictionary.constants";
 
@@ -88,6 +89,10 @@ export type PartOfSpeech = (typeof partOfSpeech)[keyof typeof partOfSpeech];
 /** Grammatical case governed by a Latin preposition. */
 export type PrepositionCase =
   (typeof prepositionCase)[keyof typeof prepositionCase];
+
+/** Tradition a Latin pronunciation follows. */
+export type PronunciationVariant =
+  (typeof pronunciationVariant)[keyof typeof pronunciationVariant];
 
 /** Conjugation class of a Latin verb, setting its endings. */
 export type VerbConjugation =

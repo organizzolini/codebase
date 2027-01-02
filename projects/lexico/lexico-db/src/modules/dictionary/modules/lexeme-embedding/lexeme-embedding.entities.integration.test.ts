@@ -17,8 +17,7 @@ import {
   DATABASE_ENTITIES,
   LEXICO_DATABASE_MIGRATIONS,
 } from "../../../database/data-source.constants";
-
-import { EMBEDDING_DIMENSIONS } from "./embedding.constants";
+import { EMBEDDING_DIMENSIONS } from "../../dictionary.constants";
 
 import type { StartedPostgresContainer } from "@codebase/persistence/testing";
 
@@ -252,7 +251,8 @@ describe("meaning vectors", { timeout: 60_000 }, () => {
   it("leaves the database as before on revert, job included, and installs again", async () => {
     const installed = await jobCommand();
 
-    // The dropped indexes', library copies', sort key's and ingestion tables' are newer.
+    // The unique constraints', dropped indexes', library copies', sort key's and ingestion tables' are newer.
+    await owner.undoLastMigration();
     await owner.undoLastMigration();
     await owner.undoLastMigration();
     await owner.undoLastMigration();

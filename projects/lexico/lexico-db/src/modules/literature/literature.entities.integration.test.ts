@@ -771,7 +771,7 @@ describe("library copies", { timeout: 60_000 }, () => {
       "texts USING btree (slug)",
     ]);
 
-    await undoMigrations(container, owner, 1);
+    await undoMigrations(container, owner, 2);
 
     const dropped = [
       ...[
@@ -829,7 +829,7 @@ describe("library copies", { timeout: 60_000 }, () => {
       { set: ["jit=off"], truncates: false },
     ]);
 
-    await undoMigrations(container, owner, 2);
+    await undoMigrations(container, owner, 3);
 
     await expect(jobCommand()).resolves.toBe(
       installed.replace("'authors', ", "").replace(", 'texts', 'works'", ""),

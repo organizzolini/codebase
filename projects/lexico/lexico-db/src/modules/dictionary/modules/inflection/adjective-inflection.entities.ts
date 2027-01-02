@@ -12,6 +12,8 @@ import type {
   AdjectiveDegree,
 } from "../../dictionary.types";
 
+// 🧬 Entities
+
 /**
  * Inflection metadata for adjective lexemes.
  */

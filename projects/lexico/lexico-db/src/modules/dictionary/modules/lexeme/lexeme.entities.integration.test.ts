@@ -9,12 +9,10 @@ import {
   DATABASE_ENTITIES,
   LEXICO_DATABASE_MIGRATIONS,
 } from "../../../database/data-source.constants";
-import {
-  Author,
-  Line,
-  Text,
-  Token,
-} from "../../../literature/literature.entities";
+import { Author } from "../../../literature/modules/author/author.entities";
+import { Line } from "../../../literature/modules/line/line.entities";
+import { Text } from "../../../literature/modules/text/text.entities";
+import { Token } from "../../../literature/modules/token/token.entities";
 import { WordLexeme } from "../word/word-lexeme.entities";
 import { Word } from "../word/word.entities";
 
@@ -148,8 +146,8 @@ describe("lexeme first letter, sort key and frequency columns", () => {
     const deleted = await addToken(word);
     await dataSource.getRepository(Token).softDelete(deleted.id);
 
-    // Newest first: dropped indexes, library copies, sort key, ingestion tables, meaning vectors, analytical copies, the columns.
-    await undoMigrations(container, dataSource, 7);
+    // Newest first: unique constraints, dropped indexes, library copies, sort key, ingestion tables, meaning vectors, analytical copies, the columns.
+    await undoMigrations(container, dataSource, 8);
     await expect(
       dataSource.query<{ column_name: string }[]>(
         `SELECT column_name FROM information_schema.columns WHERE table_name = 'lexemes' AND column_name IN ('first_letter', 'frequency')`,

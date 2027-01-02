@@ -237,3 +237,18 @@ export const partOfSpeech = {
 
 /** Part of speech of a Latin lexeme. */
 export const partsOfSpeech = Object.values(partOfSpeech);
+
+export const pronunciationVariant = {
+  classical: "classical",
+  ecclesiastical: "ecclesiastical",
+  vulgar: "vulgar",
+} as const;
+
+/** Tradition a Latin pronunciation follows. */
+export const pronunciationVariants = Object.values(pronunciationVariant);
+
+/** How many numbers a meaning vector holds. */
+export const EMBEDDING_DIMENSIONS = 512;
+
+/** Holds a vector to its dimensions; `array_position` also refuses nesting. */
+export const EMBEDDING_CHECK = `cardinality(embedding) = ${EMBEDDING_DIMENSIONS} AND array_position(embedding, NULL) IS NULL`;

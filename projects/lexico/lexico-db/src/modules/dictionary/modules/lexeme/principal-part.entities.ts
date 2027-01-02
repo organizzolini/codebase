@@ -1,4 +1,4 @@
-import { Column, Entity, Index, ManyToOne } from "typeorm";
+import { Column, Entity, Index, ManyToOne, Unique } from "typeorm";
 
 import { PostgresqlDeletableEntity } from "@codebase/persistence";
 
@@ -14,7 +14,7 @@ import type { Lexeme } from "./lexeme.entities";
     "A named principal part (e.g. first, infinitive) of a Latin dictionary entry",
   name: "principal_parts",
 })
-@Index("principal_parts_natural_key", ["lexeme", "name"], { unique: true })
+@Unique("principal_parts_natural_key", ["lexeme", "name"])
 export class PrincipalPart extends PostgresqlDeletableEntity {
   @Index()
   @ManyToOne("Lexeme", "principalParts", {

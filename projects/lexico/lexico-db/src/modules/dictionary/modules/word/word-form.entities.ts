@@ -1,4 +1,4 @@
-import { Entity, Index, ManyToOne } from "typeorm";
+import { Entity, Index, ManyToOne, Unique } from "typeorm";
 
 import { PostgresqlDeletableEntity } from "@codebase/persistence";
 
@@ -21,7 +21,7 @@ import type { Relation } from "typeorm";
     "Junction table linking a normalized Latin word string to the morphological forms it can surface as",
   name: "word_forms",
 })
-@Index("word_forms_natural_key", ["word", "form"], { unique: true })
+@Unique("word_forms_natural_key", ["word", "form"])
 export class WordForm extends PostgresqlDeletableEntity {
   /** The morphological form side of the junction. Cascade-deletes with the Form. */
   @Index()

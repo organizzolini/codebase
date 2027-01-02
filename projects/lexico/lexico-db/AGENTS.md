@@ -17,14 +17,27 @@
 
 ## Natural keys
 
-Name each table's natural key `<table>_natural_key`: the sync merges on it.
-`forms` keys on `id`, deliberately: TypeORM gives every single-table-inheritance
-subclass the parent's indexes, so no content key fits, and a merge duplicates
-forms across databases. The `expectNaturalKeys` check reads the subclasses as
-part of `forms`. `translations` keys on `(lexeme_id, data)`. The `lines`,
-`tokens`, `pronunciations`, `principal_parts` and `translations` keys are
-`NULLS NOT DISTINCT`, which TypeORM cannot declare, so migrations `1796500000000`
-and `1796600000000` create them by SQL.
+Declare each table's natural key as `@Unique("<table>_natural_key", […])`, never
+as a unique `@Index`: the sync merges on it. `forms` keys on `id`, deliberately:
+TypeORM gives every single-table-inheritance subclass the parent's constraints,
+so no content key fits, and a merge duplicates forms across databases. The
+`expectNaturalKeys` check reads the subclasses as part of `forms`.
+`translations` keys on `(lexeme_id, data)`. `inflections` keys on `lexeme_id`;
+it extends TypeORM's `BaseEntity`, which `expectNaturalKeys` skips, so a unit
+test checks it by name. The `lines`, `tokens`, `pronunciations`,
+`principal_parts`, `translations` and `inflections` keys are
+`NULLS NOT DISTINCT`, which TypeORM cannot declare, so migrations
+`1796500000000`, `1796600000000` and `1798800000000` create them by SQL.
+
+**Migration `1798800000000` makes the keys constraints.** `ADD CONSTRAINT …
+UNIQUE USING INDEX` takes over each index as it stands, `NULLS NOT DISTINCT`
+included, so it builds only the `inflections` index. That index replaces the
+constraint TypeORM names for the one-to-one `lexeme`. The migration fails if two
+inflections have no lexeme: delete those rows and start again. It locks
+`inflections` against writes while it builds, then the nine tables against reads
+too, until the transaction that every pending migration shares commits: never
+release a slow migration with it. Reversing rebuilds all nine indexes, so it is
+slow on `tokens`.
 
 **Migration `1796600000000` deletes rows,** the one exception to the rule that
 natural-key migrations delete nothing: it removes every repeat of a

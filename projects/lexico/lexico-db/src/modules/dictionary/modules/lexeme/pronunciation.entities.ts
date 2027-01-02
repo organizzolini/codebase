@@ -1,26 +1,13 @@
-import { Column, Entity, Index, JoinColumn, ManyToOne } from "typeorm";
+import { Column, Entity, Index, JoinColumn, ManyToOne, Unique } from "typeorm";
 
 import { PostgresqlDeletableEntity } from "@codebase/persistence";
 
+import { pronunciationVariants } from "../../dictionary.constants";
+
+import type { PronunciationVariant } from "../../dictionary.types";
 import type { Lexeme } from "./lexeme.entities";
 
 // 🧬 Entities
-
-export const pronunciationVariant = {
-  classical: "classical",
-  ecclesiastical: "ecclesiastical",
-  vulgar: "vulgar",
-} as const;
-
-/**
- * Union of pronunciation variant values.
- */
-export type PronunciationVariant =
-  (typeof pronunciationVariant)[keyof typeof pronunciationVariant];
-
-export const pronunciationVariants = Object.values(
-  pronunciationVariant,
-) as PronunciationVariant[];
 
 /**
  * A pronunciation record for a lexeme and pronunciation tradition.
@@ -30,7 +17,7 @@ export const pronunciationVariants = Object.values(
     "A pronunciation variant (classical, ecclesiastical, or vulgar) for a Latin lexeme",
   name: "pronunciations",
 })
-@Index("pronunciations_natural_key", ["lexeme", "variant"], { unique: true })
+@Unique("pronunciations_natural_key", ["lexeme", "variant"])
 export class Pronunciation extends PostgresqlDeletableEntity {
   @Index()
   @JoinColumn()

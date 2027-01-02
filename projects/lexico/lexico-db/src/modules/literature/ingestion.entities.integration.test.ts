@@ -9,12 +9,10 @@ import {
   DATABASE_ENTITIES,
   LEXICO_DATABASE_MIGRATIONS,
 } from "../database/data-source.constants";
+import { WiktionaryPage } from "../dictionary/modules/wiktionary-page/wiktionary-page.entities";
 
-import {
-  LibrarySource,
-  LibraryText,
-  WiktionaryPage,
-} from "./ingestion.entities";
+import { LibrarySource } from "./modules/library-source/library-source.entities";
+import { LibraryText } from "./modules/library-text/library-text.entities";
 
 import type { StartedPostgresContainer } from "@codebase/persistence/testing";
 import type { DataSource, EntityTarget, ObjectLiteral } from "typeorm";
@@ -97,8 +95,8 @@ describe("ingestion tables", { timeout: 60_000 }, () => {
                 to_regclass('lexico.library_texts') IS NOT NULL AS texts`,
       );
 
-    // The dropped indexes', library copies' and sort key's migrations are newer.
-    await undoMigrations(container, owner, 4);
+    // The unique constraints', dropped indexes', library copies' and sort key's migrations are newer.
+    await undoMigrations(container, owner, 5);
 
     await expect(exist()).resolves.toStrictEqual([
       { pages: false, sources: false, texts: false },
