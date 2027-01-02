@@ -304,7 +304,7 @@ open row, where the arrows move between rows and columns; a search lists its mat
 in one list, with the keys below. The Layout strip sets it when a layout has `children`,
 in its opener's menu and its facet's, and the Settings strip when any of its rows does;
 the sheet, one column wide, never does, and opens a branch's rows beneath it. A popover is as wide
-as the columns open, up to three.
+as the columns open, up to three, which share its width where the window is narrower, so it never scrolls sideways.
 
 Neighbors sharing a `header` (a `QueryMenuNode`'s or an option's) are listed under it, drawn by
 `QueryMenuHeading` as in the attribute menu: text and no row, so the arrows pass over it and a
