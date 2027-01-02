@@ -5,7 +5,7 @@
 The words this project uses, regenerated with this project's `coinagerie-measure:write` Nx target.
 
 - **abundance**: Whether s(n) is below, equal to or above n: the deficient, perfect or abundant classification. Not `abundancy`, the ratio.
-- **abundancy**: The ratio sigma(n) / n, which the catalog names Relative abundance. Records, hemi-perfect and friendliness compare it.
+- **abundancy**: The ratio sigma(n) / n, also called the abundancy index. Records, hemiperfect and friendliness compare it.
 - **abundant**: An abundance tag: a number with s(n) > n, or sigma(n) > 2n.
 - **aliquot**: Relating to s(n), the sum of the proper divisors of n, as in the aliquot sum and the aliquot sequence n, s(n), s(s(n)).
 - **almost**: Only in almost perfect: a number with s(n) = n - 1, as every power of 2 has.

@@ -52,7 +52,7 @@ const ROOT_DEFINITIONS: Record<RootSlug, RootDefinition> = {
   },
   number: {
     name: "Number",
-    note: "What a number is on its own: its size and primality.",
+    note: "What a number is on its own: its magnitude and primality.",
     order: 1,
     slug: "number",
   },
@@ -63,7 +63,7 @@ const ROOT_DEFINITIONS: Record<RootSlug, RootDefinition> = {
     slug: "perfection",
   },
   "quasi-aliquot": {
-    name: "Quasi Aliquot",
+    name: "Quasi-aliquot",
     note: "The proper divisor sum less 1, and where repeating it leads.",
     order: 6,
     slug: "quasi-aliquot",
@@ -74,7 +74,7 @@ const ROOT_DEFINITIONS: Record<RootSlug, RootDefinition> = {
 const ATTRIBUTE_DEFINITIONS: Record<AttributeSlug, AttributeDefinition> = {
   abundance: {
     isExclusive: true,
-    name: "Abundance",
+    name: "Abundance class",
     note: "Whether the aliquot sum is below, equal to or above the number.",
     order: 21,
     root: "aliquot",
@@ -93,7 +93,7 @@ const ATTRIBUTE_DEFINITIONS: Record<AttributeSlug, AttributeDefinition> = {
     19,
   ),
   "abundant-type": {
-    name: "Abundant Type",
+    name: "Abundant type",
     note: "The special kinds of abundant number.",
     order: 22,
     root: "aliquot",
@@ -120,7 +120,7 @@ const ATTRIBUTE_DEFINITIONS: Record<AttributeSlug, AttributeDefinition> = {
     9,
   ),
   "chosen-divisor-type": {
-    name: "Chosen Divisors",
+    name: "Perfect over some divisors",
     note: "Numbers perfect over a chosen set of their divisors.",
     order: 15,
     root: "perfection",
@@ -133,7 +133,7 @@ const ATTRIBUTE_DEFINITIONS: Record<AttributeSlug, AttributeDefinition> = {
     ],
   },
   "divisor-average-type": {
-    name: "Divisor Averages",
+    name: "Divisor patterns",
     note: "Identities on the count, sum and harmonic mean of the divisors.",
     order: 16,
     root: "perfection",
@@ -162,8 +162,8 @@ const ATTRIBUTE_DEFINITIONS: Record<AttributeSlug, AttributeDefinition> = {
     isSelectingDefault: true,
   },
   "exact-ratio-type": {
-    name: "Exact Ratio",
-    note: "Numbers whose sigma(n) / n hits an exact ratio.",
+    name: "Whole or half ratio",
+    note: "Which whole number, or whole number and a half, sigma(n) / n is.",
     order: 13,
     root: "perfection",
     slug: "exact-ratio-type",
@@ -184,7 +184,7 @@ const ATTRIBUTE_DEFINITIONS: Record<AttributeSlug, AttributeDefinition> = {
     10,
   ),
   "loop-type": {
-    name: "Loop Type",
+    name: "Loop type",
     note: "The kind of loop a number is in or joins.",
     order: 24,
     root: "aliquot",
@@ -214,7 +214,7 @@ const ATTRIBUTE_DEFINITIONS: Record<AttributeSlug, AttributeDefinition> = {
     ],
   },
   "near-miss-type": {
-    name: "Near Misses",
+    name: "Near misses",
     note: "Numbers that miss perfection by a little.",
     order: 14,
     root: "perfection",
@@ -222,7 +222,7 @@ const ATTRIBUTE_DEFINITIONS: Record<AttributeSlug, AttributeDefinition> = {
     values: ["almost-perfect", "near-perfect", "quasi-perfect"],
   },
   "perfection-type": {
-    name: "Perfection Type",
+    name: "Perfection type",
     note: "The family of perfection a number belongs to.",
     order: 11,
     root: "perfection",
@@ -244,7 +244,7 @@ const ATTRIBUTE_DEFINITIONS: Record<AttributeSlug, AttributeDefinition> = {
     values: ["unit", "prime", "composite"],
   },
   "prime-type": {
-    name: "Prime Type",
+    name: "Prime type",
     note: "The special kinds of prime.",
     order: 3,
     root: "number",
@@ -253,7 +253,7 @@ const ATTRIBUTE_DEFINITIONS: Record<AttributeSlug, AttributeDefinition> = {
   },
   "quasi-abundance": {
     isExclusive: true,
-    name: "Quasi Abundance",
+    name: "Quasi-abundance class",
     note: "Whether the quasi-aliquot sum is below, equal to or above the number.",
     order: 29,
     root: "quasi-aliquot",
@@ -262,7 +262,7 @@ const ATTRIBUTE_DEFINITIONS: Record<AttributeSlug, AttributeDefinition> = {
   },
   "quasi-aliquot-fate": {
     isExclusive: true,
-    name: "Quasi Fate",
+    name: "Quasi-fate",
     note: "Where the quasi-aliquot sequence ends.",
     order: 30,
     root: "quasi-aliquot",
@@ -281,8 +281,8 @@ const ATTRIBUTE_DEFINITIONS: Record<AttributeSlug, AttributeDefinition> = {
   ),
   "quasi-aliquot-sum": fieldAttribute("quasi-aliquot-sum", "quasi-aliquot", 33),
   "quasi-loop-type": {
-    name: "Quasi Loop Type",
-    note: "The kind of quasi loop a number is in or joins.",
+    name: "Quasi-loop type",
+    note: "The kind of quasi-loop a number is in or joins.",
     order: 31,
     root: "quasi-aliquot",
     slug: "quasi-loop-type",
@@ -296,7 +296,7 @@ const ATTRIBUTE_DEFINITIONS: Record<AttributeSlug, AttributeDefinition> = {
   },
   "quasi-touchability": {
     isExclusive: true,
-    name: "Quasi Touchability",
+    name: "Quasi-touchability",
     note: "Whether a number is the quasi-aliquot sum of any number.",
     order: 32,
     root: "quasi-aliquot",
@@ -304,7 +304,7 @@ const ATTRIBUTE_DEFINITIONS: Record<AttributeSlug, AttributeDefinition> = {
     values: ["quasi-touchable", "quasi-untouchable"],
   },
   "ratio-type": {
-    name: "Ratio Type",
+    name: "Ratio type",
     note: "Whether sigma(n) / n is a whole number, or a whole number and a half.",
     order: 12,
     root: "perfection",

@@ -12,3 +12,8 @@ OEIS
 primality
 touchability
 abundancies
+hemiperfect
+multiperfect
+quasiperfect
+semiperfect
+triperfect

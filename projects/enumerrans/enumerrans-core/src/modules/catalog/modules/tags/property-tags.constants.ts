@@ -33,7 +33,7 @@ export const PROPERTY_TAG_DEFINITIONS = {
   },
   "chosen-divisors": {
     ...FILTER_BRANCH,
-    name: "Chosen divisors",
+    name: "Perfect over some divisors",
     note: "Numbers perfect over a chosen set of their divisors.",
     oeis: [],
     parents: ["perfection"],
@@ -60,7 +60,7 @@ export const PROPERTY_TAG_DEFINITIONS = {
   },
   "divisor-averages": {
     ...FILTER_BRANCH,
-    name: "Divisor averages",
+    name: "Divisor patterns",
     note: "Identities on the count, sum and harmonic mean of the divisors.",
     oeis: [],
     parents: ["perfection"],
@@ -78,8 +78,8 @@ export const PROPERTY_TAG_DEFINITIONS = {
   },
   "exact-ratio": {
     ...FILTER_BRANCH,
-    name: "Exact ratio",
-    note: "A relative abundance that is a whole number of at least 2, or a whole number and a half.",
+    name: "Whole or half ratio",
+    note: "An abundancy that is a whole number of at least 2, or a whole number and a half.",
     oeis: [],
     parents: ["perfection"],
     rank: 31,
@@ -88,7 +88,7 @@ export const PROPERTY_TAG_DEFINITIONS = {
   friendliness: {
     ...GROUP_BRANCH,
     name: "Friendliness",
-    note: "Whether a number shares its relative abundance with another, is solitary, or is unknown.",
+    note: "Whether a number shares its abundancy with another, is solitary, or is unknown.",
     oeis: [],
     parents: [],
     rank: 70,
@@ -106,7 +106,7 @@ export const PROPERTY_TAG_DEFINITIONS = {
   friendly: {
     ...END_TAG,
     name: "Friendly",
-    note: "A number whose relative abundance is shared with another number, such as 6, 28 and 496 (known results also cover 24 and 96).",
+    note: "A number whose abundancy is shared with another number, such as 6, 28 and 496 (known results also cover 24 and 96).",
     oeis: ["A074902"],
     parents: ["friendliness"],
     rank: 71,
@@ -114,7 +114,7 @@ export const PROPERTY_TAG_DEFINITIONS = {
   },
   harmonic: {
     ...END_TAG,
-    name: "Harmonic",
+    name: "Harmonic (Ore)",
     note: "A number whose divisors have an integer harmonic mean; every perfect number is one.",
     oeis: ["A001599"],
     parents: ["divisor-averages"],
@@ -123,8 +123,8 @@ export const PROPERTY_TAG_DEFINITIONS = {
   },
   "hemi-perfect": {
     ...END_TAG,
-    name: "Hemi-perfect",
-    note: "A number whose relative abundance is a positive integer and a half, such as 2, 24 and 4320.",
+    name: "Hemiperfect",
+    note: "A number whose abundancy is a positive integer and a half, such as 2, 24 and 4320.",
     oeis: ["A159907"],
     parents: ["exact-ratio"],
     rank: 37,
@@ -222,8 +222,8 @@ export const PROPERTY_TAG_DEFINITIONS = {
   },
   "multi-perfect": {
     ...FILTER_BRANCH,
-    name: "Multi-perfect",
-    note: "A number whose relative abundance is an integer of at least 2.",
+    name: "Multiperfect",
+    note: "A number whose abundancy is an integer of at least 2.",
     oeis: ["A007691"],
     parents: ["exact-ratio"],
     rank: 32,
@@ -276,8 +276,8 @@ export const PROPERTY_TAG_DEFINITIONS = {
   },
   "quad-perfect": {
     ...END_TAG,
-    name: "Quad-perfect",
-    note: "A number whose relative abundance is 4; the smallest known is 30240, then 32760.",
+    name: "Quadruply perfect",
+    note: "A number whose abundancy is 4; the smallest known is 30240, then 32760.",
     oeis: ["A027687"],
     parents: ["multi-perfect"],
     rank: 36,
@@ -294,7 +294,7 @@ export const PROPERTY_TAG_DEFINITIONS = {
   },
   "semi-perfect": {
     ...END_TAG,
-    name: "Semi-perfect",
+    name: "Semiperfect",
     note: "A number equal to the sum of some subset of its proper divisors.",
     oeis: ["A005835"],
     parents: ["chosen-divisors"],
@@ -304,7 +304,7 @@ export const PROPERTY_TAG_DEFINITIONS = {
   solitary: {
     ...END_TAG,
     name: "Solitary",
-    note: "A number with a unique relative abundance; every number coprime with its sum of divisors is solitary.",
+    note: "A number with a unique abundancy; every number coprime with its sum of divisors is solitary.",
     oeis: ["A014567", "A095739"],
     parents: ["friendliness"],
     rank: 72,
@@ -322,7 +322,7 @@ export const PROPERTY_TAG_DEFINITIONS = {
   superabundant: {
     ...END_TAG,
     name: "Superabundant",
-    note: "A number with a higher relative abundance than any smaller number.",
+    note: "A number with a higher abundancy than any smaller number.",
     oeis: ["A004394"],
     parents: ["divisor-rich"],
     rank: 62,
@@ -330,8 +330,8 @@ export const PROPERTY_TAG_DEFINITIONS = {
   },
   "tri-perfect": {
     ...END_TAG,
-    name: "Tri-perfect",
-    note: "A number whose relative abundance is 3, such as 120 and 672.",
+    name: "Triperfect",
+    note: "A number whose abundancy is 3, such as 120 and 672.",
     oeis: ["A005820"],
     parents: ["multi-perfect"],
     rank: 35,

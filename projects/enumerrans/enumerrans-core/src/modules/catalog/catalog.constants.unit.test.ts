@@ -8,6 +8,7 @@ import {
 } from "../../../testing/empty-tags";
 
 import { MEASURES, METRICS } from "./catalog-measures.constants";
+import { ATTRIBUTES, ROOTS } from "./modules/attributes/attributes.constants";
 import { BUCKETS } from "./modules/buckets/buckets.constants";
 import { FIELD_DEFINITIONS, FIELDS } from "./modules/fields/fields.constants";
 import { OEIS_SEQUENCES } from "./modules/tags/oeis.constants";
@@ -182,7 +183,7 @@ describe("catalog", () => {
 
       expect(names).toStrictEqual([
         "Fate",
-        "Quasi fate",
+        "Quasi-fate",
         "Friendliness unknown",
         "101–1,000",
       ]);
@@ -345,6 +346,40 @@ describe("catalog", () => {
       expect(blank).toStrictEqual([]);
     });
 
+    it("keep to the standard terms, spelled the standard way", () => {
+      const replaced =
+        /relative abundance|quasi [a-z]|(?:semi|hemi|multi|tri|quad|quasi)-perfect/iu;
+      const outdated = [
+        ...ROOTS,
+        ...ATTRIBUTES,
+        ...TAGS,
+        ...BUCKETS,
+        ...FIELDS,
+        ...OEIS_SEQUENCES,
+      ].filter(({ name, note }) => replaced.test(`${name} ${note}`));
+
+      expect(outdated).toStrictEqual([]);
+    });
+
+    it("are in sentence case, but for the people named", () => {
+      const people = /Mersenne|\(Ore\)|Robin/u;
+      const titled = [...ROOTS, ...ATTRIBUTES, ...TAGS, ...FIELDS].filter(
+        ({ name }) => / [A-Z(]/u.test(name.replace(people, "")),
+      );
+
+      expect(titled).toStrictEqual([]);
+    });
+
+    it.each([
+      "quasi-abundant",
+      "quasi-deficient",
+      "quasi-socially-aspiring",
+      "quasi-untouchable",
+      "socially-aspiring",
+    ] as const)("say %s is this site's own term", (slug) => {
+      expect(tagOf(slug).note).toMatch(/the term is this site's own/iu);
+    });
+
     it("say none are known for every tag with no member known anywhere", () => {
       const unexplained = NO_KNOWN_MEMBERS.filter(
         (slug) => !/none are known/i.test(tagOf(slug).note),
@@ -363,13 +398,24 @@ describe("catalog", () => {
       expect(shared).toStrictEqual([]);
     });
 
-    it("gives Quasi perfect no members, with a note saying none are known", () => {
+    it("gives Quasiperfect no members, with a note saying none are known", () => {
       expect(NO_KNOWN_MEMBERS).toContain("quasi-perfect");
       expect(tagOf("quasi-perfect").note).toMatch(/none are known/i);
     });
   });
 
   describe("oEIS coverage", () => {
+    it.each([
+      ["A007357", "Infinitary perfect numbers"],
+      ["A049417", "Sum of infinitary divisors"],
+      ["A188999", "Sum of bi-unitary divisors"],
+      ["A189000", "Bi-unitary multiperfect numbers"],
+    ])("names %s as OEIS does", (id, name) => {
+      expect(OEIS_SEQUENCES.find((sequence) => sequence.id === id)?.name).toBe(
+        name,
+      );
+    });
+
     it.each(readDiscussionIds())("cites %s on a tag or field", (id) => {
       expect(citedIds()).toContain(id);
     });
