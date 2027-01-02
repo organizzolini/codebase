@@ -21,6 +21,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **aspect**: Two things share this word. The grammatical aspect axis is how an action unfolds over time (simple, perfective, habitual and so on), held in `GrammaticalAspect` in `grammatical-aspect.entities.ts`, and a grammar names at most one value. The astrology aspect is the angle between two points, held in `AstrologyAspect` in `astrology-aspect.entities.ts`.
 - **asteroid**: One of the six minor bodies the astrology subjects track (Chiron, Lilith, Ceres, Pallas, Juno, Vesta), held in `AstrologyAsteroid` in `astrology-asteroid.entities.ts`. Lilith and Chiron stay asteroids here, not planets.
 - **bb**: A run of letters inside a hexadecimal constraint name that TypeORM generated in the migration; it carries no meaning.
+- **bda**: A run of letters inside a hexadecimal constraint name that TypeORM generated in the migration; it carries no meaning.
 - **beth**: The second Hebrew letter in `hebrew-letter.constants.ts`, a Double letter on path 12 from Kether to Binah that governs the planet Mercury.
 - **binah**: The third Sefirah in `sefirah.constants.ts`, Understanding, in the world Atziluth with the color Black and the Third Eye chakra; the Binah emoji is the candle with its variation selector kept.
 - **briah**: The second Kabbalah world, Creation, held in `KabbalahWorld` and shown by the Sefirot of the world Briah, such as Binah, in `sefirah.constants.ts`.

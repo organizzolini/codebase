@@ -2,7 +2,8 @@ import "reflect-metadata";
 
 import { createDataSource } from "@codebase/persistence";
 
-import { Migration1798857754558 } from "../../../migrations/1798857754558-migration";
+import { Migration1796320189463 } from "../../../migrations/1796320189463-migration";
+import { Migration1798863600000 } from "../../../migrations/1798863600000-migration";
 import { Affirmation } from "../grammar/modules/generation/modules/affirmation/affirmation.entities";
 import { GrammarExample } from "../grammar/modules/grammar/grammar-example.entities";
 import { Grammar } from "../grammar/modules/grammar/grammar.entities";
@@ -154,7 +155,10 @@ export const DATABASE_ENTITIES = [
 ] as const;
 
 /** Every migration, for the test harness; the runtime runs none. */
-export const AFFIRMANCY_DATABASE_MIGRATIONS = [Migration1798857754558] as const;
+export const AFFIRMANCY_DATABASE_MIGRATIONS = [
+  Migration1796320189463,
+  Migration1798863600000,
+] as const;
 
 export const databaseDataSource = createDataSource({
   entities: [...DATABASE_ENTITIES],
