@@ -1,5 +1,7 @@
 {{#project}}
-import { Entity } from "typeorm";
+import { Column, Entity, Unique } from "typeorm";
+
+import { PostgresqlUpdatableEntity } from "@codebase/persistence";
 
 {{/project}}
 // 🧬 Entities
@@ -8,6 +10,11 @@ import { Entity } from "typeorm";
 /**
  * TODO: Document the {{namePascalCase}} entity.
  */
-@Entity()
-export class {{namePascalCase}} {}
+@Entity({ comment: "{{tableComment}}", name: "{{tableName}}" })
+@Unique("{{tableName}}_natural_key", ["name"])
+export class {{namePascalCase}} extends PostgresqlUpdatableEntity {
+  /** TODO: Document the column. */
+  @Column("text", { comment: "TODO: Describe the column" })
+  name!: string;
+}
 {{/project}}
