@@ -17,10 +17,9 @@ const table = (
   overrides: Partial<PostgresNormalizationReportTable> = {},
 ): PostgresNormalizationReportTable => ({
   cells: 1000,
-  columns: ["id", "label"],
   findings: [],
   name: "sample.notes",
-  normalForm: "4NF",
+  normalForm: "Fifth Normal Form",
   redundantCells: 0,
   ...overrides,
 });
@@ -28,7 +27,6 @@ const table = (
 const untested = (
   unjudged: NonNullable<PostgresNormalizationReportTable["unjudged"]>,
 ): PostgresNormalizationReportTable => ({
-  columns: ["id", "label"],
   findings: [],
   name: "sample.notes",
   unjudged,
@@ -86,15 +84,15 @@ describe(PostgresqlNormalizationRenderService, () => {
   });
 
   it.each([
-    [table(), "no violation found up to 4NF", "none"],
+    [table(), "no violation found up to Fifth Normal Form", "none"],
     [
-      table({ normalForm: "2NF", redundantCells: 190 }),
-      "no violation found up to 2NF",
+      table({ normalForm: "Second Normal Form", redundantCells: 190 }),
+      "no violation found up to Second Normal Form",
       "190 (19%)",
     ],
     [
       table({ cells: 1_200_000, redundantCells: 1200 }),
-      "no violation found up to 4NF",
+      "no violation found up to Fifth Normal Form",
       "1,200 (under 1%)",
     ],
     [
@@ -116,9 +114,6 @@ describe(PostgresqlNormalizationRenderService, () => {
   ])("sums a table up: %#", (one, form, repeats) => {
     expect(renderRow(one)).toBe(
       `| \`sample.notes\` | ${form} | ${repeats} | none |`,
-    );
-    expect(service.renderText({ skipped: [], tables: [one] })).toContain(
-      `\`sample.notes\`: ${form}. Repeated cells: ${repeats}.`,
     );
   });
 
@@ -170,15 +165,15 @@ describe(PostgresqlNormalizationRenderService, () => {
       }),
     ).toContain(
       [
-        "| Table          | Normal form                  | Repeated cells | Findings |",
-        "| -------------- | ---------------------------- | -------------- | -------- |",
-        "| `sample.notes` | no violation found up to 4NF | none           | none     |",
-        "| `sample.a`     | not judged, it holds no rows | not tested     | none     |",
+        "| Table          | Normal form                                | Repeated cells | Denormalized facts |",
+        "| -------------- | ------------------------------------------ | -------------- | ------------------ |",
+        "| `sample.notes` | no violation found up to Fifth Normal Form | none           | none               |",
+        "| `sample.a`     | not judged, it holds no rows               | not tested     | none               |",
       ].join("\n"),
     );
   });
 
-  it("counts the findings of each certainty", () => {
+  it("counts the facts of each certainty", () => {
     expect(
       renderRow(
         table({
@@ -189,18 +184,17 @@ describe(PostgresqlNormalizationRenderService, () => {
           ],
         }),
       ),
-    ).toContain("| 1 confirmed, 2 suspected |");
+    ).toContain("| 1 fully, 2 possibly |");
   });
 
-  it("escapes pipes inside the summary table alone", () => {
+  it("escapes pipes, which would end a cell", () => {
     const markdown = service.renderMarkdown({
       skipped: [],
       tables: [table({ findings: [group("a|b", "near")], name: "sample.x|y" })],
     });
 
     expect(markdown).toContain(String.raw`| ${"`"}sample.x\|y${"`"} `);
-    expect(markdown).toContain("## `sample.x|y`");
-    expect(markdown).toContain("- `a|b` may");
+    expect(markdown).toContain(String.raw`| ${"`"}a\|b${"`"} may`);
   });
 
   const report: PostgresNormalizationReport = {
@@ -219,57 +213,23 @@ describe(PostgresqlNormalizationRenderService, () => {
     const markdown = service.renderMarkdown(report);
 
     expect(
-      markdown.split("\n").filter((line) => /^[#-]|:$/u.test(line)),
+      markdown
+        .split("\n")
+        .filter((line) => /^(?:[#-]|\| `[ab])|:$/u.test(line)),
     ).toStrictEqual([
       "# Normalization",
       "## Summary",
       "## `sample.notes`",
-      "Confirmed:",
-      "- `a` may hold several values in one cell.",
-      "Suspected:",
-      "- `b` may hold several values in one cell.",
+      "Fully denormalized:",
+      "| `a` may hold several values in one cell | not counted |",
+      "Possibly denormalized:",
+      "| `b` may hold several values in one cell | not counted |",
       "## Not tested",
       "- a view: `sample.old`, `sample.older`",
       String.raw`- too \*wide\*\_: ${"`"}sample.notes${"`"} (${"`"}a${"`"}, ${"`"}b${"`"})`,
     ]);
     expect(markdown.endsWith("\n")).toBe(true);
     expect(markdown.endsWith("\n\n")).toBe(false);
-  });
-
-  it("renders the same as text", () => {
-    expect(service.renderText(report)).toBe(
-      [
-        "`sample.clean`: no violation found up to 4NF. Repeated cells: none.",
-        "`sample.notes`: no violation found up to 4NF. Repeated cells: none.",
-        "  Confirmed",
-        "  - `a` may hold several values in one cell.",
-        "  Suspected",
-        "  - `b` may hold several values in one cell.",
-        "",
-        "Not tested",
-        "- a view: `sample.old`, `sample.older`",
-        "- too *wide*_: `sample.notes` (`a`, `b`)",
-        "",
-      ].join("\n"),
-    );
-  });
-
-  it("sets doubted findings apart, below the rest, and confirms no repeats by them", () => {
-    const doubts = { blank: true, prose: [] };
-    const one = table({
-      findings: [
-        { ...group("a", "near"), doubts },
-        { ...group("b", "declared"), doubts },
-        group("c", "suspected"),
-      ],
-    });
-
-    expect(renderRow(one)).toContain(
-      "| none confirmed | 1 suspected, 2 low confidence |",
-    );
-    expect(service.renderText({ skipped: [], tables: [one] })).toMatch(
-      /Suspected\n {2}- `c`[^\n]*\n {2}Low confidence\n {2}- `a`[^\n]*\n {2}- `b`/u,
-    );
   });
 
   it("puts the table that repeats most first, and one that was not tested last", () => {
@@ -292,43 +252,16 @@ describe(PostgresqlNormalizationRenderService, () => {
     expect(
       service
         .renderMarkdown({ skipped: [], tables })
-        .match(/^(?:\| |## )`[^`]*`/gmu),
+        .match(/^(?:\| |## )`sample[^`]*`/gmu),
     ).toStrictEqual([
       ...names.map((name) => `| \`${name}\``),
       ...names.slice(0, 2).map((name) => `## \`${name}\``),
     ]);
-    expect(
-      service.renderText({ skipped: [], tables }).match(/^`[^`]*`/gmu),
-    ).toStrictEqual(names.map((name) => `\`${name}\``));
-  });
-
-  it("indents the sources of a fact below it in text", () => {
-    const dependency = (
-      determinant: string,
-    ): PostgresNormalizationReportTable["findings"][number] => ({
-      candidate: {
-        breaks: "3NF/BCNF",
-        dependents: ["price"],
-        determinant: [determinant],
-        kind: "dependency",
-        table: "sample.notes",
-      },
-      grade: "observed",
-      redundantCells: 5,
-    });
-
-    expect(
-      service.renderText({
-        skipped: [],
-        tables: [table({ findings: [dependency("a"), dependency("b")] })],
-      }),
-    ).toContain("these, so it repeats 5 times:\n    - `a`\n    - `b`\n");
   });
 
   it("says when there is nothing to report", () => {
     const empty = { skipped: [], tables: [] };
 
-    expect(service.renderText(empty)).toBe("No tables were read.\n");
     expect(service.renderMarkdown(empty)).toContain("No tables were read.");
     expect(service.renderMarkdown(empty)).not.toContain("| ---");
   });

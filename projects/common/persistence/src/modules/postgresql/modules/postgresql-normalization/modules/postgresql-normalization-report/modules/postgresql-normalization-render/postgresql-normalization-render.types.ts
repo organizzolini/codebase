@@ -2,12 +2,13 @@ import type { PostgresNormalizationReportTable } from "../../../../postgresql-no
 
 // 🏷️ Types
 
-/** A table's findings of one certainty, in words. */
+/** A table's findings of one certainty. */
 export interface PostgresNormalizationPart {
-  /** One per fact, the largest first. */
-  readonly sentences: string[];
+  /** One row per fact, the largest first: the fact, and how much it repeats. */
+  readonly facts: string[][];
 
-  readonly title: string;
+  /** How sure they are, such as `Fully`. */
+  readonly name: string;
 }
 
 /** A table, and what was found in it. */

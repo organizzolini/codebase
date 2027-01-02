@@ -13,7 +13,7 @@ import {
   NO_AFFECTED_PROJECT_MESSAGE,
   NORMALIZATION_TARGET,
   notComparedMessage,
-  SCHEMA_ONLY_NOTE,
+  notComparedNote,
 } from "./compare-normalization.constants";
 
 import type { Environment } from "../../../../integration.types";
@@ -23,8 +23,8 @@ import type {
 } from "./compare-normalization.types";
 
 /**
- * Checks each database project a branch affects, and joins what changed. The
- * checks run one at a time, because they read the production database.
+ * Compares each database project a branch affects, and joins what changed. They
+ * run one at a time, because they read the production database.
  */
 @Injectable()
 export class CompareNormalizationService {
@@ -41,29 +41,29 @@ export class CompareNormalizationService {
 
   // 🔏 Private Methods
 
-  /** A project's section, empty when nothing changed, or undefined when its check failed. */
-  private check(
+  /** A project's section, empty when nothing changed, or undefined when it could not be compared. */
+  private compareProject(
     project: string,
     folder: string,
-    isSchemaOnly: boolean,
+    { base, head }: Pick<CompareNormalizationArguments, "base" | "head">,
   ): string | undefined {
-    // Absolute, because the check runs in its project's folder.
+    // Absolute, because the target runs in its project's folder.
     const file = path.resolve(folder, `${project}.md`);
     const { status } = this.nx.run(
       [
         "run",
-        `${project}:${NORMALIZATION_TARGET}:check`,
-        // Nx hides a task's output away from CI otherwise, and with it why a check failed.
+        `${project}:${NORMALIZATION_TARGET}`,
+        // Nx hides a task's output away from CI otherwise, and with it why it failed.
         "--output-style=static",
         "--",
-        "--output-comparison",
-        file,
-        ...(isSchemaOnly ? ["--schema-only"] : []),
+        `--base=${base}`,
+        ...(head === undefined ? [] : [`--head=${head}`]),
+        `--output=${file}`,
       ],
       { output: "inherit" },
     );
 
-    // A check that passes always writes the file, so a missing one compared nothing.
+    // A run that passes always writes the file, so a missing one compared nothing.
     return status === 0 && fs.existsSync(file)
       ? fs.readFileSync(file, "utf8").trim()
       : undefined;
@@ -72,7 +72,6 @@ export class CompareNormalizationService {
   /** Joins the sections within the limit, undefined when none of it fits. */
   private render(
     sections: readonly string[],
-    isSchemaOnly: boolean,
     maximumCharacters = Number.POSITIVE_INFINITY,
   ): string | undefined {
     if (sections.length === 0) {
@@ -81,17 +80,14 @@ export class CompareNormalizationService {
 
     // The delivered file ends with a line break.
     const limit = maximumCharacters - 1;
-    const report = shortenReport(
-      [...(isSchemaOnly ? [SCHEMA_ONLY_NOTE] : []), ...sections].join("\n\n"),
-      limit,
-    );
+    const report = shortenReport(sections.join("\n\n"), limit);
 
     return report.length > limit ? undefined : report;
   }
 
   // 🌎 Public Methods
 
-  /** Compares every affected project, going on past one whose check fails. */
+  /** Compares every affected project, going on past one that fails. */
   public compare({
     base,
     head,
@@ -111,9 +107,6 @@ export class CompareNormalizationService {
       };
     }
 
-    const isSchemaOnly =
-      this.configService.get("NORMALIZATION_SCHEMA_ONLY", { infer: true }) ===
-      "true";
     const folder = fs.mkdtempSync(
       path.join(
         this.configService.get("RUNNER_TEMP", { infer: true }) || os.tmpdir(),
@@ -122,18 +115,21 @@ export class CompareNormalizationService {
     );
 
     try {
-      const checked = projects.map(({ name }) => ({
+      const compared = projects.map(({ name }) => ({
         name,
-        section: this.check(name, folder, isSchemaOnly),
+        section: this.compareProject(name, folder, { base, head }),
       }));
-      const failed = checked.filter(({ section }) => section === undefined);
+      const failed = compared.filter(({ section }) => section === undefined);
 
       return {
         exitCode: failed.length === 0 ? 0 : 1,
         lines: failed.map(({ name }) => notComparedMessage(name)),
         markdown: this.render(
-          checked.flatMap(({ section }) => section || []),
-          isSchemaOnly,
+          // First, where no shortening can take them.
+          [
+            ...failed.map(({ name }) => notComparedNote(name)),
+            ...compared.flatMap(({ section }) => section || []),
+          ],
           maximumCharacters,
         ),
       };

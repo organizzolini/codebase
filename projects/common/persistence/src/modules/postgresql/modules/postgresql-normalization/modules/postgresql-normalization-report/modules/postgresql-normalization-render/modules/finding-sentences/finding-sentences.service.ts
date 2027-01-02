@@ -2,10 +2,14 @@ import { Injectable } from "@nestjs/common";
 
 import { PostgresqlNormalizationFactsService } from "../../../postgresql-normalization-facts/postgresql-normalization-facts.service";
 
+import {
+  POSTGRES_NORMALIZATION_MUTUAL_NOTE,
+  POSTGRES_NORMALIZATION_UNCOUNTED,
+} from "./finding-sentences.constants";
+
 import type { PostgresNormalizationFinding } from "../../../../../../postgresql-normalization.types";
 import type {
   PostgresNormalizationFact,
-  PostgresNormalizationFactColumn,
   PostgresNormalizationFactSource,
   PostgresNormalizationOther,
 } from "../../../postgresql-normalization-facts/postgresql-normalization-facts.types";
@@ -25,109 +29,94 @@ export class FindingSentencesService {
 
   // 🔏 Private Methods
 
-  /** What columns follow from. Several sources get a line each below it. */
-  private describeFact({
-    columns,
+  /** How often a column repeats. Sources that repeat it less often make it a maximum. */
+  private countFact({
+    redundantCells: cells = 0,
     sources,
   }: PostgresNormalizationFact): string {
-    const names = this.join(columns.map(({ name }) => name));
-    const follow = columns.length === 1 ? "follows" : "follow";
+    const near = sources.find(({ finding }) => finding.grade === "near");
+    if (near !== undefined && near.route.length > 0) {
+      // Its count would include the rows that differ.
+      return this.describeShare(near.finding);
+    }
+    const isEstimate = sources.some(
+      ({ finding }) => finding.grade === "sampled",
+    );
+    const counts = new Set(sources.map(({ redundantCells }) => redundantCells));
+    const limit = counts.size > 1 ? "up to " : "";
+    const repeats =
+      cells > 0 ? [`${limit}${this.formatTimes(cells, isEstimate)}`] : [];
+    if (near?.finding.score !== undefined) {
+      repeats.push(`with a score of ${near.finding.score.toFixed(2)}`);
+    }
+
+    return repeats.join(", ") || POSTGRES_NORMALIZATION_UNCOUNTED;
+  }
+
+  /** What a column follows from, without a count, so that it reads alike until the fact changes. */
+  private describeFact({ name, sources }: PostgresNormalizationFact): string {
     const grades = new Set(sources.map(({ finding }) => finding.grade));
     const isSuspected = grades.has("suspected");
     const claim = isSuspected
       ? "may follow"
-      : `${grades.has("near") ? "mostly " : ""}${follow}`;
-    const repeats = this.describeRepeats(columns, sources);
-    const from: string[] = [];
-    for (const source of sources) {
-      from.push(this.describeSource(source));
+      : `${grades.has("near") ? "mostly " : ""}follows`;
+    const each = isSuspected ? "any of: " : "each of: ";
+
+    return `${this.quote(name)} ${claim} from ${sources.length === 1 ? "" : each}${sources.map((source) => this.describeSource(source)).join("; ")}`;
+  }
+
+  /** Which smaller tables would give back the whole. */
+  private describeJoin(components: readonly (readonly string[])[]): string {
+    const [left = [], right = [], ...more] = components;
+    if (more.length > 0) {
+      return `Every row follows from which ${components.map((component) => this.join(component)).join(", which ")} appear together`;
     }
+    const shared = left.filter((column) => right.includes(column));
+    const pairs = [left, right].map((component) =>
+      this.join(component.filter((column) => !shared.includes(column))),
+    );
 
-    return from.length === 1
-      ? `${names} ${claim} from ${from.join("")}${repeats}.`
-      : `${names} ${claim} from ${isSuspected ? "any" : "each"} of these${repeats}:\n  - ${from.join("\n  - ")}`;
+    return `${shared.length === 0 ? "Every" : `For each ${this.join(shared)}, every`} ${pairs.join(" appears with every ")}`;
   }
 
-  /** Which lists pair in full, and how many cells that repeats. */
-  private describeLists(
-    { redundantCells }: PostgresNormalizationFinding,
-    {
-      determinant,
-      lists: [left, right],
-    }: Extract<
-      PostgresNormalizationOther["candidate"],
-      { kind: "independent-lists" }
-    >,
-  ): string {
-    const repeats =
-      redundantCells === undefined
-        ? ""
-        : `, so ${this.formatCount(redundantCells)} cells repeat`;
-
-    return `For each ${this.join(determinant)}, every ${this.join(left)} appears with every ${this.join(right)}${repeats}.`;
-  }
-
-  /** What a finding that is no such fact means. */
-  private describeOther(finding: PostgresNormalizationOther): string {
-    const { candidate } = finding;
-    if (candidate.kind === "independent-lists") {
-      return this.describeLists(finding, candidate);
+  /** What a finding that is no such fact means, and how many cells it repeats. */
+  private describeOther({
+    candidate,
+    redundantCells,
+  }: PostgresNormalizationOther): string[] {
+    if (candidate.kind === "join-dependency") {
+      return [
+        this.describeJoin(candidate.components),
+        `${this.formatCount(redundantCells ?? 0)} cells`,
+      ];
     }
     if (candidate.kind === "repeated-group") {
-      return `${this.join(candidate.columns)} may hold ${candidate.columns.length === 1 ? "several values in one cell" : "one list, spread over columns"}.`;
-    }
-    if (candidate.kind === "stored-total") {
-      return this.describeTotal(finding, candidate);
-    }
-
-    return candidate.maintained
-      ? `${this.quote(candidate.column)} is a maintained copy: Postgres or TypeORM keeps it in step.`
-      : `${this.quote(candidate.column)} is derived from other columns, its comment says.`;
-  }
-
-  /** How often each column repeats, as the end of a sentence. Sources that repeat it less often make it a maximum. */
-  private describeRepeats(
-    columns: readonly PostgresNormalizationFactColumn[],
-    sources: readonly PostgresNormalizationFactSource[],
-  ): string {
-    const counts = new Set(
-      sources
-        .filter(({ isCounted }) => isCounted)
-        .map(({ redundantCells }) => redundantCells),
-    );
-    const isEstimate = sources.some(
-      ({ finding }) => finding.grade === "sampled",
-    );
-    const limit = counts.size > 1 ? "up to " : "";
-    const repeats: string[] = [];
-    for (const { name, redundantCells = 0 } of columns) {
-      if (redundantCells > 0) {
-        repeats.push(
-          `${columns.length === 1 ? "it" : this.quote(name)} repeats ${limit}${this.formatTimes(redundantCells, isEstimate)}`,
-        );
-      }
+      return [
+        `${this.join(candidate.columns)} may hold ${candidate.columns.length === 1 ? "several values in one cell" : "one list, spread over columns"}`,
+        POSTGRES_NORMALIZATION_UNCOUNTED,
+      ];
     }
 
     return [
-      ...(repeats.length === 0 ? [] : [`, so ${this.enumerate(repeats)}`]),
-      ...(isEstimate ? [", judging by a sample of the rows"] : []),
-    ].join("");
+      candidate.maintained
+        ? `${this.quote(candidate.column)} is a maintained copy: Postgres or TypeORM keeps it in step`
+        : `${this.quote(candidate.column)} is derived from other columns, its comment says`,
+      POSTGRES_NORMALIZATION_UNCOUNTED,
+    ];
   }
 
   /** In how many of the rows read a near link holds. */
   private describeShare({
     sampledRows,
-    score,
+    score = 0,
   }: PostgresNormalizationFinding): string {
-    return score === undefined
-      ? "in most rows"
-      : `in ${Math.round(score * 100)}% of the rows${sampledRows === undefined ? "" : " of a sample"}`;
+    return `in ${Math.round(score * 100)}% of the rows${sampledRows === undefined ? "" : " of a sample"}`;
   }
 
   /** One source, the way from it, and what to know of it. */
   private describeSource({
     determinant,
-    finding,
+    finding: { candidate, grade },
     isMutual,
     route,
   }: PostgresNormalizationFactSource): string {
@@ -135,23 +124,10 @@ export class FindingSentencesService {
     for (const { columns, table } of route) {
       steps.push(`${this.join(columns)} of ${this.quote(table)}`);
     }
-    const { blank = false, prose = [] } = finding.doubts ?? {};
     const notes = [
-      ...(isMutual ? ["and the other way around"] : []),
-      ...(prose.length === 0
-        ? []
-        : [
-            `${this.join(prose)} ${prose.length === 1 ? "holds" : "hold"} free text`,
-          ]),
-      ...(blank ? ["most of the repeats are empty strings"] : []),
-      ...(finding.grade === "near"
-        ? [
-            route.length === 0 && finding.score !== undefined
-              ? `with a score of ${finding.score.toFixed(2)}, where 1.00 is always`
-              : this.describeShare(finding),
-          ]
-        : []),
-      ...(finding.possibleSnapshot
+      ...(isMutual ? [POSTGRES_NORMALIZATION_MUTUAL_NOTE] : []),
+      // A copy that differs may be a snapshot.
+      ...(grade === "near" && candidate.kind === "copied-parent-column"
         ? ["and may keep an earlier value on purpose"]
         : []),
     ];
@@ -161,30 +137,6 @@ export class FindingSentencesService {
       ...(steps.length === 0 ? [] : [`through ${this.enumerate(steps)}`]),
       ...(notes.length === 0 ? [] : [`(${notes.join(", ")})`]),
     ].join(" ");
-  }
-
-  /** What a stored total counts. A near one gets its share, since its count includes the rows that differ. */
-  private describeTotal(
-    finding: PostgresNormalizationFinding,
-    {
-      childTable,
-      column,
-    }: Extract<
-      PostgresNormalizationOther["candidate"],
-      { kind: "stored-total" }
-    >,
-  ): string {
-    const { grade, redundantCells = 0 } = finding;
-    const isSampled = grade === "sampled";
-    const ends = {
-      declared: "",
-      near: ` ${this.describeShare(finding)}`,
-      observed: `, so it repeats ${this.formatTimes(redundantCells, false)}`,
-      sampled: `, so it repeats ${this.formatTimes(redundantCells, isSampled)}, judging by a sample of the rows`,
-      suspected: "",
-    };
-
-    return `${this.quote(column)} ${grade === "suspected" ? "may match" : "matches"} the number of rows of ${this.quote(childTable)} that point to its row${ends[grade]}.`;
   }
 
   /** Writes a list as in a sentence. */
@@ -222,27 +174,29 @@ export class FindingSentencesService {
     return count.toLocaleString("en-US", { maximumFractionDigits: 0 });
   }
 
-  /** One item per fact, what repeats most first, and those of one size in the order given. */
-  list(findings: readonly PostgresNormalizationFinding[]): string[] {
+  /** One row per fact: the fact, and how much it repeats, the most first and ties in the order given. */
+  list(findings: readonly PostgresNormalizationFinding[]): string[][] {
     const { facts, others } = this.facts.merge(findings);
 
-    const items: { readonly size: number; readonly text: string }[] = [];
-    for (const fact of facts) {
-      items.push({ size: fact.size, text: this.describeFact(fact) });
-    }
-    for (const finding of others) {
-      const { redundantCells = 0 } = finding;
-      items.push({ size: redundantCells, text: this.describeOther(finding) });
-    }
-
-    return items
+    return [
+      ...facts.map((fact) => ({
+        row: [this.describeFact(fact), this.countFact(fact)],
+        size: fact.redundantCells ?? 0,
+      })),
+      ...others.map((finding) => ({
+        row: this.describeOther(finding),
+        size: finding.redundantCells ?? 0,
+      })),
+    ]
       .toSorted((left, right) => right.size - left.size)
-      .map(({ text }) => text);
+      .map(({ row }) => row);
   }
 
-  /** Writes a name as a Markdown code span, whatever it holds. */
+  /** Writes a name as a Markdown code span, whatever it holds. A pipe would end the cell of a table, even there. */
   quote(name: string): string {
-    const text = name.replaceAll(/\p{Cc}/gu, " ");
+    const text = name
+      .replaceAll(/\p{Cc}/gu, " ")
+      .replaceAll("|", String.raw`\|`);
     let fence = "`";
     while (text.includes(fence)) {
       fence += "`";

@@ -6,11 +6,10 @@ import { PostgresqlNormalizationCatalogService } from "./postgresql-normalizatio
 
 import type { PostgresQuery } from "../../../../../postgresql-utilities/postgresql-utilities.types";
 
-const ID = { generated: false, name: "id", nullable: false, type: "integer" };
+const ID = { generated: false, name: "id", type: "integer" };
 
 const ROW = {
   columns: [ID],
-  estimated_rows: 3,
   foreign_keys: [],
   name: "sample.parents",
   primary_key: ["id"],
@@ -46,12 +45,12 @@ describe(PostgresqlNormalizationCatalogService, () => {
         { ...ROW, name: "sample.seen", skip_reason: "a view" },
       ]);
 
-    await expect(service.read(query, {})).resolves.toStrictEqual({
+    await expect(service.read(query)).resolves.toStrictEqual({
       skipped: [{ reason: "a view", table: "sample.seen" }],
       tables: [
         {
           columns: [ID],
-          estimatedRows: 3,
+          estimatedRows: 0,
           foreignKeys: [],
           name: "sample.parents",
           primaryKey: ["id"],
@@ -59,7 +58,7 @@ describe(PostgresqlNormalizationCatalogService, () => {
         },
         {
           columns: [ID],
-          estimatedRows: 3,
+          estimatedRows: 0,
           foreignKeys: [],
           name: "sample.keyless",
           uniqueKeys: [],
@@ -75,7 +74,7 @@ describe(PostgresqlNormalizationCatalogService, () => {
     expect.hasAssertions();
 
     const query = vi.fn<PostgresQuery>().mockResolvedValue([]);
-    await service.read(query, schemas === undefined ? {} : { schemas });
+    await service.read(query, schemas);
 
     expect(query).toHaveBeenCalledExactlyOnceWith(expect.any(String), [
       parameter,
@@ -88,6 +87,6 @@ describe(PostgresqlNormalizationCatalogService, () => {
 
     const query = vi.fn<PostgresQuery>().mockResolvedValue([{ name: 1 }]);
 
-    await expect(service.read(query, {})).rejects.toThrow(/estimated_rows/u);
+    await expect(service.read(query)).rejects.toThrow(/foreign_keys/u);
   });
 });

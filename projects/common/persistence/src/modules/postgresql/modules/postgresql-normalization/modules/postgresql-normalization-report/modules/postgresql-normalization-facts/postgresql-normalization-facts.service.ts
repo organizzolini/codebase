@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import { PostgresqlNormalizationReferencesService } from "../../../postgresql-normalization-candidates/modules/postgresql-normalization-references/postgresql-normalization-references.service";
-import { POSTGRES_NORMALIZATION_CONFIRMED_GRADES } from "../../postgresql-normalization-report.constants";
+import { POSTGRES_NORMALIZATION_CERTAINTIES } from "../../postgresql-normalization-report.constants";
 
 import type { PostgresNormalizationFinding } from "../../../../postgresql-normalization.types";
 import type {
@@ -29,24 +29,37 @@ export class PostgresqlNormalizationFactsService {
 
   // 🔏 Private Methods
 
+  /** A column with its sources, and the most that one of them repeats. */
+  private countFact(
+    name: string,
+    sources: PostgresNormalizationFactSource[],
+  ): PostgresNormalizationFact {
+    const counts = sources.flatMap(({ redundantCells = [] }) => redundantCells);
+
+    return {
+      name,
+      ...(counts.length === 0 ? {} : { redundantCells: Math.max(...counts) }),
+      sources,
+    };
+  }
+
   /** Leaves out what another source says too: one of the same route, or the foreign key of a route that repeats as much. */
   private dropRepeated(
     sources: readonly PostgresNormalizationFactSource[],
   ): PostgresNormalizationFactSource[] {
     const starts = new Map<string, number>();
-    for (const { determinant, finding, redundantCells = 0, route } of sources) {
-      if (finding.grade !== "near" && route.length > 0) {
+    for (const { determinant, redundantCells = 0, route } of sources) {
+      if (route.length > 0) {
         const key = this.keyColumns(determinant);
         starts.set(key, Math.max(starts.get(key) ?? 0, redundantCells));
       }
     }
     const distinct = new Map<string, PostgresNormalizationFactSource>();
-    for (const source of this.sortSources(sources)) {
-      const { determinant, finding, redundantCells = 0, route } = source;
+    for (const source of sources) {
+      const { determinant, redundantCells = 0, route } = source;
       const key = this.keySource(source);
       const isStart =
         route.length === 0 &&
-        finding.grade !== "near" &&
         redundantCells <= (starts.get(this.keyColumns(determinant)) ?? -1);
       if (!isStart && !distinct.has(key)) {
         distinct.set(key, source);
@@ -54,6 +67,25 @@ export class PostgresqlNormalizationFactsService {
     }
 
     return [...distinct.values()];
+  }
+
+  /** The sources of each column, each said once, the columns in a fixed order. */
+  private groupSources(
+    findings: readonly PostgresNormalizationFollowing[],
+  ): Map<string, PostgresNormalizationFactSource[]> {
+    const columns = new Map<string, PostgresNormalizationFactSource[]>();
+    for (const { name, source } of this.references.sortBy(
+      this.listSources(findings),
+      (entry) => entry.name,
+    )) {
+      columns.set(name, [...(columns.get(name) ?? []), source]);
+    }
+    for (const [name, sources] of columns) {
+      columns.set(name, this.dropRepeated(sources));
+    }
+    this.mergeMutual(columns);
+
+    return columns;
   }
 
   /** Whether the finding says what its columns follow from. */
@@ -69,54 +101,23 @@ export class PostgresqlNormalizationFactsService {
     );
   }
 
-  /** Whether two findings are as sure as each other, so one line can say both. Near ones each have a score. */
-  private isSameClaim(
-    left: PostgresNormalizationFactSource,
-    right: PostgresNormalizationFactSource,
-  ): boolean {
-    return (
-      left.finding.grade !== "near" &&
-      right.finding.grade !== "near" &&
-      JSON.stringify(left.finding.doubts) ===
-        JSON.stringify(right.finding.doubts)
-    );
-  }
-
-  /** One fact per set of sources, with every column that follows from them. */
-  private joinColumns(
+  /** One fact per column, with everything it follows from, always in the same order. */
+  private joinSources(
     findings: readonly PostgresNormalizationFollowing[],
   ): PostgresNormalizationFact[] {
-    const distinct = new Map<string, PostgresNormalizationFactSource[]>();
-    for (const [name, sources] of this.listColumns(findings)) {
-      distinct.set(name, this.dropRepeated(sources));
-    }
-    const columns = new Map(this.sortColumns(distinct));
-    this.mergeMutual(columns);
-
-    const facts = new Map<string, PostgresNormalizationFact>();
-    for (const [name, sources] of this.sortColumns(columns)) {
-      if (sources.length === 0) continue;
-      const key = JSON.stringify(
-        sources.map((source) => this.keySource(source)).toSorted(),
-      );
-      const fact = facts.get(key) ?? { columns: [], size: 0, sources };
-      const counted = sources.find(
-        (source) => source.redundantCells !== undefined && source.isCounted,
-      );
-      facts.set(key, {
-        columns: [
-          ...fact.columns,
-          {
+    const facts: PostgresNormalizationFact[] = [];
+    for (const [name, sources] of this.groupSources(findings)) {
+      if (sources.length > 0) {
+        facts.push(
+          this.countFact(
             name,
-            ...(counted ? { redundantCells: counted.redundantCells } : {}),
-          },
-        ],
-        size: fact.size + this.sizeSources(sources),
-        sources: fact.sources,
-      });
+            this.references.sortBy(sources, (source) => this.keySource(source)),
+          ),
+        );
+      }
     }
 
-    return [...facts.values()];
+    return facts;
   }
 
   /** Columns in any order. */
@@ -127,7 +128,7 @@ export class PostgresqlNormalizationFactsService {
   /** What tells a source from any other of its column. */
   private keySource({
     determinant,
-    finding: { doubts, grade, possibleSnapshot, score },
+    finding: { grade },
     isMutual,
     route,
   }: PostgresNormalizationFactSource): string {
@@ -136,17 +137,18 @@ export class PostgresqlNormalizationFactsService {
       route,
       isMutual,
       grade,
-      doubts,
-      // Any other score is 1, and a near one is said with its source.
-      grade === "near" ? [score, possibleSnapshot] : [],
     ]);
   }
 
-  /** Every repeated column with its sources. */
-  private listColumns(
-    findings: readonly PostgresNormalizationFollowing[],
-  ): Map<string, PostgresNormalizationFactSource[]> {
-    const columns = new Map<string, PostgresNormalizationFactSource[]>();
+  /** Every repeated column with each of its sources. */
+  private listSources(findings: readonly PostgresNormalizationFollowing[]): {
+    readonly name: string;
+    readonly source: PostgresNormalizationFactSource;
+  }[] {
+    const named: {
+      readonly name: string;
+      readonly source: PostgresNormalizationFactSource;
+    }[] = [];
     for (const finding of findings) {
       const { candidate, redundantCells } = finding;
       const repeated = this.references.listRepeated(candidate);
@@ -157,19 +159,17 @@ export class PostgresqlNormalizationFactsService {
           : repeated;
       const source = {
         finding,
-        isCounted: finding.grade !== "near" || candidate.kind === "dependency",
         isMutual: false,
         ...this.trace(finding),
         ...(redundantCells === undefined
           ? {}
           : { redundantCells: redundantCells / names.length }),
       };
-      for (const name of names) {
-        columns.set(name, [...(columns.get(name) ?? []), source]);
-      }
+
+      named.push(...names.map((name) => ({ name, source })));
     }
 
-    return columns;
+    return named;
   }
 
   /** Says once that two columns give each other, of the first one, unless a foreign key gives the other. */
@@ -181,7 +181,12 @@ export class PostgresqlNormalizationFactsService {
       for (const other of names.slice(position + 1)) {
         const forward = this.takeFrom(columns.get(kept), other);
         const backward = this.takeFrom(columns.get(other), kept);
-        if (!forward || !backward || !this.isSameClaim(forward, backward)) {
+        // One that fewer rows show is a claim of its own.
+        if (
+          !forward ||
+          !backward ||
+          forward.finding.grade !== backward.finding.grade
+        ) {
           continue;
         }
         const [name, dropped, source, opposite] =
@@ -201,31 +206,6 @@ export class PostgresqlNormalizationFactsService {
         );
       }
     }
-  }
-
-  /** The cells that the source repeating most repeats, which comes first. */
-  private sizeSources([
-    source,
-  ]: readonly PostgresNormalizationFactSource[]): number {
-    return source?.redundantCells ?? 0;
-  }
-
-  /** Columns by how much they repeat, the most first, those of one size as they came. */
-  private sortColumns(
-    columns: ReadonlyMap<string, PostgresNormalizationFactSource[]>,
-  ): [string, PostgresNormalizationFactSource[]][] {
-    return [...columns].toSorted(
-      ([, left], [, right]) => this.sizeSources(right) - this.sizeSources(left),
-    );
-  }
-
-  /** The largest first, those of one size as they came. */
-  private sortSources(
-    sources: readonly PostgresNormalizationFactSource[],
-  ): PostgresNormalizationFactSource[] {
-    return sources.toSorted(
-      (left, right) => (right.redundantCells ?? 0) - (left.redundantCells ?? 0),
-    );
   }
 
   /** The source that is one column alone. */
@@ -274,16 +254,10 @@ export class PostgresqlNormalizationFactsService {
   /** The cells that confirmed findings repeat, each column counted once, by the one that repeats it most. */
   countRepeated(findings: readonly PostgresNormalizationFinding[]): number {
     const { facts, others } = this.merge(
-      findings.filter(
-        ({ doubts, grade }) =>
-          doubts === undefined &&
-          POSTGRES_NORMALIZATION_CONFIRMED_GRADES.has(grade),
-      ),
+      findings.filter((finding) => this.isConfirmed(finding)),
     );
     const counts = new Map<string, number>();
-    for (const { name, redundantCells = 0 } of facts.flatMap(
-      ({ columns }) => columns,
-    )) {
+    for (const { name, redundantCells = 0 } of facts) {
       counts.set(name, redundantCells);
     }
     for (const { candidate, redundantCells = 0 } of others) {
@@ -299,17 +273,30 @@ export class PostgresqlNormalizationFactsService {
     return [...counts.values()].reduce((total, count) => total + count, 0);
   }
 
-  /** Joins findings of one table. Columns that follow from the same sources are one fact. */
+  /** Where a finding stands among the certainties, the surest being 0. */
+  findCertainty({ grade }: PostgresNormalizationFinding): number {
+    return POSTGRES_NORMALIZATION_CERTAINTIES.findIndex(({ grades }) =>
+      grades.has(grade),
+    );
+  }
+
+  /** Whether every row read bears the finding out. */
+  isConfirmed(finding: PostgresNormalizationFinding): boolean {
+    return this.findCertainty(finding) === 0;
+  }
+
+  /** Joins findings of one table: what one column follows from is one fact, unless it only nearly does. */
   merge(
     findings: readonly PostgresNormalizationFinding[],
   ): PostgresNormalizationMerged {
     const following = findings.filter((finding) => this.isFollowing(finding));
 
     return {
-      // A source that only nearly gives a column would weaken one that does.
       facts: [
-        ...this.joinColumns(following.filter(({ grade }) => grade !== "near")),
-        ...this.joinColumns(following.filter(({ grade }) => grade === "near")),
+        ...this.joinSources(following.filter(({ grade }) => grade !== "near")),
+        ...this.listSources(
+          following.filter(({ grade }) => grade === "near"),
+        ).map(({ name, source }) => this.countFact(name, [source])),
       ],
       others: findings.filter(
         (finding): finding is PostgresNormalizationOther =>

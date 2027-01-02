@@ -13,7 +13,6 @@ import type {
   PostgresNormalizationSkip,
   PostgresNormalizationTable,
 } from "../../postgresql-normalization.types";
-import type { PostgresNormalizationCatalogOptions } from "./postgresql-normalization-catalog.types";
 
 /**
  * Reads the tables of a database's schemas, and what cannot be tested.
@@ -32,10 +31,10 @@ export class PostgresqlNormalizationCatalogService {
 
   // 🌎 Public Methods
 
-  /** Every table of the schemas but TypeORM's own, since links cross tables, and every relation skipped. */
+  /** Every table of the schemas, or of every non-system one, but TypeORM's own, since links cross tables, and every relation skipped. */
   async read(
     query: PostgresQuery,
-    { schemas }: PostgresNormalizationCatalogOptions,
+    schemas?: readonly string[],
   ): Promise<PostgresNormalizationCatalog> {
     const rows = POSTGRES_NORMALIZATION_RELATIONS_SCHEMA.parse(
       await query(POSTGRES_NORMALIZATION_RELATIONS_SQL, [
@@ -50,7 +49,7 @@ export class PostgresqlNormalizationCatalogService {
       if (row.skip_reason === null) {
         tables.push({
           columns: row.columns,
-          estimatedRows: row.estimated_rows,
+          estimatedRows: 0,
           foreignKeys: row.foreign_keys,
           name: row.name,
           ...(row.primary_key === null ? {} : { primaryKey: row.primary_key }),

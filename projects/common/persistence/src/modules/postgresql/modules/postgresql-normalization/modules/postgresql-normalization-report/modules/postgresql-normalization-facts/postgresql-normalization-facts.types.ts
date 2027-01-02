@@ -6,38 +6,26 @@ import type { PostgresNormalizationNeed } from "../../../postgresql-normalizatio
 
 // 🏷️ Types
 
-/** Columns that one table repeats, and all that they follow from. */
+/** A column that one table repeats, and all that it follows from. */
 export interface PostgresNormalizationFact {
-  /** The one that repeats most first. */
-  readonly columns: PostgresNormalizationFactColumn[];
+  readonly name: string;
 
-  /** Cells that all its columns repeat, by which their lines are sorted. */
-  readonly size: number;
+  /** Cells repeating another one, by the source that repeats most. None when only suspected. */
+  readonly redundantCells?: number;
 
-  /** The one that repeats most first. */
+  /** In a fixed order. */
   readonly sources: PostgresNormalizationFactSource[];
 }
 
-/** One repeated column. */
-export interface PostgresNormalizationFactColumn {
-  readonly name: string;
-
-  /** Cells repeating another one, by the source that repeats most. None when only near links give it. */
-  readonly redundantCells?: number;
-}
-
-/** A finding whose determinant gives each column of a fact. */
+/** A finding whose determinant gives the column of a fact. */
 export interface PostgresNormalizationFactSource {
   readonly determinant: readonly string[];
   readonly finding: PostgresNormalizationFinding;
 
-  /** Whether its count is told. That of a near link includes the rows that differ. */
-  readonly isCounted: boolean;
-
   /** Whether the column gives the determinant too. */
   readonly isMutual: boolean;
 
-  /** Cells of one column repeating another one. */
+  /** Cells of one column repeating another one. That of a near link includes the rows that differ. */
   readonly redundantCells?: number;
 
   /** The columns of other tables to follow, none inside one table. */

@@ -58,9 +58,14 @@
         "module": "src/modules/database"
       }
     },
-    "normalization": {
+    "normalization-compare": {
       "options": {
-        "args": ["--environment production", "--project caelundas"]
+        "args": ["--environment production"]
+      }
+    },
+    "normalization-measure": {
+      "options": {
+        "args": ["--environment production"]
       }
     },
     "oxfmt": {},

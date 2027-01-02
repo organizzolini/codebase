@@ -19,9 +19,9 @@ export interface CompareNormalizationOptions {
 
 /** What comparing found, and how it ended. */
 export interface CompareNormalizationOutcome {
-  /** 1 when any project's check failed. */
+  /** 1 when any project's comparison failed. */
   readonly exitCode: number;
-  /** Lines to print after the checks. */
+  /** Lines to print after the comparisons. */
   readonly lines: readonly string[];
   /** Empty when nothing changed, undefined when the limit is too small. */
   readonly markdown: string | undefined;

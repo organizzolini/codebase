@@ -20,22 +20,16 @@ import type {
 const LEXICO = "## Repeated facts in lexico\n\n### New\n\n- one\n";
 const MEANDERAW = "## Repeated facts in meanderaw\n\n### Gone\n\n- two\n";
 const NOTE =
-  "⚠️ Only the schemas were read, no rows: a finding that needs rows to confirm it is at most suspected, or missing.";
+  "⚠️ The repeated facts of lexico-db could not be compared. The log of this check says why.";
 const SHORTENED = "\n\n_The rest is left out, because the report is too long._";
 
 describe(CompareNormalizationService, () => {
-  /** Compares over a mocked Nx. Null fails a check, undefined writes nothing. */
+  /** Compares over a mocked Nx. Null fails one, undefined writes nothing. */
   const compare = async (
     sections: Readonly<Record<string, null | string | undefined>>,
-    {
-      schemaOnly,
-      wanted = {},
-    }: {
-      schemaOnly?: string;
-      wanted?: Partial<CompareNormalizationArguments>;
-    } = {},
+    wanted: Partial<CompareNormalizationArguments> = {},
   ): Promise<{
-    /** Each check's arguments, its report file reduced to a name. */
+    /** Each run's arguments, its report file reduced to a name. */
     checks: string[][];
     leftovers: string[];
     listed: unknown;
@@ -51,7 +45,6 @@ describe(CompareNormalizationService, () => {
           {
             provide: ConfigService,
             useValue: new ConfigService({
-              NORMALIZATION_SCHEMA_ONLY: schemaOnly,
               RUNNER_TEMP: temporary,
             }),
           },
@@ -64,13 +57,15 @@ describe(CompareNormalizationService, () => {
       Object.keys(sections).map((name) => ({ directory: name, name })),
     );
     nx.run.mockImplementation((args) => {
-      const position = args.indexOf("--output-comparison") + 1;
-      const file = args[position] ?? "";
+      const position = args.findIndex((argument) =>
+        argument.startsWith("--output="),
+      );
+      const file = args[position]?.slice("--output=".length) ?? "";
       const section = sections[args[1]?.split(":")[0] ?? ""];
 
       expect(path.isAbsolute(file)).toBe(true);
 
-      checks.push(args.with(position, path.basename(file)));
+      checks.push(args.with(position, `--output=${path.basename(file)}`));
 
       if (typeof section === "string") {
         fs.writeFileSync(file, section);
@@ -106,7 +101,7 @@ describe(CompareNormalizationService, () => {
     expect(instance).toBeInstanceOf(CompareNormalizationService);
   });
 
-  it("checks each affected project in turn and joins the changed ones", async () => {
+  it("compares each affected project in turn and joins the changed ones", async () => {
     expect.hasAssertions();
 
     const { checks, leftovers, listed, outcome } = await compare({
@@ -116,16 +111,17 @@ describe(CompareNormalizationService, () => {
     });
 
     expect(listed).toStrictEqual([
-      [{ base: "HEAD^1", head: "HEAD", target: "normalization" }],
+      [{ base: "HEAD^1", head: "HEAD", target: "normalization-compare" }],
     ]);
     expect(checks).toStrictEqual(
       ["caelundas-db", "lexico-db", "meanderaw-db"].map((name) => [
         "run",
-        `${name}:normalization:check`,
+        `${name}:normalization-compare`,
         "--output-style=static",
         "--",
-        "--output-comparison",
-        `${name}.md`,
+        "--base=HEAD^1",
+        "--head=HEAD",
+        `--output=${name}.md`,
       ]),
     );
     expect(outcome).toStrictEqual({
@@ -149,40 +145,26 @@ describe(CompareNormalizationService, () => {
     });
   });
 
-  it("reports nothing, not even a note, when nothing changed", async () => {
+  it("reports nothing when nothing changed", async () => {
     expect.hasAssertions();
 
-    const { outcome } = await compare(
-      { "lexico-db": "" },
-      { schemaOnly: "true" },
-    );
+    const { outcome } = await compare({ "lexico-db": "" });
 
     expect(outcome).toStrictEqual({ exitCode: 0, lines: [], markdown: "" });
   });
 
-  it("reads the schemas alone when asked, and says so first", async () => {
+  it("compares the working tree when no head is named", async () => {
     expect.hasAssertions();
 
-    const { checks, outcome } = await compare(
+    const { checks } = await compare(
       { "lexico-db": LEXICO },
-      { schemaOnly: "true" },
+      { head: undefined },
     );
 
-    expect(checks).toStrictEqual([
-      [
-        "run",
-        "lexico-db:normalization:check",
-        "--output-style=static",
-        "--",
-        "--output-comparison",
-        "lexico-db.md",
-        "--schema-only",
-      ],
-    ]);
-    expect(outcome.markdown).toBe(`${NOTE}\n\n${LEXICO.trim()}`);
+    expect(checks[0]).not.toContainEqual(expect.stringContaining("--head"));
   });
 
-  it("fails for a project whose check fails, after the others", async () => {
+  it("says which project could not be compared, before what changed in the others", async () => {
     expect.hasAssertions();
 
     const { checks, leftovers, outcome } = await compare({
@@ -194,21 +176,21 @@ describe(CompareNormalizationService, () => {
     expect(outcome).toStrictEqual({
       exitCode: 1,
       lines: [
-        "::warning::The normalization of lexico-db was not compared: its check failed, for the reason printed above.",
+        "::warning::The repeated facts of lexico-db could not be compared, for the reason printed above.",
       ],
-      markdown: MEANDERAW.trim(),
+      markdown: `${NOTE}\n\n${MEANDERAW.trim()}`,
     });
     expect(leftovers).toStrictEqual([]);
   });
 
-  it("fails for a check that wrote no comparison, rather than call it unchanged", async () => {
+  it("fails for a run that wrote no comparison, rather than call it unchanged", async () => {
     expect.hasAssertions();
 
     const { outcome } = await compare({ "lexico-db": undefined });
 
     expect(outcome.exitCode).toBe(1);
     expect(outcome.lines).toHaveLength(1);
-    expect(outcome.markdown).toBe("");
+    expect(outcome.markdown).toBe(NOTE);
   });
 
   it("cuts a long report at the end of a line", async () => {
@@ -219,7 +201,7 @@ describe(CompareNormalizationService, () => {
     const maximumCharacters = 500;
     const { outcome } = await compare(
       { "lexico-db": report.join("\n") },
-      { wanted: { maximumCharacters } },
+      { maximumCharacters },
     );
     const markdown = outcome.markdown ?? "";
 
@@ -236,7 +218,7 @@ describe(CompareNormalizationService, () => {
 
     const { outcome } = await compare(
       { "lexico-db": LEXICO },
-      { wanted: { maximumCharacters: 10 } },
+      { maximumCharacters: 10 },
     );
 
     expect(outcome.markdown).toBeUndefined();

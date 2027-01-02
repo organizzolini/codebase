@@ -40,13 +40,14 @@
         "module": "src/modules/database"
       }
     },
-    "normalization": {
+    "normalization-compare": {
       "options": {
-        "args": [
-          "--environment production",
-          "--extension vector",
-          "--project lexico"
-        ]
+        "args": ["--environment production"]
+      }
+    },
+    "normalization-measure": {
+      "options": {
+        "args": ["--environment production"]
       }
     },
     "oxfmt": {},

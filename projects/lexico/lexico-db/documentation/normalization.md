@@ -1,127 +1,143 @@
 # Normalization
 
-Written by the `postgresql-normalization` command, so do not edit it by hand.
+Written by the `postgresql-normalization-measure` command, so do not edit it by hand.
 
-It lists where tables repeat facts. A normal form is a ceiling, not a certificate: no violation was found up to it. Counts are rounded to two digits.
+It lists where tables repeat facts. A normal form is a ceiling, not a certificate: no violation was found up to it. Counts are rounded to two digits, and an estimated one comes from a sample of the rows.
 
-What is listed under low confidence rests on free text or on empty strings. It counts toward neither the repeated cells nor the normal form.
+A fully denormalized fact holds in every row tested, or the database keeps it so. A partially denormalized one fails in a few rows, and a score of 1.00 would be always. A possibly denormalized one is a guess from the schema that no rows have settled.
 
 ## Summary
 
-| Table                      | Normal form                  | Repeated cells          | Findings                                |
-| -------------------------- | ---------------------------- | ----------------------- | --------------------------------------- |
-| `lexico.tokens`            | no violation found up to 1NF | about 100,000,000 (26%) | 3 confirmed, 1 almost true              |
-| `lexico.forms`             | no violation found up to 2NF | about 1,900,000 (5%)    | 1 confirmed                             |
-| `lexico.lines`             | no violation found up to 1NF | 930,000 (8%)            | 1 confirmed                             |
-| `lexico.texts`             | no violation found up to 2NF | 1,400 (2%)              | 2 confirmed, 2 almost true, 1 suspected |
-| `lexico.authors`           | no violation found up to 4NF | none                    | 2 suspected                             |
-| `lexico.inflections`       | no violation found up to 4NF | none confirmed          | 2 low confidence                        |
-| `lexico.lexemes`           | no violation found up to 4NF | none                    | 2 confirmed                             |
-| `lexico.library_sources`   | no violation found up to 4NF | none                    | none                                    |
-| `lexico.library_texts`     | no violation found up to 4NF | none                    | none                                    |
-| `lexico.principal_parts`   | no violation found up to 4NF | none                    | 1 suspected                             |
-| `lexico.pronunciations`    | no violation found up to 4NF | none                    | none                                    |
-| `lexico.translations`      | no violation found up to 4NF | none                    | 1 confirmed                             |
-| `lexico.wiktionary_pages`  | no violation found up to 4NF | none                    | none                                    |
-| `lexico.word_forms`        | no violation found up to 4NF | none                    | none                                    |
-| `lexico.word_lexemes`      | no violation found up to 4NF | none                    | none                                    |
-| `lexico.words`             | no violation found up to 4NF | none                    | none                                    |
-| `lexico.lexeme_embeddings` | not judged, it holds no rows | not tested              | 1 suspected                             |
-| `lexico.query_embeddings`  | not judged, it holds no rows | not tested              | 1 suspected                             |
+| Table                      | Normal form                                 | Repeated cells          | Denormalized facts               |
+| -------------------------- | ------------------------------------------- | ----------------------- | -------------------------------- |
+| `lexico.tokens`            | no violation found up to First Normal Form  | about 100,000,000 (26%) | 4 fully                          |
+| `lexico.forms`             | no violation found up to Second Normal Form | about 1,900,000 (5%)    | 1 fully                          |
+| `lexico.lines`             | no violation found up to First Normal Form  | 930,000 (8%)            | 1 fully                          |
+| `lexico.inflections`       | no violation found up to Second Normal Form | 19,000 (3%)             | 3 fully                          |
+| `lexico.texts`             | no violation found up to Second Normal Form | 1,400 (2%)              | 2 fully, 3 partially, 1 possibly |
+| `lexico.authors`           | no violation found up to Fifth Normal Form  | none                    | 2 possibly                       |
+| `lexico.lexemes`           | no violation found up to Fourth Normal Form | none                    | 2 fully                          |
+| `lexico.library_sources`   | no violation found up to Fourth Normal Form | none                    | none                             |
+| `lexico.library_texts`     | no violation found up to Fourth Normal Form | none                    | none                             |
+| `lexico.principal_parts`   | no violation found up to Fourth Normal Form | none                    | 1 possibly                       |
+| `lexico.pronunciations`    | no violation found up to Fourth Normal Form | none                    | none                             |
+| `lexico.translations`      | no violation found up to Fourth Normal Form | none                    | 1 fully                          |
+| `lexico.wiktionary_pages`  | no violation found up to Fifth Normal Form  | none                    | none                             |
+| `lexico.word_forms`        | no violation found up to Fourth Normal Form | none                    | none                             |
+| `lexico.word_lexemes`      | no violation found up to Fourth Normal Form | none                    | none                             |
+| `lexico.words`             | no violation found up to Fifth Normal Form  | none                    | none                             |
+| `lexico.lexeme_embeddings` | not judged, it holds no rows                | not tested              | 1 possibly                       |
+| `lexico.query_embeddings`  | not judged, it holds no rows                | not tested              | 1 possibly                       |
 
 ## `lexico.tokens`
 
-Confirmed:
+Fully denormalized:
 
-- `is_punctuation` and `word_id` follow from `data`, so `is_punctuation` repeats an estimated 25,000,000 times and `word_id` repeats an estimated 20,000,000 times, judging by a sample of the rows.
-- `author_id` follows from each of these, so it repeats an estimated 28,000,000 times, judging by a sample of the rows:
-  - `line_id` through `author_id` of `lexico.lines`
-  - `line_id` through `text_id` of `lexico.lines` and `author_id` of `lexico.texts`
-  - `text_id` through `author_id` of `lexico.texts`
-- `text_id` follows from `line_id` through `text_id` of `lexico.lines`, so it repeats an estimated 28,000,000 times, judging by a sample of the rows.
-
-Almost true:
-
-- `data` mostly follows from `word_id` through `data` of `lexico.words` (in 88% of the rows of a sample, and may keep an earlier value on purpose).
+| Repeated fact                                                                                                                                                                                                       | How much                      |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| `author_id` follows from each of: `line_id` through `author_id` of `lexico.lines`; `line_id` through `text_id` of `lexico.lines` and `author_id` of `lexico.texts`; `text_id` through `author_id` of `lexico.texts` | an estimated 28,000,000 times |
+| `text_id` follows from `line_id` through `text_id` of `lexico.lines`                                                                                                                                                | an estimated 28,000,000 times |
+| `is_punctuation` follows from `data`                                                                                                                                                                                | an estimated 25,000,000 times |
+| `word_id` follows from `data`                                                                                                                                                                                       | an estimated 20,000,000 times |
 
 ## `lexico.forms`
 
-Confirmed:
+Fully denormalized:
 
-- `type` follows from `lexeme_id` and `number`, so it repeats an estimated 1,900,000 times, judging by a sample of the rows.
+| Repeated fact                                | How much                     |
+| -------------------------------------------- | ---------------------------- |
+| `type` follows from `lexeme_id` and `number` | an estimated 1,900,000 times |
 
 ## `lexico.lines`
 
-Confirmed:
+Fully denormalized:
 
-- `author_id` follows from `text_id` through `author_id` of `lexico.texts`, so it repeats 930,000 times.
-
-## `lexico.texts`
-
-Confirmed:
-
-- `author_id` follows from `parent_text_id`, so it repeats 820 times.
-- `collection` follows from each of these, so it repeats up to 560 times:
-  - `publisher`
-  - `author_id` and `editors`
-  - `editors` and `print_year`
-  - `author_id` and `print_year`
-
-Almost true:
-
-- `collection` mostly follows from `editors` (with a score of 0.99, where 1.00 is always), so it repeats 470 times.
-- `publisher` mostly follows from each of these, so it repeats up to 410 times:
-  - `editors` and `print_year` (with a score of 0.96, where 1.00 is always)
-  - `author_id` and `print_year` (with a score of 0.95, where 1.00 is always)
-
-Suspected:
-
-- `metadata` may hold several values in one cell.
-
-## `lexico.authors`
-
-Suspected:
-
-- `era` is derived from other columns, its comment says.
-- `metadata` may hold several values in one cell.
+| Repeated fact                                                            | How much      |
+| ------------------------------------------------------------------------ | ------------- |
+| `author_id` follows from `text_id` through `author_id` of `lexico.texts` | 930,000 times |
 
 ## `lexico.inflections`
 
-Low confidence:
+Fully denormalized:
 
-- `conjugation` and `type` follow from `other` (`other` holds free text), so `conjugation` repeats 6,300 times and `type` repeats 6,300 times.
-- `case` follows from `other` (`other` holds free text, most of the repeats are empty strings), so it repeats 6,300 times.
+| Repeated fact                      | How much    |
+| ---------------------------------- | ----------- |
+| `case` follows from `other`        | 6,300 times |
+| `conjugation` follows from `other` | 6,300 times |
+| `type` follows from `other`        | 6,300 times |
+
+## `lexico.texts`
+
+Fully denormalized:
+
+| Repeated fact                                                                                                                       | How much        |
+| ----------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| `author_id` follows from `parent_text_id`                                                                                           | 820 times       |
+| `collection` follows from each of: `author_id` and `editors`; `author_id` and `print_year`; `editors` and `print_year`; `publisher` | up to 560 times |
+
+Partially denormalized:
+
+| Repeated fact                                                | How much                        |
+| ------------------------------------------------------------ | ------------------------------- |
+| `collection` mostly follows from `editors`                   | 470 times, with a score of 0.99 |
+| `publisher` mostly follows from `editors` and `print_year`   | 410 times, with a score of 0.96 |
+| `publisher` mostly follows from `author_id` and `print_year` | 390 times, with a score of 0.95 |
+
+Possibly denormalized:
+
+| Repeated fact                                  | How much    |
+| ---------------------------------------------- | ----------- |
+| `metadata` may hold several values in one cell | not counted |
+
+## `lexico.authors`
+
+Possibly denormalized:
+
+| Repeated fact                                         | How much    |
+| ----------------------------------------------------- | ----------- |
+| `era` is derived from other columns, its comment says | not counted |
+| `metadata` may hold several values in one cell        | not counted |
 
 ## `lexico.lexemes`
 
-Confirmed:
+Fully denormalized:
 
-- `alphabetical` is a maintained copy: Postgres or TypeORM keeps it in step.
-- `first_letter` is a maintained copy: Postgres or TypeORM keeps it in step.
+| Repeated fact                                                             | How much    |
+| ------------------------------------------------------------------------- | ----------- |
+| `alphabetical` is a maintained copy: Postgres or TypeORM keeps it in step | not counted |
+| `first_letter` is a maintained copy: Postgres or TypeORM keeps it in step | not counted |
 
 ## `lexico.principal_parts`
 
-Suspected:
+Possibly denormalized:
 
-- `text` may hold several values in one cell.
+| Repeated fact                              | How much    |
+| ------------------------------------------ | ----------- |
+| `text` may hold several values in one cell | not counted |
 
 ## `lexico.translations`
 
-Confirmed:
+Fully denormalized:
 
-- `translation_full_text_search` is a maintained copy: Postgres or TypeORM keeps it in step.
+| Repeated fact                                                                             | How much    |
+| ----------------------------------------------------------------------------------------- | ----------- |
+| `translation_full_text_search` is a maintained copy: Postgres or TypeORM keeps it in step | not counted |
 
 ## `lexico.lexeme_embeddings`
 
-Suspected:
+Possibly denormalized:
 
-- `embedding` may hold several values in one cell.
+| Repeated fact                                   | How much    |
+| ----------------------------------------------- | ----------- |
+| `embedding` may hold several values in one cell | not counted |
 
 ## `lexico.query_embeddings`
 
-Suspected:
+Possibly denormalized:
 
-- `embedding` may hold several values in one cell.
+| Repeated fact                                   | How much    |
+| ----------------------------------------------- | ----------- |
+| `embedding` may hold several values in one cell | not counted |
 
 ## Not tested
 

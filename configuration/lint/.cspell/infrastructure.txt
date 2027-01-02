@@ -14,9 +14,9 @@ attnotnull
 attrdef
 atttypmod
 atttypid
-BCNF
 bitnami
 borchero
+Boyce
 buildcache
 buildkit
 buildx
@@ -24,6 +24,7 @@ bullmq
 burstable
 bytea
 classoid
+Codd
 configmap
 confkey
 confrelid
@@ -65,6 +66,7 @@ gotoolchain
 gtrgm
 halfvec
 hashtext
+hashtextextended
 healthcheck
 healthz
 hnsw
@@ -151,7 +153,6 @@ relkind
 reloptions
 relowner
 regtype
-relid
 relispartition
 reltuples
 resolv
@@ -213,4 +214,3 @@ yannh
 zizmor
 strpos
 volumeattachments
-typcategory

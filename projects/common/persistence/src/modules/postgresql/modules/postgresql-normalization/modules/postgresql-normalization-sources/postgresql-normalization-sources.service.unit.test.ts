@@ -1,3 +1,5 @@
+import path from "node:path";
+
 import { createMock } from "@golevelup/ts-vitest";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -17,7 +19,10 @@ import { PostgresqlNormalizationSourcesService } from "./postgresql-normalizatio
 
 import type { PostgresUriConnection } from "../../../../../postgresql-utilities/postgresql-utilities.types";
 import type { StartedPostgresContainer } from "../../../postgresql-container/postgresql-container.types";
-import type { PostgresNormalizationSourcePlan } from "./postgresql-normalization-sources.types";
+import type {
+  PostgresNormalizationSourcePlan,
+  PostgresNormalizationSources,
+} from "./postgresql-normalization-sources.types";
 import type { ExecutionResult } from "@codebase/processes";
 import type { DataSource } from "typeorm";
 
@@ -27,16 +32,7 @@ const MOCKS = [
   PostgresqlPortForwardService,
 ];
 
-const PROJECT: PostgresNormalizationSourcePlan = {
-  extensions: [],
-  project: "fixture",
-  schemaOnly: false,
-};
-
-const CLUSTER: PostgresNormalizationSourcePlan = {
-  ...PROJECT,
-  environment: "production",
-};
+const CLUSTER: PostgresNormalizationSourcePlan = { environment: "production" };
 
 /** The reader's login, as the port forward gives it. */
 const READER: PostgresUriConnection = {
@@ -48,8 +44,6 @@ const READER: PostgresUriConnection = {
 };
 
 const SOURCE: PostgresNormalizationSourcePlan = {
-  extensions: [],
-  schemaOnly: false,
   sourceUri: "postgresql://user:secret@localhost:1/fixture",
 };
 
@@ -58,6 +52,19 @@ const SUCCESS: ExecutionResult = {
   stderr: "",
   stdout: "",
   timedOut: false,
+};
+
+/** Works in the folder `fixture-db`, which holds these files. */
+const useProject = (files: Readonly<Record<string, string>>): void => {
+  const root = createFileTree(
+    Object.fromEntries(
+      Object.entries(files).map(([name, contents]) => [
+        `fixture-db/${name}`,
+        contents,
+      ]),
+    ),
+  );
+  useWorkingDirectory(path.join(root, "fixture-db"));
 };
 
 describe(PostgresqlNormalizationSourcesService, () => {
@@ -78,19 +85,23 @@ describe(PostgresqlNormalizationSourcesService, () => {
       .map((event) => process.listenerCount(event))
       .reduce((total, count) => total + count, 0);
 
-  /** What `open` throws for `plan`. */
-  const openError = async (
-    plan: PostgresNormalizationSourcePlan,
-  ): Promise<unknown> =>
-    service.open(plan).then(
-      () => undefined,
-      (error: unknown) => error,
-    );
+  /** The sources that `plan` opens, as the reader gets them. */
+  const open = async (
+    plan: PostgresNormalizationSourcePlan = {},
+  ): Promise<PostgresNormalizationSources> =>
+    service.read(plan, async (sources) => {
+      await Promise.resolve();
+
+      return sources;
+    });
 
   beforeEach(async () => {
     const { instance, module } = await buildTestingModule(
       PostgresqlNormalizationSourcesService,
-      { mocks: MOCKS, providers: [PostgresqlCredentialsService] },
+      {
+        mocks: MOCKS,
+        providers: [PostgresqlCredentialsService],
+      },
     );
     service = instance;
     destroy.mockReset().mockResolvedValue();
@@ -105,6 +116,7 @@ describe(PostgresqlNormalizationSourcesService, () => {
     containers = vi.mocked(module.get(PostgresqlContainerService));
     containers.start.mockResolvedValue(
       createMock<StartedPostgresContainer>({
+        connection: { password: "fixture_password" },
         environment: { FIXTURE_POSTGRES_PORT: "1" },
         id: "container-id",
         stop,
@@ -117,7 +129,7 @@ describe(PostgresqlNormalizationSourcesService, () => {
     execution = vi.mocked(module.get(ExecutionService));
     execution.executeAsync.mockResolvedValue(SUCCESS);
     output = captureOutput();
-    useWorkingDirectory(createFileTree({ "migrations/1-first.ts": "" }));
+    useProject({ "migrations/1-first.ts": "" });
   });
 
   afterEach(() => {
@@ -127,26 +139,63 @@ describe(PostgresqlNormalizationSourcesService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(
       PostgresqlNormalizationSourcesService,
-      { mocks: MOCKS, providers: [PostgresqlCredentialsService] },
+      {
+        mocks: MOCKS,
+        providers: [PostgresqlCredentialsService],
+      },
     );
 
     expect(instance).toBeInstanceOf(PostgresqlNormalizationSourcesService);
   });
 
   it("reads the schema and the rows of a URI's database, and only disconnects", async () => {
-    const sources = await service.open(SOURCE);
-    await sources.close();
+    const sources = await open(SOURCE);
 
-    expect(sources.rows).toBe(sources.schema);
+    expect(sources.schemas).toStrictEqual([sources.rows]);
+    expect(sources).not.toHaveProperty("project");
     expect(destroy).toHaveBeenCalledTimes(1);
     expect(containers.start).not.toHaveBeenCalled();
   });
 
-  it("refuses a plan that names no database", async () => {
-    await expect(
-      service.open({ extensions: [], schemaOnly: false }),
-    ).rejects.toThrow("--source-uri is not a valid URI");
+  it("gives what the reader returns, before which nothing closes", async () => {
+    const closed = await service.read(SOURCE, async () => {
+      await Promise.resolve();
+
+      return destroy.mock.calls.length;
+    });
+
+    expect(closed).toBe(0);
+    expect(destroy).toHaveBeenCalledTimes(1);
   });
+
+  it("closes what it opened when the reader fails, and masks the password", async () => {
+    await expect(
+      service.read(SOURCE, async () => {
+        await Promise.resolve();
+
+        throw new Error("lost secret");
+      }),
+    ).rejects.toThrow("lost ****");
+    expect(destroy).toHaveBeenCalledTimes(1);
+  });
+
+  it("refuses rows from two places", async () => {
+    await expect(open({ ...CLUSTER, seedCommand: "load" })).rejects.toThrow(
+      "pass one of --environment",
+    );
+    expect(containers.start).not.toHaveBeenCalled();
+  });
+
+  it.each(["fixture", "Fixture-db"])(
+    "refuses the folder %s, which is no project",
+    async (name) => {
+      const root = createFileTree({ [`${name}/README.md`]: "" });
+      useWorkingDirectory(path.join(root, name));
+
+      await expect(open()).rejects.toThrow("is no database project");
+      expect(containers.start).not.toHaveBeenCalled();
+    },
+  );
 
   it.each([
     [new TypeError("refused secret"), "refused ****"],
@@ -166,7 +215,7 @@ describe(PostgresqlNormalizationSourcesService, () => {
     async (error, message) => {
       initialize.mockRejectedValue(error);
 
-      await expect(service.open(SOURCE)).rejects.toThrow(
+      await expect(open(SOURCE)).rejects.toThrow(
         expect.objectContaining({ message }),
       );
     },
@@ -177,7 +226,7 @@ describe(PostgresqlNormalizationSourcesService, () => {
       Object.assign(new TypeError("refused secret"), { parameters: ["zqx"] }),
     );
 
-    const error = await openError(SOURCE);
+    const error = await open(SOURCE).catch((error_: unknown) => error_);
 
     expect(error).toBeInstanceOf(Error);
     expect(error).not.toHaveProperty("parameters");
@@ -187,26 +236,24 @@ describe(PostgresqlNormalizationSourcesService, () => {
   });
 
   it("reads no rows of a project without a seed command, and says so", async () => {
-    const sources = await service.open({ ...PROJECT, extensions: ["vector"] });
-    await sources.close();
+    const sources = await open();
 
+    expect(sources.project).toBe("fixture");
+    expect(sources.schemas).toHaveLength(1);
     expect(sources).not.toHaveProperty("rows");
     expect(containers.start).toHaveBeenCalledExactlyOnceWith({
       extensions: ["vector"],
       migrations: ["migrations/*.ts"],
       project: "fixture",
     });
-    expect(output.stderr()).toContain(
-      "Testing no rows: --project needs --environment or --seed-command",
-    );
+    expect(output.stderr()).toContain("Testing no rows");
     expect(output.stdout()).toBe("");
   });
 
   it("seeds the container in a shell that has its environment, before connecting", async () => {
-    const sources = await service.open({ ...PROJECT, seedCommand: "load" });
-    await sources.close();
+    const sources = await open({ seedCommand: "load" });
 
-    expect(sources.rows).toBe(sources.schema);
+    expect(sources.schemas).toStrictEqual([sources.rows]);
     expect(execution.executeAsync).toHaveBeenCalledExactlyOnceWith(
       ["sh", "-c", "exec 1>&2\nload"],
       { env: { FIXTURE_POSTGRES_PORT: "1" }, output: "inherit" },
@@ -215,18 +262,21 @@ describe(PostgresqlNormalizationSourcesService, () => {
     expect(output.stderr()).not.toContain("Testing no rows");
   });
 
-  it("neither seeds nor warns when only the schema is wanted", async () => {
-    const sources = await service.open({
-      ...PROJECT,
-      schemaOnly: true,
+  it("builds a schema from each of the migrations, and seeds the last", async () => {
+    useProject({ "after/1-first.ts": "", "before/1-first.ts": "" });
+
+    const sources = await open({
+      migrations: ["before/*.ts", "after/*.ts"],
       seedCommand: "load",
     });
 
-    await sources.close();
-
-    expect(sources).not.toHaveProperty("rows");
-    expect(execution.executeAsync).not.toHaveBeenCalled();
-    expect(output.stderr()).not.toContain("Testing no rows");
+    expect(sources.schemas).toHaveLength(2);
+    expect(sources.rows).toBe(sources.schemas[1]);
+    expect(
+      containers.start.mock.calls.map(([{ migrations }]) => migrations),
+    ).toStrictEqual([["before/*.ts"], ["after/*.ts"]]);
+    expect(execution.executeAsync).toHaveBeenCalledTimes(1);
+    expect(stop).toHaveBeenCalledTimes(2);
   });
 
   it.each([
@@ -242,7 +292,7 @@ describe(PostgresqlNormalizationSourcesService, () => {
       execution.executeAsync.mockResolvedValue({ ...SUCCESS, ...result });
 
       await expect(
-        service.open({ ...PROJECT, seedCommand: "load fixture_password" }),
+        open({ seedCommand: "load fixture_password" }),
       ).rejects.toThrow(message);
       expect(stop).toHaveBeenCalledTimes(1);
       expect(countListeners()).toBe(before);
@@ -276,10 +326,10 @@ describe(PostgresqlNormalizationSourcesService, () => {
     });
 
     it("reads the rows of the cluster through the reader's login alone", async () => {
-      const sources = await service.open(CLUSTER);
+      const sources = await open(CLUSTER);
 
       expect(sources.rows).toBe(rows);
-      expect(sources.schema).not.toBe(rows);
+      expect(sources.schemas).not.toContain(rows);
       expect(forwards.open).toHaveBeenCalledExactlyOnceWith({
         access: ["read"],
         project: "fixture",
@@ -288,9 +338,6 @@ describe(PostgresqlNormalizationSourcesService, () => {
       expect(containers.start).toHaveBeenCalledBefore(forwards.open);
       expect(output.stderr()).toContain("fixture_production");
       expect(output.stderr()).not.toContain("Testing no rows");
-
-      await sources.close();
-
       expect(cluster.destroy).toHaveBeenCalledBefore(closeForward);
       expect(closeForward).toHaveBeenCalledBefore(stop);
       expect(closeForward).toHaveBeenCalledTimes(1);
@@ -298,21 +345,11 @@ describe(PostgresqlNormalizationSourcesService, () => {
       expect(stop).toHaveBeenCalledTimes(1);
     });
 
-    it("opens no forward when only the schema is wanted", async () => {
-      const sources = await service.open({ ...CLUSTER, schemaOnly: true });
-      await sources.close();
-
-      expect(sources).not.toHaveProperty("rows");
-      expect(forwards.open).not.toHaveBeenCalled();
-    });
-
     it("stops the container when the cluster cannot be reached", async () => {
       const before = countListeners();
       forwards.open.mockRejectedValue(new Error("secrets is forbidden"));
 
-      await expect(service.open(CLUSTER)).rejects.toThrow(
-        "secrets is forbidden",
-      );
+      await expect(open(CLUSTER)).rejects.toThrow("secrets is forbidden");
       expect(stop).toHaveBeenCalledTimes(1);
       expect(countListeners()).toBe(before);
     });
@@ -322,7 +359,7 @@ describe(PostgresqlNormalizationSourcesService, () => {
         new Error("no reader-secret, no fixture_password"),
       );
 
-      await expect(service.open(CLUSTER)).rejects.toThrow("no ****, no ****");
+      await expect(open(CLUSTER)).rejects.toThrow("no ****, no ****");
       expect(closeForward).toHaveBeenCalledTimes(1);
       expect(stop).toHaveBeenCalledTimes(1);
     });
@@ -331,29 +368,28 @@ describe(PostgresqlNormalizationSourcesService, () => {
       cluster.initialize.mockRejectedValue(new Error("refused"));
       closeForward.mockRejectedValue(new Error("no process"));
 
-      await expect(service.open(CLUSTER)).rejects.toThrow("refused");
+      await expect(open(CLUSTER)).rejects.toThrow("refused");
       expect(stop).toHaveBeenCalledTimes(1);
     });
 
-    it("closes the rest when one part fails to close, and masks later errors", async () => {
-      const sources = await service.open(CLUSTER);
-      cluster.destroy.mockRejectedValue(new Error("lost"));
+    it("closes the rest when one part fails to close, and masks why", async () => {
+      cluster.destroy.mockRejectedValue(
+        new Error("lost reader-secret fixture_password"),
+      );
 
-      await expect(sources.close()).rejects.toThrow("lost");
+      await expect(open(CLUSTER)).resolves.toHaveProperty("rows");
+      expect(output.stderr()).toContain("⚠️ lost **** ****\n");
       expect(closeForward).toHaveBeenCalledTimes(1);
       expect(destroy).toHaveBeenCalledTimes(1);
       expect(stop).toHaveBeenCalledTimes(1);
-      expect(
-        sources.maskError(new Error("reader-secret fixture_password")).message,
-      ).toBe("**** ****");
     });
   });
 
   it("refuses a folder without migrations, and starts nothing", async () => {
-    useWorkingDirectory(createFileTree({ "README.md": "" }));
+    useProject({ "README.md": "" });
 
-    await expect(service.open(PROJECT)).rejects.toThrow(
-      "--project reads migrations/*.ts",
+    await expect(open()).rejects.toThrow(
+      "migrations/*.ts names no migration of fixture",
     );
     expect(containers.start).not.toHaveBeenCalled();
   });
@@ -362,21 +398,18 @@ describe(PostgresqlNormalizationSourcesService, () => {
     const before = countListeners();
     containers.start.mockRejectedValue(new Error("bad fixture_password"));
 
-    await expect(service.open(PROJECT)).rejects.toThrow("bad ****");
+    await expect(open()).rejects.toThrow("bad ****");
     expect(countListeners()).toBe(before);
   });
 
-  it("stops the container even when disconnecting fails", async () => {
+  it("keeps the result when disconnecting fails, says so, and stops the container", async () => {
     const before = countListeners();
-    const sources = await service.open(PROJECT);
     destroy.mockRejectedValue(new Error("lost fixture_password"));
 
-    await expect(sources.close()).rejects.toThrow("lost");
+    await expect(open()).resolves.toHaveProperty("project", "fixture");
+    expect(output.stderr()).toContain("⚠️ lost ****\n");
     expect(stop).toHaveBeenCalledTimes(1);
     expect(countListeners()).toBe(before);
-    expect(sources.maskError(new Error("lost fixture_password")).message).toBe(
-      "lost ****",
-    );
   });
 
   it("reports why opening failed, not that stopping failed too", async () => {
@@ -384,7 +417,7 @@ describe(PostgresqlNormalizationSourcesService, () => {
     stop.mockRejectedValue(new Error("no Docker"));
     const before = new Set(process.listeners("exit"));
 
-    await expect(service.open(PROJECT)).rejects.toThrow("refused");
+    await expect(open()).rejects.toThrow("refused");
 
     // The exit still tries to remove it.
     const left = process.listeners("exit").filter((item) => !before.has(item));
@@ -411,7 +444,13 @@ describe(PostgresqlNormalizationSourcesService, () => {
         }),
       );
 
-      const opening = service.open(PROJECT);
+      const reading = service.read({}, async () => {
+        await Promise.resolve();
+
+        for (const listener of process.listeners("exit")) {
+          if (!beforeExit.has(listener)) listener(code);
+        }
+      });
       const added = process
         .listeners(signal)
         .find((listener) => !before.has(listener));
@@ -421,13 +460,13 @@ describe(PostgresqlNormalizationSourcesService, () => {
       expect(exit).not.toHaveBeenCalled();
 
       finishStart(
-        createMock<StartedPostgresContainer>({ id: "container-id", stop }),
+        createMock<StartedPostgresContainer>({
+          connection: { password: "fixture_password" },
+          id: "container-id",
+          stop,
+        }),
       );
-      const sources = await opening;
-      for (const listener of process.listeners("exit")) {
-        if (!beforeExit.has(listener)) listener(code);
-      }
-      await sources.close();
+      await reading;
 
       expect(exit).toHaveBeenCalledExactlyOnceWith(code);
       expect(execution.execute).toHaveBeenCalledExactlyOnceWith([

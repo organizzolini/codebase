@@ -20,7 +20,6 @@ const dependency = (
   determinant = ["finger_id"],
 ): PostgresNormalizationFinding => ({
   candidate: {
-    breaks: "3NF/BCNF",
     dependents: [dependent],
     determinant,
     kind: "dependency",
@@ -30,7 +29,6 @@ const dependency = (
   redundantCells: 190,
   rows: 200,
   score: 1,
-  support: 20,
   ...overrides,
 });
 
@@ -80,22 +78,6 @@ const copy: PostgresNormalizationFinding = {
   redundantCells: 50,
 };
 
-const total: PostgresNormalizationFinding = {
-  candidate: {
-    childKey: {
-      columns: ["note_id"],
-      referencedColumns: ["id"],
-      referencedTable: TABLE,
-    },
-    childTable: "sample.comments",
-    column: "comment_count",
-    kind: "stored-total",
-    table: TABLE,
-  },
-  grade: "observed",
-  redundantCells: 1,
-};
-
 describe(FindingSentencesService, () => {
   let service: FindingSentencesService;
 
@@ -122,23 +104,28 @@ describe(FindingSentencesService, () => {
   describe("dependencies", () => {
     it("says how often one column repeats", () => {
       expect(service.list([dependency("planet_id")])).toStrictEqual([
-        "`planet_id` follows from `finger_id`, so it repeats 190 times.",
+        ["`planet_id` follows from `finger_id`", "190 times"],
       ]);
+      expect(
+        service.list([dependency("planet_id", { redundantCells: 1 })]),
+      ).toStrictEqual([["`planet_id` follows from `finger_id`", "once"]]);
     });
 
-    it("puts the columns of one determinant on one line", () => {
+    it("gives each column of one determinant a row, the most repeated first", () => {
       expect(
         service.list([
-          dependency("planet_id"),
-          dependency("planet_name", { redundantCells: 1900 }),
           dependency("planet_sign", { redundantCells: 1 }),
+          dependency("planet_name", { redundantCells: 1900 }),
+          dependency("planet_id"),
         ]),
       ).toStrictEqual([
-        "`planet_name`, `planet_id` and `planet_sign` follow from `finger_id`, so `planet_name` repeats 1,900 times, `planet_id` repeats 190 times and `planet_sign` repeats once.",
+        ["`planet_name` follows from `finger_id`", "1,900 times"],
+        ["`planet_id` follows from `finger_id`", "190 times"],
+        ["`planet_sign` follows from `finger_id`", "once"],
       ]);
     });
 
-    it("gives each source of a column a line of its own, and the largest count as a maximum", () => {
+    it("lists each source of a column, and the largest count as a maximum", () => {
       expect(
         service.list([
           dependency("planet_id"),
@@ -146,10 +133,9 @@ describe(FindingSentencesService, () => {
         ]),
       ).toStrictEqual([
         [
-          "`planet_id` follows from each of these, so it repeats up to 190 times:",
-          "  - `finger_id`",
-          "  - `hand` and `position`",
-        ].join("\n"),
+          "`planet_id` follows from each of: `finger_id`; `hand` and `position`",
+          "up to 190 times",
+        ],
       ]);
     });
 
@@ -157,82 +143,53 @@ describe(FindingSentencesService, () => {
       expect(
         service.list([
           dependency("planet_id"),
-          dependency("finger_id", { redundantCells: 9 }, ["planet_id"]),
+          dependency("finger_id", {}, ["planet_id"]),
         ]),
       ).toStrictEqual([
-        "`planet_id` follows from `finger_id` (and the other way around), so it repeats 190 times.",
-      ]);
-    });
-
-    it("says why a finding may be no rule", () => {
-      const list = (
-        blank: boolean,
-        prose: string[],
-        determinant?: string[],
-      ): string[] =>
-        service.list([
-          dependency("planet_id", { doubts: { blank, prose } }, determinant),
-        ]);
-
-      expect(list(true, [])).toStrictEqual([
-        "`planet_id` follows from `finger_id` (most of the repeats are empty strings), so it repeats 190 times.",
-      ]);
-      expect(list(true, ["note"], ["note"])).toStrictEqual([
-        "`planet_id` follows from `note` (`note` holds free text, most of the repeats are empty strings), so it repeats 190 times.",
-      ]);
-      expect(list(false, ["note", "remark"], ["note", "remark"])).toStrictEqual(
         [
-          "`planet_id` follows from `note` and `remark` (`note` and `remark` hold free text), so it repeats 190 times.",
+          "`finger_id` follows from `planet_id` (and the other way around)",
+          "190 times",
         ],
-      );
-    });
-
-    it("puts what repeats most first", () => {
-      expect(
-        service.list([copy, total, shortcut(["country_id"])]),
-      ).toStrictEqual([
-        "`country_id` follows from `city_id` through `country_id` of `sample.cities`, so it repeats 200 times.",
-        "`price` follows from `product_id` through `price` of `sample.products`, so it repeats 50 times.",
-        "`comment_count` matches the number of rows of `sample.comments` that point to its row, so it repeats once.",
       ]);
     });
 
-    it("sizes a line by what all its columns repeat", () => {
+    it("puts first what repeats most", () => {
       expect(
-        service.list([
-          dependency("other", { redundantCells: 300 }, ["hand"]),
-          dependency("planet_id"),
-          dependency("planet_name"),
-        ]),
+        service
+          .list([
+            copy,
+            dependency("other", { redundantCells: 300 }, ["hand"]),
+            dependency("planet_id"),
+            dependency("planet_name"),
+          ])
+          .map(([fact]) => fact),
       ).toStrictEqual([
-        "`planet_id` and `planet_name` follow from `finger_id`, so `planet_id` repeats 190 times and `planet_name` repeats 190 times.",
-        "`other` follows from `hand`, so it repeats 300 times.",
+        "`other` follows from `hand`",
+        "`planet_id` follows from `finger_id`",
+        "`planet_name` follows from `finger_id`",
+        "`price` follows from `product_id` through `price` of `sample.products`",
       ]);
     });
 
-    it("gives the score of a near one, and says when only a sample was read", () => {
-      expect(
-        service.list([dependency("planet_id", { grade: "near", score: 0.97 })]),
-      ).toStrictEqual([
-        "`planet_id` mostly follows from `finger_id` (with a score of 0.97, where 1.00 is always), so it repeats 190 times.",
-      ]);
+    it("gives the score of a near one, each in a row of its own", () => {
       expect(
         service.list([
           dependency("planet_id", { grade: "near", score: 0.97 }),
           dependency("planet_name", { grade: "near", score: 0.9 }),
         ]),
       ).toStrictEqual([
-        "`planet_id` mostly follows from `finger_id` (with a score of 0.97, where 1.00 is always), so it repeats 190 times.",
-        "`planet_name` mostly follows from `finger_id` (with a score of 0.90, where 1.00 is always), so it repeats 190 times.",
-      ]);
-      expect(
-        service.list([dependency("planet_id", { grade: "sampled" })]),
-      ).toStrictEqual([
-        "`planet_id` follows from `finger_id`, so it repeats an estimated 190 times, judging by a sample of the rows.",
+        [
+          "`planet_id` mostly follows from `finger_id`",
+          "190 times, with a score of 0.97",
+        ],
+        [
+          "`planet_name` mostly follows from `finger_id`",
+          "190 times, with a score of 0.90",
+        ],
       ]);
     });
 
-    it("estimates each count of a sample, and says it read one without counts", () => {
+    it("estimates each count of a sample", () => {
       const { candidate } = dependency("planet_id");
 
       expect(
@@ -241,10 +198,11 @@ describe(FindingSentencesService, () => {
           dependency("planet_name", { grade: "sampled", redundantCells: 1 }),
         ]),
       ).toStrictEqual([
-        "`planet_id` and `planet_name` follow from `finger_id`, so `planet_id` repeats an estimated 190 times and `planet_name` repeats an estimated 1 time, judging by a sample of the rows.",
+        ["`planet_id` follows from `finger_id`", "an estimated 190 times"],
+        ["`planet_name` follows from `finger_id`", "an estimated 1 time"],
       ]);
       expect(service.list([{ candidate, grade: "sampled" }])).toStrictEqual([
-        "`planet_id` follows from `finger_id`, judging by a sample of the rows.",
+        ["`planet_id` follows from `finger_id`", "not counted"],
       ]);
     });
   });
@@ -253,34 +211,38 @@ describe(FindingSentencesService, () => {
     it.each([
       [
         shortcut(["country_id"]),
-        "`country_id` follows from `city_id` through `country_id` of `sample.cities`, so it repeats 200 times.",
-      ],
-      [
-        shortcut(["country_id", "region_id"]),
-        "`country_id` and `region_id` follow from `city_id` through `country_id` of `sample.cities`, so `country_id` repeats 100 times and `region_id` repeats 100 times.",
+        "`country_id` follows from `city_id` through `country_id` of `sample.cities`",
+        "200 times",
       ],
       [
         shortcut(["city_id", "country_id"]),
-        "`country_id` follows from `city_id` through `country_id` of `sample.cities`, so it repeats 200 times.",
+        "`country_id` follows from `city_id` through `country_id` of `sample.cities`",
+        "200 times",
       ],
       [
         { ...shortcut(["city_id"]), redundantCells: 0 },
-        "`city_id` follows from `city_id` through `country_id` of `sample.cities`.",
+        "`city_id` follows from `city_id` through `country_id` of `sample.cities`",
+        "not counted",
       ],
       [
         { ...copy, grade: "sampled" as const, redundantCells: 1_200_000 },
-        "`price` follows from `product_id` through `price` of `sample.products`, so it repeats an estimated 1,200,000 times, judging by a sample of the rows.",
+        "`price` follows from `product_id` through `price` of `sample.products`",
+        "an estimated 1,200,000 times",
       ],
-      [
-        copy,
-        "`price` follows from `product_id` through `price` of `sample.products`, so it repeats 50 times.",
-      ],
-      [
-        total,
-        "`comment_count` matches the number of rows of `sample.comments` that point to its row, so it repeats once.",
-      ],
-    ])("describes a confirmed one: %#", (finding, sentence) => {
-      expect(service.list([finding])).toStrictEqual([sentence]);
+    ])("describes a confirmed one: %#", (finding, fact, howMuch) => {
+      expect(service.list([finding])).toStrictEqual([[fact, howMuch]]);
+    });
+
+    it("shares the count of one over its columns, a row for each", () => {
+      const route =
+        "follows from `city_id` through `country_id` of `sample.cities`";
+
+      expect(
+        service.list([shortcut(["country_id", "region_id"])]),
+      ).toStrictEqual([
+        [`\`country_id\` ${route}`, "100 times"],
+        [`\`region_id\` ${route}`, "100 times"],
+      ]);
     });
 
     it("names the column each step of a longer route takes", () => {
@@ -294,104 +256,132 @@ describe(FindingSentencesService, () => {
       );
 
       expect(service.list([{ candidate, grade: "suspected" }])).toStrictEqual([
-        "`country_id` may follow from `street_id` through `city_id` of `sample.streets` and `birth_country_id` of `sample.cities`.",
+        [
+          "`country_id` may follow from `street_id` through `city_id` of `sample.streets` and `birth_country_id` of `sample.cities`",
+          "not counted",
+        ],
       ]);
     });
 
-    it("gives the share of a near one, never 100%, and no count", () => {
+    it("gives the share of a near one, and no count", () => {
+      const fact =
+        "`price` mostly follows from `product_id` through `price` of `sample.products` (and may keep an earlier value on purpose)";
+
+      expect(
+        service.list([{ ...copy, grade: "near", score: 0.96 }]),
+      ).toStrictEqual([[fact, "in 96% of the rows"]]);
       expect(
         service.list([
-          { ...total, grade: "near", score: 0.99 },
-          { ...copy, grade: "near", possibleSnapshot: true, score: 0.8 },
+          { ...copy, grade: "near", sampledRows: 100, score: 0.96 },
         ]),
-      ).toStrictEqual([
-        "`price` mostly follows from `product_id` through `price` of `sample.products` (in 80% of the rows, and may keep an earlier value on purpose).",
-        "`comment_count` matches the number of rows of `sample.comments` that point to its row in 99% of the rows.",
-      ]);
+      ).toStrictEqual([[fact, "in 96% of the rows of a sample"]]);
       expect(
-        service.list([{ candidate: total.candidate, grade: "near" }]),
-      ).toStrictEqual([
-        "`comment_count` matches the number of rows of `sample.comments` that point to its row in most rows.",
-      ]);
-      expect(
-        service.list([
-          { ...copy, grade: "near", sampledRows: 100, score: 0.8 },
-        ]),
-      ).toStrictEqual([
-        "`price` mostly follows from `product_id` through `price` of `sample.products` (in 80% of the rows of a sample).",
-      ]);
+        service.list([{ candidate: copy.candidate, grade: "near" }]),
+      ).toStrictEqual([[fact, "in 0% of the rows"]]);
     });
 
-    it("only suspects what no rows confirm", () => {
+    it("only suspects what no rows confirm, by any of its sources", () => {
+      const other = shortcut(["price"]);
+
       expect(
         service.list(
-          [copy, shortcut(["country_id"])].map(({ candidate }) => ({
+          [copy, other].map(({ candidate }) => ({
             candidate,
             grade: "suspected" as const,
           })),
         ),
       ).toStrictEqual([
-        "`price` may follow from `product_id` through `price` of `sample.products`.",
-        "`country_id` may follow from `city_id` through `country_id` of `sample.cities`.",
+        [
+          "`price` may follow from any of: `city_id` through `country_id` of `sample.cities`; `product_id` through `price` of `sample.products`",
+          "not counted",
+        ],
       ]);
     });
   });
 
-  it.each([
+  describe("joins", () => {
+    it.each([
+      [
+        [
+          ["a", "b"],
+          ["a", "c", "d"],
+        ],
+        "For each `a`, every `b` appears with every `c` and `d`",
+      ],
+      [[["a", "b"], ["c"]], "Every `a` and `b` appears with every `c`"],
+      [
+        [
+          ["a", "b"],
+          ["a", "c"],
+          ["b", "c"],
+        ],
+        "Every row follows from which `a` and `b`, which `a` and `c`, which `b` and `c` appear together",
+      ],
+    ])("says how the parts %j give the whole", (components, fact) => {
+      expect(
+        service.list([
+          {
+            candidate: { components, kind: "join-dependency", table: TABLE },
+            grade: "observed",
+            redundantCells: 1200,
+          },
+        ]),
+      ).toStrictEqual([[fact, "1,200 cells"]]);
+    });
+  });
+
+  it.each<[PostgresNormalizationFinding, string]>([
     [
-      { column: "total", kind: "derived-column", maintained: true },
-      "declared",
-      "`total` is a maintained copy: Postgres or TypeORM keeps it in step.",
-    ],
-    [
-      { column: "total", kind: "derived-column", maintained: false },
-      "suspected",
-      "`total` is derived from other columns, its comment says.",
-    ],
-    [
-      { columns: ["tags"], kind: "repeated-group" },
-      "suspected",
-      "`tags` may hold several values in one cell.",
-    ],
-    [
-      { columns: ["phone_1", "phone_2"], kind: "repeated-group" },
-      "suspected",
-      "`phone_1` and `phone_2` may hold one list, spread over columns.",
+      {
+        candidate: {
+          column: "total",
+          kind: "derived-column",
+          maintained: true,
+          table: TABLE,
+        },
+        grade: "declared",
+      },
+      "`total` is a maintained copy: Postgres or TypeORM keeps it in step",
     ],
     [
       {
-        determinant: ["a"],
-        kind: "independent-lists",
-        lists: [["b"], ["c", "d"]],
+        candidate: {
+          column: "total",
+          kind: "derived-column",
+          maintained: false,
+          table: TABLE,
+        },
+        grade: "suspected",
       },
-      "observed",
-      "For each `a`, every `b` appears with every `c` and `d`, so 20 cells repeat.",
+      "`total` is derived from other columns, its comment says",
     ],
-  ] as const)("describes %o", (candidate, grade, sentence) => {
-    const shared = { grade, table: TABLE };
-    const finding: PostgresNormalizationFinding = {
-      candidate:
-        candidate.kind === "independent-lists"
-          ? {
-              ...candidate,
-              determinant: [...candidate.determinant],
-              lists: [[...candidate.lists[0]], [...candidate.lists[1]]],
-              table: TABLE,
-            }
-          : candidate.kind === "repeated-group"
-            ? { ...candidate, columns: [...candidate.columns], table: TABLE }
-            : { ...candidate, table: TABLE },
-      grade: shared.grade,
-      ...(grade === "observed" ? { redundantCells: 20 } : {}),
-    };
-
-    expect(service.list([finding])).toStrictEqual([sentence]);
+    [
+      {
+        candidate: { columns: ["tags"], kind: "repeated-group", table: TABLE },
+        grade: "suspected",
+      },
+      "`tags` may hold several values in one cell",
+    ],
+    [
+      {
+        candidate: {
+          columns: ["phone_1", "phone_2"],
+          kind: "repeated-group",
+          table: TABLE,
+        },
+        grade: "suspected",
+      },
+      "`phone_1` and `phone_2` may hold one list, spread over columns",
+    ],
+  ])("describes, without a count, %o", (finding, fact) => {
+    expect(service.list([finding])).toStrictEqual([[fact, "not counted"]]);
   });
 
-  it("quotes names holding a backtick or a line break", () => {
+  it("quotes names holding a backtick, a line break, or a pipe", () => {
     expect(service.quote("plain")).toBe("`plain`");
     expect(service.quote("a`b")).toBe("``a`b``");
     expect(service.quote("`a``b")).toBe("``` `a``b ```");
     expect(service.quote("a\nb")).toBe("`a b`");
+    expect(service.quote("a|b")).toBe(String.raw`${"`"}a\|b${"`"}`);
   });
 });

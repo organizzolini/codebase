@@ -202,9 +202,10 @@ jobs:
             emoji: 🪙
             comparison: true
             comparison-build: ""
-          # Checks each affected database project in turn, on a throwaway Postgres and
-          # its production rows. About 15 minutes for all six, after the image's cold
-          # build when its Docker files change, as for the test legs.
+          # Compares each affected database project in turn. Only a changed migration
+          # starts a throwaway Postgres for each side and reads production rows, and
+          # only the tables that differ are tested. The image's cold build comes first
+          # when its Docker files change, as for the test legs.
           - target: normalization-comment
             name: Normalization Compare
             emoji: 🧮
@@ -548,8 +549,8 @@ jobs:
           NODE_OPTIONS='' node --import @swc-node/register/esm-register \
             integration/src/integration.main.ts run-affected
 
-      # Lets the normalization checks read production rows. Forks and Dependabot get
-      # no secret, so only schemas are compared there.
+      # Lets the normalization comparison read production rows. Forks and Dependabot
+      # get no secret, so nothing is compared there.
       - name: 🔭 Setup Cluster Reader
         id: cluster-reader
         if: >-
@@ -560,19 +561,27 @@ jobs:
         with:
           kubeconfig: ${{ secrets.CLUSTER_READER_KUBECONFIG }}
 
+      - name: ⏭️ Skip Normalization Compare
+        if: >-
+          steps.check-skip.outputs.skip != 'true' &&
+          matrix.check.target == 'normalization-comment' &&
+          steps.cluster-reader.outputs.ready != 'true'
+        run: echo "::warning::The cluster cannot be read, so repeated facts are not compared."
+
       # The checkout is the pull request's merge commit, which the command needs.
       # Normalization only warns when it fails, such as when the cluster cannot be
       # reached. The step's limit comes first, since reaching the job's fails the leg.
       - name: ${{ matrix.check.emoji }} ${{ matrix.check.name }}
         if: >-
           steps.check-skip.outputs.skip != 'true' &&
-          matrix.check.comparison
+          matrix.check.comparison &&
+          (matrix.check.target != 'normalization-comment' ||
+          steps.cluster-reader.outputs.ready == 'true')
         continue-on-error: ${{ matrix.check.target == 'normalization-comment' }}
         timeout-minutes: 24
         env:
           COMPARISON_BUILD_OUTCOME: ${{ steps.build-for-comparison.outcome }}
           GH_TOKEN: ${{ github.token }}
-          NORMALIZATION_SCHEMA_ONLY: ${{ steps.cluster-reader.outputs.ready != 'true' }}
           NX_VERBOSE_LOGGING: ${{ inputs.verbose || false }}
           PULL_REQUEST: ${{ github.event.pull_request.number }}
           TARGET: ${{ matrix.check.target }}

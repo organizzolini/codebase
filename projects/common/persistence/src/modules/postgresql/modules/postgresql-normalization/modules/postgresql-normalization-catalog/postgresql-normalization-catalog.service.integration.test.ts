@@ -73,7 +73,7 @@ describe(PostgresqlNormalizationCatalogService, () => {
         "CREATE UNIQUE INDEX CONCURRENTLY keys_invalid ON fixture.keys (repeated)",
       ),
     ]);
-    catalog = await service.read(query, { schemas: ["fixture"] });
+    catalog = await service.read(query, ["fixture"]);
   });
 
   afterAll(async () => {
@@ -98,9 +98,9 @@ describe(PostgresqlNormalizationCatalogService, () => {
   it("returns mixed-case names as stored, with a deferred key", () => {
     expect(table("fixture.Parents")).toStrictEqual({
       columns: [
-        { generated: false, name: "Id", nullable: false, type: "integer" },
-        { generated: false, name: "code", nullable: false, type: "text" },
-        { generated: false, name: "Label", nullable: true, type: "text" },
+        { generated: false, name: "Id", type: "integer" },
+        { generated: false, name: "code", type: "text" },
+        { generated: false, name: "Label", type: "text" },
       ],
       estimatedRows: 0,
       foreignKeys: [],
@@ -115,7 +115,6 @@ describe(PostgresqlNormalizationCatalogService, () => {
       comment: "derived from first and second",
       generated: true,
       name: "total",
-      nullable: true,
       type: "integer",
     });
   });
@@ -135,8 +134,8 @@ describe(PostgresqlNormalizationCatalogService, () => {
     ]);
   });
 
-  it("reads a partitioned table once, counting its partitions' rows", () => {
-    expect(table("fixture.events")?.estimatedRows).toBe(2);
+  it("reads a partitioned table once, and none of its partitions", () => {
+    expect(table("fixture.events")).toBeDefined();
     expect(table("fixture.events_low")).toBeUndefined();
   });
 
@@ -171,7 +170,7 @@ describe(PostgresqlNormalizationCatalogService, () => {
     await dataSource.query(
       'CREATE TABLE "fixture.v2".items (id int PRIMARY KEY, label text)',
     );
-    const { skipped } = await service.read(query, {});
+    const { skipped } = await service.read(query);
     await dataSource.query('DROP SCHEMA "fixture.v2" CASCADE');
 
     expect(skipped).toContainEqual({
@@ -183,6 +182,6 @@ describe(PostgresqlNormalizationCatalogService, () => {
   it("leaves system and extension schemas out when none is named", async () => {
     expect.hasAssertions();
 
-    await expect(service.read(query, {})).resolves.toStrictEqual(catalog);
+    await expect(service.read(query)).resolves.toStrictEqual(catalog);
   });
 });

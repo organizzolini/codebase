@@ -141,18 +141,23 @@ export class CommentComparisonService {
             ? BUILD_FAILED_NOTE
             : "";
     const { file, status } = this.compare({ ...request, baseline, note });
+    const report =
+      status === 0 || fs.existsSync(file)
+        ? fs.readFileSync(file, "utf8").trim()
+        : "";
 
     if (status !== 0) {
+      // What it did compare, such as the other projects, is still worth reading.
+      const postedLines =
+        report === "" ? [] : this.post(request, { note, report }).lines;
+
       return {
         exitCode: status,
-        lines: [...lines, compareFailedMessage(tool.name)],
+        lines: [...lines, ...postedLines, compareFailedMessage(tool.name)],
       };
     }
 
-    const posted = this.post(request, {
-      note,
-      report: fs.readFileSync(file, "utf8").trim(),
-    });
+    const posted = this.post(request, { note, report });
     const removed =
       posted.exitCode === 0 && tool.hasOldSection
         ? this.descriptionSection.remove(pullRequest, tool.name)

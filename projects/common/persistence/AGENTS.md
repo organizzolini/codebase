@@ -2,8 +2,8 @@
 
 **Type**: NestJS library package (`@codebase/persistence`) and nest-commander
 command line (`postgresql-export`, `postgresql-import`, `postgresql-sync`,
-`postgresql-seed`, `postgresql-normalization`, `typeorm-migration-sql`, and the
-drawing commands `render-tree-data`, `render-directed-acyclic-graph-data`, and
+`postgresql-seed`, `postgresql-normalization-measure`,
+`postgresql-normalization-compare`, `typeorm-migration-sql`, and the drawing commands `render-tree-data`, `render-directed-acyclic-graph-data`, and
 `render-graph-data`)
 
 **Purpose**: Four jobs. The library is the one way a database-backed project
@@ -48,15 +48,15 @@ src/
         modules/analytical-answers/  # AnalyticalAnswersService: keeps an answer from the copies until they change, built as the application starts
       modules/postgresql-container/  # PostgresqlContainerService and startPostgresContainer: a throwaway migrated Postgres, also the testing entry's
       modules/postgresql-connection/  # postgresEnvironmentSchema, postgresDataSourceOptions, createDataSource, variable names
-      modules/postgresql-normalization/  # The postgresql-normalization command: one read-only transaction for the schema and one for the rows, a report on stdout, progress on stderr
-        modules/postgresql-normalization-candidates/    # Lists what a schema may repeat, from the catalog alone; its references module lists what crosses tables, and its deployment module tells what a deployed database can test
-        modules/postgresql-normalization-catalog/       # Reads tables, keys, and columns, and every relation skipped
-        modules/postgresql-normalization-dependencies/  # Tests dependencies and independent lists inside one table; its doubts module tells when free text or empty strings make one look true
-        modules/postgresql-normalization-examples/      # Reads the rows `--examples` prints, which no file or log may hold
-        modules/postgresql-normalization-links/         # Tests shortcuts, copies, and totals across tables
-        modules/postgresql-normalization-query/         # Runs each test under a savepoint, counts tables, and picks samples
-        modules/postgresql-normalization-report/        # Judges normal forms, counts repeated cells, and renders text, Markdown, and JSON; its facts module joins findings that state one fact, and its record module tells what is new and gone since a recorded report, and what to record next
-        modules/postgresql-normalization-sources/       # Opens the database of --source-uri, or a container with a project's migrations, with seeded rows or those of the cluster, all closed at exit
+      modules/postgresql-normalization/  # How far a database is normalized, as a Markdown report with names and rounded counts alone; its service runs the steps in transactions that cannot write
+        modules/postgresql-normalization-measure/     # The postgresql-normalization-measure command: checks against, records, or gives one report
+        modules/postgresql-normalization-compare/     # The postgresql-normalization-compare command: both sides of a branch, from its snapshots
+        modules/postgresql-normalization-sources/     # Opens the database of --source-uri, or a container for each set of migrations, with seeded rows or those of the cluster, all closed at exit
+        modules/postgresql-normalization-catalog/     # Reads tables, keys, and columns, and every relation skipped; its deployment module tells what a deployed database can test
+        modules/postgresql-normalization-candidates/  # Lists what a schema may repeat, from the catalog alone; its references module lists what crosses tables
+        modules/postgresql-normalization-tables/      # Tests one table after another: links across tables, then dependencies, then joins, each query through its query module
+        modules/postgresql-normalization-report/      # Judges normal forms (form), joins findings that state one fact (facts), and writes them in Markdown (render)
+        modules/postgresql-normalization-comparison/  # Tells which facts two Markdown reports do not share
       modules/shared-columns/       # shared-columns.entities.ts holds Nameable, Sluggable, Emotable, Describable, Sortable, Symbolizable: column mixins beside their check constants
     postgresql-erd/                 # The postgresql-erd command and module
       modules/postgresql-erd-model/   # PostgresqlErdModelService (exported as PostgresqlErdService): reads TypeORM entity metadata into the validated ERD model
@@ -244,10 +244,9 @@ workspace, which a newer Docker Compose than the runner's allows on its own.
   line or an error.
 - **Never import GraphQL into the base entities.** Meanderaw and caelundas
   must not depend on it; lexico layers its `@Field` decorators on top.
-- **Never let a row's value out of `postgresql-normalization`** but through
-  `--examples`, which prints to stdout alone. Its reports are public: they hold
-  names and rounded counts.
-- **Run every query of `postgresql-normalization` through
+- **Never let a row's value out of the normalization commands.** Their reports
+  are public: they hold names and rounded counts.
+- **Run every query of the normalization commands through
   `PostgresqlNormalizationQueryService.run`** once the catalog is read, so that
   a timeout or a lock costs one table and not the run, no table takes more than its
   2 minutes, and no table stays locked

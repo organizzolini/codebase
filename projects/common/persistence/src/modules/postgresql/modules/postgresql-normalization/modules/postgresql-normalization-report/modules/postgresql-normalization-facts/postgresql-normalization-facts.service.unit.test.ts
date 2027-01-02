@@ -28,7 +28,6 @@ const dependency = (
   overrides: Partial<PostgresNormalizationFinding> = {},
 ): PostgresNormalizationFinding => ({
   candidate: {
-    breaks: "3NF/BCNF",
     dependents: [dependent],
     determinant,
     kind: "dependency",
@@ -72,18 +71,16 @@ const AUTHOR = key("author_id", "sample.authors");
 describe(PostgresqlNormalizationFactsService, () => {
   let service: PostgresqlNormalizationFactsService;
 
-  /** Each fact as its columns with their counts, then its sources. */
+  /** Each fact as its column with its count, then its sources. */
   const summarize = (
     findings: PostgresNormalizationFinding[],
   ): (readonly [string, string[]])[] =>
     service
       .merge(findings)
       .facts.map(
-        ({ columns, sources }) =>
+        ({ name, redundantCells, sources }) =>
           [
-            columns
-              .map(({ name, redundantCells }) => `${name} ${redundantCells}`)
-              .join(", "),
+            `${name} ${redundantCells}`,
             sources.map(
               ({ determinant, isMutual, route }) =>
                 `${[determinant.join("+"), ...route.map(({ columns: names, table }) => `${table}.${names.join("+")}`)].join(" > ")}${isMutual ? " both ways" : ""}`,
@@ -94,14 +91,18 @@ describe(PostgresqlNormalizationFactsService, () => {
   beforeAll(async () => {
     ({ instance: service } = await buildTestingModule(
       PostgresqlNormalizationFactsService,
-      { providers: [PostgresqlNormalizationReferencesService] },
+      {
+        providers: [PostgresqlNormalizationReferencesService],
+      },
     ));
   });
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(
       PostgresqlNormalizationFactsService,
-      { providers: [PostgresqlNormalizationReferencesService] },
+      {
+        providers: [PostgresqlNormalizationReferencesService],
+      },
     );
 
     expect(instance).toBeInstanceOf(PostgresqlNormalizationFactsService);
@@ -120,7 +121,7 @@ describe(PostgresqlNormalizationFactsService, () => {
     expect(service.countRepeated(findings)).toBe(20);
   });
 
-  it("keeps every other way to a column as a source of the same fact, the largest first", () => {
+  it("keeps every other way to a column as a source of the same fact", () => {
     expect(
       summarize([
         dependency(["editor"], "author_id"),
@@ -131,15 +132,15 @@ describe(PostgresqlNormalizationFactsService, () => {
       [
         "author_id 30",
         [
+          "editor",
           "line_id > sample.lines.text_id > sample.texts.author_id",
           "text_id > sample.texts.author_id",
-          "editor",
         ],
       ],
     ]);
   });
 
-  it("joins columns of the same sources, and puts the largest fact first", () => {
+  it("gives each column a fact of its own, in the order of their names", () => {
     expect(
       summarize([
         dependency(["a"], "small", { redundantCells: 1 }),
@@ -149,13 +150,14 @@ describe(PostgresqlNormalizationFactsService, () => {
         dependency(["b"], "other"),
       ]),
     ).toStrictEqual([
-      ["left 10, right 9", ["b"]],
+      ["left 10", ["b"]],
       ["other 10", ["a", "b"]],
+      ["right 9", ["b"]],
       ["small 1", ["a"]],
     ]);
   });
 
-  it("says once that two columns give each other, of the one that repeats most", () => {
+  it("says once that two columns give each other, of the first one", () => {
     const findings = [
       dependency(["finger"], "planet", { redundantCells: 8 }),
       dependency(["planet"], "finger"),
@@ -167,23 +169,21 @@ describe(PostgresqlNormalizationFactsService, () => {
     expect(service.countRepeated(findings)).toBe(10);
   });
 
-  it.each<[string, Partial<PostgresNormalizationFinding>, string]>([
-    ["near", { grade: "near", score: 0.96 }, "a 10"],
-    ["doubted", { doubts: { blank: true, prose: [] } }, "a 10"],
-  ])(
-    "keeps both of two such columns when one is %s",
-    (_, overrides, expected) => {
-      expect(
-        summarize([
-          dependency(["a"], "b", { redundantCells: 20 }),
-          dependency(["b"], "a", overrides),
-        ]),
-      ).toStrictEqual([
+  it.each<[string, Partial<PostgresNormalizationFinding>]>([
+    ["near", { grade: "near", score: 0.96 }],
+  ])("keeps both of two such columns when one is %s", (_, overrides) => {
+    expect(
+      summarize([
+        dependency(["a"], "b", { redundantCells: 20 }),
+        dependency(["b"], "a", overrides),
+      ]),
+    ).toStrictEqual(
+      expect.arrayContaining([
+        ["a 10", ["b"]],
         ["b 20", ["a"]],
-        [expected, ["b"]],
-      ]);
-    },
-  );
+      ]),
+    );
+  });
 
   it("keeps the larger count of a foreign key beside a route that few rows take", () => {
     const findings = [
@@ -236,13 +236,10 @@ describe(PostgresqlNormalizationFactsService, () => {
         dependency(["b"], "a", { redundantCells: 5 }),
         dependency(["c", "d"], "a", { redundantCells: 3 }),
       ]),
-    ).toStrictEqual([
-      ["b 9", ["a both ways"]],
-      ["a 3", ["c+d"]],
-    ]);
+    ).toStrictEqual([["a 5", ["b both ways", "c+d"]]]);
   });
 
-  it("keeps a near dependency beside a near copy, and near ones of other scores apart", () => {
+  it("keeps a near dependency beside a near copy, and each near one apart", () => {
     expect(
       summarize([
         dependency(["text_id"], "author_id", { grade: "near", score: 0.96 }),
@@ -251,7 +248,8 @@ describe(PostgresqlNormalizationFactsService, () => {
         dependency(["a"], "y", { grade: "near", score: 0.99 }),
       ]),
     ).toStrictEqual([
-      ["author_id 10", ["text_id > sample.texts.author_id", "text_id"]],
+      ["author_id 10", ["text_id"]],
+      ["author_id 20", ["text_id > sample.texts.author_id"]],
       ["x 10", ["a"]],
       ["y 10", ["a"]],
     ]);
@@ -269,19 +267,21 @@ describe(PostgresqlNormalizationFactsService, () => {
   });
 
   it("counts a column once over facts and other findings", () => {
-    const lists: PostgresNormalizationFinding = {
+    const join: PostgresNormalizationFinding = {
       candidate: {
-        determinant: ["a"],
-        kind: "independent-lists",
-        lists: [["b"], ["c"]],
+        components: [
+          ["a", "b"],
+          ["a", "c"],
+        ],
+        kind: "join-dependency",
         table: TABLE,
       },
       grade: "observed",
       redundantCells: 30,
     };
-    const findings = [dependency(["a"], "b"), lists];
+    const findings = [dependency(["a"], "b"), join];
 
-    expect(service.merge(findings).others).toStrictEqual([lists]);
+    expect(service.merge(findings).others).toStrictEqual([join]);
     expect(service.countRepeated(findings)).toBe(30);
   });
 });

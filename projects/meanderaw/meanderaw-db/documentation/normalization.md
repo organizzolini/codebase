@@ -1,61 +1,62 @@
 # Normalization
 
-Written by the `postgresql-normalization` command, so do not edit it by hand.
+Written by the `postgresql-normalization-measure` command, so do not edit it by hand.
 
-It lists where tables repeat facts. A normal form is a ceiling, not a certificate: no violation was found up to it. Counts are rounded to two digits.
+It lists where tables repeat facts. A normal form is a ceiling, not a certificate: no violation was found up to it. Counts are rounded to two digits, and an estimated one comes from a sample of the rows.
 
-What is listed under low confidence rests on free text or on empty strings. It counts toward neither the repeated cells nor the normal form.
+A fully denormalized fact holds in every row tested, or the database keeps it so. A partially denormalized one fails in a few rows, and a score of 1.00 would be always. A possibly denormalized one is a guess from the schema that no rows have settled.
 
 ## Summary
 
-| Table                                     | Normal form                  | Repeated cells | Findings                                                  |
-| ----------------------------------------- | ---------------------------- | -------------- | --------------------------------------------------------- |
-| `meanderaw.attributes`                    | no violation found up to 2NF | 7,200 (9%)     | 4 confirmed, 1 almost true, 2 suspected, 3 low confidence |
-| `meanderaw.attribute_expressions`         | no violation found up to 4NF | none           | 1 suspected                                               |
-| `meanderaw.attribute_expressions_closure` | no violation found up to 4NF | none           | 1 confirmed                                               |
-| `meanderaw.meander_attributes`            | no violation found up to 4NF | none           | none                                                      |
-| `meanderaw.meanders`                      | no violation found up to 4NF | none           | none                                                      |
+| Table                                     | Normal form                                 | Repeated cells | Denormalized facts               |
+| ----------------------------------------- | ------------------------------------------- | -------------- | -------------------------------- |
+| `meanderaw.attributes`                    | no violation found up to Second Normal Form | 9,900 (12%)    | 6 fully, 1 partially, 2 possibly |
+| `meanderaw.attribute_expressions`         | no violation found up to Fifth Normal Form  | none           | 1 possibly                       |
+| `meanderaw.attribute_expressions_closure` | no violation found up to Fifth Normal Form  | none           | 1 fully                          |
+| `meanderaw.meander_attributes`            | no violation found up to Fifth Normal Form  | none           | none                             |
+| `meanderaw.meanders`                      | no violation found up to Fifth Normal Form  | none           | none                             |
 
 ## `meanderaw.attributes`
 
-Confirmed:
+Fully denormalized:
 
-- `is_groupable` follows from each of these, so it repeats up to 3,000 times:
-  - `parent_id`
-  - `name`
-- `is_sortable` follows from each of these, so it repeats up to 3,000 times:
-  - `parent_id`
-  - `name`
-  - `value_type`
-- `value` follows from `name`, so it repeats 1,000 times.
-- `value_type` follows from `parent_id`, so it repeats 140 times.
+| Repeated fact                                                                 | How much          |
+| ----------------------------------------------------------------------------- | ----------------- |
+| `is_groupable` follows from each of: `name`; `note`; `parent_id`              | up to 3,000 times |
+| `is_sortable` follows from each of: `name`; `note`; `parent_id`; `value_type` | up to 3,000 times |
+| `name` follows from `note` and `rank`                                         | 1,300 times       |
+| `rank` follows from `name` and `note`                                         | 1,300 times       |
+| `value` follows from `name`                                                   | 1,000 times       |
+| `value_type` follows from `parent_id`                                         | 140 times         |
 
-Almost true:
+Partially denormalized:
 
-- `rank` mostly follows from `name` (with a score of 0.99, where 1.00 is always), so it repeats 2,700 times.
+| Repeated fact                     | How much                          |
+| --------------------------------- | --------------------------------- |
+| `rank` mostly follows from `name` | 2,700 times, with a score of 0.99 |
 
-Suspected:
+Possibly denormalized:
 
-- `parent_id` may follow from `expression_id` through `attribute_id` of `meanderaw.attribute_expressions`.
-- `value` may follow from `expression_id` through `value` of `meanderaw.attribute_expressions`.
-
-Low confidence:
-
-- `is_groupable` and `is_sortable` follow from `note` (`note` holds free text), so `is_groupable` repeats 1,300 times and `is_sortable` repeats 1,300 times.
-- `rank` follows from `name` and `note` (`note` holds free text), so it repeats 1,300 times.
-- `name` follows from `note` and `rank` (`note` holds free text), so it repeats 1,300 times.
+| Repeated fact                                                                                           | How much    |
+| ------------------------------------------------------------------------------------------------------- | ----------- |
+| `parent_id` may follow from `expression_id` through `attribute_id` of `meanderaw.attribute_expressions` | not counted |
+| `value` may follow from `expression_id` through `value` of `meanderaw.attribute_expressions`            | not counted |
 
 ## `meanderaw.attribute_expressions`
 
-Suspected:
+Possibly denormalized:
 
-- `value` may follow from `attribute_id` through `value` of `meanderaw.attributes`.
+| Repeated fact                                                                    | How much    |
+| -------------------------------------------------------------------------------- | ----------- |
+| `value` may follow from `attribute_id` through `value` of `meanderaw.attributes` | not counted |
 
 ## `meanderaw.attribute_expressions_closure`
 
-Confirmed:
+Fully denormalized:
 
-- `ancestor_id` is a maintained copy: Postgres or TypeORM keeps it in step.
+| Repeated fact                                                            | How much    |
+| ------------------------------------------------------------------------ | ----------- |
+| `ancestor_id` is a maintained copy: Postgres or TypeORM keeps it in step | not counted |
 
 ## Not tested
 
