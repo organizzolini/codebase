@@ -5,10 +5,12 @@ import {
 
 import { useCatalogQuery } from "@codebase/presentation";
 
+import { useNumbersShape } from "../components/numbers-page/components/numbers-query-bar/hooks/use-numbers-shape/use-numbers-shape";
 import { NumbersPage } from "../components/numbers-page/numbers-page";
 import {
   DEFAULT_LAYOUT,
   EMPTY_ATTRIBUTES,
+  VIEWS,
 } from "../components/numbers-page/numbers-page.constants";
 import {
   toCatalogOptions,
@@ -59,10 +61,12 @@ export const Route = createFileRoute("/")({
 function IndexPage(): ReactNode {
   // 🪝 Hooks
   const search = Route.useSearch();
+  const { toViewed } = useNumbersShape();
   const catalog = useCatalogQuery({
     empty: EMPTY_ATTRIBUTES,
     options: toCatalogOptions(),
-    query: search,
+    // Names what the view sets too, so the bar shows it meanwhile.
+    query: toViewed(VIEWS, search),
   });
   const navigate = Route.useNavigate();
 

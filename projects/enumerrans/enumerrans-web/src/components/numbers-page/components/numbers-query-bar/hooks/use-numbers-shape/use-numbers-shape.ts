@@ -1,10 +1,6 @@
 import { ApiError, expandFacets } from "@codebase/presentation";
 
-import type {
-  Columns,
-  NumbersCatalog,
-  QueryDefaults,
-} from "../../../../numbers-page.types";
+import type { Columns, NumbersCatalog } from "../../../../numbers-page.types";
 import type { UseNumbersShapeResult } from "./use-numbers-shape.types";
 import type {
   QueryCatalogOption,
@@ -28,7 +24,7 @@ export function useNumbersShape(): UseNumbersShapeResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { toShown, toUnknownError };
+  return { toLinked, toShown, toUnknownError, toViewed };
 }
 
 // 🔏 Private Functions
@@ -50,31 +46,29 @@ function toColumns(
   return columns;
 }
 
-/** The facets headings nest by: the query's own, else its view's, as the API resolves them. */
-function toGroupingFacets(
-  catalog: NumbersCatalog,
-  value: QueryState,
-): readonly string[] {
-  return (
-    value.grouping?.facets ??
-    catalog.views.find((view) => view.slug === value.viewing?.view)?.grouping ??
-    []
-  );
-}
+/** A changed query as the link keeps it: its view alone while it shows all the view sets, else no view. */
+function toLinked(
+  views: NumbersCatalog["views"],
+  next: QueryState,
+  shownView: string | undefined,
+): QueryState {
+  const { viewing, ...custom } = next;
+  const query = views.find(({ slug }) => slug === viewing?.view)?.query;
 
-/** The facets and selection a query takes, its view's before the defaults. */
-function toQueryDefaults(
-  catalog: NumbersCatalog,
-  value: QueryState,
-): QueryDefaults {
-  const view = catalog.views.find(({ slug }) => slug === value.viewing?.view);
+  if (query === undefined) return next;
 
-  return {
-    depth: expandFacets(catalog.attributes, toGroupingFacets(catalog, value))
-      .length,
-    selecting: view?.selecting ?? catalog.defaultSelecting,
-    sorting: view?.sorting,
-  };
+  if (shownView === undefined) return custom;
+
+  const {
+    filtering: _filtering,
+    grouping: _grouping,
+    sorting: _sorting,
+    ...linked
+  } = next;
+
+  if (query.selecting !== undefined) delete linked.selecting;
+
+  return linked;
 }
 
 /** The query drawn and read, its defaults filled in, and its columns. */
@@ -84,22 +78,21 @@ function toShown(
   nameOf: UseQueryCatalogResult["nameOf"],
 ): {
   columns: Columns;
-  defaults: QueryDefaults;
+  depth: number;
   headers: QueryCatalogOption[];
   shown: QueryState;
 } {
-  const defaults = toQueryDefaults(catalog, value);
+  const viewed = toViewed(catalog.views, value);
   const shown = {
-    ...value,
-    selecting: value.selecting ?? defaults.selecting,
-    sorting: value.sorting ?? defaults.sorting,
+    ...viewed,
+    selecting: viewed.selecting ?? catalog.defaultSelecting,
   };
-
   const columns = toColumns(catalog, shown.selecting);
 
   return {
     columns,
-    defaults,
+    depth: expandFacets(catalog.attributes, shown.grouping?.facets ?? [])
+      .length,
     headers: toTableColumns(catalog, columns, nameOf),
     shown,
   };
@@ -137,4 +130,14 @@ function toUnknownError(
     unknown &&
     new ApiError(`No ${unknown.kind} is named ${unknown.slug}.`, "NOT_FOUND")
   );
+}
+
+/** The link's query, with what its view sets where it names nothing itself. */
+function toViewed(
+  views: NumbersCatalog["views"],
+  value: QueryState,
+): QueryState {
+  const view = views.find(({ slug }) => slug === value.viewing?.view);
+
+  return { ...view?.query, ...value };
 }

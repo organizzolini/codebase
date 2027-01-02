@@ -19,8 +19,7 @@ const { readRows } = renderHook(() => useNumbersReads()).result.current;
 
 /** The API's query for a page, as the API receives it. */
 export async function readApiQuery(
-  views: Parameters<ReadRows>[0],
-  query: Parameters<ReadRows>[1]["query"],
+  query: Parameters<ReadRows>[0]["query"],
 ): Promise<QueryInput> {
   let sent: unknown;
   serveGraphqlApi(
@@ -36,7 +35,7 @@ export async function readApiQuery(
       });
     }),
   );
-  await readRows(views, { path: [], query });
+  await readRows({ path: [], query });
 
   return z.custom<QueryInput>().parse(sent);
 }

@@ -3,6 +3,7 @@ import {
   useQueryCatalog,
   useQuerySlices,
   useResults,
+  useShownView,
 } from "@codebase/presentation";
 
 import { useNumbersShape } from "../../components/numbers-query-bar/hooks/use-numbers-shape/use-numbers-shape";
@@ -25,10 +26,11 @@ export function useNumbersQuery(
   onChange: (next: QueryState, options?: QueryNavigationOptions) => void,
 ): UseNumbersQueryResult {
   // 🪝 Hooks
-  const { nameOf } = useQueryCatalog();
-  const { findUnknownSlug, toChosen } = useQuerySlices();
-  const { toShown, toUnknownError } = useNumbersShape();
-  const { columns, defaults, headers, shown } = toShown(catalog, value, nameOf);
+  const { findOption, nameOf } = useQueryCatalog();
+  const { findRequired, findUnknownSlug, toChosen } = useQuerySlices();
+  const { toShownView } = useShownView();
+  const { toLinked, toShown, toUnknownError } = useNumbersShape();
+  const { columns, depth, headers, shown } = toShown(catalog, value, nameOf);
   const { onTotal, results, total } = useResults("numbers", shown);
   const { changeQuery, collapseAll, expandAll, notice } = useOpenPaths({
     drawn: results.drawn,
@@ -45,9 +47,16 @@ export function useNumbersQuery(
     next: QueryState,
     options?: QueryNavigationOptions,
   ): void => {
-    const read = catalog.isLoading === true ? undefined : defaults;
+    const defaults =
+      catalog.isLoading === true
+        ? undefined
+        : { selecting: catalog.defaultSelecting };
 
-    changeQuery(toChosen(next, value, read), options);
+    const { required } = findRequired(next.filtering?.rules ?? [], catalog);
+    const view = toShownView(catalog.views, next, { findOption, required });
+    const linked = toLinked(catalog.views, next, view);
+
+    changeQuery(toChosen(linked, value, defaults), options);
   };
 
   // ♻️ Lifecycle
@@ -56,7 +65,7 @@ export function useNumbersQuery(
   return {
     collapseAll,
     columns,
-    depth: defaults.depth,
+    depth,
     expandAll,
     handleChange,
     headers,

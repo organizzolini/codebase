@@ -35,7 +35,6 @@ describe(useNumbersQuery, () => {
         selecting: {
           attributes: ["divisor-count", "divisor-sum", "aliquot-sum"],
         },
-        sorting: undefined,
       },
       total: undefined,
       unknownError: undefined,

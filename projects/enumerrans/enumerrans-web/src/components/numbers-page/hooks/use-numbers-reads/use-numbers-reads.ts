@@ -7,7 +7,7 @@ import {
 import { queryApi } from "../../numbers-page.constants";
 
 import type { QueryInput } from "../../../../graphql/generated/operations";
-import type { NumberRow, NumbersCatalogView } from "../../numbers-page.types";
+import type { NumberRow } from "../../numbers-page.types";
 import type { UseNumbersReadsResult } from "./use-numbers-reads.types";
 import type {
   QueryFacetAnswer,
@@ -37,7 +37,6 @@ export function useNumbersReads(): UseNumbersReadsResult {
 
 /** One page of the headings at a path, with the metrics selected. */
 async function readFacet(
-  views: readonly NumbersCatalogView[],
   { path, query }: Readonly<{ path: readonly string[]; query: QueryState }>,
   read?: Readonly<{ signal?: AbortSignal }>,
 ): Promise<QueryFacetAnswer> {
@@ -48,7 +47,7 @@ async function readFacet(
     {
       metrics: [...(query.selecting?.metrics ?? [])],
       paths: [[...path]],
-      query: toApiQuery(views, query),
+      query: toApiQuery(query),
     },
     read,
   );
@@ -64,7 +63,6 @@ async function readFacet(
 
 /** One page of the numbers at a path. */
 async function readRows(
-  views: readonly NumbersCatalogView[],
   { path, query }: Readonly<{ path: readonly string[]; query: QueryState }>,
   read?: Readonly<{ signal?: AbortSignal }>,
 ): Promise<QueryRowsAnswer<NumberRow>> {
@@ -72,7 +70,7 @@ async function readRows(
     numbersByPath: [page],
   } = await queryApi(
     NumbersDocument,
-    { paths: [[...path]], query: toApiQuery(views, query) },
+    { paths: [[...path]], query: toApiQuery(query) },
     read,
   );
 
@@ -80,30 +78,7 @@ async function readRows(
   return { rows: page?.numbers ?? [], total: page?.pageInfo.total ?? 0 };
 }
 
-/** The link's query with what its view sets where it names nothing, and no view. */
-function resolveView(
-  views: readonly NumbersCatalogView[],
-  { viewing, ...query }: QueryState,
-): QueryState {
-  const view = views.find(({ slug }) => slug === viewing?.view);
-
-  return view === undefined
-    ? query
-    : {
-        ...query,
-        grouping: query.grouping ?? { facets: view.grouping },
-        selecting: query.selecting ?? view.selecting ?? undefined,
-        sorting: query.sorting ?? view.sorting,
-      };
-}
-
-/**
- * The API's query for a page: the state without layout or display, and what its
- * view sets resolved.
- */
-function toApiQuery(
-  views: readonly NumbersCatalogView[],
-  state: QueryState,
-): QueryInput {
-  return toQueryInput(resolveView(views, state));
+/** The API's query for a page: the state without its view, layout or display. */
+function toApiQuery({ viewing: _viewing, ...state }: QueryState): QueryInput {
+  return toQueryInput(state);
 }

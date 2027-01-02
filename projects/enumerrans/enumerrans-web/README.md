@@ -63,9 +63,23 @@ Defaults are left out of it.
 
 ## Views
 
-A view is a link with a query already built: Perfect family and Aliquot fates, kept in
-`numbers-page.constants.ts`. The link names the view (`viewing`), and the app asks the API for
-the grouping and sort the view sets, never for the view, under anything the link names itself.
+A view is a query already built: what it filters, groups, selects and sorts by, kept in
+`numbers-page.constants.ts`. The eight between them use every attribute:
+
+| View                  | Shows                                                                  |
+| --------------------- | ---------------------------------------------------------------------- |
+| Census                | The primes and composites in each order of magnitude, with their means |
+| Perfect family        | The perfect numbers and their relatives                                |
+| Divisor-rich numbers  | The numbers with record counts or sums of divisors                     |
+| Friendly and solitary | The numbers that share their abundancy, and those that do not          |
+| Aliquot fates         | Where each aliquot sequence ends, and how long it takes                |
+| Loops and pairs       | The numbers whose aliquot or quasi-aliquot sequence returns to them    |
+| Quasi-aliquot fates   | Where each quasi-aliquot sequence ends, and how long it takes          |
+| Untouchable numbers   | The numbers that are no number's aliquot sum                           |
+
+The link names the view alone (`viewing`), and the app fills in what the view sets, under
+anything the link names itself. Changing any of it makes the query the reader's own: the link
+then names every part and no view, and the strip says Custom. The API is never told the view.
 A link naming an unknown view shows "Not found" and reads nothing.
 
 ## Menus

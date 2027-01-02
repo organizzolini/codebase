@@ -86,10 +86,10 @@ export function NumbersPage(
             onChange={handleChange}
             onTotal={query.onTotal}
             readFacet={async (read, path, options) =>
-              readFacet(catalog.views, { path, query: read }, options)
+              readFacet({ path, query: read }, options)
             }
             readRows={async (read, path, options) =>
-              readRows(catalog.views, { path, query: read }, options)
+              readRows({ path, query: read }, options)
             }
             renderCard={(row) => (
               <NumberEntry

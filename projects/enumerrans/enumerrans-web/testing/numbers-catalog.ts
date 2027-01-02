@@ -4,20 +4,38 @@ import { FIXTURE_ATTRIBUTES } from "./api/numbers-api";
 
 import type { NumbersCatalog } from "../src/components/numbers-page/numbers-page.types";
 
-/** Views over the fixture's bucket sets. No real view selects anything. */
+/** Views over the fixture's bucket sets. */
 const VIEWS: NumbersCatalog["views"] = [
-  { grouping: ["parity", "size"], name: "By parity", slug: "by-parity" },
   {
-    grouping: ["parity"],
+    name: "By parity",
+    query: { grouping: { facets: ["parity", "size"] } },
+    slug: "by-parity",
+  },
+  {
     name: "Digit sums",
-    selecting: { attributes: ["digit-sum"] },
+    query: {
+      grouping: { facets: ["parity"] },
+      selecting: { attributes: ["digit-sum"] },
+    },
     slug: "digit-sums",
   },
   {
-    grouping: ["parity"],
     name: "Biggest first",
+    query: {
+      grouping: { facets: ["parity"] },
+      sorting: { facets: [{ field: "count", order: "DESCENDING" }] },
+    },
     slug: "biggest-first",
-    sorting: { facets: [{ field: "count", order: "DESCENDING" }] },
+  },
+  {
+    name: "Weird numbers",
+    query: {
+      filtering: {
+        rules: [{ field: "abundant-type", operator: "IS", values: ["weird"] }],
+      },
+      grouping: { facets: ["parity"] },
+    },
+    slug: "weird-numbers",
   },
 ];
 

@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { createApiReader } from "@codebase/presentation";
 
-import type { ApiAttributes, NumbersCatalogView } from "./numbers-page.types";
+import type { ApiAttributes } from "./numbers-page.types";
 import type { QueryCatalogOption } from "@codebase/presentation";
 
 // 🔐 Private Constants
@@ -43,19 +43,190 @@ export const LAYOUTS: readonly QueryCatalogOption[] = [
 ];
 
 /** The preset views, in menu order, known only to the site. */
-export const VIEWS: readonly NumbersCatalogView[] = [
+export const VIEWS: readonly QueryCatalogOption[] = [
   {
-    grouping: ["perfection-type"],
-    name: "Perfect family",
-    note: "The perfect, near-perfect and multi-perfect identities, biggest set first.",
-    slug: "perfect-family",
-    sorting: { facets: [{ field: COUNT_SORT, order: "DESCENDING" }] },
+    name: "Census",
+    note: "The primes and composites in each order of magnitude.",
+    query: {
+      grouping: { facets: ["magnitude", "primality"] },
+      selecting: {
+        attributes: ["divisor-count", "divisor-sum", "mersenne-prime"],
+        metrics: ["mean-divisor-sum", "mean-aliquot-sum"],
+      },
+      sorting: { facets: [{ field: "magnitude", order: "ASCENDING" }] },
+    },
+    slug: "census",
   },
   {
-    grouping: ["aliquot-fate", "aliquot-length-by-10"],
+    name: "Perfect family",
+    note: "The perfect numbers and their closest relatives.",
+    query: {
+      filtering: {
+        rules: [
+          {
+            field: "perfection-type",
+            operator: "IS",
+            values: ["exact-ratio", "near-misses", "divisor-averages"],
+          },
+        ],
+      },
+      grouping: { facets: ["perfection-type"] },
+      selecting: {
+        attributes: [
+          "abundancy",
+          "multi-perfect",
+          "hemi-perfect",
+          "perfect",
+          "tri-perfect",
+          "quad-perfect",
+          "almost-perfect",
+          "near-perfect",
+          "semi-perfect",
+          "unitary-perfect",
+          "bi-unitary-perfect",
+          "infinitary-perfect",
+          "harmonic",
+          "sublime",
+        ],
+      },
+      sorting: { facets: [{ field: COUNT_SORT, order: "DESCENDING" }] },
+    },
+    slug: "perfect-family",
+  },
+  {
+    name: "Divisor-rich numbers",
+    note: "The record holders for how many divisors, or how large a sum.",
+    query: {
+      filtering: {
+        rules: [{ field: "divisor-rich", operator: "ANY", values: [] }],
+      },
+      grouping: { facets: ["divisor-rich"] },
+      selecting: {
+        attributes: [
+          "divisor-count",
+          "unitary-divisor-count",
+          "divisor-sum",
+          "unitary-divisor-sum",
+          "bi-unitary-divisor-sum",
+          "infinitary-divisor-sum",
+          "highly-composite",
+          "superabundant",
+          "colossally-abundant",
+          "robin-violator",
+        ],
+        metrics: ["mean-divisor-sum", "mean-aliquot-sum"],
+      },
+      sorting: { facets: [{ field: "divisor-count", order: "DESCENDING" }] },
+    },
+    slug: "divisor-rich-numbers",
+  },
+  {
+    name: "Friendly and solitary",
+    note: "Which numbers share their abundancy, and which stand alone.",
+    query: {
+      grouping: { facets: ["friendliness", "abundancy-by-0-5"] },
+      selecting: {
+        attributes: [
+          "abundancy",
+          "abundancy-numerator",
+          "abundancy-denominator",
+        ],
+      },
+      sorting: { facets: [{ field: "abundancy", order: "DESCENDING" }] },
+    },
+    slug: "friendly-and-solitary",
+  },
+  {
     name: "Aliquot fates",
-    note: "Where each aliquot sequence ends, then how long it takes.",
+    note: "Where each aliquot sequence ends up, longest first.",
+    query: {
+      grouping: {
+        facets: ["abundance", "aliquot-fate", "aliquot-length-by-10"],
+      },
+      selecting: {
+        attributes: [
+          "aliquot-length",
+          "aliquot-sum",
+          "perfect",
+          "amicable",
+          "sociable",
+          "aspiring",
+          "socially-aspiring",
+        ],
+      },
+      sorting: { facets: [{ field: "aliquot-length", order: "DESCENDING" }] },
+    },
     slug: "aliquot-fates",
+  },
+  {
+    name: "Loops and pairs",
+    note: "The numbers whose sequence comes back to where it began.",
+    query: {
+      filtering: {
+        rules: [
+          {
+            either: "loop",
+            field: "aliquot-fate",
+            operator: "IS",
+            values: ["in-a-loop"],
+          },
+          {
+            either: "loop",
+            field: "quasi-aliquot-fate",
+            operator: "IS",
+            values: ["in-a-quasi-loop"],
+          },
+        ],
+      },
+      grouping: { facets: ["loop-type", "quasi-loop-type"] },
+      selecting: {
+        attributes: ["aliquot-sum", "quasi-aliquot-sum", "unitary-aliquot-sum"],
+      },
+    },
+    slug: "loops-and-pairs",
+  },
+  {
+    name: "Quasi-aliquot fates",
+    note: "The same fates when 1 does not count as a divisor.",
+    query: {
+      grouping: {
+        facets: [
+          "quasi-abundance",
+          "quasi-aliquot-fate",
+          "quasi-aliquot-length-by-10",
+        ],
+      },
+      selecting: {
+        attributes: [
+          "quasi-aliquot-length",
+          "quasi-aliquot-sum",
+          "betrothed",
+          "quasi-socially-aspiring",
+          "quasi-touchable",
+          "quasi-untouchable",
+        ],
+      },
+      sorting: {
+        facets: [{ field: "quasi-aliquot-length", order: "DESCENDING" }],
+      },
+    },
+    slug: "quasi-aliquot-fates",
+  },
+  {
+    name: "Untouchable numbers",
+    note: "The numbers that are not the aliquot sum of any number.",
+    query: {
+      filtering: {
+        rules: [
+          { field: "touchability", operator: "IS", values: ["untouchable"] },
+        ],
+      },
+      grouping: { facets: ["abundance", "abundant-type"] },
+      selecting: {
+        attributes: ["aliquot-sum", "weird", "primitive-abundant"],
+      },
+    },
+    slug: "untouchable-numbers",
   },
 ];
 
