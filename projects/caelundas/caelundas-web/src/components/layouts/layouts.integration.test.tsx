@@ -103,11 +103,6 @@ async function resizeTo(width: number): Promise<void> {
   });
 }
 
-// Each test renders the whole route; a loaded continuous integration runner
-// took 5 to 7 seconds for the slowest of them, past the default 5, so the limit
-// follows the other integration suites'.
-vi.setConfig({ testTimeout: 30_000 });
-
 // The views are tested through the `/` route, the way the page uses them;
 // they live apart from the route's own tests only to keep each file short.
 describe("calendar views", () => {
