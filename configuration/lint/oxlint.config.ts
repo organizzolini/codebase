@@ -922,6 +922,12 @@ export default defineConfig({
         "@typescript-eslint/no-unsafe-member-access": "off",
       },
     },
+    // 🧬 [18] Database entity files
+    // One class each, so conformetry can check every table's natural key.
+    {
+      files: ["**/*-db/src/**/*.entities.ts"],
+      rules: { "max-classes-per-file": ["error", 1] },
+    },
   ],
   // 🔌 Plugins
   // Each plugin maps to its ESLint equivalent:
