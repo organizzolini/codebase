@@ -315,14 +315,14 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
       expect(headings.map(({ filter }) => filter)).toStrictEqual([
         "aliquot-sum-by-magnitude/below-1",
         "aliquot-sum-by-magnitude/1",
-        "aliquot-sum-by-magnitude/11",
-        "aliquot-sum-by-magnitude/101",
+        "aliquot-sum-by-magnitude/10",
+        "aliquot-sum-by-magnitude/100",
       ]);
       expect(headings.map(({ name }) => name)).toStrictEqual([
         "Below 1",
-        "1–10",
-        "11–100",
-        "101–1,000",
+        "1–9",
+        "10–99",
+        "100–999",
       ]);
     });
 
@@ -837,7 +837,7 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
         const filters = await presentFilters();
 
         expect(filters).toContain("abundant-type/weird");
-        expect(filters).toContain("divisor-sum-by-magnitude/101");
+        expect(filters).toContain("divisor-sum-by-magnitude/100");
         // A fraction is spelled with a dash, so a path can hold it.
         expect(filters).toContain("abundancy-by-0-5/1-5");
 
@@ -1295,7 +1295,7 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
         "composite",
         "friendly",
         "highly-composite",
-        "magnitude-11-100",
+        "magnitude-10-99",
         "near-perfect",
         "quasi-abundant",
         "quasi-terminates",

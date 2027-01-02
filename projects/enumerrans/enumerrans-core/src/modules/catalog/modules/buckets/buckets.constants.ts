@@ -10,8 +10,7 @@ export const BELOW_ONE = "below-1";
 /** Each power-of-ten bucket's start, in order; 0 stands for `BELOW_ONE`. */
 export const POWER_OF_TEN_STARTS: readonly number[] = [
   0,
-  1,
-  ...Array.from({ length: 14 }, (_, index) => 10 ** (index + 1) + 1),
+  ...Array.from({ length: 15 }, (_, index) => 10 ** index),
 ];
 
 /**
@@ -48,8 +47,8 @@ export const BUCKETS: readonly BucketDefinition[] = [
   {
     field: "quasi-aliquot-length",
     kind: "step",
-    name: "Quasi aliquot length by 10",
-    note: "Quasi aliquot length in steps of 10.",
+    name: "Quasi-aliquot length by 10",
+    note: "Quasi-aliquot length in steps of 10.",
     rank: 4,
     slug: "quasi-aliquot-length-by-10",
     width: 10,
@@ -58,7 +57,7 @@ export const BUCKETS: readonly BucketDefinition[] = [
     field: "abundancy",
     kind: "step",
     name: "Abundancy by 0.1",
-    note: "Relative abundance in steps of 0.1.",
+    note: "Abundancy in steps of 0.1.",
     rank: 5,
     slug: "abundancy-by-0-1",
     width: 0.1,
@@ -67,7 +66,7 @@ export const BUCKETS: readonly BucketDefinition[] = [
     field: "abundancy",
     kind: "step",
     name: "Abundancy by 0.5",
-    note: "Relative abundance in steps of 0.5.",
+    note: "Abundancy in steps of 0.5.",
     rank: 6,
     slug: "abundancy-by-0-5",
     width: 0.5,
@@ -76,7 +75,7 @@ export const BUCKETS: readonly BucketDefinition[] = [
     field: "abundancy",
     kind: "step",
     name: "Abundancy by 1",
-    note: "Relative abundance in steps of 1.",
+    note: "Abundancy in steps of 1.",
     rank: 7,
     slug: "abundancy-by-1",
     width: 1,
@@ -116,8 +115,8 @@ export const BUCKETS: readonly BucketDefinition[] = [
   {
     field: "quasi-aliquot-sum",
     kind: "power-of-ten",
-    name: "Quasi aliquot sum by magnitude",
-    note: "Quasi aliquot sum by the power of ten it reaches.",
+    name: "Quasi-aliquot sum by magnitude",
+    note: "Quasi-aliquot sum by the power of ten it reaches.",
     rank: 12,
     slug: "quasi-aliquot-sum-by-magnitude",
   },

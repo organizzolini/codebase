@@ -14,7 +14,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **amicable**: An aliquot fate: n and another number are each other's aliquot sum, such as 220 and 284.
 - **analytical**: Of the `enumerrans_analytical` schema and its DuckLake copy, which the ingest keeps for DuckDB to read.
 - **aspire**: In aspiring, the fate of a number not itself perfect whose aliquot sequence ends at a perfect number.
-- **average**: Only in divisor averages: the branch over harmonic and sublime numbers, identities on the mean and sum of a number's divisors.
+- **average**: Only in divisor patterns, whose slug is divisor-averages: the branch over harmonic and sublime numbers, identities on the mean and sum of a number's divisors.
 - **betroth**: In betrothed, the quasi-aliquot fate of a number in a pair whose quasi-aliquot sums are each other, such as 48 and 75.
 - **bi**: Prefix of bi-unitary, the divisors whose only common unitary divisor with the cofactor is 1.
 - **bytea**: The Postgres type for raw bytes, which stands in for a filter's set of numbers when the drop migration is reverted.
@@ -32,13 +32,13 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **friendly**: A number whose abundancy another number shares, such as 6 and 28.
 - **groupable**: Whether the Group menu offers the tag as a facet.
 - **harmonic**: A number whose divisors have an integer harmonic mean, so sigma(n) divides n times d(n) (OEIS A001599).
-- **hemi**: Only in hemi-perfect: a number whose abundancy is an integer and a half (OEIS A159907).
+- **hemi**: Only in the slug hemi-perfect: a hemiperfect number, one whose abundancy is an integer and a half (OEIS A159907).
 - **highly**: Only in highly composite: a number with more divisors than any smaller number (OEIS A002182).
 - **infinitary**: Of the divisors whose prime-power parts are binary-digit subsets of the number's own.
 - **information**: Only in `information_schema`, the SQL standard's views of a database's tables and columns.
 - **ingest**: The analytical ingest, the pg_cron job and procedure that copy the numbers and their tags into DuckLake; not the `ingest` command, which computes the numbers.
 - **initially**: Part of INITIALLY DEFERRED: the constraint trigger waits for commit by default.
-- **magnitude**: The tag for how large a number is: one of six ranges ending at powers of ten up to 1,000,000, from `MAGNITUDE_TAGS`.
+- **magnitude**: The tag for how large a number is: one range per order of magnitude, 1–9 to 1,000,000–9,999,999, from `MAGNITUDE_TAGS`.
 - **mersenne**: Only in Mersenne prime: a prime one less than a power of two (OEIS A000668).
 - **migrator**: A data source built over the migrations, to run the latest one down and up again.
 - **numerator**: The top of the abundancy fraction in lowest terms.
@@ -50,7 +50,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **plpgsql**: The Postgres procedural language the guard triggers are written in.
 - **primality**: Whether a number is prime, composite or the unit 1; the root tag over those three.
 - **prime**: A number greater than 1 with no factors but 1 and itself.
-- **quad**: Only in quad-perfect: a number whose abundancy is exactly 4.
+- **quad**: Only in the slug quad-perfect: a quadruply perfect number, one whose abundancy is exactly 4.
 - **regclass**: The Postgres type naming a relation, which the ingest and the DuckLake calls take.
 - **rich**: Only in divisor-rich: the branch over numbers with unusually many or large divisors, such as highly composite ones.
 - **robin**: In Robin violator: Robin's inequality sigma(n) < e^gamma n ln ln n, whose failure above 5040 would disprove the Riemann Hypothesis.
@@ -63,11 +63,11 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **superabundant**: A number with a higher abundancy than every smaller number (OEIS A004394).
 - **touchability**: Whether a number is the aliquot sum of some number; also the quasi form for the quasi-aliquot sum.
 - **touchable**: A number that is the aliquot sum of at least one number; the opposite of untouchable.
-- **tri**: Only in tri-perfect: a number whose abundancy is exactly 3.
+- **tri**: Only in the slug tri-perfect: a triperfect number, one whose abundancy is exactly 3.
 - **unitary**: Of the divisors d of n with gcd(d, n / d) = 1.
 - **untouchable**: A number that is never the aliquot sum of any number (OEIS A005114).
 - **updatable**: A base entity that also records when and by whom a row was last updated.
 - **violator**: Only in Robin violator: a number n >= 3 with sigma(n) >= e^gamma n ln ln n (OEIS A067698).
-- **weird**: An abundant number that is not semi-perfect, such as 70 (OEIS A006037).
+- **weird**: An abundant number that is not semiperfect, such as 70 (OEIS A006037).
 
 <!-- coinagerie:end -->

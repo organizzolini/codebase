@@ -190,7 +190,7 @@ export class ClassifyService {
     return magnitude[1];
   }
 
-  /** Perfection tags: semi-perfect, near-perfect, the multiples of n and hemi-perfect. */
+  /** Perfection tags: semiperfect, near-perfect, the multiples of n and hemiperfect. */
   private perfectionTags(value: number, context: RangeContext): TagSlug[] {
     const sigma = this.sievesService.valueAt(context.sigma, value);
     const tags: TagSlug[] = [];
@@ -298,7 +298,7 @@ export class ClassifyService {
 
   // 🌎 Public Methods
 
-  /** Tags n carries, read from the tables. Throws a RangeError outside 1..max or above 1,000,000. */
+  /** Tags n carries, read from the tables. Throws a RangeError outside 1..max or above 9,999,999. */
   public classify(n: bigint, context: RangeContext): ReadonlySet<TagSlug> {
     this.assertInRange(n, context.max);
     const value = Number(n);

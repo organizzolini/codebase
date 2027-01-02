@@ -69,7 +69,7 @@ describe(ClassifyService, () => {
         // Taken from the code that factorized each number on its own.
         expect(
           createHash("sha256").update(lines.join("\n")).digest("base64"),
-        ).toBe("fmScc8b5gXw9au0ZU0m2QSf/+zRrgkyQDiWrrF6UHzE=");
+        ).toBe("Iq8gAXREAoiE6SqrtbBY66dFXQ0pMp2YfEWYuXnhaRQ=");
       });
 
       it.each(FIXTURE_TAGS)(
@@ -86,8 +86,7 @@ describe(ClassifyService, () => {
       let million: RangeContext;
 
       beforeAll(() => {
-        // One past the largest magnitude, which nothing may tag.
-        million = service.createRangeContext(1_000_001);
+        million = service.createRangeContext(1_000_000);
         for (let n = 1n; n <= 1_000_000n; n++) {
           for (const tag of service.classify(n, million)) {
             counts.set(tag, (counts.get(tag) ?? 0) + 1);
@@ -100,12 +99,13 @@ describe(ClassifyService, () => {
       });
 
       it.each([
-        [1001, "magnitude-1001-10000"],
-        [10_000, "magnitude-1001-10000"],
-        [10_001, "magnitude-10001-100000"],
-        [100_000, "magnitude-10001-100000"],
-        [100_001, "magnitude-100001-1000000"],
-        [1_000_000, "magnitude-100001-1000000"],
+        [1000, "magnitude-1000-9999"],
+        [9999, "magnitude-1000-9999"],
+        [10_000, "magnitude-10000-99999"],
+        [99_999, "magnitude-10000-99999"],
+        [100_000, "magnitude-100000-999999"],
+        [999_999, "magnitude-100000-999999"],
+        [1_000_000, "magnitude-1000000-9999999"],
       ])("tags %d as %s", (n, expected) => {
         const tags = [...service.classify(BigInt(n), million)];
 
@@ -115,7 +115,9 @@ describe(ClassifyService, () => {
       });
 
       it("throws a RangeError above the largest magnitude", () => {
-        expect(() => service.classify(1_000_001n, million)).toThrow(
+        const beyond = { ...million, max: 10_000_000 };
+
+        expect(() => service.classify(10_000_000n, beyond)).toThrow(
           /magnitude/,
         );
       });
