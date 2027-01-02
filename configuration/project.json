@@ -296,13 +296,13 @@
       "cache": true,
       "configurations": {
         "json": {
-          "command": "fallow dupes --config configuration/typescript/fallow.config.jsonc --format=json"
+          "command": "fallow duplication --config configuration/typescript/fallow.config.jsonc --format=json"
         },
         "markdown": {
-          "command": "fallow dupes --config configuration/typescript/fallow.config.jsonc --format=markdown"
+          "command": "fallow duplication --config configuration/typescript/fallow.config.jsonc --format=markdown"
         },
         "pr-comment-github": {
-          "command": "fallow dupes --config configuration/typescript/fallow.config.jsonc --format=pr-comment-github"
+          "command": "fallow duplication --config configuration/typescript/fallow.config.jsonc --format=pr-comment-github"
         }
       },
       "description": "Fallow strict duplication analysis (config-driven) with threshold gating",
@@ -317,7 +317,7 @@
         }
       ],
       "options": {
-        "command": "fallow dupes --config configuration/typescript/fallow.config.jsonc",
+        "command": "fallow duplication --config configuration/typescript/fallow.config.jsonc",
         "cwd": "{workspaceRoot}"
       }
     },
@@ -328,7 +328,7 @@
           "command": "fallow fix --dry-run --config configuration/typescript/fallow.config.jsonc"
         },
         "write": {
-          "command": "fallow fix --yes --config configuration/typescript/fallow.config.jsonc"
+          "command": "fallow fix --dry-run --format json --quiet --config configuration/typescript/fallow.config.jsonc | fallow fix --yes --plan - --config configuration/typescript/fallow.config.jsonc"
         }
       },
       "defaultConfiguration": "check",
