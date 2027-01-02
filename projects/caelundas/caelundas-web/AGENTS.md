@@ -43,7 +43,7 @@ flows one way:
 
 1. `caelundas-cli` ingests events into the Caelundas Postgres and rewrites its
    read model; `caelundas-db` owns the schema.
-2. `caelundas-api` answers GraphQL over that read model through six queries: `calendarEvents` (filtered, grouped, sorted, selected, and paged events or groups at every grouping facet asked, with metrics), `calendarEventsByPath` (the same for a list of opened paths, the one this site sends), `attributes` (every attribute and value a query can name, as flat rows), `metrics` (the metric and measure catalog), `skyfield`, and `health`; views are client constants in `calendar-views.constants.ts`. Filters, groupings, sorts, selections, and pages are evaluated there, not here.
+2. `caelundas-api` answers GraphQL over that read model through eight queries: `calendarEvents` (filtered, grouped, sorted, selected, and paged events or groups at every grouping facet asked, with metrics), `calendarEventsByPath` (the same for a list of opened paths, the one this site sends), `attributes` (every attribute and value a query can name, as flat rows), `metrics` (the metric and measure catalog), `skyfield`, and `health`, and two for [Notifications](#notifications); views are client constants in `calendar-views.constants.ts`. Filters, groupings, sorts, selections, and pages are evaluated there, not here.
 3. The browser sends `attributes`, `metrics`, and `skyfield` through `queryApi`, and sends every `calendarEvents` call through `readCalendarEvents`, as `calendarEventsByPath` with the call's one path (`[]` at the top level). `queryApi` merges those started within a few milliseconds of each other and alike but for their path ([Presentation](../../common/presentation/AGENTS.md#query-client)), so the groups of one depth opened together, by a link, Expand all or several presses, are one operation. Each call keeps its own answer, error and abort. Every read but the sky's goes through the router's TanStack Query client (see Reads below). The client holds only what the API cannot know: lane packing, clustering, event group keys computed locally via `readGroupKeys`, and the tree of groups a layout draws.
 
 Tests answer GraphQL through a typed `graphql.link` in `testing/`: `caelundasApi`
@@ -53,8 +53,8 @@ beside it serves handlers on it, answering each path of a `calendarEventsByPath`
 ## GraphQL Code Generation
 
 The web app reads the `caelundas-api` schema through typed operations, as
-`lexico-web` does. `codegen.ts` reads the four documents in `src/graphql/operations/`
-(`calendar-events.graphql`, `attributes.graphql`, `metrics.graphql`, and `skyfield.graphql`) and writes `operations.ts` (the types and typed documents) to
+`lexico-web` does. `codegen.ts` reads the five documents in `src/graphql/operations/`
+(`calendar-events.graphql`, `attributes.graphql`, `metrics.graphql`, `notifications.graphql`, and `skyfield.graphql`) and writes `operations.ts` (the types and typed documents) to
 `src/graphql/generated/`. The generated file is
 committed and never edited. It does not use `@codebase/interface/client`'s
 shared configuration, which also emits the schema's own types and Zod
@@ -116,7 +116,9 @@ src/
     operations/                  # One .graphql document per query
     generated/                   # Generated typed documents
 testing/
-  api/                           # The typed link (caelundas-api.ts) and each test's query client (query-client.tsx)
+  api/                           # The typed link (caelundas-api.ts), the notification operations answered
+                                 # (notifications-api.ts), and each test's query client (query-client.tsx)
+  browser/push-browser.ts        # A push service for jsdom, which has none
   calendar/calendar-api/calendar-api.ts, calendar/calendar-fixture.ts
                                  # Fixtures the mocked API answers with
   calendar/calendar-api/index-route/
@@ -774,7 +776,7 @@ Each key is named for the strip or area it drives, read by one hook (`compact` i
 `useLayoutParameters` owns `layout` and `display`, the `use*Query` hooks own the strips'
 keys (`filtering`, `grouping`, `sorting`, `selecting`,
 `pagination`; a view is the strips' keys set together) and
-`useSkyfieldParameters` owns `skyfield.*`. Wherever a link names an attribute, it
+`useSkyfieldParameters` owns `skyfield.*`. `useNotificationsRow` owns `notifications`. Wherever a link names an attribute, it
 uses the field's or value's key (such as `sign`, `sign-aries` or
 `synodic-phase-morning-rise`), never a
 database UUID. Old links are not translated. Sort, select and page are answered by
@@ -794,6 +796,35 @@ column.
 The table's Select menu lists the columns, then the attributes under their roots, and its facets and the
 table heads keep the link's one order. The metric layouts list unit headings whose boxes tick their metrics,
 and the last metric cannot be removed.
+
+### Notifications
+
+The Settings menu's Notifications branch subscribes this browser to the page's query, one query a
+browser ([API](../caelundas-api/AGENTS.md#notifications)). Its options are columns beside it, as
+nodes from `useNotificationsRow`; there is no dialog. The link key `notifications=open` opens the
+menu at that branch, in a phone's sheet too, so a warning can open the query and its options
+together; closing the menu clears it, and changing it reads nothing again.
+
+- **Ticks save at once** while the page's query is on, as every other menu's do. While it is off they
+  are a choice kept until it is ticked (`useNotificationChoice`). Changes are sent one at a time, and
+  the time field tells of a time only as it is left, since a browser reports each digit.
+- **The subscribed query is always one press away.** While the page shows another, the branch's note
+  says so and its first row goes there, as a visit Back returns from. On that query, its tick says so.
+- **The estimate is a component of its own row**, so it is asked for only while that row is drawn.
+
+- **The browser's side** is `usePushBrowser`, and `useNotifications` joins it to the API. The row
+  hides where the browser or the server cannot notify, and loses its tick once the last day is over. An
+  address made with an earlier server key counts as not subscribed. An iPhone or iPad takes notifications only in
+  a Home Screen app, so there the branch says how to install one. `public/manifest.json` has no
+  `start_url` on purpose: the app then opens the query it was installed from.
+- **What is sent** is the page's link alone (`useNotificationQuery`), which the API reads with
+  `readLinkFiltering` too. A word such as `this-month` counts as no days, so it never runs out.
+- **The daily summary** is sent at the time entered in the browser's own time zone, which goes with it
+  (`useNotificationChoice`). In another zone the branch offers to use that zone.
+- **Extending** subscribes again with a later last day, counted from the last one or from today
+  once it is past. The page's own link follows when it is the subscribed query.
+- **`public/service-worker.js`** only shows what the API sends and opens it when pressed. It caches
+  nothing and handles no `fetch`. A browser with Declarative Web Push shows the same message without it.
 
 ### Verified at each width
 

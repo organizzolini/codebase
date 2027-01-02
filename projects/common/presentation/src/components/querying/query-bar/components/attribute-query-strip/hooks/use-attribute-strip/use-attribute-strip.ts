@@ -1,23 +1,23 @@
+import { RELEVANCE_SORT } from "../../../../../query-link/components/query-language/query-language.constants";
 import {
   METRIC_PREFIX,
   RELEVANCE_DEFAULT,
-  RELEVANCE_SORT,
 } from "../../../../query-bar.constants";
 import { hasScoredRule, listSortFacets } from "../../../../query-bar.utilities";
 import { expandFacets } from "../../../attribute-menu/components/attribute-index/attribute-index.utilities";
 
+import type {
+  QueryFilterRule,
+  QuerySortFacet,
+  QueryState,
+} from "../../../../../query-link/components/query-language/query-language.types";
 import type { UseQueryCatalogResult } from "../../../../../query-link/hooks/use-query-catalog/use-query-catalog.types";
 import type { UseQuerySlicesResult } from "../../../../../query-link/hooks/use-query-slices/use-query-slices.types";
 import type {
   QueryFacetModel,
   QueryFacetSegmentModel,
 } from "../../../../../query-strip/query-strip.types";
-import type {
-  QueryCatalog,
-  QueryFilterRule,
-  QuerySortFacet,
-  QueryState,
-} from "../../../../query-bar.types";
+import type { QueryCatalog } from "../../../../query-bar.types";
 import type {
   Attribute,
   AttributeStrip,

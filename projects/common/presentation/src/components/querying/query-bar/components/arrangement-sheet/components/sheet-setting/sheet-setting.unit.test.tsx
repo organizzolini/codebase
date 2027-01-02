@@ -3,7 +3,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SheetSetting } from "./sheet-setting";
 
-import type { QueryCatalog, QueryState } from "../../../../query-bar.types";
+import type { QueryState } from "../../../../../query-link/components/query-language/query-language.types";
+import type { QueryCatalog } from "../../../../query-bar.types";
 
 const CATALOG: QueryCatalog = {
   attributes: [],

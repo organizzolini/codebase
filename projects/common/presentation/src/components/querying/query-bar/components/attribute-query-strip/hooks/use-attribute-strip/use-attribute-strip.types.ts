@@ -1,11 +1,11 @@
+import type {
+  QueryFilterRule,
+  QueryState,
+} from "../../../../../query-link/components/query-language/query-language.types";
 import type { UseQueryCatalogResult } from "../../../../../query-link/hooks/use-query-catalog/use-query-catalog.types";
 import type { UseQuerySlicesResult } from "../../../../../query-link/hooks/use-query-slices/use-query-slices.types";
 import type { QueryFacetModel } from "../../../../../query-strip/query-strip.types";
-import type {
-  QueryCatalog,
-  QueryFilterRule,
-  QueryState,
-} from "../../../../query-bar.types";
+import type { QueryCatalog } from "../../../../query-bar.types";
 import type {
   Attribute,
   AttributeStrip,

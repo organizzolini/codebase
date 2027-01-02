@@ -14,7 +14,7 @@ import { useAttributeIndex } from "../../../attribute-menu/components/attribute-
 
 import { FacetOperator } from "./facet-operator";
 
-import type { QueryState } from "../../../../query-bar.types";
+import type { QueryState } from "../../../../../query-link/components/query-language/query-language.types";
 import type { ReactNode } from "react";
 
 const { indexAttributes } = renderHook(() => useAttributeIndex()).result

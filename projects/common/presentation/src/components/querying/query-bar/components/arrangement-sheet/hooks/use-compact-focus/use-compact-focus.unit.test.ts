@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { useCompactFocus } from "./use-compact-focus";
 
-import type { QueryState } from "../../../../query-bar.types";
+import type { QueryState } from "../../../../../query-link/components/query-language/query-language.types";
 
 const PLAIN: QueryState = { display: [], layout: "table" };
 const COMPACT: QueryState = { ...PLAIN, display: ["compact"] };

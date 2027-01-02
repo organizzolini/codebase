@@ -1,4 +1,4 @@
-import type { QueryOperator } from "../../../../query-bar.types";
+import type { QueryOperator } from "../../../../../query-link/components/query-language/query-language.types";
 import type { AttributeComparison } from "../../attribute-menu.types";
 
 // 🔐 Private Constants

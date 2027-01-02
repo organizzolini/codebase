@@ -20,7 +20,7 @@ import {
 
 import { useResults } from "./use-results";
 
-import type { QueryState } from "../../../query-bar/query-bar.types";
+import type { QueryState } from "../../../query-link/components/query-language/query-language.types";
 import type { Item } from "../../query-results.fixtures";
 import type { QueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";

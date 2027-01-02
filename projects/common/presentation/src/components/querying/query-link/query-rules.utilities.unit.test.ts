@@ -12,7 +12,7 @@ import {
   toStatedRules,
 } from "./query-rules.utilities";
 
-import type { QueryFilterRule } from "../query-bar/query-bar.types";
+import type { QueryFilterRule } from "./components/query-language/query-language.types";
 
 const RULE: QueryFilterRule = {
   field: "body",

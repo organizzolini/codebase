@@ -1,8 +1,8 @@
+import type { QueryCatalog } from "../../../query-bar/query-bar.types";
 import type {
-  QueryCatalog,
   QueryFilterRule,
   QueryState,
-} from "../../../query-bar/query-bar.types";
+} from "../../components/query-language/query-language.types";
 import type {
   QueryChosenDefaults,
   QueryUnknownSlug,

@@ -38,6 +38,7 @@ export interface SheetStripsProperties
       | "icons"
       | "isPhone"
       | "locked"
+      | "opened"
       | "strips"
     > {
   catalog: QueryCatalog;
@@ -99,6 +100,7 @@ export function SheetStrips(
         if (written !== value) properties.onChange(written);
       }}
       onOpen={properties.onLoadOptions}
+      opened={properties.opened}
       query={drawing.query}
       renderValuePanel={properties.renderValuePanel}
       strips={strips}

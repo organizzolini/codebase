@@ -31,7 +31,7 @@ import { toMoment } from "./calendar-event-rows";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { ApolloDriverConfig } from "@nestjs/apollo";
-import type { INestApplication } from "@nestjs/common";
+import type { INestApplication, ModuleMetadata } from "@nestjs/common";
 import type { IncomingMessage, Server } from "node:http";
 
 /** Starting Postgres and running the migration takes longer than a test. */
@@ -304,9 +304,14 @@ export async function seedFilterAttributes(
  * Serves `EventsModule` over Apollo and Express, against a migrated Postgres
  * container on an ephemeral port. Nothing is seeded: call {@link seedEvents}.
  */
-export async function startEventsApplication(
-  options: { readonly memoryBytes?: number } = {},
-): Promise<EventsApplication> {
+export async function startEventsApplication({
+  imports = [],
+  ...options
+}: {
+  /** Modules served beside the events'. */
+  readonly imports?: NonNullable<ModuleMetadata["imports"]>;
+  readonly memoryBytes?: number;
+} = {}): Promise<EventsApplication> {
   const database = await startDatabaseTestingModule({
     ...options,
     // The migrations create DuckLake tables.
@@ -319,6 +324,7 @@ export async function startEventsApplication(
       FilteringModule,
       GroupingModule,
       MetricsModule,
+      ...imports,
     ],
     migrations: [...CAELUNDAS_DATABASE_MIGRATIONS],
     project: CAELUNDAS_PROJECT,

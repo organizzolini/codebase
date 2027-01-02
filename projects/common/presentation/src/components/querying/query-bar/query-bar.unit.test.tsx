@@ -22,8 +22,9 @@ import { QueryBar } from "./query-bar";
 import { BARE_ATTRIBUTE } from "./query-bar.constants";
 import { CATALOG, EMPTY_QUERY, FULL_QUERY } from "./query-bar.fixtures";
 
+import type { QueryState } from "../query-link/components/query-language/query-language.types";
 import type { QueryBarProperties } from "./query-bar";
-import type { QueryCatalog, QueryState } from "./query-bar.types";
+import type { QueryCatalog } from "./query-bar.types";
 import type { ReactNode } from "react";
 
 // 🔐 Private Constants

@@ -1,8 +1,8 @@
 import {
   PICKING_OPERATORS,
   RELEVANCE_OPTION,
-  RELEVANCE_SORT,
 } from "../../../query-bar/query-bar.constants";
+import { RELEVANCE_SORT } from "../../components/query-language/query-language.constants";
 import { PATH_SEPARATOR, SCORING_OPERATORS } from "../../query-link.constants";
 import { toPathKey, withOpenPaths } from "../../query-link.utilities";
 import { isRequiredRule, listMissingRules } from "../../query-rules.utilities";
@@ -11,9 +11,11 @@ import type { Attribute } from "../../../query-bar/components/attribute-menu/att
 import type {
   QueryCatalog,
   QueryCatalogOption,
+} from "../../../query-bar/query-bar.types";
+import type {
   QueryFilterRule,
   QueryState,
-} from "../../../query-bar/query-bar.types";
+} from "../../components/query-language/query-language.types";
 import type {
   QueryChosenDefaults,
   QueryUnknownSlug,

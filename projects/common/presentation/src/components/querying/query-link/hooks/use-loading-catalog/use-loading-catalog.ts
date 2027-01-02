@@ -2,18 +2,20 @@ import { DAY } from "../../../query-bar/components/facet-actions/facet-actions.c
 import {
   BARE_ATTRIBUTE,
   PICKING_OPERATORS,
-  RELEVANCE_SORT,
   SEARCH_EITHER,
 } from "../../../query-bar/query-bar.constants";
+import { RELEVANCE_SORT } from "../../components/query-language/query-language.constants";
 import { SCORING_OPERATORS } from "../../query-link.constants";
 
 import type { Attribute } from "../../../query-bar/components/attribute-menu/attribute-menu.types";
 import type {
   QueryCatalog,
   QueryCatalogOption,
+} from "../../../query-bar/query-bar.types";
+import type {
   QueryFilterRule,
   QueryState,
-} from "../../../query-bar/query-bar.types";
+} from "../../components/query-language/query-language.types";
 import type {
   NamedPicks,
   UseLoadingCatalogResult,

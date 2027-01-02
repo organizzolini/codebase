@@ -11,10 +11,10 @@ import { useEditedFilter } from "./hooks/use-edited-filter/use-edited-filter";
 import { useMenuAttributes } from "./hooks/use-menu-attributes/use-menu-attributes";
 import { useStripDrawing } from "./hooks/use-strip-drawing/use-strip-drawing";
 
+import type { QueryState } from "../../../query-link/components/query-language/query-language.types";
 import type {
   QueryBarStripProperties,
   QueryCatalog,
-  QueryState,
 } from "../../query-bar.types";
 import type {
   AttributeStrip,

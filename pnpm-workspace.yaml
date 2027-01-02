@@ -259,6 +259,9 @@ catalog:
   compression: ^1.8.2
   "@types/compression": ^1.8.1
   "@tanstack/react-query": ^5.108.7
+  web-push: ^4.0.0
+  "@nestjs/schedule": ^12.0.4
+  "@types/web-push": ^3.6.4
 catalogs:
   # For the ic-suite packages published to npm alone. They must admit NestJS 11,
   # because nest-commander pins a discovery package whose peers accept only 11,

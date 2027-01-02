@@ -4,12 +4,9 @@ import {
   CUSTOM_VIEW,
 } from "../../../../query-bar.constants";
 
+import type { QueryState } from "../../../../../query-link/components/query-language/query-language.types";
 import type { UseQueryCatalogResult } from "../../../../../query-link/hooks/use-query-catalog/use-query-catalog.types";
-import type {
-  QueryBarIcons,
-  QueryCatalog,
-  QueryState,
-} from "../../../../query-bar.types";
+import type { QueryBarIcons, QueryCatalog } from "../../../../query-bar.types";
 import type { AttributeStrip } from "../../../attribute-menu/attribute-menu.types";
 import type { QuerySheetEntry } from "../../../query-sheet/query-sheet.types";
 import type { SheetSettingName } from "../../arrangement-sheet.types";

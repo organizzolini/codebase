@@ -1,10 +1,7 @@
 import { useRouter } from "@tanstack/react-router";
 import { Orbit } from "lucide-react";
 
-import {
-  QueryBar as SharedQueryBar,
-  useLoadingCatalog,
-} from "@codebase/presentation";
+import { QueryBar as SharedQueryBar } from "@codebase/presentation";
 
 import { SkyfieldPanel } from "./components/skyfield-panel/skyfield-panel";
 import { SkyfieldStrips } from "./components/skyfield-strips/skyfield-strips";
@@ -14,6 +11,7 @@ import { useExportRows } from "./hooks/use-export-rows/use-export-rows";
 import { useGroupCapabilities } from "./hooks/use-group-capabilities/use-group-capabilities";
 import { useHiddenStrips } from "./hooks/use-hidden-strips/use-hidden-strips";
 import { useLayoutQuery } from "./hooks/use-layout-parameters/hooks/use-layout-query/use-layout-query";
+import { useNotificationsRow } from "./hooks/use-notifications-row/use-notifications-row";
 import { useSkyRows } from "./hooks/use-sky-rows/use-sky-rows";
 
 import type { AttributeFieldsFragment } from "../../graphql/generated/operations";
@@ -73,16 +71,13 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
   });
   const { catalog } = useCalendarCatalog({
     attributes,
-    grouping: query.value.grouping,
     isUnread,
     layout,
-    selecting: query.value.selecting,
-    sorting: query.value.sorting?.facets,
+    query: query.value,
     valuedAttributes,
   });
-  const { toLoadingCatalog } = useLoadingCatalog();
   const { hidden } = useHiddenStrips(layout, page, isLoading);
-  const sky = useSkyRows({ layout });
+  const rows = useNotificationsRow(useSkyRows({ layout }));
   const exporting = useExportRows({
     attributes,
     isUnread,
@@ -137,7 +132,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
     >
       <SharedQueryBar
         {...grouping}
-        catalog={isUnread ? toLoadingCatalog(catalog, query.value) : catalog}
+        catalog={catalog}
         className="contents"
         data-testid="shared-query-bar"
         date={date}
@@ -160,9 +155,9 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
         onChange={handleChange}
         ownStrips={isSkyfield ? <SkyfieldStrips className="contents" /> : null}
         settingsRows={{
-          ...sky,
+          ...rows,
           facets: { after: [query.symbolsFacet] },
-          items: [...exporting.items, ...sky.items],
+          items: [...exporting.items, ...rows.items],
         }}
         toHref={toHref}
         // No count is known before the events are.

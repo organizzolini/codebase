@@ -89,6 +89,7 @@ export function QueryOptionLine(
             className="flex w-fit max-w-full py-1"
             data-slot="query-option-input"
             data-testid="query-option-input"
+            id={`${labelId}-content`}
             inert={isBlocked}
           >
             {node.input.kind === "buttons" ? (
@@ -100,6 +101,7 @@ export function QueryOptionLine(
                 name={node.label}
               />
             ) : null}
+            {node.input.kind === "content" ? node.input.content : null}
             {node.input.kind === "slider" ? (
               <QueryOptionSlider
                 input={node.input}

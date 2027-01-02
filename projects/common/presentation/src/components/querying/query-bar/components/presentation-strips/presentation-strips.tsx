@@ -26,7 +26,7 @@ export interface PresentationStripsProperties extends Omit<
   settingsRows?:
     | Pick<
         QueryBarPickStripProperties,
-        "facets" | "items" | "onPick" | "picked"
+        "facets" | "isOpen" | "items" | "onClose" | "onPick" | "picked"
       >
     | undefined;
   toHref?: ViewStripProperties["toHref"];

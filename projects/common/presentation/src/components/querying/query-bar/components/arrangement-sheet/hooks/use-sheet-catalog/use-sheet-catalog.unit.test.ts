@@ -5,7 +5,8 @@ import { SAMPLE_ATTRIBUTES } from "../../../attribute-menu/attribute-menu.fixtur
 
 import { useSheetCatalog } from "./use-sheet-catalog";
 
-import type { QueryCatalog, QueryState } from "../../../../query-bar.types";
+import type { QueryState } from "../../../../../query-link/components/query-language/query-language.types";
+import type { QueryCatalog } from "../../../../query-bar.types";
 import type { UseSheetCatalogResult } from "./use-sheet-catalog.types";
 
 const SHARED = {

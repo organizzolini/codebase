@@ -167,6 +167,7 @@ export function getCalendarReloadKey(search: Readonly<CalendarSearch>): string {
     compare: isMetric ? readDisplay(read.display).compare : undefined,
     display: undefined,
     layout,
+    notifications: undefined,
     open: undefined,
     pagination: isPaged ? read.pagination : undefined,
     // Whole, as only the metrics table tells its columns from its metrics.

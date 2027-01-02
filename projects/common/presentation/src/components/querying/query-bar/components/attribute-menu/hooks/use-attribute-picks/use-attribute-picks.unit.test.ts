@@ -8,7 +8,10 @@ import { useFacetToggle } from "../use-facet-toggle/use-facet-toggle";
 
 import { useAttributePicks } from "./use-attribute-picks";
 
-import type { QueryFilterRule, QueryState } from "../../../../query-bar.types";
+import type {
+  QueryFilterRule,
+  QueryState,
+} from "../../../../../query-link/components/query-language/query-language.types";
 import type { AttributeStrip } from "../../attribute-menu.types";
 
 const { pickedSlugs, toFacets, toggleFilter } = renderHook(() =>

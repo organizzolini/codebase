@@ -13,10 +13,10 @@ import { TextPanel } from "./components/text-panel/text-panel";
 import { useValueComparisons } from "./hooks/use-value-comparisons/use-value-comparisons";
 
 import type {
-  QueryCatalogLimits,
   QueryFilterRule,
   QueryState,
-} from "../../../../query-bar.types";
+} from "../../../../../query-link/components/query-language/query-language.types";
+import type { QueryCatalogLimits } from "../../../../query-bar.types";
 import type {
   Attribute,
   AttributeComparison,

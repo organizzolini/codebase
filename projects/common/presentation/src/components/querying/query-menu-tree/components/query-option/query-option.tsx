@@ -75,6 +75,9 @@ export function QueryOption(
         prefix: tree.idPrefix ?? labelId,
         toRowId,
       })}
+      aria-describedby={
+        node.input?.kind === "content" ? `${labelId}-content` : undefined
+      }
       aria-disabled={isBlocked || undefined}
       aria-labelledby={labelId}
       aria-level={row.depth + 1}

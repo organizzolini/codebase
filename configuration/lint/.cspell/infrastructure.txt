@@ -53,6 +53,7 @@ fkey
 fluentbit
 functiondef
 fuzzystrmatch
+genpkey
 GHSA
 gitleaks
 gitleaksignore
@@ -99,6 +100,7 @@ objsubid
 opencontainers
 openrouter
 orioledb
+paramgen
 pgaudit
 PGDATA
 PGDATABASE
@@ -117,6 +119,7 @@ PGUSER
 pgvector
 photostructure
 pkey
+pkeyopt
 plainto
 planfile
 plpgsql

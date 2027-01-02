@@ -2,8 +2,8 @@ import { act, render } from "@testing-library/react";
 import { createElement } from "react";
 import { describe, expect, it } from "vitest";
 
-import { RELEVANCE_SORT } from "../query-bar/query-bar.constants";
 import { toQueryInput } from "../query-bar/query-bar.utilities";
+import { RELEVANCE_SORT } from "../query-link/components/query-language/query-language.constants";
 
 import { QueryResults } from "./query-results";
 import {
@@ -17,7 +17,7 @@ import {
 } from "./query-results.fixtures";
 import { toError } from "./query-results.utilities";
 
-import type { QueryState } from "../query-bar/query-bar.types";
+import type { QueryState } from "../query-link/components/query-language/query-language.types";
 import type { FakeReads, Item } from "./query-results.fixtures";
 import type { ReactElement } from "react";
 

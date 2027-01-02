@@ -11,6 +11,12 @@ import {
 } from "lucide-react";
 import { createElement } from "react";
 
+import { RELEVANCE_SORT } from "../query-link/components/query-language/query-language.constants";
+
+import type {
+  QueryOperator,
+  QuerySortFacet,
+} from "../query-link/components/query-language/query-language.types";
 import type { QueryMenuOptions } from "../query-strip/query-strip.types";
 import type {
   Attribute,
@@ -19,9 +25,7 @@ import type {
 import type {
   QueryBarIcons,
   QueryCatalogOption,
-  QueryOperator,
   QuerySliceKey,
-  QuerySortFacet,
 } from "./query-bar.types";
 
 // 🔐 Private Constants
@@ -72,9 +76,6 @@ export const METRIC_PREFIX = "metric:";
 /** What a failed read says, on the row that asks again. */
 export const LOAD_FAILED_WORDS = "Could not load. Retry";
 
-/** The rows a page holds when the query names none. */
-export const DEFAULT_PAGE_SIZE = 50;
-
 /** Every strip without its icon. */
 export const NO_ICONS: QueryBarIcons = {
   filter: null,
@@ -95,9 +96,6 @@ export const PAGE_KEEPING_SLICES: ReadonlySet<QuerySliceKey> = new Set([
 
 /** The rows per page the page strip offers. */
 export const PAGE_SIZES = [25, 50, 100] as const;
-
-/** The slug of the sort by how well results match. */
-export const RELEVANCE_SORT = "relevance";
 
 /** How results order while a scored rule has a value. */
 export const RELEVANCE_DEFAULT: QuerySortFacet = {
@@ -179,27 +177,10 @@ export const PICKING_OPERATORS: ReadonlySet<QueryOperator> = new Set([
   "IS",
 ]);
 
-/** The operators whose matches have a score. */
-export const SCORED_OPERATORS: ReadonlySet<QueryOperator> = new Set([
-  "MATCHES",
-  "MEANS",
-  "SIMILAR_TO",
-]);
-
-/** The operators whose matches have a score only beside an alternative. */
-export const ALTERNATIVE_SCORED_OPERATORS: ReadonlySet<QueryOperator> = new Set(
-  ["CONTAINS", "STARTS_WITH"],
-);
-
 /** The strips that list an attribute's values too. */
 export const VALUED_STRIPS: ReadonlySet<AttributeStrip> = new Set([
   "filter",
   "select",
-]);
-
-/** The operators whose rules are finished with no value. */
-export const VALUE_OPTIONAL_OPERATORS: ReadonlySet<QueryOperator> = new Set([
-  "ANY",
 ]);
 
 /** The slices a view is matched by. */

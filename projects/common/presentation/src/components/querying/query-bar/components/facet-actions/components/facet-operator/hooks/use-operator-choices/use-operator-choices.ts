@@ -7,7 +7,7 @@ import { PICKING_WORDS } from "../../../../facet-actions.constants";
 import type {
   QueryFilterRule,
   QueryState,
-} from "../../../../../../query-bar.types";
+} from "../../../../../../../query-link/components/query-language/query-language.types";
 import type {
   Attribute,
   AttributeComparison,

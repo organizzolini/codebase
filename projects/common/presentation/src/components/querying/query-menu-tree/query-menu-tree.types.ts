@@ -40,16 +40,23 @@ export type QueryMenuColumnAction =
   | { key: string; kind: "enter" }
   | { kind: "leave" };
 
+/** Anything else a row holds, such as a caller's field. */
+export interface QueryMenuContentInput {
+  content: ReactNode;
+  kind: "content";
+}
+
 /** The rows drawn, and whether a search left matches out. */
 export interface QueryMenuDrawn {
   isCut: boolean;
   rows: QueryMenuRow[];
 }
 
-/** What a row holds: buttons, a color picker or a slider. */
+/** What a row holds: buttons, a color, a slider or other content. */
 export type QueryMenuInput =
   | QueryMenuButtonsInput
   | QueryMenuColorInput
+  | QueryMenuContentInput
   | QueryMenuSliderInput;
 
 /** One button: what it says and the value it picks. */

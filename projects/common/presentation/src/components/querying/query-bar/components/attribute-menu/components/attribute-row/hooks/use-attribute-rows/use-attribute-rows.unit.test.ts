@@ -7,7 +7,7 @@ import { useAttributeIndex } from "../../../attribute-index/hooks/use-attribute-
 
 import { useAttributeRows } from "./use-attribute-rows";
 
-import type { QueryState } from "../../../../../../query-bar.types";
+import type { QueryState } from "../../../../../../../query-link/components/query-language/query-language.types";
 import type {
   AttributeRowModel,
   AttributeView,

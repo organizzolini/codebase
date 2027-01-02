@@ -84,7 +84,11 @@ export function QueryMenuTree(
   const { listRows } = useMenuRows();
   const [query, setQuery] = useState("");
   // A tree has no columns to open, so its items are not walked for them.
-  const drilled = useQueryMenuColumns(columns ? items : [], value);
+  // Ticks are many, so none of them says which branch to open.
+  const drilled = useQueryMenuColumns(
+    columns ? items : [],
+    multiple ? [] : value,
+  );
   const branches = useQueryMenuOpen(items, revealPicks ? value : []);
   const { open, toggle } = columns ? drilled : branches;
   // A search lists its matches in one column.

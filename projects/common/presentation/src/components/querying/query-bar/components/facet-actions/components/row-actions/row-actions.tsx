@@ -4,7 +4,7 @@ import { useEffect, useRef as useReference } from "react";
 import { Button } from "../../../../../../ui/button";
 import { FacetActions } from "../../facet-actions";
 
-import type { QueryState } from "../../../../query-bar.types";
+import type { QueryState } from "../../../../../query-link/components/query-language/query-language.types";
 import type { Attribute } from "../../../attribute-menu/attribute-menu.types";
 import type { QueryFacetSource } from "../../facet-actions.types";
 import type { ReactNode } from "react";

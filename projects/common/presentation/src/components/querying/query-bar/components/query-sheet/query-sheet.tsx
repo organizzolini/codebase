@@ -22,6 +22,7 @@ import type { AttributeStrip } from "../attribute-menu/attribute-menu.types";
 import type {
   QuerySheetBinding,
   QuerySheetEntry,
+  QuerySheetOpened,
   QuerySheetRow,
   QuerySheetView,
 } from "./query-sheet.types";
@@ -47,6 +48,8 @@ export interface QuerySheetProperties extends QuerySheetBinding {
   icons?: QueryBarIcons | undefined;
   /** A phone's sheet covers its page; a wider screen's leaves the page in use. */
   isPhone: boolean;
+  /** Opens the sheet at an entry, from outside. */
+  opened?: QuerySheetOpened | undefined;
   /** The strips drawn; all of them without it. */
   strips?: readonly AttributeStrip[] | undefined;
 }
@@ -73,7 +76,7 @@ export function QuerySheet(
   // 🪝 Hooks
   const { tidyFilters } = useFacetEdits();
   const { toRows } = useSheetRows();
-  const { either, setView, view } = useSheetView(query);
+  const { either, setView, view } = useSheetView(query, properties.opened);
   /** The button the sheet hands the focus back to. */
   const opener = useReference<HTMLElement | null>(null);
   const root = useReference<HTMLDivElement>(null);
