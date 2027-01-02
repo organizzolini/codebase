@@ -3,7 +3,7 @@ import { vi } from "vitest";
 
 import { describeCommandMain } from "@codebase/testing/nestjs";
 
-vi.mock("../../src/persistence.module", () => ({
+vi.mock("../../../src/persistence.module", () => ({
   MainModule: function MainModule() {
     return undefined;
   },
@@ -11,6 +11,6 @@ vi.mock("../../src/persistence.module", () => ({
 
 describeCommandMain({
   commandFactory: CommandFactory,
-  importMain: async () => import("../../src/persistence.main"),
+  importMain: async () => import("../../../src/persistence.main"),
   rootModuleName: "MainModule",
 });

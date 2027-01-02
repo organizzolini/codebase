@@ -12,7 +12,7 @@ export default mergeConfig(
       },
       /**
        * Two minutes per `beforeAll` and per test, where the shared defaults are
-       * ten seconds and five: the integration tests pull and boot a Postgres 18
+       * ten seconds and five: the integration tests pull and boot a Postgres 19
        * image, run the project's migrations, and seed the whole database, which
        * takes longer than the defaults on a loaded runner.
        */

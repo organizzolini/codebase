@@ -13,7 +13,7 @@ export default mergeConfig(
       /**
        * Two minutes per `beforeAll`, where {@link testTimeout} allows a minute
        * a test, for its reason and one more: the hook also pulls and boots a
-       * Postgres 18 image and runs the project's migrations.
+       * Postgres 19 image and runs the project's migrations.
        *
        * `testTimeout` does not reach a hook, and several of this project's
        * integration suites do their heaviest work in one: a single

@@ -31,6 +31,7 @@ conrelid
 constraintdef
 contype
 cves
+datallowconn
 datname
 datreeio
 dbeaver
@@ -168,6 +169,7 @@ setrole
 setval
 signups
 stackrox
+statefulset
 STDSTRINGS
 storageclasses
 subresource
@@ -196,7 +198,9 @@ upserted
 upserting
 upserts
 usename
+userbyid
 uuidv
+vacuumdb
 viewdef
 Virtio
 vonage

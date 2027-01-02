@@ -56,7 +56,7 @@ inputs:
     default: "true"
   persistence:
     description: |
-      Install the PostgreSQL 18 client tools (pg_dump, pg_restore) from the
+      Install the PostgreSQL 19 client tools (pg_dump, pg_restore) from the
       PGDG apt repository, which the persistence project's export and import
       integration tests run for real. The runner's own package is older than
       the server.

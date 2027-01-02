@@ -56,10 +56,10 @@ RUN apt-get update && \
 
 # The Postgres client programs `postgresql-sync` copies a database with, and the libraries distroless lacks. They must be no older than the
 # server, whose version the persistence project's image names.
-FROM postgres:18.4-trixie AS postgres-tools
+FROM postgres:19.0-trixie AS postgres-tools
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 RUN mkdir -p /tools/usr/local/bin /tools/usr/lib/x86_64-linux-gnu && \
-    for tool in pg_dump pg_restore psql; do cp "/usr/lib/postgresql/18/bin/$tool" /tools/usr/local/bin/; done && \
+    for tool in pg_dump pg_restore psql; do cp "/usr/lib/postgresql/19/bin/$tool" /tools/usr/local/bin/; done && \
     ldd /tools/usr/local/bin/* | awk '$2 == "=>" { print $3 }' | sort --unique | \
     grep --extended-regexp --invert-match '/(libc|libm|libdl|libpthread|librt|libresolv)[.]so' | \
     xargs -I {} cp --dereference {} /tools/usr/lib/x86_64-linux-gnu/

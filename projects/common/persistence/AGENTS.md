@@ -24,7 +24,7 @@ inherits that edge. Logging has no workspace dependencies, so the edge makes
 no cycle, and lexico-cli, lexico-api, meanderaw-cli, and caelundas-cli
 already depend on it; lexico-db gains it only transitively.
 
-- **ORM**: TypeORM against Postgres 18, with `typeorm-naming-strategies`' snake case
+- **ORM**: TypeORM against Postgres 19, with `typeorm-naming-strategies`' snake case
 - **Env validation**: `zod`, as a fragment each application spreads into its own schema
 - **Language**: Strict TypeScript
 
@@ -324,7 +324,7 @@ read a Secret value into a log line or an error. `merge` matches rows on the uni
 
 The `start` configurations run the command line with the working directory at
 `projects/common/persistence`, so the drawing commands' `--entities` globs and
-output paths resolve from there. Both commands need the PostgreSQL 18 client tools; see
+output paths resolve from there. Both commands need the PostgreSQL 19 client tools; see
 the README's [Moving data between databases](README.md#moving-data-between-databases).
 
 `typeorm-migration-sql` extracts the SQL of each TypeORM migration into the

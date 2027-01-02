@@ -20,10 +20,10 @@ import {
 
 /**
  * Installs the database tools: squawk, the PostgreSQL migration linter, and
- * the PostgreSQL 18 client tools `pg_dump` and `pg_restore`.
+ * the PostgreSQL 19 client tools `pg_dump` and `pg_restore`.
  *
  * The client tools come from Homebrew on a Mac and from the PostgreSQL apt
- * repository on Linux, which is the only place Ubuntu and Debian publish 18.
+ * repository on Linux, which is the only place Ubuntu and Debian publish 19.
  */
 @Injectable()
 export class SoftwareDatabaseService {
@@ -86,22 +86,22 @@ export class SoftwareDatabaseService {
     );
   }
 
-  /** Whether `pg_dump` exists and is PostgreSQL 18. */
-  private hasPostgres18(): boolean {
+  /** Whether `pg_dump` exists and is PostgreSQL 19. */
+  private hasCurrentPostgres(): boolean {
     return (
       this.locator.locate("pg_dump") !== undefined &&
-      this.execution.execute(["pg_dump", "--version"]).stdout.includes("18.")
+      this.execution.execute(["pg_dump", "--version"]).stdout.includes("19.")
     );
   }
 
-  /** Installs PostgreSQL 18 on this machine, however its package manager does. */
+  /** Installs PostgreSQL 19 on this machine, however its package manager does. */
   private async installPostgresClient(): Promise<void> {
     if (this.locator.platform() === "darwin") {
-      this.execution.executeOrThrow(["brew", "install", "postgresql@18"], {
+      this.execution.executeOrThrow(["brew", "install", "postgresql@19"], {
         output: "inherit",
       });
       this.execution.executeOrThrow(
-        ["brew", "link", "--force", "--overwrite", "postgresql@18"],
+        ["brew", "link", "--force", "--overwrite", "postgresql@19"],
         { output: "inherit" },
       );
 
@@ -113,14 +113,14 @@ export class SoftwareDatabaseService {
       (!this.isRoot() && this.locator.locate("sudo") === undefined)
     ) {
       throw new Error(
-        "apt-get is not usable here; install postgresql-client-18 by hand",
+        "apt-get is not usable here; install postgresql-client-19 by hand",
       );
     }
 
     await this.installPostgresWithApt();
   }
 
-  /** Installs PostgreSQL 18 from the PostgreSQL apt repository, as root or through `sudo`. */
+  /** Installs PostgreSQL 19 from the PostgreSQL apt repository, as root or through `sudo`. */
   private async installPostgresWithApt(): Promise<void> {
     const codename = /^VERSION_CODENAME=(\S+)$/mu.exec(
       fs.readFileSync("/etc/os-release", "utf8"),
@@ -147,7 +147,7 @@ export class SoftwareDatabaseService {
   }
 
   /**
-   * Links PostgreSQL 18's tools into `~/.local/bin`, ahead of any other server's.
+   * Links PostgreSQL 19's tools into `~/.local/bin`, ahead of any other server's.
    * Another version's `pg_dump` wrapper in /usr/bin would otherwise win.
    */
   private async linkPostgresTools(): Promise<void> {
@@ -176,26 +176,26 @@ export class SoftwareDatabaseService {
 
   // 🌎 Public Methods
 
-  /** Installs squawk and the PostgreSQL 18 tools. */
+  /** Installs squawk and the PostgreSQL 19 tools. */
   public async installDatabaseTools(): Promise<void> {
     await this.installSquawk();
     await this.installPostgres();
   }
 
-  /** Installs PostgreSQL 18 unless its tools are already present. */
+  /** Installs PostgreSQL 19 unless its tools are already present. */
   public async installPostgres(): Promise<void> {
     console.info(
-      "🔍 Checking for PostgreSQL 18 tools (pg_dump, pg_restore)...",
+      "🔍 Checking for PostgreSQL 19 tools (pg_dump, pg_restore)...",
     );
 
-    if (this.hasPostgres18()) {
-      console.info("👍 PostgreSQL 18 tools are already installed.");
+    if (this.hasCurrentPostgres()) {
+      console.info("👍 PostgreSQL 19 tools are already installed.");
     } else {
       console.info(
-        "📦 PostgreSQL 18 tools not found or incorrect version. Installing...",
+        "📦 PostgreSQL 19 tools not found or incorrect version. Installing...",
       );
       await this.installPostgresClient();
-      console.info("✅ PostgreSQL 18 tools installed.");
+      console.info("✅ PostgreSQL 19 tools installed.");
     }
 
     console.info(`   PostgreSQL:  ${this.readVersion("pg_dump")}`);

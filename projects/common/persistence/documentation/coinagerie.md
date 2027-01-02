@@ -14,6 +14,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **cert**: Certificate, as in `SSL_CERT_FILE`: the file of certificate authorities a build trusts behind a gateway that re-signs TLS.
 - **cloth**: A link value of the query SQL fixture that no record holds, in `query-sql.fixtures.ts`.
 - **clover**:
+- **cnpg**: CloudNativePG's API group, as in `backup.postgresql.cnpg.io`, which `upgrade-postgres-major.sh` spells out so kubectl finds the right resource.
 - **collation**: The `collate "C"` clause `compileFacet` puts on a text column's heading order, so Postgres sorts by bytes as DuckDB does.
 - **collide**: A new source row, matched on the match key, taking a primary key another target row already holds; `PostgresqlMergeRowsService` refuses it with `primaryKeyCollisionMessage`.
 - **creatable**: The entity base layer that adds create-time columns, sitting second in the identifiable, creatable, updatable, deletable chain.
@@ -34,6 +35,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **forest**: The rows of a tree table taken together, whose roots `--limit` and `--page` count and page.
 - **gamma**: A placeholder project name in the extractor's unit test fixtures, with no meaning beyond the test.
 - **gap**:
+- **gexec**: The psql command that runs each row of a query's result as a statement; `rebuild.sql` replays the recorded DuckLake statements with it.
 - **grade**: The property of the query SQL fixture's entities that is stored as a linked number, 0 where none is linked, in `query-sql.fixtures.ts`.
 - **guid**: Zod's name for text shaped as a UUID of any version, which `QUERY_SQL_VALUE_SCHEMAS` accepts for a `uuid` value.
 - **hardness**: The attribute of the query SQL fixture that is stored as a linked number, 0 where none is linked, in `query-sql.fixtures.ts`.
@@ -45,6 +47,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **isready**:
 - **jobid**: The id pg_cron gives a scheduled job, in `cron.job` and `cron.job_run_details`, which the DuckLake tests poll and then unschedule.
 - **jobname**: The name a pg_cron job is scheduled under, unique per role, which the scheduling test reads back from `cron.job`.
+- **jsonpath**: The kubectl output format that prints one field of a resource, which `upgrade-postgres-major.sh` reads the live `Cluster` with.
 - **keyless**:
 - **kid**:
 - **kin**: The property of the query SQL fixture's entities that is stored as links, `near` or `far`, in `query-sql.fixtures.ts`.
@@ -64,6 +67,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **oak**: A link value of the query SQL fixture that implies `wood`, in `query-sql.fixtures.ts`.
 - **pause**: Deactivating a pg_cron job, which cancels its current run, before a test runs the job's command; `pauseCronJob` does it.
 - **pgsslmode**: The variable naming whether a Postgres client tool connects over TLS; `disable` through the forward, whose tunnel `kubectl` already encrypts. Set by `postgresProcessEnvironment` in `postgresql-credentials.service.ts`.
+- **phase**: The stage a CloudNativePG resource reports in its status, such as a backup's `completed`, which `upgrade-postgres-major.sh` waits on.
 - **predicate**: A `--filter` once its column is resolved, the comparison of one column with one value that becomes one WHERE term.
 - **provenance**:
 - **psql**:
@@ -110,6 +114,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **unreached**: A row no root's walk reaches, such as one in a cycle, which the batched loader reads by id.
 - **untold**: The property of the query SQL fixture's entities that has no sort key, so sorting by it is refused, in `query-sql.fixtures.ts`.
 - **updatable**: The entity base layer that adds update tracking columns, third in the identifiable, creatable, updatable, deletable chain.
+- **vacuumdb**: The PostgreSQL client program that runs `VACUUM` or `ANALYZE` over every database; `upgrade-postgres-major.sh` gathers statistics with it after an upgrade.
 - **verb**: The verb in a log message that the export log convention test expects after the subject emoji, such as exists.
 - **vertex**: A node in the cycle search of a directed acyclic graph's edges, which holds its visit order and the nodes its edges reach.
 - **via**: The node a cap walk first reached another node from, kept as `GraphEdgesWalk.via` in `render-edges.types.ts` and set by `walkEdges` in `render-edges-limits.utilities.ts`; roots have none. Everyday "via" means "by way of"; here it is the discovery parent, which an undirected walk uses so a node is not drawn back to where it came from.

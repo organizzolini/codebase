@@ -251,7 +251,7 @@ describe(PostgresqlExportCommand, () => {
       [
         "a wrong major version",
         { stdout: "pg_dump (PostgreSQL) 16.4\n" },
-        "pg_dump is major version 16, but 18 is required",
+        "pg_dump is major version 16, but 19 is required",
       ],
     ])("stops at %s without dumping", async (_case, version, message) => {
       const spawned = mockProcesses({ version });

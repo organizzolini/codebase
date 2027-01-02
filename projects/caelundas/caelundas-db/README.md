@@ -400,7 +400,7 @@ nx run caelundas-db:vitest:unit
 nx run caelundas-db:vitest:integration   # needs Docker
 ```
 
-The integration suites start a throwaway Postgres 18, run the real migrations,
+The integration suites start a throwaway Postgres 19, run the real migrations,
 insert base rows, refresh, and assert the view's grains, hash, attribute columns and
 event names, the seeded catalog and trees, and that every metrics rollup answers
 each metric as the raw events do.

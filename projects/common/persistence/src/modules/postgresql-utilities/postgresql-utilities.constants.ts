@@ -22,7 +22,7 @@ export const POSTGRES_URI_PROTOCOLS: readonly string[] = [
 export const POSTGRES_CLIENT_MAXIMUM_BUFFER_BYTES = 64 * 1024 * 1024;
 
 /** The only major version of the client tools this CLI accepts. */
-export const POSTGRES_CLIENT_MAJOR_VERSION = 18;
+export const POSTGRES_CLIENT_MAJOR_VERSION = 19;
 
 /** The script that installs the PostgreSQL client tools locally. */
 export const POSTGRES_CLIENT_SETUP_SCRIPT =
@@ -61,7 +61,7 @@ export class PostgresClientError extends Error {
 
 /**
  * A PostgreSQL client tool that is missing, cannot be run, or is not major
- * version 18. Every message names the setup script that installs it.
+ * version 19. Every message names the setup script that installs it.
  */
 export class PostgresClientToolError extends Error {
   constructor(tool: PostgresClientTool, problem: string) {

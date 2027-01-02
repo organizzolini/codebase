@@ -306,7 +306,7 @@ nx run lexico-db:vitest:unit
 nx run lexico-db:vitest:integration   # Against a Testcontainers PostgreSQL
 ```
 
-Integration tests start a throwaway Postgres 18 through
+Integration tests start a throwaway Postgres 19 through
 [`@codebase/persistence/testing`](../../common/persistence/README.md), laid out like local
 Docker: `lexico_username` owning `lexico_testing` with a `lexico` schema. The
 schema is built by running the real migrations, never by synchronizing, and

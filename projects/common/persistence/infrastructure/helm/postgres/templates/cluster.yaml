@@ -58,3 +58,4 @@ spec:
       isWALArchiver: true
       parameters:
         barmanObjectName: {{ .Values.backup.objectStoreName }}
+        serverName: {{ .Values.backup.serverName }}

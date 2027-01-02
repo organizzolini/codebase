@@ -25,7 +25,7 @@
 # pg_ducklake registers a background worker, so it must be preloaded. pg_cron
 # wants `cron.database_name` set to the database that holds its jobs.
 
-ARG POSTGRES_TAG=18.4-trixie
+ARG POSTGRES_TAG=19.0-trixie
 
 # pg_ducklake v1.1.0, with the DuckDB (v2.0.1) and DuckLake submodules it pins.
 ARG PG_DUCKLAKE_COMMIT=deb1f2f3b96e28939d9ab2d87a351da1373fe567

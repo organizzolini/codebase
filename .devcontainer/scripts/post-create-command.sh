@@ -2,15 +2,15 @@
 
 set -euo pipefail
 
-echo "🐘 Installing PostgreSQL 18 Client tools..."
+echo "🐘 Installing PostgreSQL 19 Client tools..."
 # shellcheck source=/dev/null
 . /etc/os-release
 : "${VERSION_CODENAME:?/etc/os-release did not set VERSION_CODENAME}"
 echo "deb http://apt.postgresql.org/pub/repos/apt ${VERSION_CODENAME}-pgdg main" > /etc/apt/sources.list.d/pgdg.list
 curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc | gpg --dearmor -o /etc/apt/trusted.gpg.d/postgresql.gpg || true
 apt-get update
-apt-get install -y postgresql-client-18
-echo "✅ PostgreSQL 18 Client tools installed: $(pg_dump --version)"
+apt-get install -y postgresql-client-19
+echo "✅ PostgreSQL 19 Client tools installed: $(pg_dump --version)"
 
 : "${GITLEAKS_VERSION:?set by remoteEnv in devcontainer.json}"
 echo "🔑 Installing Gitleaks v${GITLEAKS_VERSION}..."

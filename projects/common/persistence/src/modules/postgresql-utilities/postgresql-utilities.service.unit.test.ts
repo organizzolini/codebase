@@ -143,9 +143,9 @@ describe(PostgresqlUtilitiesService, () => {
 
   describe("parsePostgresMajorVersion", () => {
     it.each([
-      ["pg_dump (PostgreSQL) 18.6", 18],
-      ["pg_restore (PostgreSQL) 18.0\n", 18],
-      ["pg_dump (PostgreSQL) 18beta1", 18],
+      ["pg_dump (PostgreSQL) 19.6", 19],
+      ["pg_restore (PostgreSQL) 19.0\n", 19],
+      ["pg_dump (PostgreSQL) 19beta1", 19],
       ["pg_dump (PostgreSQL) 17.6", 17],
       ["pg_dump (PostgreSQL) 16.4 (Ubuntu 16.4-1.pgdg22.04+1)", 16],
     ])("reads the major version from %j", (output, major) => {
@@ -161,9 +161,9 @@ describe(PostgresqlUtilitiesService, () => {
   });
 
   describe("ensureTool", () => {
-    it("runs --version and accepts major version 18, without credentials", async () => {
+    it("runs --version and accepts major version 19, without credentials", async () => {
       const spawned = mockProcesses({
-        version: { stdout: "pg_restore (PostgreSQL) 18.6\n" },
+        version: { stdout: "pg_restore (PostgreSQL) 19.6\n" },
       });
 
       await expect(service.ensureTool("pg_restore")).resolves.toBeUndefined();
@@ -183,7 +183,7 @@ describe(PostgresqlUtilitiesService, () => {
 
       await expect(failure).rejects.toThrow(PostgresClientToolError);
       await expect(failure).rejects.toThrow(
-        "pg_dump was not found on your PATH. Install the PostgreSQL 18 client tools by running scripts/local/software/database.sh.",
+        "pg_dump was not found on your PATH. Install the PostgreSQL 19 client tools by running scripts/local/software/database.sh.",
       );
     });
 
@@ -191,7 +191,7 @@ describe(PostgresqlUtilitiesService, () => {
       mockProcesses({ version: { stdout: "pg_dump (PostgreSQL) 16.4\n" } });
 
       await expect(service.ensureTool("pg_dump")).rejects.toThrow(
-        "pg_dump is major version 16, but 18 is required. Install the PostgreSQL 18 client tools by running scripts/local/software/database.sh.",
+        "pg_dump is major version 16, but 19 is required. Install the PostgreSQL 19 client tools by running scripts/local/software/database.sh.",
       );
     });
 

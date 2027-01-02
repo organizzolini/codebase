@@ -43,13 +43,13 @@ What this project is judged against, as declared in its own `callidescope.config
               └─> SoftwareNamedService.install(names: readonly string[]): Promise<void> [installation/src/modules/software/modules/software-named/software-named.service.ts:129]
                  ↳ Installs the named software, a project group standing for its tools, in the order named, and puts it on `PATH` for…
                 └─> SoftwareNamedService.installPostgresClient(): Promise<void> [installation/src/modules/software/modules/software-named/software-named.service.ts:71]
-                   ↳ Installs PostgreSQL 18's client and checks that it is the one found first.
+                   ↳ Installs PostgreSQL 19's client and checks that it is the one found first.
                   └─> SoftwareDatabaseService.installPostgres(): Promise<void> [installation/src/modules/software/modules/software-database/software-database.service.ts:186]
-                     ↳ Installs PostgreSQL 18 unless its tools are already present.
+                     ↳ Installs PostgreSQL 19 unless its tools are already present.
                     └─> SoftwareDatabaseService.installPostgresClient(): Promise<void> [installation/src/modules/software/modules/software-database/software-database.service.ts:98]
-                       ↳ Installs PostgreSQL 18 on this machine, however its package manager does.
+                       ↳ Installs PostgreSQL 19 on this machine, however its package manager does.
                       └─> SoftwareDatabaseService.installPostgresWithApt(): Promise<void> [installation/src/modules/software/modules/software-database/software-database.service.ts:124]
-                         ↳ Installs PostgreSQL 18 from the PostgreSQL apt repository, as root or through `sudo`.
+                         ↳ Installs PostgreSQL 19 from the PostgreSQL apt repository, as root or through `sudo`.
                         └─> SoftwareDatabaseService.addAptRepository(codename: string): Promise<void> [installation/src/modules/software/modules/software-database/software-database.service.ts:50]
                            ↳ Adds the PostgreSQL apt source and its signing key.
                           └─> SoftwareDatabaseService.asRoot(command: string, args: string[]): Promise<void> [installation/src/modules/software/modules/software-database/software-database.service.ts:83]
@@ -74,13 +74,13 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> SoftwareNamedService.install(names: readonly string[]): Promise<void> [installation/src/modules/software/modules/software-named/software-named.service.ts:129]
          ↳ Installs the named software, a project group standing for its tools, in the order named, and puts it on `PATH` for…
         └─> SoftwareNamedService.installPostgresClient(): Promise<void> [installation/src/modules/software/modules/software-named/software-named.service.ts:71]
-           ↳ Installs PostgreSQL 18's client and checks that it is the one found first.
+           ↳ Installs PostgreSQL 19's client and checks that it is the one found first.
           └─> SoftwareDatabaseService.installPostgres(): Promise<void> [installation/src/modules/software/modules/software-database/software-database.service.ts:186]
-             ↳ Installs PostgreSQL 18 unless its tools are already present.
+             ↳ Installs PostgreSQL 19 unless its tools are already present.
             └─> SoftwareDatabaseService.installPostgresClient(): Promise<void> [installation/src/modules/software/modules/software-database/software-database.service.ts:98]
-               ↳ Installs PostgreSQL 18 on this machine, however its package manager does.
+               ↳ Installs PostgreSQL 19 on this machine, however its package manager does.
               └─> SoftwareDatabaseService.installPostgresWithApt(): Promise<void> [installation/src/modules/software/modules/software-database/software-database.service.ts:124]
-                 ↳ Installs PostgreSQL 18 from the PostgreSQL apt repository, as root or through `sudo`.
+                 ↳ Installs PostgreSQL 19 from the PostgreSQL apt repository, as root or through `sudo`.
                 └─> SoftwareDatabaseService.addAptRepository(codename: string): Promise<void> [installation/src/modules/software/modules/software-database/software-database.service.ts:50]
                    ↳ Adds the PostgreSQL apt source and its signing key.
                   └─> SoftwareDatabaseService.asRoot(command: string, args: string[]): Promise<void> [installation/src/modules/software/modules/software-database/software-database.service.ts:83]
@@ -414,7 +414,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `ShellConfigurationService.appendCompletions` | 3 | `ShellConfigurationService.readStartupFile`, `ShellConfigurationService.map(…)`, `ShellConfigurationService.filter(…)` | `installation/src/modules/shell-configuration/shell-configuration.service.ts:57` |
 | `ReleaseArchivesService.prepare` | 3 | `ReleaseArchivesService.resolveArchitecture`, `ExecutionService.executeAsyncOrThrow`, `ReleaseArchivesService.resolveTemplate` | `installation/src/modules/release-archives/release-archives.service.ts:112` |
 | `SoftwareDatabaseService.installPostgresWithApt` | 3 | `SoftwareDatabaseService.addAptRepository`, `SoftwareDatabaseService.asRoot`, `SoftwareDatabaseService.linkPostgresTools` | `installation/src/modules/software/modules/software-database/software-database.service.ts:124` |
-| `SoftwareDatabaseService.installPostgres` | 3 | `SoftwareDatabaseService.hasPostgres18`, `SoftwareDatabaseService.installPostgresClient`, `SoftwareDatabaseService.readVersion` | `installation/src/modules/software/modules/software-database/software-database.service.ts:186` |
+| `SoftwareDatabaseService.installPostgres` | 3 | `SoftwareDatabaseService.hasCurrentPostgres`, `SoftwareDatabaseService.installPostgresClient`, `SoftwareDatabaseService.readVersion` | `installation/src/modules/software/modules/software-database/software-database.service.ts:186` |
 | `SoftwareDatabaseService.installSquawk` | 3 | `LocatorService.locate`, `ExecutionService.executeAsyncOrThrow`, `SoftwareDatabaseService.readVersion` | `installation/src/modules/software/modules/software-database/software-database.service.ts:208` |
 | `SoftwareBrewService.installOrCheck` | 3 | `LocatorService.locate`, `ExecutionService.executeOrThrow`, `SoftwareBrewService.listOutdated` | `installation/src/modules/software/modules/software-brew/software-brew.service.ts:33` |
 | `SoftwarePythonService.installPythonThroughUv` | 3 | `SoftwarePythonService.hasSupportedPython`, `ExecutionService.execute`, `ExecutionService.executeAsyncOrThrow` | `installation/src/modules/software/modules/software-python/software-python.service.ts:86` |
@@ -453,7 +453,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `ReleaseArchivesService.place` | 2 | `ExecutionService.executeAsyncOrThrow`, `ReleaseArchivesService.resolveTemplate` | `installation/src/modules/release-archives/release-archives.service.ts:85` |
 | `SoftwareDatabaseService.addAptRepository` | 2 | `ExecutionService.executeAsyncOrThrow`, `SoftwareDatabaseService.asRoot` | `installation/src/modules/software/modules/software-database/software-database.service.ts:50` |
 | `SoftwareDatabaseService.asRoot` | 2 | `ExecutionService.executeAsyncOrThrow`, `SoftwareDatabaseService.isRoot` | `installation/src/modules/software/modules/software-database/software-database.service.ts:83` |
-| `SoftwareDatabaseService.hasPostgres18` | 2 | `LocatorService.locate`, `ExecutionService.execute` | `installation/src/modules/software/modules/software-database/software-database.service.ts:90` |
+| `SoftwareDatabaseService.hasCurrentPostgres` | 2 | `LocatorService.locate`, `ExecutionService.execute` | `installation/src/modules/software/modules/software-database/software-database.service.ts:90` |
 | `SoftwareDatabaseService.installDatabaseTools` | 2 | `SoftwareDatabaseService.installSquawk`, `SoftwareDatabaseService.installPostgres` | `installation/src/modules/software/modules/software-database/software-database.service.ts:180` |
 | `SoftwarePythonService.hasSupportedPython` | 2 | `LocatorService.locate`, `ExecutionService.execute` | `installation/src/modules/software/modules/software-python/software-python.service.ts:36` |
 | `SoftwarePythonService.installPython` | 2 | `SoftwarePythonService.installUv`, `SoftwarePythonService.installPythonThroughUv` | `installation/src/modules/software/modules/software-python/software-python.service.ts:77` |
