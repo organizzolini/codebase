@@ -31,11 +31,8 @@
         "module": "src/modules/database"
       }
     },
-    "normalization": {
-      "options": {
-        "args": ["--extension vector", "--project sempientor"]
-      }
-    },
+    "normalization-compare": {},
+    "normalization-measure": {},
     "oxfmt": {},
     "oxlint": {},
     "prettier": {},
