@@ -9,7 +9,7 @@ import type { PostgresUriConnection } from "../../src/modules/postgresql-utiliti
 import type { PostgresConnection } from "../../src/modules/postgresql/postgresql.types";
 import type { StartedPostgresContainer } from "../postgres-container/postgres-container.types";
 
-/** throwaway Postgres 19 holding `fixture`'s `widgets` and child `parts`. */
+/** Throwaway Postgres 19 holding `fixture`'s `widgets` and child `parts`. */
 export interface FixtureDatabase {
   /** The container's admin login, for what the fixture role may not do. */
   readonly admin: StartedPostgresContainer["admin"];

@@ -6,7 +6,7 @@ vi.mock("@nestjs/core", () => ({
   repl: replMock,
 }));
 
-vi.mock("../../src/persistence.module", () => ({
+vi.mock("../../../src/persistence.module", () => ({
   MainModule: (): void => {},
 }));
 
@@ -16,7 +16,7 @@ describe("repl bootstrap", () => {
   });
 
   it("starts NestJS repl with main module", async () => {
-    await import("../../src/persistence.repl");
+    await import("../../../src/persistence.repl");
 
     await vi.waitFor(() => {
       expect(replMock).toHaveBeenCalledTimes(1);
