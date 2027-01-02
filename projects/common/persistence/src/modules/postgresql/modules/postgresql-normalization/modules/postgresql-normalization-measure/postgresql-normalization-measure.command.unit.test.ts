@@ -142,23 +142,16 @@ describe(PostgresqlNormalizationMeasureCommand, () => {
     });
   });
 
-  it("is saved instead, unless the file already says so", async () => {
-    const first = await measure(...SOURCE, "--output=report.md");
-    const contents = fs.readFileSync(path.resolve("report.md"), "utf8");
-    const second = await measure(
-      ...SOURCE,
-      "--output=report.md",
-      "--format=markdown",
-    );
+  it("is saved instead, over what the file said", async () => {
+    fs.writeFileSync(path.resolve("report.md"), "# Earlier\n");
+    const result = await measure(...SOURCE, "--output=report.md");
 
-    expect(first).toMatchObject({
+    expect(result).toMatchObject({
       stderr: "📝 Wrote report.md\n",
       stdout: "",
     });
-    expect(contents).toMatch(/^# Normalization\n/u);
-    expect(second).toMatchObject({
-      stderr: "📝 report.md is up to date\n",
-      stdout: "",
-    });
+    expect(fs.readFileSync(path.resolve("report.md"), "utf8")).toMatch(
+      /^# Normalization\n/u,
+    );
   });
 });
