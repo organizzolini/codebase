@@ -14,6 +14,7 @@ import {
 } from "@codebase/testing";
 
 import { startPostgresContainer } from "../../../../src/modules/postgresql/modules/postgresql-container/postgresql-container.utilities";
+import { PostgresqlNormalizationTablesService } from "../../../../src/modules/postgresql/modules/postgresql-normalization/modules/postgresql-normalization-tables/postgresql-normalization-tables.service";
 import { runCliCommandLine } from "../../../command-line-runner";
 import {
   connectDataSource,
@@ -28,6 +29,15 @@ const PERSISTENCE_FOLDER = fileURLToPath(
 );
 
 const READER_PASSWORD = "reader-secret";
+
+/** A later commit: a copied column goes, and a list comes. */
+const LATER_MIGRATION = `export class Later1767312000000 {
+  async down() {}
+  async up(queryRunner: { query(sql: string): Promise<unknown> }): Promise<void> {
+    await queryRunner.query('ALTER TABLE "addresses" DROP COLUMN "city", ADD COLUMN "tags" text[]');
+  }
+}
+`;
 
 /** What the branch proposes, its container's port written to a file. */
 const MIGRATION = `import fs from "node:fs";
@@ -114,12 +124,50 @@ const useKubectl = (clusterPort?: number): string => {
   return directory;
 };
 
-/** A project folder with the branch's migration. */
+/** A database project's folder with the branch's migration, and nothing recorded. */
 const createProject = (): string =>
-  createFileTree({
-    "migrations/1767225600000-branch.ts": MIGRATION,
-    "package.json": '{ "type": "module" }',
-  });
+  path.join(
+    createFileTree(
+      {
+        "fixture-db/documentation/.gitkeep": "",
+        "fixture-db/migrations/1767225600000-branch.ts": MIGRATION,
+        "fixture-db/package.json": '{ "type": "module" }',
+        // What a comparison links into both sides.
+        ".gitignore": "node_modules",
+        "fixture-db/node_modules/fixture/package.json": "{}",
+      },
+      { repository: true },
+    ),
+    "fixture-db",
+  );
+
+/** Commits every file of a project's repository. */
+const commit = (project: string, message: string): void => {
+  for (const argv of [
+    ["add", "--all"],
+    [
+      ...[
+        "user.name=fixture",
+        "user.email=fixture@example.com",
+        "commit.gpgSign=false",
+      ].flatMap((setting) => ["-c", setting]),
+      "commit",
+      "--quiet",
+      "--no-verify",
+      `--message=${message}`,
+    ],
+    ["branch", "--force", message],
+  ]) {
+    execFileSync("git", ["-C", project, ...argv]);
+  }
+};
+
+/** The headings and the facts of a comparison. */
+const readFacts = (comparison: string): string[] =>
+  comparison
+    .split("\n")
+    .filter((line) => /^#{3,4} |^\| `/u.test(line))
+    .map((line) => line.replaceAll(/ +/gu, " "));
 
 /** Whether a process runs, and is no zombie. */
 const isRunning = (pid: string): boolean => {
@@ -145,11 +193,12 @@ const findLeft = (project: string, kubectl: string): string[] => {
   ];
 };
 
-describe("postgresql-normalization --environment", () => {
+describe("postgresql-normalization-measure and -compare with --environment", () => {
   let cluster: StartedPostgresContainer;
 
-  /** Runs the command in `project` on the cluster's `environment`. */
+  /** Runs `command` in `project` on the cluster's `environment`. */
   const runProject = async (
+    command: "compare" | "measure",
     project: string,
     environment: string,
     ...argv: readonly string[]
@@ -157,12 +206,23 @@ describe("postgresql-normalization --environment", () => {
     useWorkingDirectory(project);
     return runCliCommandLine({
       argv: [
-        "postgresql-normalization",
-        "--project=fixture",
+        `postgresql-normalization-${command}`,
         `--environment=${environment}`,
         ...argv,
       ],
     });
+  };
+
+  /** Changes the rows or the tables deployed, as their owner. */
+  const changeProduction = async (sql: string): Promise<void> => {
+    const production = await connectDataSource({
+      ...cluster.connection,
+      database: "fixture_production",
+      password: cluster.admin.password,
+      username: cluster.admin.username,
+    });
+    await production.query(sql);
+    await production.destroy();
   };
 
   beforeAll(async () => {
@@ -182,12 +242,7 @@ describe("postgresql-normalization --environment", () => {
     await admin.query("CREATE DATABASE fixture_production");
     await admin.query("CREATE DATABASE fixture_staging");
     await admin.destroy();
-    const production = await connectDataSource({
-      ...login,
-      database: "fixture_production",
-    });
-    await production.query(DEPLOYED_SQL);
-    await production.destroy();
+    await changeProduction(DEPLOYED_SQL);
   }, FIXTURE_DATABASE_TIMEOUT_MILLISECONDS);
 
   afterAll(async () => {
@@ -202,31 +257,30 @@ describe("postgresql-normalization --environment", () => {
       const kubectl = useKubectl(cluster.connection.port);
       const project = createProject();
       const { exitCode, logs, stderr, stdout } = await runProject(
+        "measure",
         project,
         "production",
+        "--format=markdown",
       );
+      const [, summary = "", facts = "", untested] =
+        /## Summary\n([^]*?)\n## ([^]*)\n## Not tested\n\n([^]*)/u.exec(
+          stdout,
+        ) ?? [];
 
       expect({ exitCode, logs }).toStrictEqual({ exitCode: 0, logs: [] });
-      expect(stdout).toContain(
-        "`fixture.addresses`: no violation found up to 2NF. Repeated cells: 270 (30%).",
-      );
-      expect(stdout).toMatch(/Confirmed\n {2}- `zip → city`/u);
+      expect(readFacts(summary)).toStrictEqual([
+        "| `fixture.addresses` | no violation found up to Second Normal Form | 270 (30%) | 1 fully |",
+        "| `fixture.visits` | not judged, no dependency was decided | none confirmed | 1 possibly |",
+        "| `fixture.notes` | not judged, its rows were not tested | not tested | none |",
+        "| `fixture.salaries` | not judged, its rows were not tested | not tested | none |",
+      ]);
       // No dependency without rows that show it, only the copy of a label.
-      expect(stdout.match(/^ {2}(?:- `\w+|\w+)/gmu)).toStrictEqual([
-        "  Confirmed",
-        "  - `zip",
-        "  Suspected",
-        "  - `label",
+      expect(readFacts(facts)).toStrictEqual([
+        "| `city` follows from `zip` | 270 times |",
+        "| `label` may follow from `note_id` through `label` of `fixture.notes` | not counted |",
       ]);
       expect(stdout).not.toContain("legacy");
-
-      for (const table of ["notes", "salaries"]) {
-        expect(stdout).toContain(
-          `\`fixture.${table}\`: not judged, its rows were not tested. Repeated cells: not tested.\n`,
-        );
-      }
-
-      expect(stdout.split("Not tested\n")[1])
+      expect(untested)
         .toBe(`- a table it is linked to is not deployed yet, or cannot be read: \`fixture.visits\` (\`label\`)
 - it is not deployed yet: \`fixture.addresses\` (\`region\`), \`fixture.notes\`
 - the login may not read all of it: \`fixture.salaries\`
@@ -247,13 +301,135 @@ describe("postgresql-normalization --environment", () => {
       expect.hasAssertions();
 
       useKubectl(cluster.connection.port);
-      const { exitCode, stdout } = await runProject(createProject(), "staging");
+      const { exitCode, stdout } = await runProject(
+        "measure",
+        createProject(),
+        "staging",
+        "--format=markdown",
+      );
 
       expect(exitCode).toBe(0);
-      expect(stdout).not.toMatch(/Confirmed|→|no violation found/u);
-      expect(stdout.split("Not tested\n")[1]).toBe(
+      expect(stdout).not.toMatch(
+        /[Ff]ully denormalized:|no violation found up/u,
+      );
+      expect(stdout.split("## Not tested\n\n")[1]).toBe(
         "- it is not deployed yet: `fixture.addresses`, `fixture.notes`, `fixture.salaries`, `fixture.visits`\n",
       );
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
+    "records a report, and prints what is new or gone since",
+    async () => {
+      expect.hasAssertions();
+
+      useKubectl(cluster.connection.port);
+      const project = createProject();
+      const record = path.join(project, "documentation/normalization.md");
+
+      await runProject("measure", project, "production", "--write");
+      const recorded = fs.readFileSync(record, "utf8");
+      const again = await runProject(
+        "measure",
+        project,
+        "production",
+        "--write",
+      );
+
+      expect(again.stderr).toContain(
+        "documentation/normalization.md is up to date",
+      );
+
+      const same = await runProject("measure", project, "production");
+
+      expect(same.exitCode).toBe(0);
+      expect(same.stdout).toBe("No repeated fact is new or gone.\n");
+
+      await changeProduction(
+        "UPDATE fixture.addresses SET city = 'city ' || id % 11; UPDATE fixture.visits SET label = 'label ' || id % 3",
+      );
+      try {
+        const changed = await runProject(
+          "measure",
+          project,
+          "production",
+          "--check",
+        );
+
+        expect(changed.exitCode).toBe(0);
+        expect(readFacts(changed.stdout)).toStrictEqual([
+          "### Gone",
+          "#### `fixture.addresses`",
+          "| `city` follows from `zip` | 270 times |",
+        ]);
+        expect(fs.readFileSync(record, "utf8")).toBe(recorded);
+      } finally {
+        await changeProduction(
+          "UPDATE fixture.addresses SET city = 'city ' || id % 30 % 9; UPDATE fixture.visits SET label = 'label ' || id",
+        );
+      }
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
+    "compares the schemas of two commits on the same rows, and nothing without a migration",
+    async () => {
+      expect.hasAssertions();
+
+      const kubectl = useKubectl(cluster.connection.port);
+      const project = createProject();
+      commit(project, "before");
+      fs.writeFileSync(path.join(project, "documentation/notes.md"), "");
+      commit(project, "documented");
+      fs.writeFileSync(
+        path.join(project, "migrations/1767312000000-later.ts"),
+        LATER_MIGRATION,
+      );
+      commit(project, "after");
+
+      const same = await runProject(
+        "compare",
+        project,
+        "production",
+        "--base=before",
+        "--head=documented",
+      );
+
+      expect({ exitCode: same.exitCode, stdout: same.stdout }).toStrictEqual({
+        exitCode: 0,
+        stdout: "No repeated fact is new or gone.\n",
+      });
+      expect(readNotes(kubectl, "forwards")).toStrictEqual([]);
+
+      const changed = await runProject(
+        "compare",
+        project,
+        "production",
+        "--base=before",
+        "--head=after",
+      );
+
+      expect({
+        exitCode: changed.exitCode,
+        stderr: changed.stderr,
+      }).toStrictEqual({
+        exitCode: 0,
+        stderr: expect.stringContaining("Testing tables: 1\n"),
+      });
+      expect(readFacts(changed.stdout)).toStrictEqual([
+        "### New",
+        "#### `fixture.addresses`",
+        "| `tags` may hold several values in one cell | not counted |",
+        "### Gone",
+        "#### `fixture.addresses`",
+        "| `city` follows from `zip` | 270 times |",
+      ]);
+      expect(readNotes(kubectl, "forwards")).toHaveLength(1);
+      expect(
+        readNotes(kubectl, "forwards").filter((pid) => isRunning(pid)),
+      ).toStrictEqual([]);
     },
     INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   );
@@ -265,35 +441,21 @@ describe("postgresql-normalization --environment", () => {
 
       const kubectl = useKubectl(cluster.connection.port);
       const project = createProject();
+      vi.spyOn(
+        PostgresqlNormalizationTablesService.prototype,
+        "test",
+      ).mockRejectedValueOnce(new Error(`no table for ${READER_PASSWORD}`));
       const { exitCode, logs, stderr } = await runProject(
+        "measure",
         project,
         "production",
-        "--table=nothing",
       );
 
       expect(exitCode).toBe(1);
-      expect(stderr).toContain("--table names no table that was read: nothing");
+      expect(stderr).toContain("no table for ");
       expect([stderr, ...logs].join("\n")).not.toContain(READER_PASSWORD);
       expect(readNotes(kubectl, "forwards")).toHaveLength(1);
       expect(findLeft(project, kubectl)).toStrictEqual([]);
-    },
-    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
-  );
-
-  it(
-    "opens no forward with --schema-only",
-    async () => {
-      expect.hasAssertions();
-
-      const kubectl = useKubectl(cluster.connection.port);
-      const { exitCode } = await runProject(
-        createProject(),
-        "production",
-        "--schema-only",
-      );
-
-      expect(exitCode).toBe(0);
-      expect(fs.readdirSync(kubectl)).toStrictEqual(["kubectl"]);
     },
     INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   );
@@ -316,8 +478,7 @@ describe("postgresql-normalization --environment", () => {
         process.execPath,
         [
           path.join(PERSISTENCE_FOLDER, "src/persistence.main.ts"),
-          "postgresql-normalization",
-          "--project=fixture",
+          "postgresql-normalization-measure",
           "--environment=production",
         ],
         { cwd: project, detached: true, stdio: "ignore" },

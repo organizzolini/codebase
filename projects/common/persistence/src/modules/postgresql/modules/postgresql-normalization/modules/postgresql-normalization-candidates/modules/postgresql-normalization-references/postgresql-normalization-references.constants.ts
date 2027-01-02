@@ -11,10 +11,3 @@ export const POSTGRES_NORMALIZATION_OWN_COLUMNS: ReadonlySet<string> = new Set([
   "position",
   "rank",
 ]);
-
-/** The end of a column such as `comment_count`. */
-export const POSTGRES_NORMALIZATION_TOTAL_PATTERN = /_count$/u;
-
-/** Types a count of rows can equal. */
-export const POSTGRES_NORMALIZATION_TOTAL_TYPE_PATTERN =
-  /^(?:bigint|integer|numeric|smallint)\b/u;

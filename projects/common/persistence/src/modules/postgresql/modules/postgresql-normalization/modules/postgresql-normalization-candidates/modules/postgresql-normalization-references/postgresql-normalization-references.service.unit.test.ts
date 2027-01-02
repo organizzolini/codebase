@@ -17,7 +17,6 @@ const column = (
 ): PostgresNormalizationColumn => ({
   generated: false,
   name,
-  nullable: false,
   type: "text",
   ...overrides,
 });
@@ -292,57 +291,19 @@ describe(PostgresqlNormalizationReferencesService, () => {
     });
   });
 
-  describe("stored totals", () => {
-    const count = (
-      name: string,
-      type = "integer",
-    ): PostgresNormalizationColumn => column(name, { type });
+  describe("joins", () => {
+    it("names every column of the parts once, and repeats those that not all share", () => {
+      const join = {
+        components: [
+          ["a", "b"],
+          ["a", "c"],
+        ],
+        kind: "join-dependency" as const,
+        table: "sample.skills",
+      };
 
-    it.each([
-      ["comment_count", "comments"],
-      ["comments_count", "comments"],
-      ["category_count", "categories"],
-      ["comment_count", "post_comments"],
-    ])("lists %s beside the child table %s", (name, child) => {
-      expect(
-        listKind(
-          "stored-total",
-          table("posts", ["id", count(name)]),
-          table(child, ["id", "post_id"], {
-            foreignKeys: [keyTo("posts", "post_id")],
-          }),
-        ),
-      ).toStrictEqual([
-        {
-          childKey: keyTo("posts", "post_id"),
-          childTable: `sample.${child}`,
-          column: name,
-          kind: "stored-total",
-          table: "sample.posts",
-        },
-      ]);
-    });
-
-    it("lists no count of another name, type, or table, and no generated one", () => {
-      expect(
-        listKind(
-          "stored-total",
-          table("posts", [
-            "id",
-            count("view_count"),
-            count("like_count"),
-            count("comments"),
-            count("comment_count", "text"),
-            column("reply_count", { generated: true, type: "integer" }),
-          ]),
-          table("likes", ["id"]),
-          ...["comments", "replies"].map((name) =>
-            table(name, ["id", "post_id"], {
-              foreignKeys: [keyTo("posts", "post_id")],
-            }),
-          ),
-        ),
-      ).toStrictEqual([]);
+      expect(service.listColumns(join)).toStrictEqual(["a", "b", "c"]);
+      expect(service.listRepeated(join)).toStrictEqual(["b", "c"]);
     });
   });
 });

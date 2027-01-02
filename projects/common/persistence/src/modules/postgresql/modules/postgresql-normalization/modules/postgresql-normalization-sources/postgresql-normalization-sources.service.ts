@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
 
@@ -7,23 +8,27 @@ import { ExecutionService } from "@codebase/processes";
 import { PostgresqlPortForwardService } from "../../../../../postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service";
 import { PostgresqlCredentialsService } from "../../../../../postgresql-utilities/modules/postgresql-credentials/postgresql-credentials.service";
 import { POSTGRES_STOP_SIGNALS } from "../../../../../postgresql-utilities/postgresql-utilities.constants";
+import { PROJECT_NAME_PATTERN } from "../../../../postgresql.constants";
 import { postgresConnection } from "../../../postgresql-connection/postgresql-connection.utilities";
 import { PostgresqlContainerService } from "../../../postgresql-container/postgresql-container.service";
 import { PostgresqlNormalizationOptionsError } from "../../postgresql-normalization.constants";
 
 import {
   POSTGRES_NORMALIZATION_ERRORS_SCHEMA,
+  POSTGRES_NORMALIZATION_EXTENSIONS,
   POSTGRES_NORMALIZATION_MIGRATIONS_GLOB,
   POSTGRES_NORMALIZATION_NO_ROWS_MESSAGE,
 } from "./postgresql-normalization-sources.constants";
 
 import type { PostgresqlClusterEnvironment } from "../../../../../postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.types";
+import type { PostgresConnection } from "../../../../postgresql.types";
 import type { StartedPostgresContainer } from "../../../postgresql-container/postgresql-container.types";
 import type {
-  PostgresNormalizationRows,
+  PostgresNormalizationOpened,
   PostgresNormalizationSourcePlan,
   PostgresNormalizationSources,
 } from "./postgresql-normalization-sources.types";
+import type { DataSource } from "typeorm";
 
 /**
  * Opens what a normalization report reads: a URI's database, or a throwaway container with a project's migrations, and the project's rows in the cluster. However the run ends, none stays open.
@@ -45,13 +50,37 @@ export class PostgresqlNormalizationSourcesService {
 
   // 🔏 Private Methods
 
-  /** Closes after an error, which a second one must not hide. */
-  private async closeAfterError(close: () => Promise<void>): Promise<void> {
-    try {
-      await close();
-    } catch {
-      // The first error is the one to report.
+  /**
+   * Closes what was opened, the last first, going on past one that fails.
+   * @throws The first error.
+   */
+  private async closeAll({
+    closers,
+  }: PostgresNormalizationOpened): Promise<void> {
+    const errors: unknown[] = [];
+    for (const close of closers.toReversed()) {
+      try {
+        await close();
+      } catch (error) {
+        errors.push(error);
+      }
     }
+    if (errors.length > 0) {
+      throw errors[0];
+    }
+  }
+
+  /** Connects to a database, to be closed with the others. */
+  private async connect(
+    { closers, passwords }: PostgresNormalizationOpened,
+    connection: Omit<PostgresConnection, "schema">,
+  ): Promise<DataSource> {
+    passwords.push(connection.password);
+    const dataSource = this.credentials.dataSource(connection);
+    await dataSource.initialize();
+    closers.push(async () => dataSource.destroy());
+
+    return dataSource;
   }
 
   /** Removes the container when the process exits or is told to stop, once it has started; returns the undo. */
@@ -114,134 +143,99 @@ export class PostgresqlNormalizationSourcesService {
     return masked;
   }
 
-  /** Connects to a project's rows in the cluster as its reader, adding the password to those to mask. */
+  /** Connects to a project's rows in the cluster as its reader. */
   private async openCluster(
+    opened: PostgresNormalizationOpened,
     project: string,
     environment: PostgresqlClusterEnvironment,
-    passwords: string[],
-  ): Promise<PostgresNormalizationRows> {
+  ): Promise<DataSource> {
     process.stderr.write(
       `🔌 Connecting to ${project}_${environment} in the cluster, to read only\n`,
     );
     const forward = await this.forwards.open({ access: ["read"], project });
-    try {
-      const connection = forward.connect(environment, "read");
-      passwords.push(connection.password);
-      const rows = this.credentials.dataSource(connection);
-      await rows.initialize();
+    opened.closers.push(forward.close);
 
-      return {
-        close: async () => {
-          try {
-            await rows.destroy();
-          } finally {
-            await forward.close();
-          }
-        },
-        rows,
-      };
-    } catch (error) {
-      await this.closeAfterError(forward.close);
-      throw error;
-    }
-  }
-
-  /** Starts a project's container, and connects to it and to where its rows are. */
-  private async openProject(
-    project: string,
-    plan: PostgresNormalizationSourcePlan,
-  ): Promise<PostgresNormalizationSources> {
-    const passwords = [
-      postgresConnection({ environment: {}, project }).password,
-    ];
-    const maskError = (error: unknown): Error =>
-      this.maskError(error, passwords);
-    try {
-      const { container, stop } = await this.start(project, plan.extensions);
-      const schema = this.credentials.dataSource(container.connection);
-      const close = async (): Promise<void> => {
-        try {
-          if (schema.isInitialized) await schema.destroy();
-        } finally {
-          await stop();
-        }
-      };
-      try {
-        const isSeeded = await this.seed(plan, container.environment);
-        await schema.initialize();
-        if (plan.environment === undefined || plan.schemaOnly) {
-          return {
-            close,
-            maskError,
-            ...(isSeeded ? { rows: schema } : {}),
-            schema,
-          };
-        }
-
-        // Only now, since the forward's own exit on a signal waits for no container to start.
-        const cluster = await this.openCluster(
-          project,
-          plan.environment,
-          passwords,
-        );
-        return {
-          close: async () => {
-            try {
-              await cluster.close();
-            } finally {
-              await close();
-            }
-          },
-          maskError,
-          rows: cluster.rows,
-          schema,
-        };
-      } catch (error) {
-        // The exit tries to remove the container again.
-        await this.closeAfterError(close);
-        throw error;
-      }
-    } catch (error) {
-      throw maskError(error);
-    }
-  }
-
-  /** Connects to a running database, which has both the schema and the rows. */
-  private async openUri(uri: string): Promise<PostgresNormalizationSources> {
-    const connection = this.credentials.parsePostgresUri(uri, "--source-uri");
-    const maskError = (error: unknown): Error =>
-      this.maskError(error, [connection.password]);
-    const dataSource = this.credentials.dataSource(connection);
-    try {
-      await dataSource.initialize();
-    } catch (error) {
-      throw maskError(error);
-    }
-
-    return {
-      close: async () => dataSource.destroy(),
-      maskError,
-      rows: dataSource,
-      schema: dataSource,
-    };
+    return this.connect(opened, forward.connect(environment, "read"));
   }
 
   /**
-   * Fills the container when rows are wanted, and tells whether it did.
+   * Builds a schema from each of the migrations, and connects to where the rows are.
+   * @throws PostgresqlNormalizationOptionsError when two places are named for them.
+   */
+  private async openProject(
+    opened: PostgresNormalizationOpened,
+    {
+      environment,
+      migrations = [POSTGRES_NORMALIZATION_MIGRATIONS_GLOB],
+      seedCommand,
+    }: PostgresNormalizationSourcePlan,
+  ): Promise<PostgresNormalizationSources> {
+    if (environment !== undefined && seedCommand !== undefined) {
+      throw new PostgresqlNormalizationOptionsError(
+        "pass one of --environment, for a deployed project's rows, and --seed-command, for rows of its own",
+      );
+    }
+    const project = this.readProject();
+    opened.passwords.push(
+      postgresConnection({ environment: {}, project }).password,
+    );
+    const schemas: DataSource[] = [];
+    for (const [index, glob] of migrations.entries()) {
+      const container = await this.start(opened, project, glob);
+      if (seedCommand !== undefined && index === migrations.length - 1) {
+        await this.seed(seedCommand, container.environment);
+      }
+      schemas.push(await this.connect(opened, container.connection));
+    }
+    // Only now, since the forward's own exit on a signal waits for no container to start.
+    const rows =
+      environment === undefined
+        ? seedCommand && schemas.at(-1)
+        : await this.openCluster(opened, project, environment);
+    if (rows === undefined) {
+      process.stderr.write(POSTGRES_NORMALIZATION_NO_ROWS_MESSAGE);
+    }
+
+    return { project, ...(rows ? { rows } : {}), schemas };
+  }
+
+  /** Connects to a running database, which has both the schema and the rows. */
+  private async openUri(
+    opened: PostgresNormalizationOpened,
+    uri: string,
+  ): Promise<PostgresNormalizationSources> {
+    const rows = await this.connect(
+      opened,
+      this.credentials.parsePostgresUri(uri, "--source-uri"),
+    );
+
+    return { rows, schemas: [rows] };
+  }
+
+  /**
+   * The project whose database project the working directory is, as `lexico` of `lexico-db`.
+   * @throws PostgresqlNormalizationOptionsError when it is none.
+   */
+  private readProject(): string {
+    const folder = path.basename(process.cwd());
+    const project = folder.replace(/-db$/u, "");
+    if (project === folder || !PROJECT_NAME_PATTERN.test(project)) {
+      throw new PostgresqlNormalizationOptionsError(
+        `${process.cwd()} is no database project: run this from a folder such as projects/lexico/lexico-db, or pass --source-uri`,
+      );
+    }
+
+    return project;
+  }
+
+  /**
+   * Fills a container with a project's rows.
    * @throws When the command fails.
    */
   private async seed(
-    { environment, schemaOnly, seedCommand }: PostgresNormalizationSourcePlan,
+    seedCommand: string,
     variables: Readonly<Record<string, string>>,
-  ): Promise<boolean> {
-    if (schemaOnly || environment !== undefined) {
-      return false;
-    }
-    if (seedCommand === undefined) {
-      process.stderr.write(POSTGRES_NORMALIZATION_NO_ROWS_MESSAGE);
-      return false;
-    }
-
+  ): Promise<void> {
     // Standard output is the report, so the command prints to standard error.
     process.stderr.write("🌱 Running --seed-command\n");
     const { failure, status } = await this.execution.executeAsync(
@@ -254,24 +248,20 @@ export class PostgresqlNormalizationSourcesService {
         `--seed-command exited ${status}${reason}: ${seedCommand}`,
       );
     }
-    return true;
   }
 
   /**
-   * Starts a container with the migrations of the working directory, removed at exit unless stopped before.
+   * Starts a container with a project's migrations, removed at exit unless closed before.
    * @throws When there are none, or one fails.
    */
   private async start(
+    { closers }: PostgresNormalizationOpened,
     project: string,
-    extensions: readonly string[],
-  ): Promise<{
-    container: StartedPostgresContainer;
-    stop: () => Promise<void>;
-  }> {
-    const migrations = POSTGRES_NORMALIZATION_MIGRATIONS_GLOB;
+    migrations: string,
+  ): Promise<StartedPostgresContainer> {
     if (fs.globSync(migrations).length === 0) {
       throw new PostgresqlNormalizationOptionsError(
-        `--project reads ${migrations}, and ${process.cwd()} has none: run it from the folder of ${project}'s database project`,
+        `${migrations} names no migration of ${project}`,
       );
     }
 
@@ -279,21 +269,19 @@ export class PostgresqlNormalizationSourcesService {
       `🐘 Starting a container with the migrations of ${project}\n`,
     );
     const starting = this.containers.start({
-      extensions,
+      extensions: POSTGRES_NORMALIZATION_EXTENSIONS,
       migrations: [migrations],
       project,
     });
     const release = this.guard(starting);
     try {
       const container = await starting;
+      closers.push(async () => {
+        await container.stop();
+        release();
+      });
 
-      return {
-        container,
-        stop: async () => {
-          await container.stop();
-          release();
-        },
-      };
+      return container;
     } catch (error) {
       release();
       throw error;
@@ -303,16 +291,36 @@ export class PostgresqlNormalizationSourcesService {
   // 🌎 Public Methods
 
   /**
-   * Opens what the plan names, which the caller closes.
-   * @throws When a database cannot be reached, built, or seeded, the password masked.
+   * Opens what the plan names for `read`, and closes it again.
+   * @throws When a database cannot be opened or read, the password masked.
    */
-  async open(
+  async read<Result>(
     plan: PostgresNormalizationSourcePlan,
-  ): Promise<PostgresNormalizationSources> {
-    const { project, sourceUri = "" } = plan;
+    read: (sources: PostgresNormalizationSources) => Promise<Result>,
+  ): Promise<Result> {
+    const opened: PostgresNormalizationOpened = { closers: [], passwords: [] };
+    let result: Result;
+    try {
+      result = await read(
+        plan.sourceUri === undefined
+          ? await this.openProject(opened, plan)
+          : await this.openUri(opened, plan.sourceUri),
+      );
+    } catch (error) {
+      await this.closeAll(opened).catch(() => {
+        // The first error is the one to report, and the exit tries to remove the containers again.
+      });
+      throw this.maskError(error, opened.passwords);
+    }
+    try {
+      await this.closeAll(opened);
+    } catch (error) {
+      // The result stands, and the exit tries to remove the containers again.
+      process.stderr.write(
+        `⚠️ ${this.maskError(error, opened.passwords).message}\n`,
+      );
+    }
 
-    return project === undefined
-      ? this.openUri(sourceUri)
-      : this.openProject(project, plan);
+    return result;
   }
 }

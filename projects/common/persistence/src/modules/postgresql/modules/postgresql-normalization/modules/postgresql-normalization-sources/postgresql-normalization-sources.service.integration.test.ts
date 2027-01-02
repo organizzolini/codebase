@@ -61,11 +61,18 @@ await client.end();
 
 /** A project folder with these files and its first migration. */
 const createProject = (files: Readonly<Record<string, string>> = {}): string =>
-  createFileTree({
-    "migrations/1767225600000-addresses.ts": ADDRESSES_MIGRATION,
-    "package.json": '{ "type": "module" }',
-    ...files,
-  });
+  path.join(
+    createFileTree(
+      Object.fromEntries(
+        Object.entries({
+          "migrations/1767225600000-addresses.ts": ADDRESSES_MIGRATION,
+          "package.json": '{ "type": "module" }',
+          ...files,
+        }).map(([name, contents]) => [`fixture-db/${name}`, contents]),
+      ),
+    ),
+    "fixture-db",
+  );
 
 /** The ids of the containers, running or not, that `filter` selects. */
 const findContainers = (filter: string): string =>
@@ -92,7 +99,7 @@ describe(PostgresqlNormalizationSourcesService, () => {
   ): ReturnType<typeof runCliCommandLine> => {
     useWorkingDirectory(directory);
     return runCliCommandLine({
-      argv: ["postgresql-normalization", "--project", "fixture", ...argv],
+      argv: ["postgresql-normalization-measure", "--format=markdown", ...argv],
     });
   };
 
@@ -108,8 +115,8 @@ describe(PostgresqlNormalizationSourcesService, () => {
     const { exitCode, stderr, stdout } = await runProject(createProject());
 
     expect(exitCode).toBe(0);
-    expect(stdout).toBe(
-      "`fixture.addresses`: not judged, only the schema was read. Repeated cells: not tested.\n",
+    expect(stdout).toMatch(
+      /\| `fixture\.addresses` *\| not judged, only the schema was read *\|/u,
     );
     expect(stderr).toContain("Testing no rows");
 
@@ -126,8 +133,7 @@ describe(PostgresqlNormalizationSourcesService, () => {
     );
 
     expect(exitCode).toBe(0);
-    expect(stdout).toContain("- `zip → city`:");
-    expect(stdout).toContain("Confirmed");
+    expect(stdout).toMatch(/Fully denormalized:[^]*`city` follows from `zip`/u);
   });
 
   it("names a seed command that fails, its password masked, and stops the container", async () => {
@@ -173,8 +179,7 @@ describe(PostgresqlNormalizationSourcesService, () => {
         process.execPath,
         [
           path.join(PERSISTENCE_FOLDER, "src/persistence.main.ts"),
-          "postgresql-normalization",
-          "--project=fixture",
+          "postgresql-normalization-measure",
           "--seed-command=echo loading; echo $FIXTURE_POSTGRES_PORT > port; mv port seeded; sleep 300",
         ],
         {
