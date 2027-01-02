@@ -13,7 +13,7 @@ import { MAXIMUM_SORTED_ATTRIBUTES } from "../../query-string.constants";
 import { toLayoutAttributes } from "../use-calendar-query/hooks/use-calendar-catalog/calendar-attributes.utilities";
 
 import { useEventsExport } from "./hooks/use-events-export/use-events-export";
-import { EXPORT_NOTES, EXPORT_OPTIONS } from "./use-export-rows.constants";
+import { EXPORT_FORMATS, EXPORT_NOTES } from "./use-export-rows.constants";
 
 import type { ExportFormat } from "./hooks/use-events-export/hooks/use-event-files/use-event-files.types";
 import type {
@@ -25,7 +25,7 @@ import type {
 // 🧩 Hook
 
 /**
- * Gives the Settings strip's export row: a button per format, each saving every event of the days and filters shown.
+ * Gives the Settings strip's export row: beneath it a row per format, each saving every event of the days and filters shown.
  */
 export function useExportRows(
   properties: Readonly<UseExportRowsProperties>,
@@ -47,6 +47,10 @@ export function useExportRows(
 
   // 🏗 Setup
   const isRunning = progress.kind === "running";
+  const status = isRunning
+    ? `Reading part ${String(Math.min(progress.done + 1, progress.total))} of ${String(progress.total)}…`
+    : EXPORT_NOTES[progress.kind];
+  const pressed = progress.kind === "idle" ? undefined : progress.format;
 
   // 💪 Handlers
   const save = async (format: ExportFormat): Promise<void> => {
@@ -81,9 +85,9 @@ export function useExportRows(
         },
       });
 
-      setProgress({ kind: count === 0 ? "empty" : "idle" });
+      setProgress(count === 0 ? { format, kind: "empty" } : { kind: "idle" });
     } catch {
-      setProgress({ kind: "failed" });
+      setProgress({ format, kind: "failed" });
     }
   };
 
@@ -93,24 +97,21 @@ export function useExportRows(
   return {
     items: [
       {
-        disabled: isUnread || isRunning,
-        icon: createElement(Download, { "aria-hidden": "true" }),
-        input: {
-          kind: "buttons",
-          label: "Export events as",
-          onValueChange: (picked) => {
-            for (const { value: format } of EXPORT_OPTIONS) {
-              if (format === picked) void save(format);
-            }
+        children: EXPORT_FORMATS.map(({ format, label, note }) => ({
+          disabled: isUnread || isRunning,
+          // A search lists the formats without the row above them.
+          keywords: ["Export events", "Download"],
+          label,
+          // A search, or a reopened menu, may show only one of the two rows.
+          note: format === pressed ? status : note,
+          onPress: () => {
+            void save(format);
           },
-          options: EXPORT_OPTIONS,
-          value: isRunning ? progress.format : "",
-        },
-        keywords: ["Download", "Calendar", "Spreadsheet"],
+          value: `export:${format}`,
+        })),
+        icon: createElement(Download, { "aria-hidden": "true" }),
         label: "Export events",
-        note: isRunning
-          ? `Reading part ${String(Math.min(progress.done + 1, progress.total))} of ${String(progress.total)}…`
-          : EXPORT_NOTES[progress.kind],
+        note: status,
         value: "export:events",
       },
     ],

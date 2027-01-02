@@ -80,7 +80,7 @@ export function QueryMenuTree(
   } = properties;
 
   // 🪝 Hooks
-  const { hasBox } = useMenuValues();
+  const { canPick, hasBox } = useMenuValues();
   const { listRows } = useMenuRows();
   const [query, setQuery] = useState("");
   // A tree has no columns to open, so its items are not walked for them.
@@ -113,8 +113,10 @@ export function QueryMenuTree(
 
     if (row.isBranch && !(isCheck && hasBox(row.node, multiple))) {
       toggle(row);
-    } else if (row.node.input === undefined) {
+    } else if (canPick(row.node)) {
       picks.pick(row);
+    } else {
+      row.node.onPress?.();
     }
   };
   const search = useQueryMenuHighlight(rows, {

@@ -18,7 +18,7 @@ export function useQueryMenuPicks(
   const { limit, multiple, onValueChange, value } = options;
 
   // 🪝 Hooks
-  const { hasBox, listLeaves, listValues, toggleAll, toggleValue } =
+  const { canPick, hasBox, listLeaves, listValues, toggleAll, toggleValue } =
     useMenuValues();
 
   // 🏗 Setup
@@ -29,11 +29,9 @@ export function useQueryMenuPicks(
 
   for (const row of rows) {
     const { isBranch, isDisabled, key, node } = row;
-    const canPick = isBranch
-      ? hasBox(node, multiple)
-      : node.input === undefined;
+    const isOffered = isBranch ? hasBox(node, multiple) : canPick(node);
 
-    if (isDisabled === true || !canPick || limit === undefined) {
+    if (isDisabled === true || !isOffered || limit === undefined) {
       continue;
     }
 

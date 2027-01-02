@@ -103,6 +103,8 @@ export interface QueryMenuNode {
   label: string;
   links?: readonly QueryCatalogLink[] | undefined;
   note?: string | undefined;
+  /** What a press does to a leaf with no box, never picked. */
+  onPress?: (() => void) | undefined;
   /**
    * A branch with something picked beneath that it may not list.
    */

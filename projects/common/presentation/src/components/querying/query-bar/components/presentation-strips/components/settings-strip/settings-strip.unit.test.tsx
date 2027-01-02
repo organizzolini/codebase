@@ -83,6 +83,16 @@ describe(SettingsStrip, () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
+  it("draws a branch's rows in a column beside it", async () => {
+    const { tree } = await openDisplay();
+
+    expect(
+      within(within(tree).getByRole("group", { name: "Figures" })).getAllByRole(
+        "treeitem",
+      ),
+    ).toStrictEqual([row(tree, /^Aries/), row(tree, /^Leo/)]);
+  });
+
   it("hands every row a branch's box takes to onPick at once", async () => {
     const { onChange, onPick, tree } = await openDisplay();
 

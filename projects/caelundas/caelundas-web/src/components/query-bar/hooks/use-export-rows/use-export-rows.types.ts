@@ -9,7 +9,8 @@ import type { QueryMenuNode, QueryState } from "@codebase/presentation";
 /** How the last export went, or how far this one is. */
 export type ExportProgress =
   | { done: number; format: ExportFormat; kind: "running"; total: number }
-  | { kind: "empty" | "failed" | "idle" };
+  | { format: ExportFormat; kind: "empty" | "failed" }
+  | { kind: "idle" };
 
 /** What the export reads its events by. */
 export interface UseExportRowsProperties {
@@ -25,6 +26,6 @@ export interface UseExportRowsProperties {
 
 /** The export's row of the Settings strip. */
 export interface UseExportRowsResult {
-  /** The row, drawn between the catalog's rows and the sky's. */
+  /** The row and its formats, drawn between the catalog's rows and the sky's. */
   items: readonly QueryMenuNode[];
 }
