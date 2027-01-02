@@ -61,7 +61,7 @@ export const COMPARISON_TOOLS: readonly ComparisonTool[] = [
     hasLink: false,
     hasOldSection: false,
     name: "normalization",
-    target: "integration:normalization-compare",
+    target: "integration:normalization-comparison",
   },
 ];
 

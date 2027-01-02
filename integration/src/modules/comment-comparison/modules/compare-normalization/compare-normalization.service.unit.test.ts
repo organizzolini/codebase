@@ -9,7 +9,9 @@ import { createTemporaryDirectory, failed, succeeded } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { TEMPORARY_ROOT } from "../../../../../testing/mocks";
+import { COMPARISON_TOOLS } from "../../comment-comparison.constants";
 
+import { NORMALIZATION_TARGET } from "./compare-normalization.constants";
 import { CompareNormalizationService } from "./compare-normalization.service";
 
 import type {
@@ -99,6 +101,13 @@ describe(CompareNormalizationService, () => {
     });
 
     expect(instance).toBeInstanceOf(CompareNormalizationService);
+  });
+
+  it("runs under another name than the target it compares projects with, which would include itself", () => {
+    const tool = COMPARISON_TOOLS.find(({ name }) => name === "normalization");
+
+    expect(tool?.target).toBe("integration:normalization-comparison");
+    expect(tool?.target.split(":")).not.toContain(NORMALIZATION_TARGET);
   });
 
   it("compares each affected project in turn and joins the changed ones", async () => {
