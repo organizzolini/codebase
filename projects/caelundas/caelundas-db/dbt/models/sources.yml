@@ -1,0 +1,18 @@
+version: 2
+
+sources:
+  - name: analytical
+    description: The DuckLake copies pg_cron keeps.
+    schema: "{{ var('analytical_schema') }}"
+    tables:
+      - name: calendar_events
+      - name: calendar_event_attributes
+      - name: attributes
+      - name: attribute_trees
+  - name: transactional
+    description: The Postgres tables, read only by tests.
+    schema: caelundas
+    tables:
+      - name: calendar_events
+      - name: calendar_event_attributes
+      - name: attribute_trees

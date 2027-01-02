@@ -1,0 +1,23 @@
+# PROTOTYPE: rollups and history over the caelundas DuckLake copies. See README.md.
+name: caelundas
+version: "0.0.0"
+config-version: 2
+profile: caelundas
+
+vars:
+  # The schema holding the DuckLake copies the models read.
+  analytical_schema: caelundas_analytical
+
+# Catches the copies up first, so a run started by an ingestion sees its rows.
+on-run-start:
+  - "{{ ingest_analytical_data() }}"
+
+models:
+  caelundas:
+    # Inlined, never views: an ingest rebuild drops the copies, which a view would block.
+    staging:
+      +materialized: ephemeral
+    rollups:
+      +materialized: ducklake
+    history:
+      +materialized: ducklake
