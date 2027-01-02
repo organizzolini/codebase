@@ -71,7 +71,7 @@ describe(useSkyfieldDisplay, () => {
   );
 
   it.each(["azimuthalEquidistant", "equirectangular"])(
-    "opens nothing past the third column with a %s map",
+    "gives every row an icon and opens nothing past the third column with a %s map",
     async (projection) => {
       for (const isBackdrop of [true, false]) {
         const { wrapper } = await createSearchWrapper({
@@ -81,9 +81,12 @@ describe(useSkyfieldDisplay, () => {
           () => useSkyfieldDisplay({ isBackdrop, sky: useDisplaySky() }),
           { wrapper },
         );
-        const third = result.current.items.flatMap(({ children = [] }) =>
-          children.flatMap((row) => row.children ?? []),
+        const second = result.current.items.flatMap(
+          ({ children = [] }) => children,
         );
+        const third = second.flatMap(({ children = [] }) => children);
+
+        expect(second.filter(({ icon }) => !icon)).toStrictEqual([]);
 
         expect(third.length).toBeGreaterThan(88);
         expect(third.filter(({ children }) => children)).toStrictEqual([]);

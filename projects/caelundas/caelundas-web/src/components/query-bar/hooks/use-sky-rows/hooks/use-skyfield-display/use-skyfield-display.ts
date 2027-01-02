@@ -71,9 +71,7 @@ export function useSkyfieldDisplay(
   for (const { region } of CONSTELLATION_REGIONS) {
     const slug = `${REGION_PREFIX}${region}`;
 
-    if (
-      listPickedFigures(slug).every((name) => shownConstellations.has(name))
-    ) {
+    if (listRowFigures(slug).every((name) => shownConstellations.has(name))) {
       picked.push(slug);
     }
   }
@@ -81,7 +79,7 @@ export function useSkyfieldDisplay(
   // 💪 Handlers
   const onPick = (slugs: readonly string[]): void => {
     for (const slug of slugs.slice(0, 1)) {
-      const figures = listPickedFigures(slug);
+      const figures = listRowFigures(slug);
 
       if (figures.length === 0) {
         sky.onPick(slug);
@@ -261,7 +259,12 @@ function buildSkyRows(
   const hasPole = !isBackdrop || SKYFIELD_WHEELS.includes(projection);
 
   return [
-    ...(isBackdrop ? buildBackdropRows(sky) : sky.parallel),
+    ...(isBackdrop
+      ? buildBackdropRows(sky)
+      : sky.parallel.map((row) => ({
+          ...row,
+          icon: createElement(Globe, { "aria-hidden": "true" }),
+        }))),
     ...(hasPole ? sky.pole : []),
     {
       checkable: true,
@@ -325,7 +328,7 @@ function compactConstellationSelection(names: readonly string[]): string[] {
 }
 
 /** The constellations a row stands for: its region's, its own, or none. */
-function listPickedFigures(slug: string): string[] {
+function listRowFigures(slug: string): string[] {
   if (slug.startsWith(FIGURE_PREFIX)) {
     return [slug.slice(FIGURE_PREFIX.length)];
   }

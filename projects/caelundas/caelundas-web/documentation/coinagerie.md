@@ -401,7 +401,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **visible**: Shown on screen, such as the visible rows the virtual list computes for its window.
 - **warm**:
 - **water**: Elemental class of a zodiac sign, one of fire, earth, air or water, offered as a filter value.
-- **waypoint**: Lucide `Waypoints` network icon beside each region of constellations in `useSkyfieldDisplay`.
+- **waypoint**: Lucide `Waypoints` network icon for constellations: beside each region in `useSkyfieldDisplay`, and their heading in `useSkyfieldFocusMenu`.
 - **weekday**: Calendar day of the week as a grouping and color field, such as Monday through Sunday.
 - **window**: The browser's global object, read for the viewport's width and its media queries.
 - **winter**: Names the December solstice in the Yearly cycle values, the Sun's southernmost point.
