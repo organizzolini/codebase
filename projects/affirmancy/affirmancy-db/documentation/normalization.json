@@ -1127,6 +1127,7 @@
             "table": "affirmancy.hand_phalanxes"
           },
           "grade": "observed",
+          "redundantCells": 10,
           "rows": 15,
           "score": 1,
           "support": 3
@@ -1255,6 +1256,7 @@
             "table": "affirmancy.hebrew_letters"
           },
           "grade": "observed",
+          "redundantCells": 19,
           "rows": 22,
           "score": 1,
           "support": 7.3
@@ -1496,6 +1498,7 @@
             "table": "affirmancy.lenormand_cards"
           },
           "grade": "observed",
+          "redundantCells": 34,
           "rows": 38,
           "score": 1,
           "support": 9.5
@@ -1622,7 +1625,7 @@
       ],
       "name": "affirmancy.lenormand_cards",
       "normalForm": "2NF",
-      "redundantCells": 170
+      "redundantCells": 130
     },
     {
       "cells": 77,
@@ -2082,6 +2085,7 @@
             "table": "affirmancy.tarot_cards"
           },
           "grade": "observed",
+          "redundantCells": 42,
           "rows": 78,
           "score": 1,
           "support": 2.2
