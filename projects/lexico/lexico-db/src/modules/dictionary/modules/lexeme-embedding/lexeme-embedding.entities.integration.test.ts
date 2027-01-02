@@ -17,8 +17,7 @@ import {
   DATABASE_ENTITIES,
   LEXICO_DATABASE_MIGRATIONS,
 } from "../../../database/data-source.constants";
-
-import { EMBEDDING_DIMENSIONS } from "./embedding.constants";
+import { EMBEDDING_DIMENSIONS } from "../../dictionary.constants";
 
 import type { StartedPostgresContainer } from "@codebase/persistence/testing";
 

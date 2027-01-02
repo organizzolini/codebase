@@ -9,12 +9,10 @@ import {
   DATABASE_ENTITIES,
   LEXICO_DATABASE_MIGRATIONS,
 } from "../database/data-source.constants";
+import { WiktionaryPage } from "../dictionary/modules/wiktionary-page/wiktionary-page.entities";
 
-import {
-  LibrarySource,
-  LibraryText,
-  WiktionaryPage,
-} from "./ingestion.entities";
+import { LibrarySource } from "./modules/library-source/library-source.entities";
+import { LibraryText } from "./modules/library-text/library-text.entities";
 
 import type { StartedPostgresContainer } from "@codebase/persistence/testing";
 import type { DataSource, EntityTarget, ObjectLiteral } from "typeorm";

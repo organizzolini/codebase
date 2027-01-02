@@ -9,7 +9,10 @@ import { Lexeme } from "../dictionary/modules/lexeme/lexeme.entities";
 import { PrincipalPart } from "../dictionary/modules/lexeme/principal-part.entities";
 import { Pronunciation } from "../dictionary/modules/lexeme/pronunciation.entities";
 import { Translation } from "../dictionary/modules/lexeme/translation.entities";
-import { Author, Line, Text, Token } from "../literature/literature.entities";
+import { Author } from "../literature/modules/author/author.entities";
+import { Line } from "../literature/modules/line/line.entities";
+import { Text } from "../literature/modules/text/text.entities";
+import { Token } from "../literature/modules/token/token.entities";
 
 import {
   DATABASE_ENTITIES,

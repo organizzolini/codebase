@@ -28,9 +28,9 @@ import {
   nounGenders,
   partsOfSpeech,
   prepositionCases,
+  pronunciationVariants,
   verbConjugationValues,
 } from "../dictionary/dictionary.constants";
-import { pronunciationVariants } from "../dictionary/modules/lexeme/pronunciation.entities";
 
 import { DATABASE_ENTITIES, databaseDataSource } from "./data-source.constants";
 

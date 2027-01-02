@@ -9,12 +9,10 @@ import {
   DATABASE_ENTITIES,
   LEXICO_DATABASE_MIGRATIONS,
 } from "../../../database/data-source.constants";
-import {
-  Author,
-  Line,
-  Text,
-  Token,
-} from "../../../literature/literature.entities";
+import { Author } from "../../../literature/modules/author/author.entities";
+import { Line } from "../../../literature/modules/line/line.entities";
+import { Text } from "../../../literature/modules/text/text.entities";
+import { Token } from "../../../literature/modules/token/token.entities";
 import { WordLexeme } from "../word/word-lexeme.entities";
 import { Word } from "../word/word.entities";
 

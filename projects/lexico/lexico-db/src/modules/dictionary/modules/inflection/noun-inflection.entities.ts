@@ -9,6 +9,8 @@ import { Inflection } from "./inflection.entities";
 
 import type { NounDeclension, NounGender } from "../../dictionary.types";
 
+// 🧬 Entities
+
 /**
  * Inflection metadata for noun lexemes.
  */

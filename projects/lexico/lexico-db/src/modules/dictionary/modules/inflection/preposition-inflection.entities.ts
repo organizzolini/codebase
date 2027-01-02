@@ -6,6 +6,8 @@ import { Inflection } from "./inflection.entities";
 
 import type { PrepositionCase } from "../../dictionary.types";
 
+// 🧬 Entities
+
 /**
  * Inflection metadata for preposition lexemes.
  */
