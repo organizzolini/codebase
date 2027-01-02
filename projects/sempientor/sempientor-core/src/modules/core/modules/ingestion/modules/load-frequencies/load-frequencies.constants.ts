@@ -31,6 +31,6 @@ export const UPSERT_FREQUENCIES_SQL = `
   insert into corpus_frequencies (language, word, occurrences)
   select $1, f.word, f.occurrences
     from unnest($2::text[], $3::bigint[]) as f(word, occurrences)
-  on conflict on constraint corpus_frequencies_language_word
+  on conflict (language, word)
   do update set occurrences = excluded.occurrences, updated_at = now()
    where corpus_frequencies.occurrences is distinct from excluded.occurrences`;
