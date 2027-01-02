@@ -11,6 +11,21 @@ const PARENT_INPUT = UNIT_NAME.optional().describe(
   "Existing unit to nest the new one in, in kebab-case",
 );
 
+/** Names an entity class, which need not match its file's name. */
+const CLASS_NAME_INPUT = z
+  .string()
+  .regex(/^[A-Z][A-Za-z0-9]*$/u)
+  .describe("Entity class name in PascalCase, such as CalendarEvent");
+
+/** Entity files left unchecked: abstract bases and single-table children. */
+const EXCLUDED_ENTITY_FILES = [
+  "projects/affirmancy/affirmancy-db/src/modules/subject/modules/lookup-base/*",
+  "projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/*",
+  "projects/affirmancy/affirmancy-db/src/modules/subject/modules/symbolic/*",
+  "projects/lexico/lexico-db/src/modules/dictionary/modules/inflection/*-inflection.entities.ts",
+  "projects/lexico/lexico-db/src/modules/dictionary/modules/inflection/uninflected.entities.ts",
+];
+
 export const CONFORMETRY_PATTERNS = [
   "configuration/ic-suite/conformetry.config.ts",
   "configuration/ic-suite/conformetry-templates/**",
@@ -330,6 +345,9 @@ const generators: ConformetryNxConfiguration["generators"] = [
     templatePath:
       "configuration/ic-suite/conformetry-templates/nestjs-graphql-module",
   },
+  // A folder is measured against every template it fully matches, whatever its project's
+  // tags, GraphQL entities included. Only generation supplies `project`, so validation asks
+  // for the banner alone here and `nestjs-entity-file` asks for the TypeORM class.
   {
     description:
       "An entity module template — a folder holding one TypeORM entities file — for an existing NestJS database project",
@@ -347,6 +365,26 @@ const generators: ConformetryNxConfiguration["generators"] = [
     name: "nestjs-entity-module",
     templatePath:
       "configuration/ic-suite/conformetry-templates/nestjs-entity-module",
+  },
+  {
+    description:
+      "A TypeORM entities file — one documented database entity under the section banner — added to an existing module of a NestJS database project",
+    inputs: defineInputs({
+      className: CLASS_NAME_INPUT,
+      module: z.string().describe("Module to add the file to, in kebab-case"),
+      name: z.string().describe("File name stem in kebab-case"),
+      project: z.string().describe("Parent project name in kebab-case"),
+    }),
+    instances: [
+      {
+        exclude: EXCLUDED_ENTITY_FILES,
+        patterns: ["src/modules/**/*.entities.ts"],
+        tags: ["framework:nestjs", "framework:typeorm"],
+      },
+    ],
+    name: "nestjs-entity-file",
+    templatePath:
+      "configuration/ic-suite/conformetry-templates/nestjs-entity-file",
   },
   {
     description:

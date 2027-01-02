@@ -16,6 +16,7 @@ import type {
   formVoice,
   nounDeclension,
   nounGender,
+  partOfSpeech,
   prepositionCase,
   verbConjugation,
 } from "./dictionary.constants";
@@ -80,6 +81,9 @@ export type NounDeclension =
 
 /** Grammatical gender of a Latin noun; `masc/fem` if it varies. */
 export type NounGender = (typeof nounGender)[keyof typeof nounGender];
+
+/** Part of speech of a Latin lexeme. */
+export type PartOfSpeech = (typeof partOfSpeech)[keyof typeof partOfSpeech];
 
 /** Grammatical case governed by a Latin preposition. */
 export type PrepositionCase =

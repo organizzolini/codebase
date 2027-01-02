@@ -6,6 +6,8 @@ import type { Lexeme } from "../lexeme/lexeme.entities";
 import type { Word } from "./word.entities";
 import type { Relation } from "typeorm";
 
+// 🧬 Entities
+
 /**
  * Explicit junction entity linking a normalized Latin word string to the
  * lexeme (dictionary entry) it can represent. Replaces an implicit TypeORM

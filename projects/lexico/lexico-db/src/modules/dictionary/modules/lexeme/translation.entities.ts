@@ -4,6 +4,8 @@ import { PostgresqlDeletableEntity } from "@codebase/persistence";
 
 import type { Lexeme } from "./lexeme.entities";
 
+// 🧬 Entities
+
 /**
  * A single English translation linked to a lexeme.
  *
