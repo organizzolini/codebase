@@ -4,7 +4,7 @@ Written by the `postgresql-normalization-measure` command, so do not edit it by 
 
 It lists where tables repeat facts. A normal form is a ceiling, not a certificate: no violation was found up to it. Counts are rounded to two digits, and an estimated one comes from a sample of the rows.
 
-A fully denormalized fact holds in every row tested, or the database keeps it so. A partially denormalized one fails in a few rows, and a score of 1.00 would be always. A possibly denormalized one is a guess from the schema that no rows have settled.
+A fully denormalized fact holds in every row tested, or the database keeps it so. A partially denormalized one fails in a few rows, and a score of 1.00 would be always. A possibly denormalized one is a guess from the schema that no rows have settled. A doubtfully denormalized one follows from free text, and counts toward neither the repeated cells nor the normal form.
 
 ## Summary
 
@@ -13,9 +13,9 @@ A fully denormalized fact holds in every row tested, or the database keeps it so
 | `lexico.tokens`            | no violation found up to First Normal Form  | about 100,000,000 (26%) | 4 fully                          |
 | `lexico.forms`             | no violation found up to Second Normal Form | about 1,900,000 (5%)    | 1 fully                          |
 | `lexico.lines`             | no violation found up to First Normal Form  | 930,000 (8%)            | 1 fully                          |
-| `lexico.inflections`       | no violation found up to Second Normal Form | 19,000 (3%)             | 3 fully                          |
 | `lexico.texts`             | no violation found up to Second Normal Form | 1,400 (2%)              | 2 fully, 3 partially, 1 possibly |
 | `lexico.authors`           | no violation found up to Fifth Normal Form  | none                    | 2 possibly                       |
+| `lexico.inflections`       | no violation found up to Fifth Normal Form  | none confirmed          | 3 doubtfully                     |
 | `lexico.lexemes`           | no violation found up to Fourth Normal Form | none                    | 2 fully                          |
 | `lexico.library_sources`   | no violation found up to Fourth Normal Form | none                    | none                             |
 | `lexico.library_texts`     | no violation found up to Fourth Normal Form | none                    | none                             |
@@ -56,16 +56,6 @@ Fully denormalized:
 | ------------------------------------------------------------------------ | ------------- |
 | `author_id` follows from `text_id` through `author_id` of `lexico.texts` | 930,000 times |
 
-## `lexico.inflections`
-
-Fully denormalized:
-
-| Repeated fact                      | How much    |
-| ---------------------------------- | ----------- |
-| `case` follows from `other`        | 6,300 times |
-| `conjugation` follows from `other` | 6,300 times |
-| `type` follows from `other`        | 6,300 times |
-
 ## `lexico.texts`
 
 Fully denormalized:
@@ -97,6 +87,16 @@ Possibly denormalized:
 | ----------------------------------------------------- | ----------- |
 | `era` is derived from other columns, its comment says | not counted |
 | `metadata` may hold several values in one cell        | not counted |
+
+## `lexico.inflections`
+
+Doubtfully denormalized:
+
+| Repeated fact                                                | How much    |
+| ------------------------------------------------------------ | ----------- |
+| `case` follows from `other` (`other` holds free text)        | 6,300 times |
+| `conjugation` follows from `other` (`other` holds free text) | 6,300 times |
+| `type` follows from `other` (`other` holds free text)        | 6,300 times |
 
 ## `lexico.lexemes`
 
