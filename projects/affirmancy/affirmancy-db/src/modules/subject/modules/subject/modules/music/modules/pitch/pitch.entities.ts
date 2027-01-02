@@ -1,4 +1,4 @@
-import { Check, Column, Entity } from "typeorm";
+import { Check, Column, Entity, Unique } from "typeorm";
 
 import {
   BIGINT_NUMBER_TRANSFORMER,
@@ -25,6 +25,7 @@ import { Subject } from "../../../../subject.entities";
   '"midi_note_number" = 12 * ("octave" + 1) + "pitch_class"',
 )
 @Entity({ comment: "A pitch subject, one MIDI note", name: "pitches" })
+@Unique("pitches_natural_key", ["slug"])
 export class Pitch extends Subject {
   static readonly subjectType = "pitch";
 

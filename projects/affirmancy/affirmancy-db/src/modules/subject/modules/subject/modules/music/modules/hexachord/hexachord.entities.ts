@@ -1,4 +1,4 @@
-import { Check, Column, Entity } from "typeorm";
+import { Check, Column, Entity, Unique } from "typeorm";
 
 import { Subject } from "../../../../subject.entities";
 
@@ -10,6 +10,7 @@ import { Subject } from "../../../../subject.entities";
  */
 @Check("hexachord_starting_letter", `"starting_letter" IN ('C', 'F', 'G')`)
 @Entity({ comment: "A hexachord subject", name: "hexachords" })
+@Unique("hexachords_natural_key", ["slug"])
 export class Hexachord extends Subject {
   static readonly subjectType = "hexachord";
 

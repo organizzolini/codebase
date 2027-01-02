@@ -31,6 +31,7 @@ import type { Relation } from "typeorm";
   comment: "A tarot card subject",
   name: "tarot_cards",
 })
+@Unique("tarot_cards_natural_key", ["slug"])
 @Unique("tarot_card_hebrew_letter", ["hebrewLetter"])
 @Unique("tarot_card_astrology_sign_decan", ["astrologySignDecan"])
 @Unique("tarot_card_suit_card_rank", ["suit", "cardRank"])

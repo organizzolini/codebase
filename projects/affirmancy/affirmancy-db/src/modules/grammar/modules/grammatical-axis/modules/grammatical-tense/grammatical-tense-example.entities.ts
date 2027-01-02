@@ -1,4 +1,4 @@
-import { Entity, Index, JoinColumn, ManyToOne } from "typeorm";
+import { Entity, JoinColumn, ManyToOne, Unique } from "typeorm";
 
 import { GrammaticalExample } from "../../grammatical-example.entities";
 
@@ -12,7 +12,7 @@ import type { Relation } from "typeorm";
   comment: "A usage example of a grammatical tense",
   name: "grammatical_tense_examples",
 })
-@Index(["parent", "rank"], { unique: true })
+@Unique("grammatical_tense_examples_natural_key", ["parent", "rank"])
 export class GrammaticalTenseExample extends GrammaticalExample {
   @JoinColumn({ name: "tense_id" })
   @ManyToOne("GrammaticalTense", { nullable: false, onDelete: "CASCADE" })

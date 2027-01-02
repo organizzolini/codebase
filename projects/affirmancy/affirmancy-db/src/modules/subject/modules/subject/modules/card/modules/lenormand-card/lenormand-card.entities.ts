@@ -1,4 +1,4 @@
-import { Check, Column, Entity, JoinColumn, ManyToOne } from "typeorm";
+import { Check, Column, Entity, JoinColumn, ManyToOne, Unique } from "typeorm";
 
 import { Subject } from "../../../../subject.entities";
 
@@ -31,6 +31,7 @@ import type { Relation } from "typeorm";
   comment: "A Lenormand card subject",
   name: "lenormand_cards",
 })
+@Unique("lenormand_cards_natural_key", ["slug"])
 export class LenormandCard extends Subject {
   static readonly subjectType = "lenormand-card";
 

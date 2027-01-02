@@ -1,4 +1,4 @@
-import { Check, Column, Entity, JoinColumn, ManyToOne } from "typeorm";
+import { Check, Column, Entity, JoinColumn, ManyToOne, Unique } from "typeorm";
 
 import { BIGINT_NUMBER_TRANSFORMER } from "../../../../../../../database/database.constants";
 import { Subject } from "../../../../subject.entities";
@@ -13,6 +13,7 @@ import type { Relation } from "typeorm";
 /** The chakra subjects, each with a color, an element and a Solfeggio tone. */
 @Check("chakra_petals_positive", '"petals" > 0')
 @Entity({ comment: "A chakra subject", name: "chakras" })
+@Unique("chakras_natural_key", ["slug"])
 export class Chakra extends Subject {
   static readonly subjectType = "chakra";
 

@@ -13,5 +13,5 @@ import { LOOKUP_TEXT_LENGTH } from "./lookup-base.constants";
  */
 export abstract class LookupBase extends Sluggable(
   Nameable(Emotable(SymbolicEntity), { length: LOOKUP_TEXT_LENGTH }),
-  { length: LOOKUP_TEXT_LENGTH },
+  { length: LOOKUP_TEXT_LENGTH, unique: false },
 ) {}

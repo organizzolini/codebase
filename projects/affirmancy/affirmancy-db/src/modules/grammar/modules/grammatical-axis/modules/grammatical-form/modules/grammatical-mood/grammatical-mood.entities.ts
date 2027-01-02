@@ -1,4 +1,4 @@
-import { Entity } from "typeorm";
+import { Entity, Unique } from "typeorm";
 
 import { GrammaticalAxis } from "../../../../grammatical-axis.entities";
 
@@ -9,4 +9,5 @@ import { GrammaticalAxis } from "../../../../grammatical-axis.entities";
   comment: "A grammatical mood: the speaker's attitude toward the proposition",
   name: "grammatical_moods",
 })
+@Unique("grammatical_moods_natural_key", ["slug"])
 export class GrammaticalMood extends GrammaticalAxis {}

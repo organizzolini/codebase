@@ -1,4 +1,4 @@
-import { Column, Entity, JoinColumn, ManyToOne } from "typeorm";
+import { Column, Entity, JoinColumn, ManyToOne, Unique } from "typeorm";
 
 import { Subject } from "../../../../subject.entities";
 
@@ -11,6 +11,7 @@ import type { Relation } from "typeorm";
 
 /** The ten Sefirot of the Tree of Life, each with a world, a color and a chakra. */
 @Entity({ comment: "A Sefirah subject", name: "sefirahs" })
+@Unique("sefirahs_natural_key", ["slug"])
 export class Sefirah extends Subject {
   static readonly subjectType = "sefirah";
 

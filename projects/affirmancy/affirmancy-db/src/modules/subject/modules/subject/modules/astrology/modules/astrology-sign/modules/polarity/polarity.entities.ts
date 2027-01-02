@@ -1,4 +1,4 @@
-import { Entity } from "typeorm";
+import { Entity, Unique } from "typeorm";
 
 import { Subject } from "../../../../../../subject.entities";
 
@@ -6,6 +6,7 @@ import { Subject } from "../../../../../../subject.entities";
 
 /** The polarity subjects, Positive and Negative. */
 @Entity({ comment: "A polarity subject", name: "polarities" })
+@Unique("polarities_natural_key", ["slug"])
 export class Polarity extends Subject {
   static readonly subjectType = "polarity";
 }

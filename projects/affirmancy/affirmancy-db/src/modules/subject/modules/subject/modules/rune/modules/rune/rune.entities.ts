@@ -1,4 +1,4 @@
-import { Column, Entity, JoinColumn, ManyToOne } from "typeorm";
+import { Column, Entity, JoinColumn, ManyToOne, Unique } from "typeorm";
 
 import { Subject } from "../../../../subject.entities";
 
@@ -9,6 +9,7 @@ import type { Relation } from "typeorm";
 
 /** The Elder Futhark rune subjects; the glyph is the subject's `symbol`. */
 @Entity({ comment: "A rune subject", name: "runes" })
+@Unique("runes_natural_key", ["slug"])
 export class Rune extends Subject {
   static readonly subjectType = "rune";
 

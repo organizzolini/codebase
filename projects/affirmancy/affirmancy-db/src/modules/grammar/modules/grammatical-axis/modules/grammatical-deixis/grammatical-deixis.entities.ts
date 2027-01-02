@@ -1,4 +1,4 @@
-import { Entity } from "typeorm";
+import { Entity, Unique } from "typeorm";
 
 import { GrammaticalAxis } from "../../grammatical-axis.entities";
 
@@ -9,4 +9,5 @@ import { GrammaticalAxis } from "../../grammatical-axis.entities";
   comment: "A grammatical deixis: the distance the statement points across",
   name: "grammatical_deixis",
 })
+@Unique("grammatical_deixis_natural_key", ["slug"])
 export class GrammaticalDeixis extends GrammaticalAxis {}

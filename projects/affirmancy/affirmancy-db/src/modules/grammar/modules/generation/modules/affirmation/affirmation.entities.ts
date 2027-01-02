@@ -31,7 +31,7 @@ import type { Relation } from "typeorm";
   name: "affirmations",
 })
 @Index(["subjectType", "subjectId"])
-@Unique("affirmation_rank", ["threadId", "grammar", "rank"])
+@Unique("affirmations_natural_key", ["threadId", "grammar", "rank"])
 export class Affirmation extends PostgresqlUpdatableEntity {
   @JoinColumn({ name: "grammar_id" })
   @ManyToOne("Grammar", {

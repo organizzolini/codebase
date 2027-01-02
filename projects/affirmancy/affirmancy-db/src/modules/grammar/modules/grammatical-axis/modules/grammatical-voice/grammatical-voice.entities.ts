@@ -1,4 +1,4 @@
-import { Entity } from "typeorm";
+import { Entity, Unique } from "typeorm";
 
 import { GrammaticalAxis } from "../../grammatical-axis.entities";
 
@@ -10,4 +10,5 @@ import { GrammaticalAxis } from "../../grammatical-axis.entities";
     "A grammatical voice: the relationship between subject and verb action",
   name: "grammatical_voices",
 })
+@Unique("grammatical_voices_natural_key", ["slug"])
 export class GrammaticalVoice extends GrammaticalAxis {}

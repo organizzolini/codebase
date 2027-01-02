@@ -18,5 +18,5 @@ export abstract class GrammaticalAxis extends Sluggable(
     Nameable(PostgresqlUpdatableEntity, { length: AXIS_TEXT_LENGTH }),
     { required: true },
   ),
-  { length: AXIS_TEXT_LENGTH },
+  { length: AXIS_TEXT_LENGTH, unique: false },
 ) {}

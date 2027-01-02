@@ -1,4 +1,4 @@
-import { Entity } from "typeorm";
+import { Entity, Unique } from "typeorm";
 
 import { GrammaticalAxis } from "../../grammatical-axis.entities";
 
@@ -9,4 +9,5 @@ import { GrammaticalAxis } from "../../grammatical-axis.entities";
   comment: "A grammatical polarity: whether the statement affirms or negates",
   name: "grammatical_polarities",
 })
+@Unique("grammatical_polarities_natural_key", ["slug"])
 export class GrammaticalPolarity extends GrammaticalAxis {}

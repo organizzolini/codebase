@@ -1,4 +1,4 @@
-import { Entity } from "typeorm";
+import { Entity, Unique } from "typeorm";
 
 import { GrammaticalAxis } from "../../grammatical-axis.entities";
 
@@ -9,4 +9,5 @@ import { GrammaticalAxis } from "../../grammatical-axis.entities";
   comment: "A grammatical person: who the subject is",
   name: "grammatical_persons",
 })
+@Unique("grammatical_persons_natural_key", ["slug"])
 export class GrammaticalPerson extends GrammaticalAxis {}

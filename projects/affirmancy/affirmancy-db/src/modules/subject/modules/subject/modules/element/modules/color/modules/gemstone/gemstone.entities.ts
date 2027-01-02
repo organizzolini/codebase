@@ -1,4 +1,4 @@
-import { Check, Column, Entity, JoinColumn, ManyToOne } from "typeorm";
+import { Check, Column, Entity, JoinColumn, ManyToOne, Unique } from "typeorm";
 
 import { BIGINT_NUMBER_TRANSFORMER } from "../../../../../../../../../database/database.constants";
 import { Subject } from "../../../../../../subject.entities";
@@ -11,6 +11,7 @@ import type { Relation } from "typeorm";
 /** The gemstone subjects, each with a color and the month it is born in. */
 @Check("gemstone_month_range", `"month" BETWEEN 1 AND 12`)
 @Entity({ comment: "A gemstone subject", name: "gemstones" })
+@Unique("gemstones_natural_key", ["slug"])
 export class Gemstone extends Subject {
   static readonly subjectType = "gemstone";
 

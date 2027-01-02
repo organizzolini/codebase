@@ -1,4 +1,4 @@
-import { Entity, Index, JoinColumn, ManyToOne } from "typeorm";
+import { Entity, JoinColumn, ManyToOne, Unique } from "typeorm";
 
 import { GrammaticalExample } from "../../grammatical-example.entities";
 
@@ -12,7 +12,7 @@ import type { Relation } from "typeorm";
   comment: "A usage example of a grammatical form",
   name: "grammatical_form_examples",
 })
-@Index(["parent", "rank"], { unique: true })
+@Unique("grammatical_form_examples_natural_key", ["parent", "rank"])
 export class GrammaticalFormExample extends GrammaticalExample {
   @JoinColumn({ name: "form_id" })
   @ManyToOne("GrammaticalForm", { nullable: false, onDelete: "CASCADE" })

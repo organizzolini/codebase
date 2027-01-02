@@ -12,6 +12,7 @@ import type { Relation } from "typeorm";
   comment: "A body region subject",
   name: "body_regions",
 })
+@Unique("body_regions_natural_key", ["slug"])
 @Unique("body_region_sign", ["sign"])
 export class BodyRegion extends Subject {
   static readonly subjectType = "body-region";

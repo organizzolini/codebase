@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
-import { Migration1796320189463 } from "../../../migrations/1796320189463-migration";
+import { Migration1798857754558 } from "../../../migrations/1798857754558-migration";
 import { AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS } from "../../../testing/affirmancy-database.fixture";
 
 import { DATABASE_ENTITIES, databaseDataSource } from "./data-source.constants";
@@ -25,7 +25,7 @@ async function runMigration(direction: "down" | "up"): Promise<void> {
   const queryRunner: QueryRunner = database.dataSource.createQueryRunner();
 
   try {
-    await new Migration1796320189463()[direction](queryRunner);
+    await new Migration1798857754558()[direction](queryRunner);
   } finally {
     await queryRunner.release();
   }
@@ -73,7 +73,7 @@ describe(DatabaseService, () => {
     );
     const constraints: { constraint_name: string }[] =
       await database.dataSource.query(
-        String.raw`SELECT constraint_name FROM information_schema.table_constraints WHERE table_schema = 'affirmancy' AND table_name = 'affirmations' AND constraint_name LIKE 'affirmation\_rank%' ORDER BY constraint_name`,
+        `SELECT constraint_name FROM information_schema.table_constraints WHERE table_schema = 'affirmancy' AND table_name = 'affirmations' AND constraint_name IN ('affirmation_rank_positive', 'affirmations_natural_key') ORDER BY constraint_name`,
       );
 
     expect(columns.map(({ column_name: name }) => name)).toStrictEqual([
@@ -90,8 +90,8 @@ describe(DatabaseService, () => {
       "updated_by",
     ]);
     expect(constraints.map(({ constraint_name: name }) => name)).toStrictEqual([
-      "affirmation_rank",
       "affirmation_rank_positive",
+      "affirmations_natural_key",
     ]);
   });
 

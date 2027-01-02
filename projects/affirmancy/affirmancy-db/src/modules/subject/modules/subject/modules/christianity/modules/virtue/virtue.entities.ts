@@ -1,4 +1,4 @@
-import { Column, Entity } from "typeorm";
+import { Column, Entity, Unique } from "typeorm";
 
 import { Subject } from "../../../../subject.entities";
 
@@ -6,6 +6,7 @@ import { Subject } from "../../../../subject.entities";
 
 /** The virtue subjects, each the opposite of one sin. */
 @Entity({ comment: "A virtue subject", name: "virtues" })
+@Unique("virtues_natural_key", ["slug"])
 export class Virtue extends Subject {
   static readonly subjectType = "virtue";
 

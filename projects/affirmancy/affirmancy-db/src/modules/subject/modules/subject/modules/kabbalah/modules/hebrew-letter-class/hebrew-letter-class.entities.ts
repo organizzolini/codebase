@@ -19,6 +19,7 @@ import type { GovernedKind } from "../../kabbalah.types";
   comment: "A class of Hebrew letter and what its letters govern",
   name: "hebrew_letter_classes",
 })
+@Unique("hebrew_letter_classes_natural_key", ["slug"])
 @Unique("hebrew_letter_class_id_governs", ["id", "governs"])
 export class HebrewLetterClass extends LookupBase {
   @Column("varchar", {

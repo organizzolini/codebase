@@ -32,6 +32,7 @@ import type { Relation } from "typeorm";
   comment: "A Hebrew letter subject, one path of the Tree",
   name: "hebrew_letters",
 })
+@Unique("hebrew_letters_natural_key", ["slug"])
 @Unique("hebrew_letter_path_ends", ["firstSefirah", "secondSefirah"])
 export class HebrewLetter extends Subject {
   static readonly subjectType = "hebrew-letter";

@@ -32,7 +32,7 @@ import type { Relation } from "typeorm";
   comment: "An affirmation grammar: one value, or none, on each axis",
   name: "grammars",
 })
-@Unique([
+@Unique("grammars_natural_key", [
   "aspect",
   "deixis",
   "form",

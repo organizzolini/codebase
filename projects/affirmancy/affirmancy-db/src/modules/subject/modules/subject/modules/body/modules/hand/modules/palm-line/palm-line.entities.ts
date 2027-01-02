@@ -1,4 +1,4 @@
-import { Entity } from "typeorm";
+import { Entity, Unique } from "typeorm";
 
 import { Subject } from "../../../../../../subject.entities";
 
@@ -9,6 +9,7 @@ import { Subject } from "../../../../../../subject.entities";
   comment: "A palm line subject",
   name: "palm_lines",
 })
+@Unique("palm_lines_natural_key", ["slug"])
 export class PalmLine extends Subject {
   static readonly subjectType = "palm-line";
 }

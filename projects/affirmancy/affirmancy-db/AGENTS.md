@@ -56,6 +56,22 @@ integration tests co-located beside the service they test. The domains are:
 `src/modules` holds `database`, `grammar` and `subject`, plus its `.gitkeep`,
 which the template requires.
 
+## Natural keys
+
+Every table declares `@Unique("<table>_natural_key", …)` on its own class, and
+`database.service.unit.test.ts` fails when one does not. The key says which row
+is the same in two databases, so it never names the random `id`:
+
+- A subject, lookup or grammatical axis: `slug`. `Subject`, `LookupBase` and
+  `GrammaticalAxis` pass `unique: false` to `Sluggable`, because a base cannot
+  name its subclass' table, so a new subclass must declare the key itself.
+- An example: its parent and `rank`.
+- `grammars`: the nine axis links, which is how the seed finds a grammar.
+- `element_compositions`: the element. A link unique on its own is a
+  `@ManyToOne` with `@Unique`, since `@OneToOne` adds a second, unnamed one.
+- `guidonian_hand_position_syllables`: the position and the hexachord.
+- `affirmations`: the thread, the grammar and the `rank`.
+
 ## Entity relationship diagram
 
 Run `nx run affirmancy-db:erd:write` to update
@@ -86,7 +102,7 @@ Indicative". The example tables, `element_compositions` and `affirmations` have
 no name: each is identified by its parent and a rank or a position, and a name
 would only repeat them.
 
-TypeORM cannot declare `NULLS NOT DISTINCT`, so the grammar unique
+TypeORM cannot declare `NULLS NOT DISTINCT`, so the `grammars_natural_key`
 constraint in the migration carries it by hand, along with the lock and
 statement timeouts squawk wants. Keep both edits when you regenerate a
 migration, and keep the `grammar.service.integration.test.ts` cases that prove
@@ -234,7 +250,7 @@ selectors included).
 
 `src/modules/subject/modules/subject/modules/element` holds the tables of the element, color, metal,
 gemstone and number subjects, the lookups `seasons`,
-`time_of_days` (the naming strategy pluralizes `time_of_day`), `directions` and
+`time_of_days`, `directions` and
 `element_operators`, and `element_compositions`.
 `ElementService.seed(entityManager)` goes through `SubjectService` like every
 other module. The seed modules were generated from the specification's data;
@@ -536,7 +552,7 @@ table with a repository.
   foreign key cannot choose its table. `GenerationService.addAffirmations`
   checks the subject exists, and deleting a subject does not stop at its
   affirmations, so delete through code that also removes them. Unique
-  `affirmation_rank` is `(thread_id, grammar_id, rank)`, and `rank` is checked
+  `affirmations_natural_key` is `(thread_id, grammar_id, rank)`, and `rank` is checked
   `>= 1`. `(subject_type, subject_id)` is indexed; the unique constraint's
   index serves `thread_id`.
 - The earlier design stored runs, sources, documents, model calls, models and

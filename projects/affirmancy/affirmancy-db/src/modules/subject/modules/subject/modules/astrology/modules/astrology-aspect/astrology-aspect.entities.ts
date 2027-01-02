@@ -1,4 +1,4 @@
-import { Check, Column, Entity, JoinColumn, ManyToOne } from "typeorm";
+import { Check, Column, Entity, JoinColumn, ManyToOne, Unique } from "typeorm";
 
 import {
   BIGINT_NUMBER_TRANSFORMER,
@@ -21,6 +21,7 @@ import type { Relation } from "typeorm";
   comment: "An astrology aspect subject",
   name: "astrology_aspects",
 })
+@Unique("astrology_aspects_natural_key", ["slug"])
 export class AstrologyAspect extends Subject {
   static readonly subjectType = "astrology-aspect";
 

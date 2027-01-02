@@ -9,6 +9,7 @@ import type { Relation } from "typeorm";
 
 /** The sin subjects, each paired with the one virtue that opposes it. */
 @Entity({ comment: "A sin subject", name: "sins" })
+@Unique("sins_natural_key", ["slug"])
 @Unique("sin_virtue", ["virtue"])
 export class Sin extends Subject {
   static readonly subjectType = "sin";

@@ -1,4 +1,4 @@
-import { Entity, JoinColumn, ManyToOne } from "typeorm";
+import { Entity, JoinColumn, ManyToOne, Unique } from "typeorm";
 
 import { Subject } from "../../../../../../subject.entities";
 
@@ -9,6 +9,7 @@ import type { Relation } from "typeorm";
 
 /** The weekday subjects, each ruled by a classical planet. */
 @Entity({ comment: "A weekday subject", name: "weekdays" })
+@Unique("weekdays_natural_key", ["slug"])
 export class Weekday extends Subject {
   static readonly subjectType = "weekday";
 

@@ -1,4 +1,4 @@
-import { Column, Entity, JoinColumn, ManyToOne } from "typeorm";
+import { Column, Entity, JoinColumn, ManyToOne, Unique } from "typeorm";
 
 import { LookupBase } from "../../../../../lookup-base/lookup-base.entities";
 
@@ -12,6 +12,7 @@ import type { Relation } from "typeorm";
   comment: "A playing-card suit and the tarot suit it maps to",
   name: "playing_card_suits",
 })
+@Unique("playing_card_suits_natural_key", ["slug"])
 export class PlayingCardSuit extends LookupBase {
   @Column("varchar", {
     comment: "The Latin name of the suit (e.g. 'Corda')",
