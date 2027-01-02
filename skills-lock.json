@@ -48,7 +48,7 @@
       "sourceType": "local"
     },
     "conformetry-generate": {
-      "computedHash": "1e377d5d1d6250e14e698e6b0a3c2f1813163c8c4f6f52dc3525bfbd117e1d60",
+      "computedHash": "3e779c9d8de3a5c0684ae69404d52f1f24442652d33ed6b52e9fb4d913e4fbda",
       "source": "./projects/ic-suite/conformetry/conformetry-agents/skills/conformetry-generate",
       "sourceType": "local"
     },
@@ -58,7 +58,7 @@
       "sourceType": "local"
     },
     "conformetry-validate": {
-      "computedHash": "7d2869634421bcedf28f25995ed2f855b930c18b848e01db6dd9477cc2300764",
+      "computedHash": "6b715bd3b88afb56e9ea92d089fef497c4c057e5f2d7071af3de9213f4bf7425",
       "source": "./projects/ic-suite/conformetry/conformetry-agents/skills/conformetry-validate",
       "sourceType": "local"
     },

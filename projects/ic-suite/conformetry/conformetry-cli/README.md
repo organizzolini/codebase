@@ -410,7 +410,8 @@ escaping disabled so substituted values cannot corrupt source code.
 >
 > Sections are the exception, and are how a template asks for something
 > optional: `{{#owner}}Owner: {{owner}}{{/owner}}` renders nothing when `owner`
-> is absent, rather than refusing.
+> is supplied as an empty string. `validate` does not ask for a placeholder
+> whose section it leaves out.
 
 ## Validators
 

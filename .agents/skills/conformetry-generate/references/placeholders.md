@@ -36,13 +36,16 @@ in file then document order). With no alignment it reports `Could not infer
 
 Adding a placeholder is safe for validation only when every instance shows the
 value somewhere the comparison aligns; otherwise add the substitution in the
-same change. Two things stay permissive, as a way to ask for something optional:
+same change. Three things stay permissive, as a way to ask for something optional:
 
-- **Section tags**: `{{#owner}}Owner: {{owner}}{{/owner}}` and
-  `{{^owner}}Unowned.{{/owner}}` render nothing when `owner` is absent.
-  Interpolate inside the section, never outside. A section on another name that
-  validation never supplies, such as `{{#project}}`, holds text only generation
-  writes: nothing in it is compared, and its placeholders need no value.
+- **Section tags**: `{{#owner}}Owner: {{owner}}{{/owner}}` renders nothing when
+  `owner` is empty, as an optional input left out is. Interpolate inside the
+  section, never outside. Validation infers an `owner` nobody supplied, so an
+  instance without that text needs `substitutions: { owner: "" }`.
+- **A section on a name nothing interpolates**, such as `{{#project}}`, is left
+  out when that name is absent. Validation supplies no `project`, so the section
+  holds text only generation writes: nothing in it is compared, and its
+  placeholders need no value. A misspelled name is left out just as quietly.
 - **A supplied empty value**: `substitutions: { owner: "" }` is an answer; only an
   absent key is a hole.
 

@@ -46,7 +46,8 @@ still reported. Either restore that template text in the instance, with the
 real value in the placeholder's place, or supply the value in the instance
 group's `substitutions`. When the value _was_ read, a later use that disagrees
 with it shows up as an ordinary difference instead — fix whichever occurrence is
-wrong. The `conformetry-generate` skill explains how the value is read.
+wrong. A placeholder in a section the template leaves out is not asked
+for. The `conformetry-generate` skill explains how the value is read.
 
 **A file that could not be compared** — Python did not run, or the file or its
 template does not parse. The score reads `not wholly checked` and the instance
