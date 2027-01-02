@@ -100,6 +100,21 @@
 {% endmacro %}
 
 {#-
+  A rollup's rows once for each value of a multivalued facet, named one_ and its column.
+  Sorted by it, a read of one value skips the rest. A row is repeated, so a read of
+  several values, or of none, needs the rollup itself.
+-#}
+{% macro facet_members(rollup, attribute, keys, facets, measures) %}
+    {%- set column = facet_column({"attribute": attribute}) -%}
+    select
+        {% for key in keys %} {{ key }}, {% endfor %}
+        {% for facet in facets %} {{ facet_column(facet) }}, {% endfor %}
+        {% for name in measures %} {{ name }}, {% endfor %}
+        unnest({{ column }}) as one_{{ column }}
+    from {{ rollup }}
+{% endmacro %}
+
+{#-
   A test: counts the entities of every facet's every value, from the links and from a
   rollup. Any row is a value with two counts, or a rollup's lost entity. Two entities that
   swapped values are not caught.
@@ -216,5 +231,43 @@
         except
         select {{ columns }}
         from from_entities
+    )
+{% endmacro %}
+
+{#- A test: counts the entities of each value of a facet, from the links and its members. -#}
+{% macro members_differ(links, attribute_values, members, attribute, counted) %}
+    with
+        from_links as (
+            select attribute_values.value_name, cast(count(*) as bigint) as entities
+            from {{ links }} as links
+            inner join
+                {{ attribute_values }} as attribute_values
+                on links.value_id = attribute_values.value_id
+            where attribute_values.attribute_name = '{{ attribute }}'
+            group by attribute_values.value_name
+        ),
+
+        from_members as (
+            select
+                one_{{ facet_column({"attribute": attribute}) }} as value_name,
+                cast(sum({{ counted }}) as bigint) as entities
+            from {{ members }}
+            group by value_name
+        )
+
+        (
+            select value_name, entities
+            from from_links
+            except
+            select value_name, entities
+            from from_members
+        )
+    union all
+    (
+        select value_name, entities
+        from from_members
+        except
+        select value_name, entities
+        from from_links
     )
 {% endmacro %}

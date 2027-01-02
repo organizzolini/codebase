@@ -115,6 +115,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **uninstall**:
 - **unmarked**:
 - **unnamed**: An entity with no `@Entity` name in the `expectNaturalKeys` fixtures, so TypeORM's naming strategy names its table and its `_natural_key` constraint.
+- **unnest**: The SQL function giving an array's values a row each, which `facet_members` in `facets.sql` splits a facet by.
 - **unplaced**: A row that a sort rank does not name, which keeps its place after every ranked row.
 - **unquoted**: A schema name written bare in SQL, which only names matching `PROJECT_NAME_PATTERN` can be; `postgresSearchPathOption` and `postgresSetLocalSearchPath` refuse any other.
 - **unreached**: A row no root's walk reaches, such as one in a cycle, which the batched loader reads by id.

@@ -1,0 +1,9 @@
+{{
+    members_differ(
+        ref("staged_links"),
+        ref("staged_attribute_values"),
+        ref("body_months"),
+        "body",
+        "events",
+    )
+}}

@@ -2,8 +2,7 @@
 
 **Question:** can dbt keep rollups that any project with Entity-Attribute-Value data
 can share, inside Postgres and on its own disk? **Yes**, for counts, sums, minimums
-and maximums. Nothing reads these tables yet, and no cluster runs this. Of the
-three, `event_facets` gives most of the gain.
+and maximums. Nothing reads these tables yet, and no cluster runs this.
 
 ```bash
 nx run caelundas-db:dbt                              # build and test everything
@@ -24,6 +23,12 @@ keeps every listed attribute, since the others are built from it.
 | `event_facets`               | Event, with a column for each attribute          |
 | `event_days`                 | Start day, end day and combination of values     |
 | `event_months`               | Start month, end month and combination of values |
+| `event_years`                | Start year, end year and combination of values   |
+| `body_days`                  | Row of `event_days` and each of its bodies       |
+| `body_months`                | Row of `event_months` and each of its bodies     |
+
+The body tables are sorted by body, so a read of one body skips the rest. An event with two
+bodies is in them twice, so a read of several bodies, or of none, needs the event tables.
 
 The SQL is in [`persistence/dbt/macros`](../../../common/persistence/dbt/macros) and
 names nothing of Caelundas. A project supplies its entities, links and attribute values,
@@ -33,13 +38,17 @@ its list of facets, and its measures.
 
 On 2027-01-02, in the local container (2 CPUs, 3 GB) at the shipped 256 MB cap, over
 2023 to 2032: 2,492,247 events and 31,660,315 links. Production holds 2023 to 2030; the
-last two years were computed locally. Everything builds and passes its tests in under a minute.
+last two years were computed locally. Everything builds and passes its tests in under two
+minutes, 42 seconds of them `body_days`.
 
 | Table          | Rows      |
 | -------------- | --------- |
 | `event_facets` | 2,492,247 |
 | `event_days`   | 2,113,944 |
 | `event_months` | 692,309   |
+| `event_years`  | 195,848   |
+| `body_days`    | 4,555,642 |
+| `body_months`  | 1,575,259 |
 
 The website's own grouped reads were recorded and replayed, through the API over HTTP
 and as plain SQL on each table. Every answer matched. Medians of the 25 reads all three
@@ -55,6 +64,19 @@ Of 68 different grouped reads, `event_facets` answers 48, `event_days` 32 and
 `event_months` 25. The adding up saves little because events seldom share every value:
 without bodies, days would take 289,755 rows, but every read the rollups can answer
 uses bodies.
+
+The recorded reads all choose ten bodies, so the other tables were measured apart, in SQL
+alone. Every answer matched `event_facets`. Medians over ten years, each row on the reads
+its table can answer, of 48:
+
+| Reads               | Table         | Answers | It    | `event_facets` | `event_months` |
+| ------------------- | ------------- | ------- | ----- | -------------- | -------------- |
+| As recorded         | `event_years` | 19      | 21 ms | 95 ms          | 52 ms          |
+| Changed to one body | `body_days`   | 22      | 4 ms  | 107 ms         | 49 ms          |
+| Changed to one body | `body_months` | 16      | 4 ms  | 109 ms         | 49 ms          |
+
+Body tables holding fewer attributes were tried too: they answered 1 to 8 of the reads, no
+faster than `event_months` by month.
 
 ## dbt v2
 
@@ -76,6 +98,6 @@ materialization works around three faults:
 - Every run replaces every table, even when nothing changed. Each commits alone, so an
   ingest during a run can leave the tables, or a test, one copy apart.
 - The tests compare each attribute value's count, and each key's measures. Two events that
-  swapped values would pass.
+  swapped values would pass. The body tables' tests compare each body's count alone.
 - `dbt-lint` does not run what only a build does: a wrong column or type, the `ducklake`
   materialization, and the query in `start_years`. CI does not run a build.
