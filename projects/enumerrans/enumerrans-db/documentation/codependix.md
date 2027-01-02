@@ -59,6 +59,7 @@ graph LR
   file_migrations_1798022796364_migration_ts["migrations/1798022796364-migration.ts"]
   file_migrations_1798039131618_migration_ts["migrations/1798039131618-migration.ts"]
   file_migrations_1798856934000_migration_ts["migrations/1798856934000-migration.ts"]
+  file_migrations_1798860600000_migration_ts["migrations/1798860600000-migration.ts"]
   file_src_index_ts["src/index.ts"]
   file_src_modules_database_data_source_constants_ts["src/modules/database/data-source.constants.ts"]
   file_src_modules_database_data_source_constants_unit_test_ts["src/modules/database/data-source.constants.unit.test.ts"]
