@@ -35,6 +35,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **astraea**: The event glyph for the minor planet Astraea, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
 - **astronomical**: Twilight stage, such as Astronomical Dawn or Dusk, that the calendar labels and draws with a glyph icon.
 - **atan**: The arctangent, used to read a declination back from a point on the stereographic sky plane.
+- **atob**: The browser's base64 decoder, with which a test writes the server key of a push address.
 - **attractor**: A mass of galaxies that pulls others toward it, as in the Great Attractor and the Shapley Attractor.
 - **autumn**: The September equinox division on the Wheel of the Year, marked by its leaf glyph on the skyfield.
 - **autumnal**: Names the September equinox in the Yearly cycle values, when the Sun crosses the celestial equator southward.
@@ -56,6 +57,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **brighten**: The year's half of lengthening days, value and event Brightening, drawn with its own glyph.
 - **brighter**: The year's half from spring to autumn equinox, when days outlast nights, drawn with its own glyph.
 - **brightness**: Glyph for the maximum brightness event, keyed by a bright emoji and drawn from maximum-brightness-icon.svg.
+- **btoa**: The browser's base64 encoder, with which `isSignedWith` compares a push address's server key.
 - **butterfly**: Emoji-keyed icon image, butterfly-icon.svg, the calendar shows for one of its event label symbols.
 - **camera**: Interactive altitude, longitude, and zoom transform smoothly animated in `useSkyfieldCamera`.
 - **cancer**: Zodiac sign whose ingress event, such as event-sun-ingress-cancer, the filter tests and collections reference by id.
@@ -65,7 +67,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **ccw**:
 - **centaur**: A minor planet orbiting between Jupiter and Neptune, such as Chiron, and the value and icon that group them.
 - **century**: The longest length an event is tagged with, beneath Progressive, with its own icon.
-- **checkable**: A Display menu branch's own box, which the sky's rows tick together with what is beneath them.
+- **checkable**: A Settings menu branch's own box, which the sky's rows tick together with what is beneath them.
 - **chiron**: Centaur asteroid whose symbol maps to chiron-icon.svg in the calendar glyph constants and utility tests.
 - **chord**:
 - **civil**: Twilight stage of dawn or dusk labeled Civil Dawn or Civil Dusk, each with its own calendar glyph icon.
@@ -97,9 +99,11 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **decile**: Aspect of 36 degrees, one tenth of the circle, drawn with its own decile-36 icon image in calendar glyphs.
 - **declination**: Celestial north-south angle (`declinationDegrees`) used for stars, bodies, and focus targeting in `skyfield-details.utilities.ts`.
 - **decuple**: Stellium label for a cluster of ten bodies, as the CLI's symbol map names it.
+- **deflate**: The compression each exported file gets inside a ZIP, as in fflate's `ZipDeflate`, in `use-events-export.ts`.
 - **degree**: Angle unit for all night sky coordinates, such as the 90-degree default vertical field and full turns.
 - **designation**: Three-letter IAU constellation code shown on constellation hover cards in `SkyfieldHoverCard`.
 - **detriment**: Weak dignity of a planet opposite its home sign, drawn as a red skyfield glow (`SKYFIELD_DIGNITY_STYLES`).
+- **dh**: Stem of `p256dh`, the standard's name for the browser's public key that a push is encrypted with.
 - **dial**: One camera setting of the Skyfield panel, its slider between two step buttons, drawn by `SkyfieldDial`.
 - **dignity**: How strongly a planet sits in its sign, read from `sign_dignity_*` values and shown as the color of its skyfield glow.
 - **dipole**: A pattern with two opposite ends, as in CMB Dipole Apex, the way we move against that glow, and Dipole Repeller.
@@ -133,6 +137,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **equinox**: The moment the Sun crosses the celestial equator and day and night are near equal, a vernal or autumnal event in the Yearly cycle values.
 - **equirectangular**: The cylindrical projection with declinations evenly spaced, true to scale at its standard parallel.
 - **eris**: The event glyph for the trans-Neptunian dwarf planet Eris, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
+- **estimate**: How many notifications a query would send over the next 30 days, asked of the API before turning them on.
 - **exaltation**: Strong dignity of a planet in the sign that honors it, drawn as a green skyfield glow (`SKYFIELD_DIGNITY_STYLES`).
 - **expandable**:
 - **explorer**: Interactive drag, wheel, zoom, and hover controller (`useSkyfieldExplorer`) mounted by `LayoutSkyfield`.
@@ -141,6 +146,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **farthest**: How far from its middle a map draws the sky at this moment, its usual limit widened by the spill of a glide. In `use-flat-projection.ts` and `use-skyfield-projection.ts`.
 - **fault**: Why a link's filter rule is refused, which the error screen then states.
 - **few**:
+- **fflate**: The library that packs an export of several files into one ZIP in the browser.
 - **filterable**:
 - **finger**: One touch of a gesture on the sky, reported as its own pointer.
 - **fire**: A value of the Element filter that marks a sign as belonging to the fire element.
@@ -151,6 +157,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **funnel**:
 - **galactic**: Belonging to the Milky Way, as in the Galactic Center and Galactic North Pole deep-sky points.
 - **gap**: The spacing between a flex or grid layout's items, set with Tailwind gap utilities such as gap-2 in the calendar.
+- **gc**: Garbage collection, as in TanStack Query's `gcTime`: how long a read nothing uses is kept.
 - **gemini**: The zodiac sign of the twins, mapped from ♊ to its icon and drawn as a night-sky constellation figure.
 - **geocentric**: An Earth-centered eclipse marker, drawn as a globe emoji with its own SVG icon in the event glyph table.
 - **gibbous**: The Moon's phase between quarter and full, as the phase filter and its waxing and waning icons name it.
@@ -299,6 +306,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **rectangle**: Shape word in the Mystic Rectangle aspect name, mapped to its own SVG icon via a door emoji.
 - **redraw**: Rendering the camera strips again once the pose they show changes.
 - **refetch**: Reading a query again from the API, as a Retry button does after a failed read.
+- **renotify**: The browser option that makes a notification sound again when it takes the place of an earlier one.
 - **repeller**: The Dipole Repeller, a void that galaxies stream away from, a deep-sky point with its own mark in the attribute menus.
 - **retain**:
 - **retrograde**: Apparent backward motion of a planet, a station event with its own icon in the glyph set.
@@ -336,6 +344,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **south**: The descending lunar node glyph, mapped to its own SVG icon beside the north node.
 - **southern**:
 - **spill**: Sky a map has no room for, such as the far half of a globe, drawn along its edge during a glide to or from a map that shows it. `spillShare`, 0 to 1, says how much. In `SkyfieldFrame`.
+- **spline**: Lucide `Spline` curve icon beside Lines, the row for the lines joining each constellation's stars, in `useSkyfieldDisplay`.
 - **spring**: The March equinox division on the Wheel of the Year, marked by its blossom glyph on the skyfield.
 - **sprite**: The one glow image drawn once and copied behind every bright star.
 - **square**: The 90-degree aspect, a harmonic-four pattern, shown in event names beside its glyph.
@@ -379,6 +388,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **unoffered**:
 - **unproject**: Turn a point on the skyfield drawing plane back into right ascension and declination.
 - **unselected**: A constellation the query does not choose, whose borders are not drawn.
+- **unsubscribed**: The push addresses a test's API was told to forget.
 - **uranus**: Ice giant body whose glyph maps to its own SVG icon in the glyph set.
 - **vega**:
 - **verb**: The word a Start or End row's description uses for its event time, starts or ends.
@@ -391,7 +401,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **visible**: Shown on screen, such as the visible rows the virtual list computes for its window.
 - **warm**:
 - **water**: Elemental class of a zodiac sign, one of fire, earth, air or water, offered as a filter value.
-- **waypoint**: Lucide `Waypoints` network icon representing constellation and line controls in `useSkyRows` and `useSkyfieldLines`.
+- **waypoint**: Lucide `Waypoints` network icon for constellations: beside each region in `useSkyfieldDisplay`, and their heading in `useSkyfieldFocusMenu`.
 - **weekday**: Calendar day of the week as a grouping and color field, such as Monday through Sunday.
 - **window**: The browser's global object, read for the viewport's width and its media queries.
 - **winter**: Names the December solstice in the Yearly cycle values, the Sun's southernmost point.

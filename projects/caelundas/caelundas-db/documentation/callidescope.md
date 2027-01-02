@@ -7,7 +7,7 @@ Call stacks traced through `projects/caelundas/caelundas-db`, deepest first. Eac
 | Measure | Value |
 | --- | --- |
 | Callables | 21 |
-| Files | 21 |
+| Files | 22 |
 | Calls traced | 1 |
 | Call stacks | 1 |
 | Deepest stack | 2 |

@@ -40,16 +40,23 @@ export type QueryMenuColumnAction =
   | { key: string; kind: "enter" }
   | { kind: "leave" };
 
+/** Anything else a row holds, such as a caller's field. */
+export interface QueryMenuContentInput {
+  content: ReactNode;
+  kind: "content";
+}
+
 /** The rows drawn, and whether a search left matches out. */
 export interface QueryMenuDrawn {
   isCut: boolean;
   rows: QueryMenuRow[];
 }
 
-/** What a row holds: buttons, a color picker or a slider. */
+/** What a row holds: buttons, a color, a slider or other content. */
 export type QueryMenuInput =
   | QueryMenuButtonsInput
   | QueryMenuColorInput
+  | QueryMenuContentInput
   | QueryMenuSliderInput;
 
 /** One button: what it says and the value it picks. */
@@ -103,6 +110,8 @@ export interface QueryMenuNode {
   label: string;
   links?: readonly QueryCatalogLink[] | undefined;
   note?: string | undefined;
+  /** What a press does to a leaf with no box, never picked. */
+  onPress?: (() => void) | undefined;
   /**
    * A branch with something picked beneath that it may not list.
    */

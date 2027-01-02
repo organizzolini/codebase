@@ -390,7 +390,7 @@ describe(SkyfieldStrips, () => {
       within(screen.getByRole("dialog")).getByRole("treeitem", {
         name: /^Sirius/u,
       }).textContent,
-    ).toContain("Not drawn — check Stars in Display.");
+    ).toContain("Not drawn — check Stars in Settings.");
   });
 
   it.each([

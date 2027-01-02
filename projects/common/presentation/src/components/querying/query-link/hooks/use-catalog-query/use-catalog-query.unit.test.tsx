@@ -12,7 +12,7 @@ import type { QueryCatalog } from "../../../query-bar/query-bar.types";
 import type { ReactNode } from "react";
 
 /** The hook over a read, inside a client of its own. */
-function render(queryFn: () => Promise<readonly Attribute[]>): {
+function render(queryFunction: () => Promise<readonly Attribute[]>): {
   current: QueryCatalog;
 } {
   const client = createQueryClient();
@@ -23,7 +23,7 @@ function render(queryFn: () => Promise<readonly Attribute[]>): {
       useCatalogQuery({
         empty: [],
         options: {
-          queryFn,
+          queryFn: queryFunction,
           queryKey: ["attributes"],
           select: (attributes): QueryCatalog => ({ ...CATALOG, attributes }),
         },

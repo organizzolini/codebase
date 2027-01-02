@@ -4,9 +4,9 @@ import { SEARCH_EITHER, VALUE_MAXIMUM_LENGTH } from "../../query-bar.constants";
 
 import { useSearchText } from "./hooks/use-search-text/use-search-text";
 
+import type { QueryFilterRule } from "../../../query-link/components/query-language/query-language.types";
 import type {
   QueryBarStripProperties,
-  QueryFilterRule,
   QuerySearchWay,
 } from "../../query-bar.types";
 import type { ReactNode, SubmitEvent } from "react";

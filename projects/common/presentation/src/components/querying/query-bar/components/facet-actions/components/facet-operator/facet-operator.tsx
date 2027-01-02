@@ -14,10 +14,8 @@ import { useValueComparisons } from "../../../attribute-menu/components/value-pa
 
 import { useOperatorChoices } from "./hooks/use-operator-choices/use-operator-choices";
 
-import type {
-  QueryCatalogLimits,
-  QueryState,
-} from "../../../../query-bar.types";
+import type { QueryState } from "../../../../../query-link/components/query-language/query-language.types";
+import type { QueryCatalogLimits } from "../../../../query-bar.types";
 import type { AttributeIndex } from "../../../attribute-menu/attribute-menu.types";
 import type { FacetPlace } from "../../facet-actions.types";
 import type { ReactElement, ReactNode } from "react";

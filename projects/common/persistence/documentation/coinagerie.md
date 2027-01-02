@@ -90,7 +90,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **product**: The fixture table `products` in the normalization links test, whose columns its child table `lines` copies.
 - **provenance**:
 - **psql**:
-- **purity**: The chance that two rows alike in a determinant agree in the dependent, pdep(X→Y), from which `PostgresqlNormalizationDependenciesService` scores a near dependency.
+- **purity**: The chance that two rows alike in a determinant agree in the dependent, pdep(X→Y), from which `TableDependenciesService` scores a near dependency.
 - **qualifier**: The schema a `schema.table` name carries before its dot, which `--table` checks against `--schema`.
 - **quit**: The psql command that stops a sourced extension script, so `cron_scheduler--1.0.sql` loads only through `CREATE EXTENSION`.
 - **race**: The throwaway project the migration concurrency test names, whose two instances start together on a fresh database.

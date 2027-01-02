@@ -1,7 +1,7 @@
 import type {
   QuerySortFacet,
   QueryState,
-} from "../../../query-bar/query-bar.types";
+} from "../../components/query-language/query-language.types";
 
 // 🏷️ Types
 

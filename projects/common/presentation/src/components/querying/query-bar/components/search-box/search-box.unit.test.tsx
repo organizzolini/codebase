@@ -8,11 +8,10 @@ import { CATALOG, EMPTY_QUERY, SEARCH_CATALOG } from "../../query-bar.fixtures";
 import { SearchBox } from "./search-box";
 
 import type {
-  QueryCatalog,
   QueryFilterRule,
-  QuerySearchWay,
   QueryState,
-} from "../../query-bar.types";
+} from "../../../query-link/components/query-language/query-language.types";
+import type { QueryCatalog, QuerySearchWay } from "../../query-bar.types";
 import type { ReactNode } from "react";
 
 // 🔐 Private Constants

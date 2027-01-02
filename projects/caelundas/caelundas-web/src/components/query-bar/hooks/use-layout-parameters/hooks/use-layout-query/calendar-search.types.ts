@@ -10,7 +10,10 @@ import type { QueryState } from "@codebase/presentation";
  */
 export type CalendarSearch = LayoutParameters &
   QueryParameters &
-  SkyfieldParameters;
+  SkyfieldParameters & {
+    /** Whether the notifications dialog is open. */
+    notifications?: "open" | undefined;
+  };
 
 /**
  * The URL parameters saying what is queried: the shared strips' state.

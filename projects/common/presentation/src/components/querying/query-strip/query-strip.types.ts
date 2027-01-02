@@ -1,5 +1,6 @@
 import type { FacetOperatorProperties } from "../query-bar/components/facet-actions/components/facet-operator/facet-operator";
 import type { QueryFacetSource } from "../query-bar/components/facet-actions/facet-actions.types";
+import type { QuerySortOrder } from "../query-link/components/query-language/query-language.types";
 import type { QueryMenuTreeProperties } from "../query-menu-tree/query-menu-tree";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
@@ -80,9 +81,6 @@ export type QueryMenuOptions = Pick<
   QueryMenuTreeProperties,
   "noteBranches" | "pickOnEnter" | "placeholder" | "revealPicks"
 >;
-
-/** Which way a sort facet orders, named as the GraphQL enum is. */
-export type QuerySortOrder = "ASCENDING" | "DESCENDING";
 
 /** Facets a caller draws around a strip's own. */
 export interface QueryStripAdditions {

@@ -52,12 +52,13 @@ quasi-aliquot-sum filter group select sort
 quasi-aliquot-sum-by-magnitude filter group
 quasi-aliquot-length filter group select sort
 quasi-aliquot-length-by-10 filter group
-magnitude-1-10 filter select
-magnitude-11-100 filter select
-magnitude-101-1000 filter select
-magnitude-1001-10000 filter select
-magnitude-10001-100000 filter select
-magnitude-100001-1000000 filter select
+magnitude-1-9 filter select
+magnitude-10-99 filter select
+magnitude-100-999 filter select
+magnitude-1000-9999 filter select
+magnitude-10000-99999 filter select
+magnitude-100000-999999 filter select
+magnitude-1000000-9999999 filter select
 unit filter select
 prime filter select
 mersenne-prime filter select

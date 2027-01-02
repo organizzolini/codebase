@@ -27,7 +27,7 @@ import {
   BUILDER_TEST,
   BUILDER_WAIT,
   findDayCell,
-  findDisplayRow,
+  findSettingsRow,
   findToolbar,
   pickCalendarLayout,
 } from "../../calendar-page";
@@ -354,7 +354,7 @@ describe("index", () => {
 
         expect(readGroupOpenKeys()).toStrictEqual([[], ["kind-aspect"]]);
 
-        fireEvent.click(await findDisplayRow("Compare to previous period"));
+        fireEvent.click(await findSettingsRow("Compare to previous period"));
         await waitFor(() => {
           expect(
             readServedApi().requests.calendarEvents.filter(

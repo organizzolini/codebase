@@ -1,9 +1,11 @@
 import type {
-  QueryCatalogLimits,
-  QueryCatalogLink,
   QueryFilterRule,
   QuerySortFacet,
   QueryState,
+} from "../../../query-link/components/query-language/query-language.types";
+import type {
+  QueryCatalogLimits,
+  QueryCatalogLink,
 } from "../../query-bar.types";
 import type { ReactNode } from "react";
 

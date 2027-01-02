@@ -352,7 +352,7 @@ describe(useSkyfieldFocusMenu, () => {
       expect(row("body:sun")).not.toHaveProperty("disabled", true);
       expect(row("constellation:orion")).toMatchObject({
         disabled: true,
-        note: "Not drawn — check Constellations in Display.",
+        note: "Not drawn — check Constellations in Settings.",
       });
       expect(row("constellation:antlia")).toBeUndefined();
       expect(row("constellation:lyra")).toMatchObject({
@@ -361,7 +361,7 @@ describe(useSkyfieldFocusMenu, () => {
       });
       expect(row("star:32349")).toMatchObject({
         disabled: true,
-        note: "Not drawn — check Stars in Display.",
+        note: "Not drawn — check Stars in Settings.",
       });
 
       const drawn = menu(undefined, {

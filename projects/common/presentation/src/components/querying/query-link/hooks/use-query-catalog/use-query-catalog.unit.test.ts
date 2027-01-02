@@ -20,7 +20,7 @@ import type {
   QueryOperator,
   QuerySortFacet,
   QueryState,
-} from "../../../query-bar/query-bar.types";
+} from "../../components/query-language/query-language.types";
 
 const {
   countFilterNodes,

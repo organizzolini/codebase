@@ -5,7 +5,7 @@ import { BARE_ATTRIBUTE } from "../../../../../../../../query-bar.constants";
 
 import { useOptionGroups } from "./use-option-groups";
 
-import type { QueryState } from "../../../../../../../../query-bar.types";
+import type { QueryState } from "../../../../../../../../../query-link/components/query-language/query-language.types";
 import type { Attribute } from "../../../../../../attribute-menu.types";
 
 // 🔐 Private Constants

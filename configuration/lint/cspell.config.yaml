@@ -257,7 +257,7 @@ patterns:
     pattern: /\b\d{2}x\d{2}y[\da-f]+/g
   # Lint rule names that embed a banned abbreviation, from ESLint, oxlint, squawk, and fallow.
   - name: lint-rule-name
-    pattern: /\bno-(?:param-reassign|obj-calls|hex-escape|children-prop)\b|\bban-char-field\b|\bprop-drilling\b/g
+    pattern: /\bno-(?:param-reassign|obj-calls|hex-escape|children-prop)\b|\bban-char-field\b|\bprop-drilling\b|\bunused-component-prop\b/g
   # External identifiers that embed a banned abbreviation and cannot be renamed: the
   # `mdast-util-*` packages, Zod's `RefinementCtx`, pytest's `tmp_path`, Python's
   # `secrets.token_hex()`, the `git config --bool` flag, the `NUM` tag,

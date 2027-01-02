@@ -10,6 +10,8 @@ mock_provider "github" {}
 
 mock_provider "openrouter" {}
 
+mock_provider "tls" {}
+
 # The Kubernetes and Helm providers are configured from the cluster's kubeconfig, so the
 # mocked cluster carries a valid one: base64 of a minimal YAML kubeconfig.
 override_resource {
@@ -143,6 +145,11 @@ run "the_kubernetes_and_database_modules_wire_the_namespaces_and_secrets" {
   assert {
     condition     = { caelundas = [module.caelundas_database.namespace, module.caelundas_database.role], enumerrans = [module.enumerrans_database.namespace, module.enumerrans_database.role], meanderaw = [module.meanderaw_database.namespace, module.meanderaw_database.role], lexico = [module.lexico_database.namespace, module.lexico_database.role] } == { caelundas = ["caelundas", "caelundas_username"], enumerrans = ["enumerrans", "enumerrans_username"], meanderaw = ["meanderaw", "meanderaw_username"], lexico = ["lexico", "lexico_username"] }
     error_message = "The database module must create the caelundas, enumerrans, meanderaw and lexico namespaces and serve each project's role."
+  }
+
+  assert {
+    condition     = module.caelundas_push_key.secret_name == "caelundas-push"
+    error_message = "The caelundas API must find its push key in the caelundas-push Secret."
   }
 }
 

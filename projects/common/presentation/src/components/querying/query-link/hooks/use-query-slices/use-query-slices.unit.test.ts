@@ -21,13 +21,13 @@ import { useQueryCatalog } from "../use-query-catalog/use-query-catalog";
 import { useQuerySlices } from "./use-query-slices";
 
 import type { Attribute } from "../../../query-bar/components/attribute-menu/attribute-menu.types";
+import type { QueryCatalog } from "../../../query-bar/query-bar.types";
 import type {
-  QueryCatalog,
   QueryFilterNode,
   QueryFilterRule,
   QueryOperator,
   QueryState,
-} from "../../../query-bar/query-bar.types";
+} from "../../components/query-language/query-language.types";
 import type { QueryReadOptions } from "../../query-link.types";
 
 const { countFilterNodes, toRankedQuery } = renderHook(() => useQueryCatalog())

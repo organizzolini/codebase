@@ -2,7 +2,7 @@ import { useEffect, useRef as useReference } from "react";
 
 import { COMPACT_DISPLAY } from "../../../../query-bar.constants";
 
-import type { QueryState } from "../../../../query-bar.types";
+import type { QueryState } from "../../../../../query-link/components/query-language/query-language.types";
 import type { UseCompactFocusResult } from "./use-compact-focus.types";
 
 // 🧩 Hook
@@ -38,7 +38,7 @@ export function useCompactFocus(value: QueryState): UseCompactFocusResult {
       ?.querySelector<HTMLElement>(
         compact
           ? '[data-testid="query-sheet-bar"] button'
-          : '[aria-label="Display"] button',
+          : '[aria-label="Settings"] button',
       )
       ?.focus();
   }, [compact]);

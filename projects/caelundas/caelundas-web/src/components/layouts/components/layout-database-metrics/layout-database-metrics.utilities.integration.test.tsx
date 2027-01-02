@@ -16,8 +16,8 @@ import {
 import {
   BUILDER_TEST,
   BUILDER_WAIT,
-  findDisplayRow,
   findLayoutOption,
+  findSettingsRow,
   pickCalendarLayout,
   readCalendarLayout,
 } from "../../../../../testing/calendar/calendar-page";
@@ -231,13 +231,13 @@ describe("metric layouts", () => {
     }, BUILDER_WAIT);
   });
 
-  it("compares with the period before when the Display menu says so", async () => {
+  it("compares with the period before when the Settings menu says so", async () => {
     await renderCalendarRoute(
       `/?layout=charts&${monthParameter("2026-03-04")}`,
     );
     await screen.findAllByTestId("metric-chart");
 
-    fireEvent.click(await findDisplayRow("Compare to previous period"));
+    fireEvent.click(await findSettingsRow("Compare to previous period"));
 
     await waitFor(() => {
       const totals = readServedApi().requests.calendarEvents.filter(
@@ -278,7 +278,7 @@ describe("metric layouts", () => {
   it("offers the comparison on the metric layouts only", async () => {
     await renderCalendarRoute(`/?layout=table&${monthParameter("2026-03-04")}`);
 
-    await findDisplayRow("Colors");
+    await findSettingsRow("Colors");
 
     expect(screen.queryByText("Compare to previous period")).toBeNull();
   });

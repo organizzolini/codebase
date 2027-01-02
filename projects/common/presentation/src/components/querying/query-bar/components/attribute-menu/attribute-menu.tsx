@@ -11,7 +11,8 @@ import { AttributeState } from "./components/attribute-state/attribute-state";
 import { useColumnFocus } from "./hooks/use-menu-navigation/hooks/use-column-focus/use-column-focus";
 import { useMenuNavigation } from "./hooks/use-menu-navigation/use-menu-navigation";
 
-import type { QueryCatalogLimits, QueryState } from "../../query-bar.types";
+import type { QueryState } from "../../../query-link/components/query-language/query-language.types";
+import type { QueryCatalogLimits } from "../../query-bar.types";
 import type {
   Attribute,
   AttributeIndex,

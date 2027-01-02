@@ -3,13 +3,14 @@ import { z } from "zod";
 import {
   ALTERNATIVE_SCORED_OPERATORS,
   SCORED_OPERATORS,
-} from "../query-bar/query-bar.constants";
+  statedRuleSchema,
+} from "./components/query-language/query-language.constants";
 
 import type {
   QueryFilterRule,
   QueryOperator,
-} from "../query-bar/query-bar.types";
-import type { QuerySortOrder } from "../query-strip/query-strip.types";
+  QuerySortOrder,
+} from "./components/query-language/query-language.types";
 
 // 🔐 Private Constants
 
@@ -46,25 +47,8 @@ const rangeSchema = z.union([
 /** One number, as a number comparison takes it. */
 const comparedSchema = z.tuple([boundSchema.refine((bound) => bound !== "")]);
 
-/** Every operator a link holds. */
-const OPERATORS = {
-  ALL_OF: "ALL_OF",
-  ANY: "ANY",
-  AT_LEAST: "AT_LEAST",
-  AT_MOST: "AT_MOST",
-  BETWEEN: "BETWEEN",
-  CONTAINS: "CONTAINS",
-  GREATER_THAN: "GREATER_THAN",
-  IS: "IS",
-  LESS_THAN: "LESS_THAN",
-  MATCHES: "MATCHES",
-  MEANS: "MEANS",
-  SIMILAR_TO: "SIMILAR_TO",
-  STARTS_WITH: "STARTS_WITH",
-} as const satisfies { [Operator in QueryOperator]: Operator };
-
 /** What an operator's values must be, where not any texts. */
-const VALUE_SCHEMAS: Partial<Record<keyof typeof OPERATORS, z.ZodType>> = {
+const VALUE_SCHEMAS: Partial<Record<QueryOperator, z.ZodType>> = {
   AT_LEAST: comparedSchema,
   AT_MOST: comparedSchema,
   BETWEEN: rangeSchema,
@@ -78,23 +62,12 @@ const ORDERS = {
   DESCENDING: "DESCENDING",
 } as const satisfies { [Order in QuerySortOrder]: Order };
 
-const filterRuleSchema: z.ZodType<QueryFilterRule> = z
-  .object({
-    either: z.string().min(1).exactOptional(),
-    field: z.string(),
-    negated: z.boolean().exactOptional(),
-    operator: z.enum(OPERATORS),
-    values: z.array(z.string()),
-  })
-  .refine(
-    ({ operator, values }) =>
-      VALUE_SCHEMAS[operator]?.safeParse(values).success !== false,
-  );
+const filterRuleSchema: z.ZodType<QueryFilterRule> = statedRuleSchema.refine(
+  ({ operator, values }) =>
+    VALUE_SCHEMAS[operator]?.safeParse(values).success !== false,
+);
 
 // 🔑 Public Constants
-
-/** The field of the one rule that holds the days shown. */
-export const DATE_FIELD = "date";
 
 /** The operators that score, so that relevance sorts. */
 export const SCORING_OPERATORS: ReadonlySet<string> = new Set([

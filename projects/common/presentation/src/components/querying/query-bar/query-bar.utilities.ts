@@ -4,7 +4,7 @@ import {
   RELEVANCE_SORT,
   SCORED_OPERATORS,
   VALUE_OPTIONAL_OPERATORS,
-} from "./query-bar.constants";
+} from "../query-link/components/query-language/query-language.constants";
 
 import type {
   QueryFilterNode,
@@ -12,7 +12,7 @@ import type {
   QueryInputShape,
   QuerySortFacet,
   QueryState,
-} from "./query-bar.types";
+} from "../query-link/components/query-language/query-language.types";
 
 // 🌎 Public Functions
 
