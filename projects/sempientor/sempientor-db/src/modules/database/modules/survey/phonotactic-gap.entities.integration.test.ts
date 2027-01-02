@@ -4,10 +4,12 @@ import {
   SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS,
   startSempientorDatabase,
 } from "../../../../../testing/sempientor-database.fixture";
-import { Word } from "../lexicon/lexicon.entities";
-import { Survey, surveyKind } from "../surveys/surveys.entities";
+import { Word } from "../word/word.entities";
 
-import { PhonotacticGap, SemanticGap } from "./gaps.entities";
+import { PhonotacticGap } from "./phonotactic-gap.entities";
+import { SemanticGap } from "./semantic-gap.entities";
+import { surveyKind } from "./survey.constants";
+import { Survey } from "./survey.entities";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
@@ -16,7 +18,7 @@ import type { DatabaseTestingModule } from "@codebase/persistence/testing";
  * migrated by the real migrations, and asserts the phonotactic natural key and
  * the cascade from the survey.
  */
-describe("gaps entities", () => {
+describe("survey gap entities", () => {
   let database: DatabaseTestingModule;
 
   /** Saves a survey. */
@@ -61,7 +63,12 @@ describe("gaps entities", () => {
     );
 
     await expect(gaps.findOneByOrFail({ id: saved.id })).resolves.toMatchObject(
-      { form: "bæt", score: 0.75, surveyId: survey.id, wordId: word.id },
+      {
+        form: "bæt",
+        score: 0.75,
+        surveyId: survey.id,
+        wordId: word.id,
+      },
     );
   });
 
@@ -93,7 +100,11 @@ describe("gaps entities", () => {
     );
 
     await expect(gaps.findOneByOrFail({ id: saved.id })).resolves.toMatchObject(
-      { cell: { axes: [0, 1] }, occupiedNeighbors: 3, rank: 1 },
+      {
+        cell: { axes: [0, 1] },
+        occupiedNeighbors: 3,
+        rank: 1,
+      },
     );
 
     await database.repository(Survey).delete(survey.id);

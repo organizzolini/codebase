@@ -5,24 +5,22 @@ import path from "node:path";
 import { createDataSource } from "@codebase/persistence";
 
 import { DATABASE_PROJECT } from "./database.constants";
-import { Coinage, CoinagePart } from "./modules/coinages/coinages.entities";
-import { CorpusFrequency } from "./modules/corpus-frequencies/corpus-frequencies.entities";
-import { PhonotacticGap, SemanticGap } from "./modules/gaps/gaps.entities";
-import { Pronunciation, Sense, Word } from "./modules/lexicon/lexicon.entities";
-import {
-  MorphemeSense,
-  MorphemeSenseMember,
-} from "./modules/morpheme-senses/morpheme-senses.entities";
-import {
-  Morpheme,
-  MorphemePartOfSpeech,
-  WordMorpheme,
-} from "./modules/morphemes/morphemes.entities";
-import {
-  PhonotacticBiphone,
-  PhonotacticSegment,
-} from "./modules/phonotactics/phonotactics.entities";
-import { Survey } from "./modules/surveys/surveys.entities";
+import { CoinagePart } from "./modules/coinage/coinage-part.entities";
+import { Coinage } from "./modules/coinage/coinage.entities";
+import { CorpusFrequency } from "./modules/corpus-frequency/corpus-frequency.entities";
+import { MorphemeSenseMember } from "./modules/morpheme-sense/morpheme-sense-member.entities";
+import { MorphemeSense } from "./modules/morpheme-sense/morpheme-sense.entities";
+import { MorphemePartOfSpeech } from "./modules/morpheme/morpheme-part-of-speech.entities";
+import { Morpheme } from "./modules/morpheme/morpheme.entities";
+import { WordMorpheme } from "./modules/morpheme/word-morpheme.entities";
+import { PhonotacticBiphone } from "./modules/phonotactic-segment/phonotactic-biphone.entities";
+import { PhonotacticSegment } from "./modules/phonotactic-segment/phonotactic-segment.entities";
+import { PhonotacticGap } from "./modules/survey/phonotactic-gap.entities";
+import { SemanticGap } from "./modules/survey/semantic-gap.entities";
+import { Survey } from "./modules/survey/survey.entities";
+import { Pronunciation } from "./modules/word/pronunciation.entities";
+import { Sense } from "./modules/word/sense.entities";
+import { Word } from "./modules/word/word.entities";
 
 // 🔐 Private Constants
 

@@ -5,7 +5,7 @@ import {
   startSempientorDatabase,
 } from "../../../../../testing/sempientor-database.fixture";
 
-import { CorpusFrequency } from "./corpus-frequencies.entities";
+import { CorpusFrequency } from "./corpus-frequency.entities";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
@@ -13,7 +13,7 @@ import type { DatabaseTestingModule } from "@codebase/persistence/testing";
  * Round-trips corpus frequencies through a throwaway Postgres migrated by the
  * real migrations, and asserts the natural key a loader upserts by.
  */
-describe("corpus frequencies entities", () => {
+describe("corpus frequency entities", () => {
   let database: DatabaseTestingModule;
 
   beforeAll(async () => {

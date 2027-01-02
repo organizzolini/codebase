@@ -5,7 +5,9 @@ import {
   startSempientorDatabase,
 } from "../../../../../testing/sempientor-database.fixture";
 
-import { Pronunciation, Sense, Word } from "./lexicon.entities";
+import { Pronunciation } from "./pronunciation.entities";
+import { Sense } from "./sense.entities";
+import { Word } from "./word.entities";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
@@ -25,7 +27,7 @@ function vectorStarting(head: [number, number]): number[] {
  * throwaway Postgres migrated by the real migration, and asserts the natural
  * keys ingestion upserts by.
  */
-describe("lexicon entities", () => {
+describe("word entities", () => {
   let database: DatabaseTestingModule;
 
   /** Saves a word with every part of its entry. */

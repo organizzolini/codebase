@@ -4,13 +4,11 @@ import {
   SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS,
   startSempientorDatabase,
 } from "../../../../../testing/sempientor-database.fixture";
-import { Word } from "../lexicon/lexicon.entities";
+import { Word } from "../word/word.entities";
 
-import {
-  Morpheme,
-  MorphemePartOfSpeech,
-  WordMorpheme,
-} from "./morphemes.entities";
+import { MorphemePartOfSpeech } from "./morpheme-part-of-speech.entities";
+import { Morpheme } from "./morpheme.entities";
+import { WordMorpheme } from "./word-morpheme.entities";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
@@ -19,7 +17,7 @@ import type { DatabaseTestingModule } from "@codebase/persistence/testing";
  * a throwaway Postgres migrated by the real migrations, and asserts the natural
  * keys each is written by.
  */
-describe("morphemes entities", () => {
+describe("morpheme entities", () => {
   let database: DatabaseTestingModule;
 
   /** Saves a suffix morpheme form. */

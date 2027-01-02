@@ -10,39 +10,16 @@ import {
 
 import { PostgresqlUpdatableEntity } from "@codebase/persistence";
 
-import { Word } from "../lexicon/lexicon.entities";
-import { MorphemeSense } from "../morpheme-senses/morpheme-senses.entities";
-import { Morpheme } from "../morphemes/morphemes.entities";
-import { Survey } from "../surveys/surveys.entities";
+import { MorphemeSense } from "../morpheme-sense/morpheme-sense.entities";
+import { Survey } from "../survey/survey.entities";
+import { Word } from "../word/word.entities";
 
+import { assayVerdicts, reviewDecisionKinds } from "./coinage.constants";
+
+import type { AssayVerdict, ReviewDecisionKind } from "./coinage.types";
 import type { Relation } from "typeorm";
 
 // 🧬 Entities
-
-/** The judge's finding on a coinage's meaning; null means not judged. */
-export const assayVerdict = {
-  failed: "failed",
-  passed: "passed",
-} as const;
-
-/** Union of assay verdict values. */
-export type AssayVerdict = (typeof assayVerdict)[keyof typeof assayVerdict];
-
-/** The assay verdicts, as the enum column lists them. */
-export const assayVerdicts = Object.values(assayVerdict);
-
-/** What a person decided about a coinage; pending is not recorded. */
-export const reviewDecisionKind = {
-  approved: "approved",
-  rejected: "rejected",
-} as const;
-
-/** Union of review decision values. */
-export type ReviewDecisionKind =
-  (typeof reviewDecisionKind)[keyof typeof reviewDecisionKind];
-
-/** The review decisions, as the enum column lists them. */
-export const reviewDecisionKinds = Object.values(reviewDecisionKind);
 
 /**
  * One reading of a form: the parts and senses it was composed from.
@@ -62,7 +39,9 @@ export const reviewDecisionKinds = Object.values(reviewDecisionKind);
 @Index(
   "coinages_survey_last_sense_score",
   ["surveyId", "lastSenseId", "score", "id"],
-  { where: `"meaning_verdict" IS NULL` },
+  {
+    where: `"meaning_verdict" IS NULL`,
+  },
 )
 @Index("coinages_survey_last_sense_judged", ["surveyId", "lastSenseId"], {
   where: `"meaning_verdict" IS NOT NULL`,
@@ -208,47 +187,4 @@ export class Coinage extends PostgresqlUpdatableEntity {
   })
   @Index("coinages_word_id")
   wordId?: null | string;
-}
-
-/**
- * One morpheme of a reading, with the sense applied, at its place in word order.
- *
- * The natural key is the reading and position. Deleting a sense clears the choice and keeps the part.
- */
-@Entity({
-  comment: "One morpheme of a coinage and the sense applied",
-  name: "coinage_parts",
-})
-@Unique("coinage_parts_coinage_position", ["coinageId", "position"])
-export class CoinagePart extends PostgresqlUpdatableEntity {
-  @JoinColumn({ name: "coinage_id" })
-  @ManyToOne(() => Coinage, { nullable: false, onDelete: "CASCADE" })
-  coinage?: Relation<Coinage>;
-
-  @Column("uuid", { comment: "The reading this part composes" })
-  coinageId!: string;
-
-  @JoinColumn({ name: "morpheme_id" })
-  @ManyToOne(() => Morpheme, { nullable: false, onDelete: "RESTRICT" })
-  morpheme?: Relation<Morpheme>;
-
-  @Column("uuid", { comment: "The morpheme occupying this place" })
-  @Index("coinage_parts_morpheme_id")
-  morphemeId!: string;
-
-  @Column("smallint", {
-    comment: "Zero-based place of the part in word order",
-  })
-  position!: number;
-
-  @JoinColumn({ name: "sense_id" })
-  @ManyToOne(() => MorphemeSense, { nullable: true, onDelete: "SET NULL" })
-  sense?: Relation<MorphemeSense>;
-
-  @Column("uuid", {
-    comment: "The morpheme sense applied, null for a root or a deleted sense",
-    nullable: true,
-  })
-  @Index("coinage_parts_sense_id")
-  senseId?: null | string;
 }

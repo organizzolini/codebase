@@ -5,11 +5,9 @@ import {
   startSempientorDatabase,
 } from "../../../../../testing/sempientor-database.fixture";
 
-import {
-  PhonotacticBiphone,
-  PhonotacticSegment,
-  syllableSlot,
-} from "./phonotactics.entities";
+import { PhonotacticBiphone } from "./phonotactic-biphone.entities";
+import { syllableSlot } from "./phonotactic-segment.constants";
+import { PhonotacticSegment } from "./phonotactic-segment.entities";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
@@ -18,7 +16,7 @@ import type { DatabaseTestingModule } from "@codebase/persistence/testing";
  * migrated by the real migrations, and asserts the natural keys a learner
  * upserts by.
  */
-describe("phonotactics entities", () => {
+describe("phonotactic segment entities", () => {
   let database: DatabaseTestingModule;
 
   beforeAll(async () => {

@@ -2,18 +2,11 @@ import { Column, Entity, Unique } from "typeorm";
 
 import { PostgresqlUpdatableEntity } from "@codebase/persistence";
 
+import { surveyKinds } from "./survey.constants";
+
+import type { SurveyKind } from "./survey.types";
+
 // 🧬 Entities
-
-/** The kind of gap a survey looks for. */
-export const surveyKind = {
-  morphological: "morphological",
-} as const;
-
-/** Union of survey kind values. */
-export type SurveyKind = (typeof surveyKind)[keyof typeof surveyKind];
-
-/** The survey kinds, as the enum column lists them. */
-export const surveyKinds = Object.values(surveyKind);
 
 /**
  * One run of a survey, with the parameters it ran under.

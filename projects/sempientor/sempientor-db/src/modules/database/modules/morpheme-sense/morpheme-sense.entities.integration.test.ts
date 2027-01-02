@@ -5,10 +5,12 @@ import {
   SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS,
   startSempientorDatabase,
 } from "../../../../../testing/sempientor-database.fixture";
-import { Word } from "../lexicon/lexicon.entities";
-import { Morpheme, WordMorpheme } from "../morphemes/morphemes.entities";
+import { Morpheme } from "../morpheme/morpheme.entities";
+import { WordMorpheme } from "../morpheme/word-morpheme.entities";
+import { Word } from "../word/word.entities";
 
-import { MorphemeSense, MorphemeSenseMember } from "./morpheme-senses.entities";
+import { MorphemeSenseMember } from "./morpheme-sense-member.entities";
+import { MorphemeSense } from "./morpheme-sense.entities";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
@@ -23,7 +25,7 @@ interface Occurrence {
  * through a throwaway Postgres migrated by the real migrations, and asserts
  * the required columns, the natural keys and the cascades.
  */
-describe("morpheme senses entities", () => {
+describe("morpheme sense entities", () => {
   let database: DatabaseTestingModule;
 
   /** Saves a suffix morpheme, however nothing else yet bears it. */

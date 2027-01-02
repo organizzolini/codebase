@@ -5,7 +5,8 @@ import {
   startSempientorDatabase,
 } from "../../../../../testing/sempientor-database.fixture";
 
-import { Survey, surveyKind } from "./surveys.entities";
+import { surveyKind } from "./survey.constants";
+import { Survey } from "./survey.entities";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
@@ -16,7 +17,7 @@ const PARAMETERS = { maximumDepth: 2, minimumProductivity: 0.1 };
  * Round-trips surveys through a throwaway Postgres migrated by the real
  * migrations, and asserts the kind enum and the natural key.
  */
-describe("surveys entities", () => {
+describe("survey entities", () => {
   let database: DatabaseTestingModule;
 
   /** Saves a survey of the morphological kind under parameters. */

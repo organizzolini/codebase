@@ -4,11 +4,13 @@ import {
   SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS,
   startSempientorDatabase,
 } from "../../../../../testing/sempientor-database.fixture";
-import { Word } from "../lexicon/lexicon.entities";
-import { Morpheme } from "../morphemes/morphemes.entities";
-import { Survey, surveyKind } from "../surveys/surveys.entities";
+import { Morpheme } from "../morpheme/morpheme.entities";
+import { surveyKind } from "../survey/survey.constants";
+import { Survey } from "../survey/survey.entities";
+import { Word } from "../word/word.entities";
 
-import { Coinage, CoinagePart } from "./coinages.entities";
+import { CoinagePart } from "./coinage-part.entities";
+import { Coinage } from "./coinage.entities";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
@@ -25,7 +27,7 @@ const SCORES = {
  * migrated by the real migrations, and asserts the defaults, the unit-interval
  * checks and the natural keys.
  */
-describe("coinage readings entities", () => {
+describe("coinage entities", () => {
   let database: DatabaseTestingModule;
 
   /** Saves a survey. */
