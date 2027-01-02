@@ -10,7 +10,7 @@ describe(PresentationStrips, () => {
     cleanup();
   });
 
-  it("draws the layout, settings and view strips in turn", () => {
+  it("draws the settings, layout and view strips in turn", () => {
     render(
       <PresentationStrips
         catalog={CATALOG}
@@ -24,7 +24,7 @@ describe(PresentationStrips, () => {
         .getAllByRole("group")
         .filter((group) => group.dataset["testid"] === "query-strip")
         .map((group) => group.getAttribute("aria-label")),
-    ).toStrictEqual(["Layout", "Settings", "View"]);
+    ).toStrictEqual(["Settings", "Layout", "View"]);
   });
 
   it("draws the one asked for alone", () => {

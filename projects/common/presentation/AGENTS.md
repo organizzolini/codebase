@@ -194,7 +194,7 @@ is loading, the search box holds its text, and `QueryResults` reads nothing and
 draws skeletons. Keep the page mounted when the catalog lands, so that an open
 menu and its search stay.
 
-**The bar.** `QueryBar` draws the search box, then Layout, Settings, View, Select,
+**The bar.** `QueryBar` draws the search box, then Settings, Layout, View, Select,
 Group, Sort, Filter and Page. Give the page's results as its `children`. A phone,
 or the display `compact` (which the bar lists under Settings and `toQueryInput`
 never sends), draws `QuerySheet` in the strips' place; only the search box stays.
@@ -294,7 +294,8 @@ leading to the pick at first, else the first with rows, whatever `defaultOpen` a
 `revealPicks` say. Until something is typed, Down goes from the search box into the
 open row, where the arrows move between rows and columns; a search lists its matches
 in one list, with the keys below. The Layout strip sets it when a layout has `children`,
-in its opener's menu and its facet's; the sheet, one column wide, never does.
+in its opener's menu and its facet's, and the Settings strip when any of its rows does;
+the sheet, one column wide, never does, and opens a branch's rows beneath it.
 
 Neighbors sharing a `header` (a `QueryMenuNode`'s or an option's) are listed under it, drawn by
 `QueryMenuHeading` as in the attribute menu: text and no row, so the arrows pass over it and a
@@ -309,7 +310,9 @@ enters the tree. `pickOnEnter` highlights the first match as it is typed.
 
 **Menu rows** (`QueryMenuNode`) may hold an `input` (buttons, color or slider), an
 `icon`, `trailing` text, a `render` element (a router's link), `radio`,
-`disabled`, `defaultOpen`, and may sit under several branches. A `checkable`
+`disabled`, `defaultOpen`, and may sit under several branches. A leaf with `onPress`
+is an action: a press runs it, and it has no box, is never picked and counts toward
+no branch. A `checkable`
 branch picks itself, or with `"leaves"` every leaf beneath. A branch's
 `picked/total` counts the leaves and picked-by-itself branches beneath, each value
 once. A `QueryMenuLimit` is asked about every value a change would add at once.

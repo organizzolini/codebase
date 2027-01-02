@@ -6,12 +6,11 @@ import {
   useLoadingCatalog,
 } from "@codebase/presentation";
 
-import { useLayoutNames } from "../layouts-skeleton/hooks/use-index-parts/hooks/use-layout-names/use-layout-names";
-
 import { SkyfieldPanel } from "./components/skyfield-panel/skyfield-panel";
 import { SkyfieldStrips } from "./components/skyfield-strips/skyfield-strips";
 import { useCalendarCatalog } from "./hooks/use-calendar-query/hooks/use-calendar-catalog/use-calendar-catalog";
 import { useCalendarQuery } from "./hooks/use-calendar-query/use-calendar-query";
+import { useExportRows } from "./hooks/use-export-rows/use-export-rows";
 import { useGroupCapabilities } from "./hooks/use-group-capabilities/use-group-capabilities";
 import { useHiddenStrips } from "./hooks/use-hidden-strips/use-hidden-strips";
 import { useLayoutQuery } from "./hooks/use-layout-parameters/hooks/use-layout-query/use-layout-query";
@@ -84,13 +83,18 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
   const { toLoadingCatalog } = useLoadingCatalog();
   const { hidden } = useHiddenStrips(layout, page, isLoading);
   const sky = useSkyRows({ layout });
+  const exporting = useExportRows({
+    attributes,
+    isUnread,
+    layout,
+    value: query.value,
+    valuedAttributes,
+  });
   const grouping = useGroupCapabilities(layout, valuedAttributes);
   const { onChange: onLayoutChange } = useLayoutQuery();
-  const { readLayoutOption } = useLayoutNames();
   const { buildLocation } = useRouter();
 
   // 🏗 Setup
-  const value = { ...query.value, pagination: query.pagination };
   const isSkyfield = layout === "skyfield";
 
   // 💪 Handlers
@@ -101,8 +105,8 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
   ) => {
     const { pagination = query.pagination, ...rest } = next;
 
-    if (next.layout !== value.layout) {
-      onLayoutChange(readLayoutOption(next.layout), options?.replace);
+    if (next.layout !== query.value.layout) {
+      onLayoutChange(query.readLayoutOption(next.layout), options?.replace);
     } else if (
       JSON.stringify(rest) === JSON.stringify(query.value) &&
       JSON.stringify(pagination) !== JSON.stringify(query.pagination)
@@ -155,11 +159,15 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
         hidden={hidden}
         onChange={handleChange}
         ownStrips={isSkyfield ? <SkyfieldStrips className="contents" /> : null}
-        settingsRows={{ ...sky, facets: { after: [query.symbolsFacet] } }}
+        settingsRows={{
+          ...sky,
+          facets: { after: [query.symbolsFacet] },
+          items: [...exporting.items, ...sky.items],
+        }}
         toHref={toHref}
         // No count is known before the events are.
         total={isLoading ? undefined : total}
-        value={value}
+        value={{ ...query.value, pagination: query.pagination }}
       />
     </div>
   );

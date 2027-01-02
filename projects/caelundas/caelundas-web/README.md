@@ -106,6 +106,15 @@ with a value that fails these shows the error screen, as does a filter of more t
 only says how events nest; `filtering` alone narrows them. `sorting` is
 `{"facets":[{"field","order"}]}`, and `selecting` is `{"attributes":[],"metrics":[]}`.
 
+## Exporting events
+
+Settings, then Export events, opens a column of formats, each saving every event
+of the days and filters shown: ICS, for a calendar app, CSV or JSON. The download
+is always one ZIP, to be opened first, of numbered files that hold up to 1,000
+events each and open or import on their own.
+It is a copy of the events at that moment, not a subscription, and nothing about
+it is stored on the server.
+
 ## Skyfield link parameters
 
 The backdrop reads these from the page link; a value that does not parse shows

@@ -17,14 +17,13 @@ export function useQueryMenuColumns(
 ): UseQueryMenuColumnsResult {
   // 🪝 Hooks
   const { listPickedBranches } = useMenuRows();
-  const [shown, setShown] = useState<string>();
+  // Settled on mount, so that ticking a row never changes the column it is in.
+  const [shown, setShown] = useState(
+    toDeepest(listPickedBranches(items, picked)),
+  );
 
   // 🏗 Setup
-  const open = listPath(
-    shown ??
-      toDeepest(listPickedBranches(items, picked)) ??
-      findFirstBranch(items),
-  );
+  const open = listPath(shown ?? findFirstBranch(items));
 
   // 💪 Handlers
   const toggle: UseQueryMenuColumnsResult["toggle"] = (row) => {

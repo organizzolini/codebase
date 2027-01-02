@@ -269,7 +269,7 @@ exactly the window's height, the month too: its weeks split what the toolbar
 leaves, each day row never under 6rem, so only a window or phone too short for
 that scrolls the page) under a toolbar of two
 rows: today, previous and next and the
-period's title at the right; then the query bar, whose strips are Layout, Settings, View,
+period's title at the right; then the query bar, whose strips are Settings, Layout, View,
 Select, Group, Sort, Filter and Page, each a labelled row of facets (the
 Layout strip lists the layouts). A phone, or Compact query controls, has the sheet
 instead (see **The bar and the sheet** below). Times render in the zone the dataset's events carry.
@@ -352,6 +352,12 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   (`colors`, `compare`, `emojis`, `icons`), absent for colors alone and `[]` for none. Each layout offers its own
   (`OFFERED_DISPLAYS`) and keeps the rest in the link; the sky's rows write `skyfield.*`.
   Its one facet names the symbols drawn, Glyphs or Emojis, and a press switches them.
+- **Export events** (`useExportRows`) is a row of the Settings strip that opens a column of ICS, CSV and JSON. It
+  reads every event of the days and filters shown, not the page or the groups, in the browser. One page of the API
+  is one file, as Google Calendar is said to refuse an ICS file over 1 MB. Every export, one file or many, is one
+  ZIP (`fflate`), as a browser asks before, or blocks, several downloads from one press. Each file stands on its own, and
+  an event's `UID` is its id, so importing again updates it. An event the dataset has no start or end for
+  is cut at the days exported and says so.
 - **Attribute glyphs.** An attribute with an astrological symbol leads with it, from
   `GLYPH_BY_ATTRIBUTE_NAME` (`attribute-lead-icons.constants.ts`). `FILE_BY_ATTRIBUTE_NAME` names the artwork
   of an attribute whose symbol or lucide icon is shared or missing (Forming, Season, Eclipse, Hours); with no emoji

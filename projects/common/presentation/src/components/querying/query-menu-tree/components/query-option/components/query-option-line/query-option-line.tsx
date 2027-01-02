@@ -45,7 +45,7 @@ export function QueryOptionLine(
   const { node } = row;
 
   // 🪝 Hooks
-  const { hasBox } = useMenuValues();
+  const { canPick, hasBox } = useMenuValues();
   const slot = useInputTabStop(tree.active === row.key);
 
   // 🏗 Setup
@@ -54,7 +54,7 @@ export function QueryOptionLine(
   const indent = { paddingInlineStart: `${depth * 1.25 + 0.5}rem` };
   const content = (
     <>
-      {toMark(row, checked, { hasBox, tree })}
+      {toMark(row, checked, { canPick, hasBox, tree })}
       {node.icon === undefined ? null : (
         <span
           aria-hidden="true"
@@ -190,9 +190,14 @@ function toMark(
   row: QueryMenuRow,
   checked: "mixed" | boolean,
   {
+    canPick,
     hasBox,
     tree,
-  }: Readonly<{ hasBox: UseMenuValuesResult["hasBox"]; tree: QueryOptionTree }>,
+  }: Readonly<
+    Pick<UseMenuValuesResult, "canPick" | "hasBox"> & {
+      tree: QueryOptionTree;
+    }
+  >,
 ): ReactNode {
   const { columns = false, multiple } = tree;
   const isOff = tree.isCapped?.(row) === true;
@@ -214,7 +219,7 @@ function toMark(
             className="size-4 shrink-0"
           />
         )}
-        {row.node.input === undefined ? box : null}
+        {canPick(row.node) ? box : null}
       </>
     );
   }
