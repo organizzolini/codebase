@@ -2,6 +2,12 @@ import type { PostgresNormalizationScope } from "../../../../postgresql-normaliz
 
 // 🏷️ Types
 
+/** The columns of every table that is there and may be read. */
+export type PostgresNormalizationDeployedColumns = ReadonlyMap<
+  string,
+  ReadonlySet<string>
+>;
+
 /** A scope, parted by what the database holding the rows has. */
 export interface PostgresNormalizationDeployment {
   /** What its rows can test, tables without the columns missing there. */
@@ -10,9 +16,3 @@ export interface PostgresNormalizationDeployment {
   /** The rest, and why. */
   readonly untested: PostgresNormalizationScope;
 }
-
-/** The columns of every table that is there and may be read. */
-export type PostgresNormalizationThere = ReadonlyMap<
-  string,
-  ReadonlySet<string>
->;

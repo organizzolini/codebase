@@ -13,13 +13,13 @@ export interface PostgresNormalizationComparisonArguments {
 
 /** One row of a report's tables of facts. */
 export interface PostgresNormalizationReportedFact {
-  /** What repeats, without how much. */
+  /** How much repeats. */
+  readonly amount: string;
+
+  /** What it says of its table, one claim for each source. */
+  readonly claims: string[];
+
   readonly fact: string;
-
-  readonly howMuch: string;
-
-  /** The table and the fact, by which facts are told apart. */
-  readonly key: string;
 
   /** Where its part stands, the surest being 0. */
   readonly part: number;

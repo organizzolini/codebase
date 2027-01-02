@@ -1000,12 +1000,12 @@ tables that differ between them on the same rows. So a changed count in
 production never looks like a change of the branch. A branch without a changed
 migration starts no database.
 
-Both `--check` and `compare` compare two Markdown reports by what each fact says,
-without its count:
+Both `--check` and `compare` compare two Markdown reports by what each column
+follows from, and not by how often:
 
-- **New:** the earlier report does not have the fact, or is less sure of it, such
-  as partially where it is fully now.
-- **Gone:** the later report does not have it.
+- **New:** the earlier report does not name one of the sources, or is less sure
+  of it, such as partially where it is fully now.
+- **Gone:** the later report does not name one of them.
 
 A table that a run could not test for a reason that may pass, such as a timeout or
 a lock, is left out and named. Counts are rounded to two digits, so a few rows

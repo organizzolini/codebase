@@ -379,7 +379,8 @@ describe(PostgresqlNormalizationSourcesService, () => {
         new Error("lost reader-secret fixture_password"),
       );
 
-      await expect(open(CLUSTER)).rejects.toThrow("lost **** ****");
+      await expect(open(CLUSTER)).resolves.toHaveProperty("rows");
+      expect(output.stderr()).toContain("⚠️ lost **** ****\n");
       expect(closeForward).toHaveBeenCalledTimes(1);
       expect(destroy).toHaveBeenCalledTimes(1);
       expect(stop).toHaveBeenCalledTimes(1);
@@ -403,11 +404,12 @@ describe(PostgresqlNormalizationSourcesService, () => {
     expect(countListeners()).toBe(before);
   });
 
-  it("stops the container even when disconnecting fails", async () => {
+  it("keeps the result when disconnecting fails, says so, and stops the container", async () => {
     const before = countListeners();
     destroy.mockRejectedValue(new Error("lost fixture_password"));
 
-    await expect(open()).rejects.toThrow("lost ****");
+    await expect(open()).resolves.toHaveProperty("project", "fixture");
+    expect(output.stderr()).toContain("⚠️ lost ****\n");
     expect(stop).toHaveBeenCalledTimes(1);
     expect(countListeners()).toBe(before);
   });

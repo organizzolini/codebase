@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
+import { POSTGRES_NORMALIZATION_MUTUAL_NOTE } from "../postgresql-normalization-report/modules/postgresql-normalization-render/modules/finding-sentences/finding-sentences.constants";
 import {
   POSTGRES_NORMALIZATION_FACT_HEADINGS,
   POSTGRES_NORMALIZATION_PART_TITLE,
@@ -11,7 +12,9 @@ import { POSTGRES_NORMALIZATION_PASSING_REASONS } from "../postgresql-normalizat
 
 import {
   POSTGRES_NORMALIZATION_COMPARISON_INTRODUCTION,
+  POSTGRES_NORMALIZATION_FOLLOWING_PATTERN,
   POSTGRES_NORMALIZATION_ROW_PATTERN,
+  POSTGRES_NORMALIZATION_SOURCE_PATTERN,
   POSTGRES_NORMALIZATION_UNTESTED_COLUMNS_PATTERN,
 } from "./postgresql-normalization-comparison.constants";
 
@@ -37,12 +40,45 @@ export class PostgresqlNormalizationComparisonService {
 
   // 🔏 Private Methods
 
-  /** Every fact of a report by its key, but those of the tables left out. */
+  /** How sure the facts are of each claim, the surest being 0. */
+  private indexClaims(
+    facts: readonly PostgresNormalizationReportedFact[],
+  ): Map<string, number> {
+    return new Map(
+      facts.flatMap(({ claims, part }) => claims.map((claim) => [claim, part])),
+    );
+  }
+
+  /** What a fact claims: one column of each source, both ways when each gives the other. */
+  private listClaims(table: string, fact: string): string[] {
+    const { column, sources } =
+      POSTGRES_NORMALIZATION_FOLLOWING_PATTERN.exec(fact)?.groups ?? {};
+    if (column === undefined || sources === undefined) {
+      return [`${table} ${fact}`];
+    }
+
+    return sources.split("; ").flatMap((source) => {
+      const {
+        notes = "",
+        route = "",
+        start = source,
+      } = POSTGRES_NORMALIZATION_SOURCE_PATTERN.exec(source)?.groups ?? {};
+
+      return [
+        `${table} ${column} from ${start}${route}`,
+        ...(notes.startsWith(POSTGRES_NORMALIZATION_MUTUAL_NOTE)
+          ? [`${table} ${start} from ${column}`]
+          : []),
+      ];
+    });
+  }
+
+  /** Every fact of a report, but those of the tables left out. */
   private listFacts(
     report: string,
     leftOut: ReadonlySet<string>,
-  ): Map<string, PostgresNormalizationReportedFact> {
-    const facts = new Map<string, PostgresNormalizationReportedFact>();
+  ): PostgresNormalizationReportedFact[] {
+    const facts: PostgresNormalizationReportedFact[] = [];
     let part = -1;
     let table = "";
     for (const line of report.split("\n")) {
@@ -54,13 +90,13 @@ export class PostgresqlNormalizationComparisonService {
           ({ name }) => line === `${name}${POSTGRES_NORMALIZATION_PART_TITLE}`,
         );
       }
-      const { fact = "", howMuch = "" } =
+      const { amount = "", fact = "" } =
         POSTGRES_NORMALIZATION_ROW_PATTERN.exec(line)?.groups ?? {};
       const isRow =
         fact !== POSTGRES_NORMALIZATION_FACT_HEADINGS[0] && !/^-*$/u.test(fact);
       if (part >= 0 && isRow && !leftOut.has(table)) {
-        const key = `${table} ${fact}`;
-        facts.set(key, { fact, howMuch, key, part, table });
+        const claims = this.listClaims(table, fact);
+        facts.push({ amount, claims, fact, part, table });
       }
     }
 
@@ -102,7 +138,7 @@ export class PostgresqlNormalizationComparisonService {
               POSTGRES_NORMALIZATION_CERTAINTIES.map(({ name }, part) => ({
                 facts: facts
                   .filter((fact) => fact.table === table && fact.part === part)
-                  .map(({ fact, howMuch }) => [fact, howMuch]),
+                  .map(({ amount, fact }) => [fact, amount]),
                 name,
               })).filter((part) => part.facts.length > 0),
             ),
@@ -112,7 +148,7 @@ export class PostgresqlNormalizationComparisonService {
 
   // 🌎 Public Methods
 
-  /** A Markdown section for a reader who never saw the reports, empty without a change. A surer fact is new. */
+  /** A Markdown section for a reader who never saw the reports, empty without a change. A surer claim is new. */
   compare({
     after,
     before,
@@ -124,19 +160,26 @@ export class PostgresqlNormalizationComparisonService {
     ]);
     const earlier = this.listFacts(before, passing);
     const now = this.listFacts(after, passing);
+    const [earlierClaims, claimsNow] = [earlier, now].map((facts) =>
+      this.indexClaims(facts),
+    );
     const sections = [
       ...this.renderPart(
         "New",
-        [...now.values()].filter(
-          ({ key, part }) => part < (earlier.get(key)?.part ?? Infinity),
+        now.filter(({ claims, part }) =>
+          claims.some(
+            (claim) => part < (earlierClaims?.get(claim) ?? Infinity),
+          ),
         ),
       ),
       ...this.renderPart(
         "Gone",
-        [...earlier.values()].filter(({ key }) => !now.has(key)),
+        earlier.filter(({ claims }) =>
+          claims.some((claim) => !claimsNow?.has(claim)),
+        ),
       ),
     ];
-    if (sections.length === 0) {
+    if (sections.length === 0 && passing.size === 0) {
       return "";
     }
 

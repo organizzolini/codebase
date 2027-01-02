@@ -3,7 +3,7 @@ import type { PostgresqlClusterEnvironment } from "../../../../../postgresql-syn
 // 🏷️ Types
 
 /** The two sides to compare. */
-export interface PostgresNormalizationRefs {
+export interface PostgresNormalizationReferences {
   /** The ref the branch left; origin's default branch, else `main`, when undefined. */
   readonly base?: string | undefined;
 
@@ -12,7 +12,7 @@ export interface PostgresNormalizationRefs {
 }
 
 /** The command's flags, as typed. */
-export interface PostgresqlNormalizationCompareOptions extends PostgresNormalizationRefs {
+export interface PostgresqlNormalizationCompareOptions extends PostgresNormalizationReferences {
   readonly environment?: PostgresqlClusterEnvironment;
   readonly output?: string;
   readonly seedCommand?: string;

@@ -11,7 +11,7 @@ import { POSTGRES_NORMALIZATION_MIGRATIONS_GLOB } from "../postgresql-normalizat
 import { POSTGRES_NORMALIZATION_SNAPSHOT_PREFIX } from "./postgresql-normalization-compare.constants";
 
 import type { PostgresNormalizationAnalysis } from "../postgresql-normalization-analysis/postgresql-normalization-analysis.types";
-import type { PostgresNormalizationRefs as PostgresNormalizationReferences } from "./postgresql-normalization-compare.types";
+import type { PostgresNormalizationReferences } from "./postgresql-normalization-compare.types";
 import type { Branch } from "@codebase/processes";
 
 /**

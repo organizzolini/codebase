@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { PostgresqlNormalizationReferencesService } from "../postgresql-normalization-references/postgresql-normalization-references.service";
+import { PostgresqlNormalizationReferencesService } from "../../../postgresql-normalization-candidates/modules/postgresql-normalization-references/postgresql-normalization-references.service";
 
 import {
   POSTGRES_NORMALIZATION_ABSENT_REASON,
@@ -14,10 +14,10 @@ import type {
   PostgresNormalizationSkip,
   PostgresNormalizationTable,
 } from "../../../../postgresql-normalization.types";
-import type { PostgresNormalizationNeed } from "../postgresql-normalization-references/postgresql-normalization-references.types";
+import type { PostgresNormalizationNeed } from "../../../postgresql-normalization-candidates/modules/postgresql-normalization-references/postgresql-normalization-references.types";
 import type {
+  PostgresNormalizationDeployedColumns,
   PostgresNormalizationDeployment,
-  PostgresNormalizationThere,
 } from "./postgresql-normalization-deployment.types";
 
 /**
@@ -38,12 +38,12 @@ export class PostgresqlNormalizationDeploymentService {
   // 🔏 Private Methods
 
   /** Whether every column needed is there. */
-  private isThere(
-    there: PostgresNormalizationThere,
+  private isDeployed(
+    deployedColumns: PostgresNormalizationDeployedColumns,
     needs: readonly PostgresNormalizationNeed[],
   ): boolean {
     return needs.every(({ columns, table }) => {
-      const found = there.get(table);
+      const found = deployedColumns.get(table);
 
       return found !== undefined && columns.every((name) => found.has(name));
     });
@@ -52,9 +52,9 @@ export class PostgresqlNormalizationDeploymentService {
   /** Leaves out the columns a dependency decides that are not there, and it when none is. */
   private keepDependents(
     candidate: PostgresNormalizationCandidate,
-    there: PostgresNormalizationThere,
+    deployedColumns: PostgresNormalizationDeployedColumns,
   ): PostgresNormalizationCandidate[] {
-    const found = there.get(candidate.table);
+    const found = deployedColumns.get(candidate.table);
     if (candidate.kind !== "dependency" || found === undefined) {
       return [candidate];
     }
@@ -85,7 +85,7 @@ export class PostgresqlNormalizationDeploymentService {
   /** Parts the candidates, and lists those that only another table keeps from being tested. */
   private splitCandidates(
     candidates: readonly PostgresNormalizationCandidate[],
-    there: PostgresNormalizationThere,
+    deployedColumns: PostgresNormalizationDeployedColumns,
   ): {
     readonly tested: PostgresNormalizationCandidate[];
     readonly unlinked: PostgresNormalizationSkip[];
@@ -97,14 +97,14 @@ export class PostgresqlNormalizationDeploymentService {
     for (const candidate of candidates) {
       const { table } = candidate;
       const needs = this.references.listNeeds(candidate);
-      if (this.isThere(there, needs)) {
+      if (this.isDeployed(deployedColumns, needs)) {
         tested.push(candidate);
         continue;
       }
       untested.push(candidate);
       const own = needs.filter((need) => need.table === table);
       // What its own table lacks is listed once, for the table.
-      if (this.isThere(there, own)) {
+      if (this.isDeployed(deployedColumns, own)) {
         unlinked.push({
           columns: this.references.listColumns(candidate),
           reason: POSTGRES_NORMALIZATION_UNLINKED_REASON,
@@ -119,7 +119,7 @@ export class PostgresqlNormalizationDeploymentService {
   /** Parts the tables: those there with the columns found, the others without rows. */
   private splitTables(
     tables: readonly PostgresNormalizationTable[],
-    there: PostgresNormalizationThere,
+    deployedColumns: PostgresNormalizationDeployedColumns,
   ): {
     readonly tested: PostgresNormalizationTable[];
     readonly untested: PostgresNormalizationTable[];
@@ -127,9 +127,9 @@ export class PostgresqlNormalizationDeploymentService {
     const tested: PostgresNormalizationTable[] = [];
     const untested: PostgresNormalizationTable[] = [];
     for (const table of tables) {
-      const found = there.get(table.name);
+      const found = deployedColumns.get(table.name);
       if (found === undefined) {
-        untested.push({ ...table, estimatedRows: 0 });
+        untested.push(table);
       } else {
         tested.push({
           ...table,
@@ -148,17 +148,19 @@ export class PostgresqlNormalizationDeploymentService {
     { candidates, catalog, skipped }: PostgresNormalizationScope,
     deployed: PostgresNormalizationCatalog,
   ): PostgresNormalizationDeployment {
-    const there: PostgresNormalizationThere = new Map(
+    const deployedColumns: PostgresNormalizationDeployedColumns = new Map(
       deployed.tables.map(({ columns, name }) => [
         name,
         new Set(columns.map((column) => column.name)),
       ]),
     );
     const parts = this.splitCandidates(
-      candidates.flatMap((candidate) => this.keepDependents(candidate, there)),
-      there,
+      candidates.flatMap((candidate) =>
+        this.keepDependents(candidate, deployedColumns),
+      ),
+      deployedColumns,
     );
-    const tables = this.splitTables(catalog.tables, there);
+    const tables = this.splitTables(catalog.tables, deployedColumns);
 
     return {
       tested: {
@@ -171,7 +173,11 @@ export class PostgresqlNormalizationDeploymentService {
         catalog: { skipped: [], tables: tables.untested },
         skipped: [
           ...catalog.tables.flatMap((table) =>
-            this.skipTable(table, there.get(table.name), deployed.skipped),
+            this.skipTable(
+              table,
+              deployedColumns.get(table.name),
+              deployed.skipped,
+            ),
           ),
           ...parts.unlinked,
         ],
