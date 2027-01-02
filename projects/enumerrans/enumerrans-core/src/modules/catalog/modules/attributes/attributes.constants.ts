@@ -200,7 +200,7 @@ const ATTRIBUTE_DEFINITIONS: Record<AttributeSlug, AttributeDefinition> = {
   magnitude: {
     isExclusive: true,
     name: "Magnitude",
-    note: "The order of magnitude of a number: how many digits it has.",
+    note: "The order of magnitude of a number, set by how many digits it has.",
     order: 1,
     root: "number",
     slug: "magnitude",

@@ -7,7 +7,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **abundance**: Whether a number's aliquot sum is below, equal to or above the number; an attribute the menus draw under Aliquot.
 - **abundant**: An abundance tag, for a number whose aliquot sum exceeds it.
 - **aliquot**: Relating to the sum of a number's proper divisors; also the menu heading over those tags.
-- **average**: Only in divisor averages: harmonic and sublime numbers, identities on the mean and sum of a number's divisors.
+- **average**: Only in divisor patterns, whose slug is divisor-averages: harmonic and sublime numbers, identities on the mean and sum of a number's divisors.
 - **divisor**: A number that divides another with no remainder.
 - **either**: In a filter rule, the name shared by the rules of one "or", any of which a number may match.
 - **fate**: Where a number's aliquot sequence ends up, the `aliquot-fate` group the Aliquot fates view reads.

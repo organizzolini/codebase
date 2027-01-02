@@ -151,7 +151,7 @@ export const PROPERTY_TAG_DEFINITIONS = {
   magnitude: {
     ...ORDERED_BRANCH,
     name: "Magnitude",
-    note: "The order of magnitude of a number: how many digits it has.",
+    note: "The order of magnitude of a number, set by how many digits it has.",
     oeis: [],
     parents: [],
     rank: 10,

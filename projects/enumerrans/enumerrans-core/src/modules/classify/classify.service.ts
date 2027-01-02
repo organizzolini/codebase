@@ -190,7 +190,7 @@ export class ClassifyService {
     return magnitude[1];
   }
 
-  /** Perfection tags: semi-perfect, near-perfect, the multiples of n and hemi-perfect. */
+  /** Perfection tags: semiperfect, near-perfect, the multiples of n and hemiperfect. */
   private perfectionTags(value: number, context: RangeContext): TagSlug[] {
     const sigma = this.sievesService.valueAt(context.sigma, value);
     const tags: TagSlug[] = [];

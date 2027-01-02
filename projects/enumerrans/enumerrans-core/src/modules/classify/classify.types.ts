@@ -12,7 +12,7 @@ export interface RangeContext extends DivisorSieve {
   readonly max: number;
   /** Flags each value some s(m) takes, up to max + 1. */
   readonly reached: Uint8Array;
-  /** Flags the semi-perfect numbers. */
+  /** Flags the semiperfect numbers. */
   readonly semiPerfect: Uint8Array;
   /** The superabundant numbers up to max. */
   readonly superabundant: ReadonlySet<number>;

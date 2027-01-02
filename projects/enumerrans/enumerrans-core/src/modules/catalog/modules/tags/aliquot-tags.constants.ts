@@ -188,7 +188,7 @@ export const ALIQUOT_TAG_DEFINITIONS = {
   },
 } satisfies Partial<Record<CatalogTagSlug, TagDefinition>>;
 
-/** The quasi aliquot heading and every tag under it. */
+/** The quasi-aliquot heading and every tag under it. */
 export const QUASI_ALIQUOT_TAG_DEFINITIONS = {
   betrothed: {
     ...END_TAG,
