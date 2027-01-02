@@ -14,7 +14,7 @@ The conventions every NestJS project here shares: the service and command librar
 nx g conformetry:nestjs-service-module --name=<domain>   # module, service, unit test
 nx g conformetry:nestjs-command-module --name=<domain>   # a nest-commander command beside them
 nx g conformetry:nestjs-graphql-module --name=<domain>   # resolver, dataloader, entities, args; see references/graphql.md
-nx g conformetry:nestjs-entity-module --name=<entity> --className=<Entity>   # a TypeORM entity folder with no service: <entity>.entities.ts
+nx g conformetry:nestjs-entity-module --name=<entity>    # a TypeORM entity folder with no service: <entity>.entities.ts
 nx g conformetry:nestjs-entity-file --name=<entity> --className=<Entity> --module=<domain> --project=<project>   # <entity>.entities.ts in an existing module of a database project
 nx g conformetry:typescript-types-file --name=<domain> --module=<domain> --project=<project>       # <domain>.types.ts
 nx g conformetry:typescript-constants-file --name=<domain> --module=<domain> --project=<project>   # <domain>.constants.ts
