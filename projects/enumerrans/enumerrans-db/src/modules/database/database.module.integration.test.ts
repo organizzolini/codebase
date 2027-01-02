@@ -19,8 +19,9 @@ import {
   ENUMERRANS_DATABASE_MIGRATIONS,
 } from "./data-source.constants";
 import { DatabaseModule } from "./database.module";
-import { Tag } from "./modules/catalog/catalog.entities";
-import { AliquotEdge, NumberEntity } from "./modules/numbers/numbers.entities";
+import { AliquotEdge } from "./modules/number-entity/aliquot-edge.entities";
+import { NumberEntity } from "./modules/number-entity/number-entity.entities";
+import { Tag } from "./modules/tag/tag.entities";
 
 import type {
   DatabaseTestingModule,
@@ -423,7 +424,7 @@ describe("enumerrans database", () => {
       await container.stop();
     }, CONTAINER_TIMEOUT_MILLISECONDS);
 
-    it("runs the baseline, though older than the last recorded, then the drop", async () => {
+    it("runs the baseline, though older than the last recorded, then the rest", async () => {
       expect.hasAssertions();
 
       await expect(recorded()).resolves.toStrictEqual([
@@ -431,6 +432,7 @@ describe("enumerrans database", () => {
         "Migration1797200000001",
         "Migration1798022796364",
         "Migration1798039131618",
+        "Migration1798858435626",
       ]);
     });
 
@@ -466,6 +468,7 @@ describe("enumerrans database", () => {
       );
       await migrator.initialize();
       try {
+        await migrator.undoLastMigration();
         await migrator.undoLastMigration();
         await migrator.undoLastMigration();
         await migrator.undoLastMigration();

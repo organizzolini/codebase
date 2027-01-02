@@ -8,43 +8,17 @@ import {
   Tree,
   TreeChildren,
   TreeParent,
+  Unique,
 } from "typeorm";
 
 import { PostgresqlUpdatableEntity } from "@codebase/persistence";
 
-import { CatalogEntity } from "../catalog/catalog.entities";
-import { Measure } from "../measures/measures.entities";
+import { Measure } from "../measure/measure.entities";
 
+import type { Metric } from "./metric.entities";
 import type { Relation } from "typeorm";
 
 // 🧬 Entities
-
-/**
- * One row of the `metrics` table: a number the interface shows for a set of numbers, and the root of its expression tree.
- *
- * Seeded reference data. `expression_id` names the root node in `metric_expressions`, null only while the seed is written.
- */
-@Check("metrics_unit", `"unit" in ('count', 'none')`)
-@Entity()
-@Index("metrics_natural_key", ["slug"], { unique: true })
-@Index("metrics_expression_id", ["expressionId"], { unique: true })
-export class Metric extends CatalogEntity {
-  @JoinColumn({ name: "expression_id" })
-  @ManyToOne("MetricExpression", { nullable: true, onDelete: "SET NULL" })
-  expression?: null | Relation<MetricExpression>;
-
-  /** The root node of its expression tree, which no other metric shares. */
-  @Column("uuid", { nullable: true })
-  expressionId?: null | string;
-
-  /** Its lucide icon slug. */
-  @Column("text")
-  icon!: string;
-
-  /** `count` or `none`. */
-  @Column("text")
-  unit!: string;
-}
 
 /**
  * One node of a metric's expression tree: a measure, another metric, or an
@@ -55,16 +29,19 @@ export class Metric extends CatalogEntity {
   "metric_expressions_kind",
   `("kind" = 'measure' AND "measure_id" IS NOT NULL) OR ("kind" = 'metric' AND "metric_id" IS NOT NULL) OR ("kind" = 'operator' AND "operator" IS NOT NULL)`,
 )
-@Entity()
+@Entity({
+  comment: "One node of a metric's expression tree",
+  name: "metric_expressions",
+})
 @Index("metric_expressions_parent_position", ["parentId", "position"], {
   unique: true,
   where: `"parent_id" IS NOT NULL`,
 })
-@Index("metric_expressions_natural_key", ["path"], { unique: true })
 @Tree("closure-table", {
   ancestorColumnName: () => "ancestor_id",
   descendantColumnName: () => "descendant_id",
 })
+@Unique("metric_expressions_natural_key", ["path"])
 export class MetricExpression extends PostgresqlUpdatableEntity {
   @TreeChildren()
   children?: MetricExpression[];
@@ -82,7 +59,7 @@ export class MetricExpression extends PostgresqlUpdatableEntity {
   measureId?: null | string;
 
   @JoinColumn({ name: "metric_id" })
-  @ManyToOne(() => Metric, { nullable: true, onDelete: "RESTRICT" })
+  @ManyToOne("Metric", { nullable: true, onDelete: "RESTRICT" })
   metric?: null | Relation<Metric>;
 
   /** The metric a metric node reads. */

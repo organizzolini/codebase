@@ -1,6 +1,6 @@
-import { Check, Column, Entity, Index } from "typeorm";
+import { Check, Column, Entity, Unique } from "typeorm";
 
-import { CatalogEntity } from "../catalog/catalog.entities";
+import { CatalogEntity } from "../catalog-entity/catalog-entity.entities";
 
 // 🧬 Entities
 
@@ -11,8 +11,11 @@ import { CatalogEntity } from "../catalog/catalog.entities";
  */
 @Check("measures_aggregate", `"aggregate" in ('max', 'sum')`)
 @Check("measures_unit", `"unit" in ('count', 'none')`)
-@Entity()
-@Index("measures_natural_key", ["slug"], { unique: true })
+@Entity({
+  comment: "One total over a set of numbers",
+  name: "measures",
+})
+@Unique("measures_natural_key", ["slug"])
 export class Measure extends CatalogEntity {
   /** `sum` or `max` of `expression` over the set; none for the count. */
   @Column("text", { nullable: true })

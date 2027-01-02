@@ -2,22 +2,22 @@
 
 <!-- postgresql-erd:start -->
 
-[numbers (3 tables)](#numbers-3-tables) · [MetricExpression (4 tables)](#metricexpression-4-tables) · [Tag (5 tables)](#tag-5-tables) · [Standalone tables](#standalone-tables)
+[numbers (3 tables)](#numbers-3-tables) · [metric\_expressions (4 tables)](#metric_expressions-4-tables) · [tags (5 tables)](#tags-5-tables) · [Standalone tables](#standalone-tables)
 
 ## numbers (3 tables)
 
 ```mermaid
 erDiagram
   direction LR
-  AliquotEdge }o--|| numbers : sourceNumber
-  DivisorEdge }o--|| numbers : sourceNumber
-  DivisorEdge }o--|| numbers : targetNumber
-  AliquotEdge {
+  aliquot_edges }o--|| numbers : sourceNumber
+  divisor_edges }o--|| numbers : sourceNumber
+  divisor_edges }o--|| numbers : targetNumber
+  aliquot_edges {
     string kind PK "not nullable"
     int source PK "not nullable"
     int target "not nullable"
   }
-  DivisorEdge {
+  divisor_edges {
     int source PK "not nullable"
     int target PK "not nullable"
   }
@@ -40,19 +40,19 @@ erDiagram
   }
 ```
 
-## MetricExpression (4 tables)
+## metric\_expressions (4 tables)
 
 ```mermaid
 erDiagram
   direction LR
-  Metric }o--|| MetricExpression : expression
-  MetricExpression ||--o{ MetricExpression : children
-  MetricExpression }o--|| Measure : measure
-  MetricExpression }o--|| Metric : metric
-  MetricExpression }o--|| MetricExpression : parent
-  metric_expressions_closure }o--|| MetricExpression : ancestor_id
-  metric_expressions_closure }o--|| MetricExpression : descendant_id
-  Measure {
+  metrics }o--|| metric_expressions : expression
+  metric_expressions ||--o{ metric_expressions : children
+  metric_expressions }o--|| measures : measure
+  metric_expressions }o--|| metrics : metric
+  metric_expressions }o--|| metric_expressions : parent
+  metric_expressions_closure }o--|| metric_expressions : ancestor_id
+  metric_expressions_closure }o--|| metric_expressions : descendant_id
+  measures {
     string id PK "not nullable"
     string aggregate "nullable"
     date createdAt "not nullable"
@@ -67,7 +67,7 @@ erDiagram
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
-  Metric {
+  metrics {
     string id PK "not nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
@@ -81,7 +81,7 @@ erDiagram
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
-  MetricExpression {
+  metric_expressions {
     string id PK "not nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
@@ -101,29 +101,29 @@ erDiagram
   }
 ```
 
-## Tag (5 tables)
+## tags (5 tables)
 
 ```mermaid
 erDiagram
   direction LR
-  NumberTag }o--|| Tag : tag
-  Tag ||--o{ TagEdge : childEdges
-  Tag ||--o{ TagEdge : parentEdges
-  TagEdge }o--|| Tag : source
-  TagEdge }o--|| Tag : target
-  TagOeisSequence }o--|| OeisSequence : oeisSequence
-  TagOeisSequence }o--|| Tag : tag
-  NumberTag {
+  number_tags }o--|| tags : tag
+  tags ||--o{ TagEdge : childEdges
+  tags ||--o{ TagEdge : parentEdges
+  TagEdge }o--|| tags : source
+  TagEdge }o--|| tags : target
+  tag_oeis_sequences }o--|| oeis_sequences : oeisSequence
+  tag_oeis_sequences }o--|| tags : tag
+  number_tags {
     string tagId PK "not nullable"
     int value PK "not nullable"
   }
-  OeisSequence {
+  oeis_sequences {
     string id PK "not nullable"
     string name "not nullable"
     string note "not nullable"
     int rank "not nullable"
   }
-  Tag {
+  tags {
     string id PK "not nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
@@ -143,7 +143,7 @@ erDiagram
     string source_node PK "not nullable"
     string target_node PK "not nullable"
   }
-  TagOeisSequence {
+  tag_oeis_sequences {
     string oeisSequenceId PK "not nullable"
     string tagId PK "not nullable"
   }

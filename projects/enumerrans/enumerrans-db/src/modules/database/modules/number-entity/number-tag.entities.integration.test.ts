@@ -14,7 +14,7 @@ import {
 } from "../../data-source.constants";
 import { DatabaseModule } from "../../database.module";
 
-import { NumberTag } from "./numbers.entities";
+import { NumberTag } from "./number-tag.entities";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
