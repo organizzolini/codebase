@@ -11,7 +11,7 @@ A fully denormalized fact holds in every row tested, or the database keeps it so
 | Table                               | Normal form                          | Repeated cells | Denormalized facts |
 | ----------------------------------- | ------------------------------------ | -------------- | ------------------ |
 | `sempientor.coinage_parts`          | not judged, only the schema was read | not tested     | 2 possibly         |
-| `sempientor.coinages`               | not judged, only the schema was read | not tested     | 2 possibly         |
+| `sempientor.coinages`               | not judged, only the schema was read | not tested     | 3 possibly         |
 | `sempientor.corpus_frequencies`     | not judged, only the schema was read | not tested     | none               |
 | `sempientor.morpheme_sense_members` | not judged, only the schema was read | not tested     | none               |
 | `sempientor.morpheme_senses`        | not judged, only the schema was read | not tested     | 1 possibly         |
@@ -40,10 +40,11 @@ Possibly denormalized:
 
 Possibly denormalized:
 
-| Repeated fact                                                                                                                                                 | How much    |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| `definition` may follow from `last_sense_id` through `definition` of `sempientor.morpheme_senses`                                                             | not counted |
-| `nearest_word_id` and `word_id` may follow from `last_sense_id` through `morpheme_id` of `sempientor.morpheme_senses` and `word_id` of `sempientor.morphemes` | not counted |
+| Repeated fact                                                                                                                                   | How much    |
+| ----------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `definition` may follow from `last_sense_id` through `definition` of `sempientor.morpheme_senses`                                               | not counted |
+| `nearest_word_id` may follow from `last_sense_id` through `morpheme_id` of `sempientor.morpheme_senses` and `word_id` of `sempientor.morphemes` | not counted |
+| `word_id` may follow from `last_sense_id` through `morpheme_id` of `sempientor.morpheme_senses` and `word_id` of `sempientor.morphemes`         | not counted |
 
 ## `sempientor.morpheme_senses`
 
