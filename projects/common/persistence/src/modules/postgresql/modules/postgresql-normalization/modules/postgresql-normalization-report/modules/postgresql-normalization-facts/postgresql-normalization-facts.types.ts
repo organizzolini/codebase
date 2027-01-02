@@ -11,6 +11,9 @@ export interface PostgresNormalizationFact {
   /** The one that repeats most first. */
   readonly columns: PostgresNormalizationFactColumn[];
 
+  /** Cells that all its columns repeat, by which their lines are sorted. */
+  readonly size: number;
+
   /** The one that repeats most first. */
   readonly sources: PostgresNormalizationFactSource[];
 }
@@ -19,7 +22,7 @@ export interface PostgresNormalizationFact {
 export interface PostgresNormalizationFactColumn {
   readonly name: string;
 
-  /** Cells repeating another one, by the source that repeats most. */
+  /** Cells repeating another one, by the source that repeats most. None when only near links give it. */
   readonly redundantCells?: number;
 }
 
@@ -27,6 +30,9 @@ export interface PostgresNormalizationFactColumn {
 export interface PostgresNormalizationFactSource {
   readonly determinant: readonly string[];
   readonly finding: PostgresNormalizationFinding;
+
+  /** Whether its count is told. That of a near link includes the rows that differ. */
+  readonly isCounted: boolean;
 
   /** Whether the column gives the determinant too. */
   readonly isMutual: boolean;
@@ -48,7 +54,6 @@ export type PostgresNormalizationFollowing = PostgresNormalizationFinding & {
 
 /** Findings with those that state one fact joined. */
 export interface PostgresNormalizationMerged {
-  /** The largest first. */
   readonly facts: PostgresNormalizationFact[];
 
   readonly others: PostgresNormalizationOther[];

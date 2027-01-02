@@ -90,17 +90,17 @@ export class FindingSentencesService {
     columns: readonly PostgresNormalizationFactColumn[],
     sources: readonly PostgresNormalizationFactSource[],
   ): string {
-    const counts = new Set(sources.map(({ redundantCells }) => redundantCells));
+    const counts = new Set(
+      sources
+        .filter(({ isCounted }) => isCounted)
+        .map(({ redundantCells }) => redundantCells),
+    );
     const isEstimate = sources.some(
       ({ finding }) => finding.grade === "sampled",
     );
     const limit = counts.size > 1 ? "up to " : "";
     const repeats: string[] = [];
-    // The count of a near link includes the rows that differ.
-    const isCounted = sources.some(
-      ({ finding, route }) => finding.grade !== "near" || route.length === 0,
-    );
-    for (const { name, redundantCells = 0 } of isCounted ? columns : []) {
+    for (const { name, redundantCells = 0 } of columns) {
       if (redundantCells > 0) {
         repeats.push(
           `${columns.length === 1 ? "it" : this.quote(name)} repeats ${limit}${this.formatTimes(redundantCells, isEstimate)}`,
@@ -228,8 +228,7 @@ export class FindingSentencesService {
 
     const items: { readonly size: number; readonly text: string }[] = [];
     for (const fact of facts) {
-      const [{ redundantCells = 0 } = {}] = fact.columns;
-      items.push({ size: redundantCells, text: this.describeFact(fact) });
+      items.push({ size: fact.size, text: this.describeFact(fact) });
     }
     for (const finding of others) {
       const { redundantCells = 0 } = finding;

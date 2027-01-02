@@ -1050,8 +1050,9 @@ whatever it finds, and 1 on an error, such as a recorded file that it cannot rea
 Without a recorded file, every finding is new. Two findings are the same when
 their kind, tables, and columns are.
 
-- **New, when rows or Postgres bear it out:** the record does not have it, or
-  only suspected it. Nearly all rows are enough.
+- **New, when rows or Postgres bear it out:** the record does not have it, only
+  suspected it, or had it under "Low confidence" and this run does not. Nearly all
+  rows are enough.
 - **New, when it is only suspected:** the record does not have it, nor one of
   the tables or columns it is about. A table that the record lists as not tested
   counts as there, with all of its columns. An array or JSON column, numbered
@@ -1065,7 +1066,8 @@ their kind, tables, and columns are.
     from a sample too.
   - The schema alone showed it, such as an array column, and no longer does.
 - **Neither:** everything else. That is a count or a grade that changed, such as
-  a confirmed finding that is only almost true now, and a recorded finding that
+  a confirmed finding that is only almost true now, one that moved to "Low
+  confidence", and a recorded finding that
   this run left undecided. It does so when it read no rows of the table, ran out of
   time, or found too few repeated values to rule out luck, when a finding with
   fewer determining columns now covers it, and when it no longer tries it, for example because the
@@ -1114,12 +1116,13 @@ Each finding has a grade, and a table lists the surest first:
 A confirmed or almost true finding moves to a last part, "Low confidence", when it
 may say more about how the rows are written than about a rule. The line says why:
 
-- **"holds free text":** a determining column reads as prose, since its distinct
+- **"holds free text":** a determining text column reads as prose, since its distinct
   values average 5 words or more. A remark such as "irregular in the plural" fits
   so few rows that it seems to decide every other column. Names and titles
   average 1 to 3 words.
 - **"most of the repeats are empty strings":** an empty string beside an empty
-  string agrees without repeating a fact. `NULL` never counts as a repeat.
+  string agrees without repeating a fact. Of several determining columns, all
+  must be empty. `NULL` never counts as a repeat.
 
 Nothing is left out for it, since either may still be a real finding. But it counts
 toward neither the repeated cells nor the normal form. Each run works it out from

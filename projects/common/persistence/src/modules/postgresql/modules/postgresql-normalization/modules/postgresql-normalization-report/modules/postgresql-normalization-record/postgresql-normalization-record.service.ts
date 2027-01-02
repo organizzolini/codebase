@@ -109,14 +109,18 @@ export class PostgresqlNormalizationRecordService {
       : columns.some((column) => !found.columns.includes(column));
   }
 
-  /** Whether a finding is not recorded, or was only suspected. Only a changed schema makes a mere suspicion new. */
+  /** Whether a finding is not recorded, or was only suspected or doubted. Only a changed schema makes a mere suspicion new. */
   private isNew(
-    { candidate, grade }: PostgresNormalizationFinding,
+    { candidate, doubts, grade }: PostgresNormalizationFinding,
     earlier: PostgresNormalizationFinding | undefined,
     recorded: PostgresNormalizationReport,
   ): boolean {
     if (earlier) {
-      return earlier.grade === "suspected" && grade !== "suspected";
+      return (
+        grade !== "suspected" &&
+        (earlier.grade === "suspected" ||
+          (earlier.doubts !== undefined && doubts === undefined))
+      );
     }
 
     return (

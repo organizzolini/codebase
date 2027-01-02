@@ -29,7 +29,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **describable**:
 - **determinant**: The columns whose value settles the value of others, named `determinant` on a `PostgresNormalizationCandidate`.
 - **district**:
-- **doubt**:
+- **doubt**: Why a normalization finding that the rows bear out may still be no rule, free text or empty strings, kept as `doubts` on a `PostgresNormalizationFinding` and listed under "Low confidence".
 - **duck**:
 - **duckdb**:
 - **ducklake**:

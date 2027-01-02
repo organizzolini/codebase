@@ -24,6 +24,7 @@ import type {
   PostgresNormalizationSkip,
   PostgresNormalizationTable,
 } from "../../../../postgresql-normalization.types";
+import type { PostgresNormalizationRecordComparison } from "./postgresql-normalization-record.types";
 
 const NAME = "sample.visits";
 
@@ -243,6 +244,18 @@ describe(PostgresqlNormalizationRecordService, () => {
         ).toStrictEqual({ gone: [], new: [current] });
       },
     );
+
+    it("is a finding doubted before and not now, and not one doubted since", () => {
+      const doubted = { ...zip, doubts: { blank: true, prose: [] } };
+      const compare = (
+        before: PostgresNormalizationFinding,
+        now: PostgresNormalizationFinding,
+      ): PostgresNormalizationRecordComparison =>
+        service.compare(report([table([before])]), run(report([table([now])])));
+
+      expect(compare(doubted, zip)).toStrictEqual({ gone: [], new: [zip] });
+      expect(compare(zip, doubted)).toStrictEqual({ gone: [], new: [] });
+    });
 
     it.each<[string, PostgresNormalizationReport]>([
       ["was tested", report([table(), notes])],

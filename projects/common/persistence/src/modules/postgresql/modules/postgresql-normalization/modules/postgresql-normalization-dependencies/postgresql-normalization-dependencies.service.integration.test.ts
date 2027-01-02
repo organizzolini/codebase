@@ -73,7 +73,7 @@ const TABLES = {
   mixed_types:
     "(zip, city, payload, place) AS SELECT i % 2, i % 2, json_build_object(), point(1, 1) FROM generate_series(1, 40) AS i",
   remarks:
-    "(remark, title, zip, city, motto, code, kind) AS SELECT 'one of ' || i % 6 || ' remarks, all alike', 'New ' || i % 6, i % 6, i % 6 % 4, CASE WHEN i % 6 = 0 THEN 'x' ELSE '' END, CASE WHEN i % 6 < 2 THEN 'c' || i % 6 ELSE '' END, CASE WHEN i % 6 < 2 THEN i % 6 ELSE 9 END FROM generate_series(1, 60) AS i",
+    "(remark, title, zip, city, motto, code, kind, part, words) AS SELECT 'one of ' || i % 6 || ' remarks, all alike', 'New ' || i % 6, i % 6, i % 6 % 4, CASE WHEN i % 6 = 0 THEN 'x' ELSE '' END, CASE WHEN i % 6 < 2 THEN 'c' || i % 6 ELSE '' END, CASE WHEN i % 6 < 2 THEN i % 6 ELSE 9 END, '', ARRAY['one of', 'them all', 'alike or ' || i % 6] FROM generate_series(1, 60) AS i",
   scattered:
     "(zip, street, house, city, district) AS SELECT i % 10000, i % 10000 / 100, i % 100, i % 10000 * 7 % 101, i % 10000 / 1000 FROM generate_series(0, 39999) AS i",
   skewed:
@@ -400,6 +400,10 @@ describe(PostgresqlNormalizationDependenciesService, () => {
       [["remark"], "motto", { blank: true, prose: ["remark"] }],
       // 18 of its 57 repeats are of a code that is written.
       [["code"], "kind", { blank: true, prose: [] }],
+      // One part of two is filled, which is enough to give a city.
+      [["zip", "part"], "city", undefined],
+      // A list of words is no prose.
+      [["words"], "city", undefined],
     ])("tells from %j and %s: %o", async (determinant, dependent, doubts) => {
       expect.hasAssertions();
 
@@ -955,7 +959,7 @@ describe(PostgresqlNormalizationDependenciesService, () => {
           const timed = Object.assign<PostgresQuery, { end: number }>(
             async (sql, parameters) => {
               // The time is up as the first determinant is done.
-              if (sql.includes("sum(cells - 1)")) timed.end = 0;
+              if (sql.includes("AS spread")) timed.end = 0;
               return query(sql, parameters);
             },
             { end: Date.now() + 120_000 },

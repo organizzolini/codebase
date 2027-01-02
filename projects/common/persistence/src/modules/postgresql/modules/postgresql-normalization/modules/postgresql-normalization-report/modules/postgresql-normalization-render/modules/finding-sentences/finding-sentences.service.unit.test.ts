@@ -197,6 +197,19 @@ describe(FindingSentencesService, () => {
       ]);
     });
 
+    it("sizes a line by what all its columns repeat", () => {
+      expect(
+        service.list([
+          dependency("other", { redundantCells: 300 }, ["hand"]),
+          dependency("planet_id"),
+          dependency("planet_name"),
+        ]),
+      ).toStrictEqual([
+        "`planet_id` and `planet_name` follow from `finger_id`, so `planet_id` repeats 190 times and `planet_name` repeats 190 times.",
+        "`other` follows from `hand`, so it repeats 300 times.",
+      ]);
+    });
+
     it("gives the score of a near one, and says when only a sample was read", () => {
       expect(
         service.list([dependency("planet_id", { grade: "near", score: 0.97 })]),

@@ -167,6 +167,48 @@ describe(PostgresqlNormalizationFactsService, () => {
     expect(service.countRepeated(findings)).toBe(10);
   });
 
+  it.each<[string, Partial<PostgresNormalizationFinding>, string]>([
+    ["near", { grade: "near", score: 0.96 }, "a 10"],
+    ["doubted", { doubts: { blank: true, prose: [] } }, "a 10"],
+  ])(
+    "keeps both of two such columns when one is %s",
+    (_, overrides, expected) => {
+      expect(
+        summarize([
+          dependency(["a"], "b", { redundantCells: 20 }),
+          dependency(["b"], "a", overrides),
+        ]),
+      ).toStrictEqual([
+        ["b 20", ["a"]],
+        [expected, ["b"]],
+      ]);
+    },
+  );
+
+  it("keeps the larger count of a foreign key beside a route that few rows take", () => {
+    const findings = [
+      dependency(["text_id"], "author_id", { redundantCells: 950 }),
+      copy("author_id", BY_TEXT),
+    ];
+
+    expect(summarize(findings)).toStrictEqual([
+      ["author_id 950", ["text_id", "text_id > sample.texts.author_id"]],
+    ]);
+    expect(service.countRepeated(findings)).toBe(950);
+  });
+
+  it("keeps sources that nearly give a column from those that do", () => {
+    expect(
+      summarize([
+        dependency(["a"], "x"),
+        dependency(["c"], "x", { grade: "near", score: 0.96 }),
+      ]),
+    ).toStrictEqual([
+      ["x 10", ["a"]],
+      ["x 10", ["c"]],
+    ]);
+  });
+
   it("keeps the side of two such columns that a foreign key gives", () => {
     const route = copy("latin_name", key("rank_id", "sample.ranks"));
     const opposite = dependency(["latin_name"], "rank_id", {
@@ -209,7 +251,7 @@ describe(PostgresqlNormalizationFactsService, () => {
         dependency(["a"], "y", { grade: "near", score: 0.99 }),
       ]),
     ).toStrictEqual([
-      ["author_id 20", ["text_id > sample.texts.author_id", "text_id"]],
+      ["author_id 10", ["text_id > sample.texts.author_id", "text_id"]],
       ["x 10", ["a"]],
       ["y 10", ["a"]],
     ]);
