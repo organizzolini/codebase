@@ -51,6 +51,7 @@ const PENDING = [
   "Migration1798022796364",
   "Migration1798039131618",
   "Migration1798856934000",
+  "Migration1798860600000",
 ];
 
 /** Every table the drop migration removes. */
