@@ -27,9 +27,9 @@
         "cwd": "{projectRoot}/dbt",
         "env": {
           "DBT_ALLOW_EXPERIMENTAL_ADAPTERS": "true",
-          "DBT_LOG_PATH": "../dist/dbt/logs",
+          "DBT_LOG_PATH": "../../../../dist/caelundas-db/dbt/logs",
           "DBT_SEND_ANONYMOUS_USAGE_STATS": "false",
-          "DBT_TARGET_PATH": "../dist/dbt/target"
+          "DBT_TARGET_PATH": "../../../../dist/caelundas-db/dbt/target"
         }
       }
     },
@@ -75,16 +75,16 @@
       ],
       "options": {
         "commands": [
-          "rm -rf ../dist/dbt/lint",
+          "rm -rf ../../../../dist/caelundas-db/dbt/lint",
           "uv run --project ../../../../configuration/python dbt compile --profiles-dir .",
-          "uv run --project ../../../../configuration/python sqlfluff lint --disregard-sqlfluffignores --exclude-rules layout,RF05,RF06 --config ../../../../configuration/python/pyproject.toml ../dist/dbt/lint/compiled"
+          "uv run --project ../../../../configuration/python sqlfluff lint --disregard-sqlfluffignores --exclude-rules layout,RF05,RF06 --config ../../../../configuration/python/pyproject.toml ../../../../dist/caelundas-db/dbt/lint/compiled"
         ],
         "cwd": "{projectRoot}/dbt",
         "env": {
           "DBT_ALLOW_EXPERIMENTAL_ADAPTERS": "true",
-          "DBT_LOG_PATH": "../dist/dbt/logs",
+          "DBT_LOG_PATH": "../../../../dist/caelundas-db/dbt/logs",
           "DBT_SEND_ANONYMOUS_USAGE_STATS": "false",
-          "DBT_TARGET_PATH": "../dist/dbt/lint"
+          "DBT_TARGET_PATH": "../../../../dist/caelundas-db/dbt/lint"
         },
         "parallel": false
       }
