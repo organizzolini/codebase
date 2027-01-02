@@ -1,52 +1,33 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import {
-  ApiError,
-  useQueryCatalog,
-  useQuerySlices,
-} from "@codebase/presentation";
+import { ApiError } from "@codebase/presentation";
 
-import { toRow } from "../../../../../../../testing/api/tag-graph";
-import { CATALOG } from "../../../../../../../testing/numbers-catalog";
+import { toRow } from "../../../../../testing/api/tag-graph";
+import { CATALOG } from "../../../../../testing/numbers-catalog";
 
 import { useNumbersShape } from "./use-numbers-shape";
 
-import type { NumbersCatalog } from "../../../../numbers-page.types";
+import type { NumbersCatalog } from "../../numbers-page.types";
 import type { QueryState } from "@codebase/presentation";
 
-const { toShown: toShownWith, toUnknownError: toUnknownErrorWith } = renderHook(
-  () => useNumbersShape(),
+const { toLinked, toShown, toUnknownError, toViewed } = renderHook(() =>
+  useNumbersShape(),
 ).result.current;
-const { nameOf } = renderHook(() => useQueryCatalog()).result.current;
-
-const toShown = (
-  catalog: NumbersCatalog,
-  value: QueryState,
-): ReturnType<typeof toShownWith> => toShownWith(catalog, value, nameOf);
-const { findUnknownSlug } = renderHook(() => useQuerySlices()).result.current;
-
-const toUnknownError = (
-  catalog: NumbersCatalog,
-  value: QueryState,
-): ApiError | undefined => toUnknownErrorWith(catalog, value, findUnknownSlug);
-
-const toQueryDefaults = (
-  catalog: NumbersCatalog,
-  value: QueryState,
-): ReturnType<typeof toShownWith>["defaults"] =>
-  toShown(catalog, value).defaults;
 
 /** The columns of a selection, and what heads them. */
 const toSelected = (
   catalog: NumbersCatalog,
   attributes: readonly string[],
-): ReturnType<typeof toShownWith> =>
+): ReturnType<typeof toShown> =>
   toShown(catalog, {
     display: [],
     layout: "list",
     selecting: { attributes },
   });
+
+/** A link that names nothing. */
+const LINK: QueryState = { display: [], layout: "list" };
 
 const EMPTY: NumbersCatalog = {
   attributes: [],
@@ -62,35 +43,17 @@ describe(useNumbersShape, () => {
     const { result } = renderHook(() => useNumbersShape());
 
     expect(result.current).toStrictEqual({
+      toLinked: expect.any(Function) as unknown,
       toShown: expect.any(Function) as unknown,
       toUnknownError: expect.any(Function) as unknown,
+      toViewed: expect.any(Function) as unknown,
     });
-  });
-
-  it("takes a view's own selection over the default", () => {
-    const selecting = { attributes: ["ds"] };
-    const catalog = {
-      ...EMPTY,
-      views: [{ grouping: ["p"], name: "V", selecting, slug: "v" }],
-    };
-    const value = { display: [], layout: "list" };
-
-    expect(
-      toQueryDefaults(catalog, { ...value, viewing: { view: "v" } }),
-    ).toStrictEqual({
-      depth: 1,
-      selecting,
-      sorting: undefined,
-    });
-    expect(toQueryDefaults(catalog, value).selecting).toStrictEqual(
-      EMPTY.defaultSelecting,
-    );
   });
 
   it("counts a root's attributes, and a step alone, in the depth", () => {
     const value = { display: [], layout: "list" };
     const toDepth = (facets: string[]): number =>
-      toQueryDefaults(CATALOG, { ...value, grouping: { facets } }).depth;
+      toShown(CATALOG, { ...value, grouping: { facets } }).depth;
 
     expect(toDepth(["perfection"])).toBe(2);
     expect(toDepth(["perfection", "parity"])).toBe(3);
@@ -110,18 +73,94 @@ describe(useNumbersShape, () => {
   });
 
   describe("toShown", () => {
-    it("fills the defaults in where the reader chose nothing", () => {
-      const sorting = {
-        facets: [{ field: "count", order: "DESCENDING" as const }],
-      };
-      const views = [{ grouping: [], name: "V", slug: "v", sorting }];
-      const value = { display: [], layout: "list", viewing: { view: "v" } };
+    it("selects the default where neither the link nor its view selects", () => {
+      const toSelecting = (view?: string): QueryState["selecting"] =>
+        toShown(CATALOG, {
+          ...LINK,
+          ...(view !== undefined && { viewing: { view } }),
+        }).shown.selecting;
 
-      expect(toShown({ ...EMPTY, views }, value).shown).toStrictEqual({
-        ...value,
-        selecting: EMPTY.defaultSelecting,
-        sorting,
+      expect(toSelecting()).toStrictEqual(CATALOG.defaultSelecting);
+      expect(toSelecting("by-parity")).toStrictEqual(CATALOG.defaultSelecting);
+      expect(toSelecting("digit-sums")).toStrictEqual({
+        attributes: ["digit-sum"],
       });
+    });
+  });
+
+  describe("toViewed", () => {
+    it.each(CATALOG.views.map((view) => [view.slug, view.query] as const))(
+      "fills in all that %s sets",
+      (view, query) => {
+        const value = { ...LINK, viewing: { view } };
+
+        expect(toViewed(CATALOG.views, value)).toStrictEqual({
+          ...value,
+          ...query,
+        });
+      },
+    );
+
+    it("keeps the link's own grouping and sort, a removed one too", () => {
+      const value: QueryState = {
+        ...LINK,
+        grouping: { facets: ["size"] },
+        sorting: { facets: [] },
+        viewing: { view: "biggest-first" },
+      };
+
+      expect(toViewed(CATALOG.views, value)).toStrictEqual(value);
+    });
+
+    it("leaves a link naming no view, or one unknown, as it was", () => {
+      const unknown = { ...LINK, viewing: { view: "gone" } };
+
+      expect(toViewed(CATALOG.views, LINK)).toStrictEqual(LINK);
+      expect(toViewed(CATALOG.views, unknown)).toStrictEqual(unknown);
+    });
+  });
+
+  describe("toLinked", () => {
+    it.each(CATALOG.views.map(({ slug }) => slug))(
+      "keeps only the name of %s while it is shown",
+      (view) => {
+        const value = { ...LINK, viewing: { view } };
+
+        expect(toLinked(CATALOG, toViewed(CATALOG.views, value))).toStrictEqual(
+          value,
+        );
+      },
+    );
+
+    it("keeps a selection its view leaves to the reader", () => {
+      const value: QueryState = {
+        ...LINK,
+        selecting: { attributes: ["digit-sum"] },
+        viewing: { view: "by-parity" },
+      };
+
+      expect(toLinked(CATALOG, toViewed(CATALOG.views, value))).toStrictEqual(
+        value,
+      );
+    });
+
+    it("keeps all a view set but its name once it is changed", () => {
+      const grouping = { facets: ["size"] };
+
+      expect(
+        toLinked(CATALOG, {
+          ...LINK,
+          grouping,
+          viewing: { view: "weird-numbers" },
+        }),
+      ).toStrictEqual({ ...LINK, grouping });
+    });
+
+    it("leaves a link naming no view, or one unknown, as it was", () => {
+      const unknown = { ...LINK, viewing: { view: "gone" } };
+
+      expect(toLinked(CATALOG, LINK)).toStrictEqual(LINK);
+      expect(toLinked(CATALOG, unknown)).toStrictEqual(unknown);
     });
   });
 

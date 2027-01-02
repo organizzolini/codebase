@@ -230,8 +230,8 @@ describe(NumbersMapService, { timeout: 120_000 }, () => {
         ALL.filter((value) => isPrime(value)),
       );
       await expect(
-        keep(is("magnitude", "magnitude-1-10")),
-      ).resolves.toStrictEqual(ALL.slice(0, 10));
+        keep(is("magnitude", "magnitude-1-9")),
+      ).resolves.toStrictEqual(ALL.slice(0, 9));
       await expect(keep(undefined, ["abundant-type/weird"])).resolves.toContain(
         70,
       );
@@ -622,12 +622,12 @@ describe(NumbersMapService, { timeout: 120_000 }, () => {
         keep(is("aliquot-sum-by-magnitude", "below-1")),
       ).resolves.toStrictEqual([1]);
       await expect(
-        keep(is("aliquot-sum-by-magnitude", "below-1", "11")),
+        keep(is("aliquot-sum-by-magnitude", "below-1", "10")),
       ).resolves.toStrictEqual(
         ALL.filter((value) => {
           const sum = sigma(value) - value;
 
-          return sum < 1 || (sum >= 11 && sum < 101);
+          return sum < 1 || (sum >= 10 && sum < 100);
         }),
       );
     });

@@ -31,7 +31,7 @@ export const OEIS_SEQUENCES: readonly OeisSequence[] = [
   { id: "A001065", name: "Aliquot sum", note: "s(n).", rank: 8 },
   {
     id: "A001599",
-    name: "Harmonic numbers",
+    name: "Harmonic (Ore) numbers",
     note: "The harmonic tag.",
     rank: 9,
   },
@@ -110,43 +110,43 @@ export const OEIS_SEQUENCES: readonly OeisSequence[] = [
   {
     id: "A005276",
     name: "Betrothed numbers",
-    note: "Quasi amicable pairs.",
+    note: "Quasi-amicable pairs.",
     rank: 22,
   },
   {
     id: "A005820",
-    name: "Tri-perfect numbers",
-    note: "Relative abundance 3.",
+    name: "Triperfect numbers",
+    note: "Abundancy 3.",
     rank: 23,
   },
   {
     id: "A005835",
-    name: "Semi-perfect numbers",
+    name: "Semiperfect numbers",
     note: "Sums of proper divisors.",
     rank: 24,
   },
   {
     id: "A006037",
     name: "Weird numbers",
-    note: "Abundant, not semi-perfect.",
+    note: "Abundant, not semiperfect.",
     rank: 25,
   },
   {
     id: "A007357",
-    name: "Sum of infinitary divisors",
-    note: "Infinitary sums.",
+    name: "Infinitary perfect numbers",
+    note: "The infinitary perfect tag.",
     rank: 26,
   },
   {
     id: "A007691",
-    name: "Multi-perfect numbers",
-    note: "Integer relative abundance.",
+    name: "Multiperfect numbers",
+    note: "Integer abundancy.",
     rank: 27,
   },
   {
     id: "A014567",
     name: "Solitary numbers",
-    note: "Unique relative abundance.",
+    note: "Unique abundancy.",
     rank: 28,
   },
   {
@@ -163,8 +163,8 @@ export const OEIS_SEQUENCES: readonly OeisSequence[] = [
   },
   {
     id: "A027687",
-    name: "Quad-perfect numbers",
-    note: "Relative abundance 4.",
+    name: "Quadruply perfect numbers",
+    note: "Abundancy 4.",
     rank: 31,
   },
   {
@@ -176,20 +176,20 @@ export const OEIS_SEQUENCES: readonly OeisSequence[] = [
   { id: "A034460", name: "Unitary aliquot sum", note: "s*(n).", rank: 33 },
   {
     id: "A048050",
-    name: "Quasi aliquot sum",
+    name: "Quasi-aliquot sum",
     note: "q(n) = s(n) - 1.",
     rank: 34,
   },
   {
     id: "A048995",
-    name: "Quasi untouchable numbers",
-    note: "Never a quasi aliquot sum.",
+    name: "Quasi-untouchable numbers",
+    note: "Never a quasi-aliquot sum.",
     rank: 35,
   },
   {
     id: "A049417",
-    name: "Infinitary divisors",
-    note: "The infinitary divisors.",
+    name: "Sum of infinitary divisors",
+    note: "Infinitary sums.",
     rank: 36,
   },
   {
@@ -219,7 +219,7 @@ export const OEIS_SEQUENCES: readonly OeisSequence[] = [
   {
     id: "A074902",
     name: "Friendly numbers",
-    note: "Shared relative abundance.",
+    note: "Shared abundancy.",
     rank: 41,
   },
   {
@@ -272,8 +272,8 @@ export const OEIS_SEQUENCES: readonly OeisSequence[] = [
   },
   {
     id: "A159907",
-    name: "Hemi-perfect numbers",
-    note: "Relative abundance a half-integer.",
+    name: "Hemiperfect numbers",
+    note: "Abundancy a half-integer.",
     rank: 50,
   },
   {
@@ -284,25 +284,25 @@ export const OEIS_SEQUENCES: readonly OeisSequence[] = [
   },
   {
     id: "A188999",
-    name: "Bi-unitary divisors",
-    note: "The bi-unitary divisors.",
+    name: "Sum of bi-unitary divisors",
+    note: "Bi-unitary sums.",
     rank: 52,
   },
   {
     id: "A189000",
-    name: "Sum of bi-unitary divisors",
-    note: "Bi-unitary sums.",
+    name: "Bi-unitary multiperfect numbers",
+    note: "Divide their bi-unitary sum.",
     rank: 53,
   },
   {
     id: "A259917",
-    name: "Relative abundance clubs",
-    note: "Numbers sharing a relative abundance.",
+    name: "Friendly clubs",
+    note: "Numbers sharing an abundancy.",
     rank: 54,
   },
   {
     id: "A309227",
-    name: "Quasi sociable numbers",
+    name: "Quasi-sociable numbers",
     note: "The quasi-sociable tag.",
     rank: 55,
   },

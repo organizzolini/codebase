@@ -21,11 +21,11 @@ export class BucketsService {
 
   // 🔏 Private Methods
 
-  /** Magnitude's edges, 1–10 then 11–100 and on, over one bucket below 1. */
+  /** Magnitude's edges, 1–9 then 10–99 and on, over one bucket below 1. */
   private powerOfTenBoundsOf(start: string): BucketBounds | undefined {
     if (start === BELOW_ONE) return { end: 1 };
-    if (!/^(?:1|10*1)$/.test(start)) return undefined;
-    const end = 10 ** start.length + 1;
+    if (!/^10*$/.test(start)) return undefined;
+    const end = 10 ** start.length;
 
     return Number.isSafeInteger(end)
       ? { end, start: Number(start) }

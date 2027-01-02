@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.46.0](https://github.com/organizzolini/codebase/compare/v8.45.0...v8.46.0) (2027-01-02)
+
+### ✨ Features
+
+* **enumerrans:** ✨ name attributes by their standard terms and group by order of magnitude ([#4629](https://github.com/organizzolini/codebase/issues/4629)) ([cb70920](https://github.com/organizzolini/codebase/commit/cb709201daea071c29fdea33938cd52bf27a57c3)), closes [#4619](https://github.com/organizzolini/codebase/issues/4619), references [#4631](https://github.com/organizzolini/codebase/issues/4631)
+* **enumerrans:** ✨ offer eight views that use every attribute ([#4632](https://github.com/organizzolini/codebase/issues/4632)) ([f634f69](https://github.com/organizzolini/codebase/commit/f634f6948245dd03fa95cada5a5b85ada90a7a1c)), closes [#4620](https://github.com/organizzolini/codebase/issues/4620), references [#4629](https://github.com/organizzolini/codebase/issues/4629)
+
 ## [8.45.0](https://github.com/organizzolini/codebase/compare/v8.44.1...v8.45.0) (2027-01-02)
 
 ### ✨ Features
