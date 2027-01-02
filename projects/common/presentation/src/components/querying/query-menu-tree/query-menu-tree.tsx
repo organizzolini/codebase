@@ -61,7 +61,7 @@ export interface QueryMenuTreeProperties {
 // 🧩 Component
 
 /**
- * Renders a searchable tree of options: a press picks a leaf, or opens a branch.
+ * Renders a searchable tree of options: a press picks or runs a leaf, or opens a branch.
  */
 export function QueryMenuTree(
   properties: Readonly<QueryMenuTreeProperties>,

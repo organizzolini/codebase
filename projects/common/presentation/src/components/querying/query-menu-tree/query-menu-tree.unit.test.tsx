@@ -1143,6 +1143,26 @@ describe(QueryMenuTree, () => {
       expect(row(/^Dome/).getAttribute("aria-selected")).toBe("true");
     });
 
+    it("keeps its column open when the pick that opened it is cleared", () => {
+      const tree = (value: readonly string[]): ReactElement => (
+        <QueryMenuTree
+          items={DRILLED}
+          onValueChange={() => {}}
+          value={value}
+          columns
+          multiple
+        />
+      );
+      const { rerender } = render(tree(["dome", "year"]));
+      const before = columns();
+
+      rerender(
+        tree(before[1]?.includes("dome") === true ? ["year"] : ["dome"]),
+      );
+
+      expect(columns()).toStrictEqual(before);
+    });
+
     it("opens every column down to a deep pick", () => {
       renderColumns(["oval"]);
 
