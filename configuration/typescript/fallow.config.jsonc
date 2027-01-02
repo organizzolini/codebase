@@ -6,13 +6,7 @@
   },
   "duplication": {
     "crossLanguage": true,
-    "ignore": [
-      "projects/**/migrations/**/*.ts",
-      "**/*.test.*",
-      "**/*.spec.*",
-      "**/__tests__/**",
-      "**/__mocks__/**",
-    ],
+    "ignore": ["projects/**/migrations/**/*.ts", "**/*.test.*"],
     "ignoreDefaults": true,
     "ignoreImports": true,
     "ignoreSymlinks": false,
