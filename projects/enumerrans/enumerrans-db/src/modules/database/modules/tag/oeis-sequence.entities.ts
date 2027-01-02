@@ -7,7 +7,10 @@ import { Column, Entity, PrimaryColumn } from "typeorm";
  *
  * Seeded; `tag_oeis_sequences` links it to tags.
  */
-@Entity()
+@Entity({
+  comment: "One OEIS sequence a tag or field cites",
+  name: "oeis_sequences",
+})
 export class OeisSequence {
   /** Its A-number, such as `A000040`. */
   @PrimaryColumn("text")

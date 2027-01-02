@@ -1,4 +1,4 @@
-import { Column, Entity, Index } from "typeorm";
+import { Column, Entity, Unique } from "typeorm";
 
 import {
   Graph,
@@ -18,9 +18,12 @@ import type { Relation } from "typeorm";
  *
  * Seeded. `tag_edges` runs from parent to child, `number_tags` links a number to its tags, and `tag_trees` lists the descendants.
  */
-@Entity()
+@Entity({
+  comment: "One category a number can carry",
+  name: "tags",
+})
 @Graph({ directed: true, edge: "TagEdge", nodes: () => Tag })
-@Index("tags_natural_key", ["slug"], { unique: true })
+@Unique("tags_natural_key", ["slug"])
 export class Tag extends CatalogEntity {
   /** The edges to the tags this one refines into. */
   @GraphOutgoingEdges("TagEdge")

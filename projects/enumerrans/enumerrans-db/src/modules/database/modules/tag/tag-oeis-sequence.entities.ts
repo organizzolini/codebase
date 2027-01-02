@@ -10,7 +10,10 @@ import type { Relation } from "typeorm";
 /**
  * One row of `tag_oeis_sequences`: an OEIS sequence a tag cites. The key is the pair; both sides cascade on delete.
  */
-@Entity()
+@Entity({
+  comment: "One OEIS sequence a tag cites",
+  name: "tag_oeis_sequences",
+})
 export class TagOeisSequence {
   @JoinColumn({ name: "oeis_sequence_id" })
   @ManyToOne(() => OeisSequence, { onDelete: "CASCADE" })

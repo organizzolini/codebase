@@ -11,7 +11,10 @@ import type { Relation } from "typeorm";
  *
  * `value` has no foreign key to `numbers`; the tag is deleted with its links.
  */
-@Entity()
+@Entity({
+  comment: "One tag a number carries",
+  name: "number_tags",
+})
 @Index("number_tags_tag_id_value", ["tagId", "value"])
 export class NumberTag {
   @JoinColumn({ name: "tag_id" })

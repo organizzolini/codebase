@@ -424,7 +424,7 @@ describe("enumerrans database", () => {
       await container.stop();
     }, CONTAINER_TIMEOUT_MILLISECONDS);
 
-    it("runs the baseline, though older than the last recorded, then the drop", async () => {
+    it("runs the baseline, though older than the last recorded, then the rest", async () => {
       expect.hasAssertions();
 
       await expect(recorded()).resolves.toStrictEqual([
@@ -432,6 +432,7 @@ describe("enumerrans database", () => {
         "Migration1797200000001",
         "Migration1798022796364",
         "Migration1798039131618",
+        "Migration1798858435626",
       ]);
     });
 
@@ -467,6 +468,7 @@ describe("enumerrans database", () => {
       );
       await migrator.initialize();
       try {
+        await migrator.undoLastMigration();
         await migrator.undoLastMigration();
         await migrator.undoLastMigration();
         await migrator.undoLastMigration();

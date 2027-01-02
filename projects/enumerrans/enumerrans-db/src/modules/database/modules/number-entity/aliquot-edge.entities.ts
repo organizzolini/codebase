@@ -27,7 +27,10 @@ import type { Relation } from "typeorm";
  * `target` is a plain bigint with no foreign key, since s(n) can exceed the stored range. Each number has one edge of each kind.
  */
 @Check("aliquot_edges_kind", `"kind" in ('aliquot', 'quasi-aliquot')`)
-@Entity()
+@Entity({
+  comment: "One next term of an aliquot or quasi-aliquot sequence",
+  name: "aliquot_edges",
+})
 @Graph({ directed: true })
 @Index("aliquot_edges_target", ["target"])
 export class AliquotEdge {

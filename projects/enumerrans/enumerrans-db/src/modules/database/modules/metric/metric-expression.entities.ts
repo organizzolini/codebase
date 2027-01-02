@@ -8,6 +8,7 @@ import {
   Tree,
   TreeChildren,
   TreeParent,
+  Unique,
 } from "typeorm";
 
 import { PostgresqlUpdatableEntity } from "@codebase/persistence";
@@ -28,16 +29,19 @@ import type { Relation } from "typeorm";
   "metric_expressions_kind",
   `("kind" = 'measure' AND "measure_id" IS NOT NULL) OR ("kind" = 'metric' AND "metric_id" IS NOT NULL) OR ("kind" = 'operator' AND "operator" IS NOT NULL)`,
 )
-@Entity()
+@Entity({
+  comment: "One node of a metric's expression tree",
+  name: "metric_expressions",
+})
 @Index("metric_expressions_parent_position", ["parentId", "position"], {
   unique: true,
   where: `"parent_id" IS NOT NULL`,
 })
-@Index("metric_expressions_natural_key", ["path"], { unique: true })
 @Tree("closure-table", {
   ancestorColumnName: () => "ancestor_id",
   descendantColumnName: () => "descendant_id",
 })
+@Unique("metric_expressions_natural_key", ["path"])
 export class MetricExpression extends PostgresqlUpdatableEntity {
   @TreeChildren()
   children?: MetricExpression[];

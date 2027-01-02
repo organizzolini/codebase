@@ -18,7 +18,10 @@ import type { Relation } from "typeorm";
  * A number's divisors are its ancestors and its multiples its descendants.
  */
 @DirectedAcyclicGraph()
-@Entity()
+@Entity({
+  comment: "One link from a divisor to its prime multiple",
+  name: "divisor_edges",
+})
 @Index("divisor_edges_target", ["target"])
 export class DivisorEdge {
   /** n / p. */

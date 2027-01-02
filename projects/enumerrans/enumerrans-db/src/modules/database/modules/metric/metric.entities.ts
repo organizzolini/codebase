@@ -1,4 +1,12 @@
-import { Check, Column, Entity, Index, JoinColumn, ManyToOne } from "typeorm";
+import {
+  Check,
+  Column,
+  Entity,
+  Index,
+  JoinColumn,
+  ManyToOne,
+  Unique,
+} from "typeorm";
 
 import { CatalogEntity } from "../catalog-entity/catalog-entity.entities";
 
@@ -13,9 +21,12 @@ import type { Relation } from "typeorm";
  * Seeded reference data. `expression_id` names the root node in `metric_expressions`, null only while the seed is written.
  */
 @Check("metrics_unit", `"unit" in ('count', 'none')`)
-@Entity()
-@Index("metrics_natural_key", ["slug"], { unique: true })
+@Entity({
+  comment: "One number shown for a set of numbers",
+  name: "metrics",
+})
 @Index("metrics_expression_id", ["expressionId"], { unique: true })
+@Unique("metrics_natural_key", ["slug"])
 export class Metric extends CatalogEntity {
   @JoinColumn({ name: "expression_id" })
   @ManyToOne("MetricExpression", { nullable: true, onDelete: "SET NULL" })

@@ -7,7 +7,10 @@ import { Column, Entity, PrimaryColumn } from "typeorm";
  *
  * Bigint columns are read as strings, since `pg` returns them so. A length is none for a sequence that is open or passes the search limit.
  */
-@Entity({ name: "numbers" })
+@Entity({
+  comment: "One whole number and its computed fields",
+  name: "numbers",
+})
 export class NumberEntity {
   /** sigma(n) / n as a double, for sorting and ranges. */
   @Column("double precision")
