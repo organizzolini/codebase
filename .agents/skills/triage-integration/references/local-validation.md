@@ -6,13 +6,13 @@ The full quality suite, run on this machine. **CI runs it on every pull request,
 
 Each target is an aggregator that hangs its tools off `dependsOn`, so one invocation builds one task graph. CI runs `lint-code` in its Lint leg, `typecheck-code`, `format-code` and `deprecate-code` in its Static leg, and `guard-code` in its Guard leg, less `coinagerie-measure` and `conformetry-validate`, which have a leg each.
 
-| Target           | Runs                                                                                                                                           |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `typecheck-code` | `typecheck` (TypeScript `tsc`, Python `pyright` and `ty`) and `type-coverage`                                                                  |
-| `format-code`    | `oxfmt`, `ruff-format`, `sqlfluff-format`, `dbt-format` (sqlfmt), `markdown-lint`, `yaml-lint`, and `spell-check` (cspell)                                            |
-| `lint-code`      | `eslint`, `oxlint`, `ruff-lint`, `stylelint`, `shellcheck`, `sqlfluff-lint`, `dbt-lint` (sqlfluff on compiled dbt SQL), `helm-lint`, `compose-config`, and the Terraform checks           |
-| `deprecate-code` | `knip`, `fallow-dead-code`, `vulture`, `dependency-cruiser`, `sherif`, `syncpack`, `squawk`, and `nbstripout`                                  |
-| `guard-code`     | `coinagerie-measure`, `conformetry-validate`, and the `integration` checks (`lockfile`, `readme-projects`, `skill-descriptions`, and the rest) |
+| Target           | Runs                                                                                                                                                                            |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `typecheck-code` | `typecheck` (TypeScript `tsc`, Python `pyright` and `ty`) and `type-coverage`                                                                                                   |
+| `format-code`    | `oxfmt`, `ruff-format`, `sqlfluff-format`, `dbt-format` (sqlfmt), `markdown-lint`, `yaml-lint`, and `spell-check` (cspell)                                                      |
+| `lint-code`      | `eslint`, `oxlint`, `ruff-lint`, `stylelint`, `shellcheck`, `sqlfluff-lint`, `dbt-lint` (sqlfluff on compiled dbt SQL), `helm-lint`, `compose-config`, and the Terraform checks |
+| `deprecate-code` | `knip`, `fallow-dead-code`, `vulture`, `dependency-cruiser`, `sherif`, `syncpack`, `squawk`, and `nbstripout`                                                                   |
+| `guard-code`     | `coinagerie-measure`, `conformetry-validate`, and the `integration` checks (`lockfile`, `readme-projects`, `skill-descriptions`, and the rest)                                  |
 
 `nx.json`'s `targetDefaults` is the source of truth for each list; read it when a tool seems missing here.
 

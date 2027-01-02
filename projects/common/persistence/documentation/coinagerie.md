@@ -32,7 +32,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **emotable**:
 - **employee**: A fixture entity with an inherited identifier and a many-to-one department relation, defined by `ErdEmployee` in `employee.entities.ts`.
 - **endcall**: The Jinja tag closing a `call` block, which hands dbt a statement to run.
-- **endmacro**:
+- **endmacro**: The Jinja tag closing a dbt macro.
 - **endmaterialization**: The Jinja tag closing a dbt materialization.
 - **entrypoint**: The Postgres image's startup script, which runs `/docker-entrypoint-initdb.d` on an empty volume; `databases.sh` there creates the project databases, and `recreate-database.sh` runs it again for one.
 - **errand**: A root in the render tests' sample tree, the fixture label `--page` tests draw alone.

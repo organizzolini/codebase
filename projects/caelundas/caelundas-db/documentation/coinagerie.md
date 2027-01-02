@@ -15,7 +15,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **constellation**: One of the 88 IAU constellations, the `Constellation` entity, with its figure held as `ConstellationEdge` rows.
 - **coordinate**: A latitude or longitude value, stored as `numeric(9,6)`.
 - **dbname**: The dbt profile's key for the database to connect to.
-- **dbt**: The tool that builds the prototype rollups and history in `caelundas_rollups` from the SQL models in `dbt/`.
+- **dbt**: The tool that builds the prototype rollups in `caelundas_rollups` from the SQL models in `dbt/`.
 - **declination**: A star's north-south sky coordinate in degrees, stored on the `Star` entity.
 - **deferrable**:
 - **definer**:
@@ -28,7 +28,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **ducklake**:
 - **earth**: The body `body_earth`, linked to the events its turning, orbit, distance or shadow makes, and not to every event seen from it. The element of the same name is another attribute, `element_earth`.
 - **ecb**:
-- **endmacro**:
+- **endmacro**: The Jinja tag closing a dbt macro.
 - **epoch**: Seconds since 1970, the unit a length in minutes is worked out from.
 - **fall**:
 - **filetree**: The Mermaid diagram that draws the attribute tree as nested, indented entries like a directory listing, chosen with `--diagram filetree` instead of the default flowchart.
