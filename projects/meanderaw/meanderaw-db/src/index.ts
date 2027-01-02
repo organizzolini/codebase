@@ -10,10 +10,8 @@ export {
 } from "./modules/database/database.constants";
 export { DatabaseModule as MeanderawDatabaseModule } from "./modules/database/database.module";
 export { DatabaseService as MeanderawDatabaseService } from "./modules/database/database.service";
-export {
-  Attribute,
-  AttributeExpression,
-} from "./modules/database/modules/attribute/attribute.entities";
+export { AttributeExpression } from "./modules/database/modules/attribute/attribute-expression.entities";
+export { Attribute } from "./modules/database/modules/attribute/attribute.entities";
 export type { AttributeKind } from "./modules/database/modules/attribute/attribute.types";
 export { Meander } from "./modules/database/modules/meander/meander.entities";
 export type {

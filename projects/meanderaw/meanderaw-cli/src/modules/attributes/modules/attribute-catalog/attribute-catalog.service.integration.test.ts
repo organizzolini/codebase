@@ -319,7 +319,8 @@ describe(AttributeCatalogService, () => {
     };
 
     try {
-      // The letters' migration, then the roots'.
+      // The natural keys' migration, the letters', then the roots'.
+      await migrations.undoLastMigration();
       await migrations.undoLastMigration();
       await migrations.undoLastMigration();
       // The previous shape: no root, one rank over every field, and a heading.

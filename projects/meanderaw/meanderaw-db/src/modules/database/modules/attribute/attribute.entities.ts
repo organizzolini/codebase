@@ -7,9 +7,6 @@ import {
   ManyToMany,
   ManyToOne,
   OneToMany,
-  Tree,
-  TreeChildren,
-  TreeParent,
   Unique,
 } from "typeorm";
 
@@ -21,6 +18,7 @@ import {
 } from "@codebase/persistence";
 
 import type { Meander } from "../meander/meander.entities";
+import type { AttributeExpression } from "./attribute-expression.entities";
 import type { Relation } from "typeorm";
 
 // 🧬 Entities
@@ -34,7 +32,7 @@ import type { Relation } from "typeorm";
   "attributes_value_type",
   `"value_type" IS NULL OR ("value_type" IN ('category', 'number') AND "parent_id" IS NOT NULL)`,
 )
-@Entity({ name: "attributes" })
+@Entity({ comment: "One attribute root, field or value", name: "attributes" })
 @Index("attributes_expression_id", ["expressionId"], { unique: true })
 @Index("attributes_parent_id", ["parentId"])
 @Unique("attributes_natural_key", ["slug"])
@@ -47,7 +45,10 @@ export class Attribute extends Sluggable(
   children?: Relation<Attribute[]>;
 
   /** The number a required filter on it starts at. */
-  @Column("double precision", { nullable: true })
+  @Column("double precision", {
+    comment: "The number a required filter on it starts at",
+    nullable: true,
+  })
   defaultValue?: null | number;
 
   /** The root of the tree that combines it from other attributes. */
@@ -128,63 +129,9 @@ export class Attribute extends Sluggable(
   value?: null | number;
 
   /** An attribute's kind, `category` or `number`; else none. */
-  @Column("text", { nullable: true })
+  @Column("text", {
+    comment: "The kind of values an attribute holds: category or number",
+    nullable: true,
+  })
   valueType?: null | string;
-}
-
-/**
- * One node of the tree that defines a combined attribute, in `attribute_expressions`: an attribute, a number, or an operator over its children.
- *
- * A closure-table tree: an attribute's `expression_id` names its root, and `position` orders operands. No column identifies a node, so its natural key is its id.
- */
-@Check(
-  "attribute_expressions_kind",
-  `("kind" = 'attribute' AND "attribute_id" IS NOT NULL) OR ("kind" = 'number' AND "value" IS NOT NULL) OR ("kind" = 'operator' AND "operator" IS NOT NULL)`,
-)
-@Entity({ name: "attribute_expressions" })
-@Index("attribute_expressions_parent_position", ["parentId", "position"], {
-  unique: true,
-  where: `"parent_id" IS NOT NULL`,
-})
-@Index("attribute_expressions_natural_key", ["id"], { unique: true })
-@Tree("closure-table", {
-  ancestorColumnName: () => "ancestor_id",
-  descendantColumnName: () => "descendant_id",
-})
-export class AttributeExpression extends PostgresqlUpdatableEntity {
-  /** The attribute an attribute node reads. */
-  @JoinColumn({ name: "attribute_id" })
-  @ManyToOne(() => Attribute, { nullable: true, onDelete: "RESTRICT" })
-  attribute?: null | Relation<Attribute>;
-
-  /** Its id. */
-  @Column("uuid", { nullable: true })
-  attributeId?: null | string;
-
-  @TreeChildren()
-  children?: AttributeExpression[];
-
-  /** What the node is: `attribute`, `number` or `operator`. */
-  @Column("text")
-  kind!: string;
-
-  /** The operator of an operator node, such as `divide`. */
-  @Column("text", { nullable: true })
-  operator?: null | string;
-
-  @JoinColumn({ name: "parent_id" })
-  @TreeParent({ onDelete: "CASCADE" })
-  parent?: AttributeExpression | null;
-
-  /** The node it is an operand of, or none for the root. */
-  @Column("uuid", { nullable: true })
-  parentId?: null | string;
-
-  /** Its place among its siblings, the operand order. */
-  @Column("smallint")
-  position!: number;
-
-  /** The number of a number node. */
-  @Column("double precision", { nullable: true })
-  value?: null | number;
 }

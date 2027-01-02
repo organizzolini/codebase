@@ -16,7 +16,8 @@ import { DatabaseModule } from "../../database.module";
 import { DatabaseService } from "../../database.service";
 import { Meander } from "../meander/meander.entities";
 
-import { Attribute, AttributeExpression } from "./attribute.entities";
+import { AttributeExpression } from "./attribute-expression.entities";
+import { Attribute } from "./attribute.entities";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
@@ -329,7 +330,8 @@ describe(Attribute, () => {
     }).initialize();
     try {
       await pauseCronJob(database.container.admin, INGEST_JOB);
-      // The letters, the roots, the later table drop, then the attributes.
+      // Constraints, letters, roots, the later table drop, then attributes.
+      await dataSource.undoLastMigration();
       await dataSource.undoLastMigration();
       await dataSource.undoLastMigration();
       await dataSource.undoLastMigration();
@@ -347,6 +349,7 @@ describe(Attribute, () => {
         { name: "Migration1798163924360" },
         { name: "Migration1798219404736" },
         { name: "Migration1798222631561" },
+        { name: "Migration1798857356684" },
       ]);
     } finally {
       await dataSource.destroy();

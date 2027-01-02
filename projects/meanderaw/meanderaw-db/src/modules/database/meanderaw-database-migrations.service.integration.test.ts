@@ -22,6 +22,7 @@ const ROOTS_MIGRATION = "Migration1798219404736";
 
 /** The migration that gathers each letter's turnings under it. */
 const LETTERS_MIGRATION = "Migration1798222631561";
+const CONSTRAINTS_MIGRATION = "Migration1798857356684";
 
 /** The analytical ingest's job: its database, then its schema. */
 const INGEST_JOB = "ingest_analytical_data/meanderaw_testing/meanderaw";
@@ -145,6 +146,7 @@ describe(DatabaseService, () => {
         { name: "Migration1798163924360" },
         { name: ROOTS_MIGRATION },
         { name: LETTERS_MIGRATION },
+        { name: CONSTRAINTS_MIGRATION },
       ]);
     });
   });
@@ -228,7 +230,8 @@ describe(DatabaseService, () => {
         migrations: [...MEANDERAW_DATABASE_MIGRATIONS],
       }).initialize();
 
-      // The letters and roots migrations, then the dropping one.
+      // Constraints, letters and roots migrations, then the dropping one.
+      await dataSource.undoLastMigration();
       await dataSource.undoLastMigration();
       await dataSource.undoLastMigration();
       await dataSource.undoLastMigration();
@@ -271,7 +274,8 @@ describe(DatabaseService, () => {
 
       await expect(naturalKeys()).resolves.toStrictEqual(expected);
 
-      // The letters, roots, dropping and attributes migrations, then the renaming one.
+      // Constraints, letters, roots, dropping, attributes, then the renaming one.
+      await dataSource.undoLastMigration();
       await dataSource.undoLastMigration();
       await dataSource.undoLastMigration();
       await dataSource.undoLastMigration();
@@ -338,6 +342,7 @@ describe(DatabaseService, () => {
     it("moves old rows under their roots, keeping every id and link", async () => {
       expect.hasAssertions();
 
+      await migrations.undoLastMigration();
       await migrations.undoLastMigration();
       await migrations.undoLastMigration();
       for (const [slug, rank, section, parent, value] of OLD_ROWS) {
@@ -449,6 +454,7 @@ describe(DatabaseService, () => {
 
       await migrations.undoLastMigration();
       await migrations.undoLastMigration();
+      await migrations.undoLastMigration();
 
       await expect(identities()).resolves.toStrictEqual(before);
       await expect(
@@ -540,6 +546,7 @@ describe(DatabaseService, () => {
         migrations: [...MEANDERAW_DATABASE_MIGRATIONS],
       }).initialize();
       // The previous shape: a number for each turning, and a value for each count.
+      await migrations.undoLastMigration();
       await migrations.undoLastMigration();
       await query(
         "INSERT INTO attributes (slug, name, note, rank) VALUES ('letters', 'Letters', 'How many.', 8)",
@@ -695,6 +702,7 @@ describe(DatabaseService, () => {
       const ids = await idsOf(turnings);
       const untouched = await versions(ids);
 
+      await migrations.undoLastMigration();
       await migrations.undoLastMigration();
 
       // A held turning is its count of 1 again; one nothing holds, its field.

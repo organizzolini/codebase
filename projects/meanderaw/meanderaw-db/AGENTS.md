@@ -70,7 +70,7 @@ testing/
 - **Meanders link to values only**, through the `Meander.attributes` relation, never a field.
 - **Write meanders or attributes inside `MeanderawDatabaseService.inWriteTransaction`**, so two writers take turns.
 - **Every query is sorted**: a statement that can return several rows ends in an `ORDER BY` that decides the order completely.
-- **The DuckLake copies** in `meanderaw_analytical` are filled by the ingest the newest migration installs. A new column needs its copy's column too.
+- **The DuckLake copies** in `meanderaw_analytical` are filled by the ingest `1798093295626` installs. A new column needs its copy's column too.
 - **The package has no dependency on `meanderaw-cli`.** Evaluator types stay in the CLI;
   the record's measurements are typed loosely here.
 

@@ -1,4 +1,4 @@
-import { Column, Entity, Index, JoinTable, ManyToMany } from "typeorm";
+import { Column, Entity, Index, JoinTable, ManyToMany, Unique } from "typeorm";
 
 import { PostgresqlUpdatableEntity } from "@codebase/persistence";
 
@@ -15,10 +15,10 @@ import type { Relation } from "typeorm";
  * `isHardcoded` records whether it came from the historical corpus. Its
  * attributes are linked through `meander_attributes`.
  */
-@Entity({ name: "meanders" })
-@Index("meanders_natural_key", ["code"], { unique: true })
+@Entity({ comment: "One meander, addressed by its Code", name: "meanders" })
 @Index(["rows", "columns", "code"])
 @Index(["rows", "code"])
+@Unique("meanders_natural_key", ["code"])
 export class Meander extends PostgresqlUpdatableEntity {
   /** The attribute values it holds. */
   @JoinTable({
