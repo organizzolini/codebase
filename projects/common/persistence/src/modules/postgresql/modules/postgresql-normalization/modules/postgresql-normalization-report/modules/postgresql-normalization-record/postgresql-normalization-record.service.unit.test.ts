@@ -620,7 +620,7 @@ describe(PostgresqlNormalizationRecordService, () => {
         }),
       ).toBe(`## Repeated facts in fixture
 
-A table repeats a fact when the same thing is written in many rows. This compares the tables with the report recorded last. A confirmed finding holds in every row tested, or the database keeps it so. An almost true one fails in a few rows. A suspected one is a guess that no rows have settled.
+A table repeats a fact when the same thing is written in many rows. This compares the tables with the report recorded last. A confirmed finding holds in every row tested, or the database keeps it so. An almost true one fails in a few rows. A suspected one is a guess that no rows have settled. One of low confidence rests on free text or on empty strings.
 
 ### New
 

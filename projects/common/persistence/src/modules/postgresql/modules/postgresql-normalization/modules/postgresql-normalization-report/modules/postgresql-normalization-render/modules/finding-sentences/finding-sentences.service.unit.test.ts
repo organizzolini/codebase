@@ -164,6 +164,29 @@ describe(FindingSentencesService, () => {
       ]);
     });
 
+    it("says why a finding may be no rule", () => {
+      const list = (
+        blank: boolean,
+        prose: string[],
+        determinant?: string[],
+      ): string[] =>
+        service.list([
+          dependency("planet_id", { doubts: { blank, prose } }, determinant),
+        ]);
+
+      expect(list(true, [])).toStrictEqual([
+        "`planet_id` follows from `finger_id` (most of the repeats are empty strings), so it repeats 190 times.",
+      ]);
+      expect(list(true, ["note"], ["note"])).toStrictEqual([
+        "`planet_id` follows from `note` (`note` holds free text, most of the repeats are empty strings), so it repeats 190 times.",
+      ]);
+      expect(list(false, ["note", "remark"], ["note", "remark"])).toStrictEqual(
+        [
+          "`planet_id` follows from `note` and `remark` (`note` and `remark` hold free text), so it repeats 190 times.",
+        ],
+      );
+    });
+
     it("puts what repeats most first", () => {
       expect(
         service.list([copy, total, shortcut(["country_id"])]),

@@ -8,6 +8,7 @@ import { z } from "zod";
 export const POSTGRES_NORMALIZATION_LINK_SCHEMA = z.tuple([
   z.object({
     agreeing: z.number(),
+    blank: z.number(),
     commonest: z.number(),
     filled: z.number(),
     rows: z.number(),

@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import { PostgresqlNormalizationReferencesService } from "../../../postgresql-normalization-candidates/modules/postgresql-normalization-references/postgresql-normalization-references.service";
+import { POSTGRES_NORMALIZATION_CONFIRMED_GRADES } from "../../postgresql-normalization-report.constants";
 
 import type { PostgresNormalizationFinding } from "../../../../postgresql-normalization.types";
 import type {
@@ -106,7 +107,7 @@ export class PostgresqlNormalizationFactsService {
   /** What tells a source from any other of its column. */
   private keySource({
     determinant,
-    finding: { grade, possibleSnapshot, score },
+    finding: { doubts, grade, possibleSnapshot, score },
     isMutual,
     route,
   }: PostgresNormalizationFactSource): string {
@@ -115,6 +116,7 @@ export class PostgresqlNormalizationFactsService {
       route,
       isMutual,
       grade,
+      doubts,
       // Any other score is 1, and a near one is said with its source.
       grade === "near" ? [score, possibleSnapshot] : [],
     ]);
@@ -149,7 +151,7 @@ export class PostgresqlNormalizationFactsService {
     return columns;
   }
 
-  /** Says once that two columns give each other, as a fact of the one that comes first, unless a foreign key gives the other. */
+  /** Says once that two columns give each other, of the first one, unless a foreign key gives the other. */
   private mergeMutual(
     columns: Map<string, PostgresNormalizationFactSource[]>,
   ): void {
@@ -246,9 +248,15 @@ export class PostgresqlNormalizationFactsService {
 
   // 🌎 Public Methods
 
-  /** The cells that findings repeat, each column counted once, by the one that repeats it most. */
+  /** The cells that confirmed findings repeat, each column counted once, by the one that repeats it most. */
   countRepeated(findings: readonly PostgresNormalizationFinding[]): number {
-    const { facts, others } = this.merge(findings);
+    const { facts, others } = this.merge(
+      findings.filter(
+        ({ doubts, grade }) =>
+          doubts === undefined &&
+          POSTGRES_NORMALIZATION_CONFIRMED_GRADES.has(grade),
+      ),
+    );
     const counts = new Map<string, number>();
     for (const { name, redundantCells = 0 } of facts.flatMap(
       ({ columns }) => columns,

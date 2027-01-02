@@ -5,6 +5,7 @@ import { PostgresqlTablesService } from "../../../../../postgresql-utilities/mod
 import { startPostgresContainer } from "../../../postgresql-container/postgresql-container.utilities";
 import { PostgresqlNormalizationQueryService } from "../postgresql-normalization-query/postgresql-normalization-query.service";
 
+import { PostgresqlNormalizationDoubtsService } from "./modules/postgresql-normalization-doubts/postgresql-normalization-doubts.service";
 import { PostgresqlNormalizationListsService } from "./modules/postgresql-normalization-lists/postgresql-normalization-lists.service";
 import { PostgresqlNormalizationMeasureService } from "./modules/postgresql-normalization-measure/postgresql-normalization-measure.service";
 import { PostgresqlNormalizationSupportService } from "./modules/postgresql-normalization-support/postgresql-normalization-support.service";
@@ -71,6 +72,8 @@ const TABLES = {
     "(zip, city, dirty, noise, padding) AS SELECT i % 1000, i % 1000 % 97, CASE WHEN i % 499 = 0 THEN -1 ELSE i % 1000 % 97 END, i, repeat('x', 100) FROM generate_series(0, 39999) AS i",
   mixed_types:
     "(zip, city, payload, place) AS SELECT i % 2, i % 2, json_build_object(), point(1, 1) FROM generate_series(1, 40) AS i",
+  remarks:
+    "(remark, title, zip, city, motto, code, kind) AS SELECT 'one of ' || i % 6 || ' remarks, all alike', 'New ' || i % 6, i % 6, i % 6 % 4, CASE WHEN i % 6 = 0 THEN 'x' ELSE '' END, CASE WHEN i % 6 < 2 THEN 'c' || i % 6 ELSE '' END, CASE WHEN i % 6 < 2 THEN i % 6 ELSE 9 END FROM generate_series(1, 60) AS i",
   scattered:
     "(zip, street, house, city, district) AS SELECT i % 10000, i % 10000 / 100, i % 100, i % 10000 * 7 % 101, i % 10000 / 1000 FROM generate_series(0, 39999) AS i",
   skewed:
@@ -94,6 +97,7 @@ describe(PostgresqlNormalizationDependenciesService, () => {
     new PostgresqlTablesService(),
   );
   const service = new PostgresqlNormalizationDependenciesService(
+    new PostgresqlNormalizationDoubtsService(queries),
     queries,
     new PostgresqlNormalizationListsService(queries),
     new PostgresqlNormalizationMeasureService(queries),
@@ -383,6 +387,50 @@ describe(PostgresqlNormalizationDependenciesService, () => {
       ).toStrictEqual([
         [dependency("twins", ["city"], ["zip"]), "observed", 9],
       ]);
+    });
+  });
+
+  describe("dependencies that may be no rule", () => {
+    it.each([
+      [["zip"], "city", undefined],
+      [["title"], "city", undefined],
+      [["remark"], "city", { blank: false, prose: ["remark"] }],
+      // 9 of its 58 repeats are written.
+      [["zip"], "motto", { blank: true, prose: [] }],
+      [["remark"], "motto", { blank: true, prose: ["remark"] }],
+      // 18 of its 57 repeats are of a code that is written.
+      [["code"], "kind", { blank: true, prose: [] }],
+    ])("tells from %j and %s: %o", async (determinant, dependent, doubts) => {
+      expect.hasAssertions();
+
+      const { findings } = await runTest([
+        dependency("remarks", determinant, [dependent]),
+      ]);
+
+      expect(findings).toHaveLength(1);
+      expect(findings[0]?.doubts).toStrictEqual(doubts);
+      expect(Object.hasOwn(findings[0] ?? {}, "doubts")).toBe(
+        doubts !== undefined,
+      );
+    });
+
+    it("reads each determining column once, and a sample of a large table", async () => {
+      expect.hasAssertions();
+
+      const statements: string[] = [];
+      const { findings } = await runTest(
+        [dependency("medium", ["zip"], ["city", "dirty"])],
+        { maximumRows: 20_000 },
+        (query) => async (sql, parameters) => {
+          statements.push(sql);
+          return query(sql, parameters);
+        },
+      );
+
+      expect(findings).toHaveLength(1);
+      expect(
+        statements.filter((sql) => sql.includes("AS prose")),
+      ).toStrictEqual([expect.stringContaining("TABLESAMPLE")]);
     });
   });
 
@@ -907,7 +955,7 @@ describe(PostgresqlNormalizationDependenciesService, () => {
           const timed = Object.assign<PostgresQuery, { end: number }>(
             async (sql, parameters) => {
               // The time is up as the first determinant is done.
-              if (sql.includes("AS spread")) timed.end = 0;
+              if (sql.includes("sum(cells - 1)")) timed.end = 0;
               return query(sql, parameters);
             },
             { end: Date.now() + 120_000 },

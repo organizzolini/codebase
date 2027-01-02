@@ -101,10 +101,22 @@ export interface PostgresNormalizationColumn {
   readonly type: string;
 }
 
+/** Why a finding may be no rule, although the rows agree. */
+export interface PostgresNormalizationDoubts {
+  /** Whether most of what it repeats is empty strings. */
+  readonly blank: boolean;
+
+  /** The determining columns that read as prose. */
+  readonly prose: string[];
+}
+
 /** What the rows say of a candidate. */
 export interface PostgresNormalizationFinding {
   /** A dependency is narrowed to one dependent column. */
   readonly candidate: PostgresNormalizationCandidate;
+
+  /** Absent when nothing speaks against it. */
+  readonly doubts?: PostgresNormalizationDoubts;
 
   readonly grade: PostgresNormalizationGrade;
 

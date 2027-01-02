@@ -78,9 +78,9 @@ export class PostgresqlNormalizationRenderService {
       return "not tested";
     }
     if (redundantCells === 0) {
-      // What is near or undecided may repeat, yet is no part of the sum.
+      // What is near, doubted or undecided may repeat, yet is no part of the sum.
       return unjudged === "undecided" ||
-        findings.some((finding) => finding.grade === "near")
+        findings.some(({ doubts, grade }) => doubts ?? grade === "near")
         ? "none confirmed"
         : "none";
     }
@@ -88,7 +88,9 @@ export class PostgresqlNormalizationRenderService {
 
     const isEstimate = findings.some(
       (finding) =>
-        finding.grade === "sampled" && finding.redundantCells !== undefined,
+        finding.grade === "sampled" &&
+        finding.redundantCells !== undefined &&
+        finding.doubts === undefined,
     );
 
     return `${isEstimate ? "about " : ""}${this.sentences.formatCount(redundantCells)} (${percentage === 0 ? "under 1" : percentage}%)`;
@@ -106,9 +108,16 @@ export class PostgresqlNormalizationRenderService {
     const sections: PostgresNormalizationSection[] = [];
     for (const table of tables) {
       const parts: PostgresNormalizationPart[] = [];
-      for (const { grades, title } of POSTGRES_NORMALIZATION_CERTAINTIES) {
+      for (const {
+        grades,
+        isDoubted = false,
+        title,
+      } of POSTGRES_NORMALIZATION_CERTAINTIES) {
         const sentences = this.sentences.list(
-          table.findings.filter(({ grade }) => grades.has(grade)),
+          table.findings.filter(
+            ({ doubts, grade }) =>
+              grades.has(grade) && isDoubted === (doubts !== undefined),
+          ),
         );
         if (sentences.length > 0) {
           parts.push({ sentences, title });

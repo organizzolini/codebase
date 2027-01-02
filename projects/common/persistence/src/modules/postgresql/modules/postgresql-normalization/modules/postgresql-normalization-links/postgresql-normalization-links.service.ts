@@ -73,6 +73,7 @@ export class PostgresqlNormalizationLinksService {
 
     return {
       agreement: `${copy} IS NOT DISTINCT FROM ${original}`,
+      blank: `${copy}::text = ''`,
       filled: copy,
       from: `${this.aliasSource(source, "child")}
 ${this.join({ from: "child", key: foreignKey, to: "parent" })}`,
@@ -105,6 +106,7 @@ ${this.join({ from: "child", key: foreignKey, to: "parent" })}`,
     // A row is not null only when none of its columns is.
     return {
       agreement: `ROW(${reached}) IS NOT DISTINCT FROM ROW(${expected})`,
+      blank: "false",
       filled: "*",
       from: `${this.aliasSource(source, "child")}
 ${joins.join("\n")}
@@ -123,6 +125,7 @@ WHERE ROW(${reached}) IS NOT NULL`,
 
     return {
       agreement: `${this.qualify("parent", [column])} = ${counted}`,
+      blank: "false",
       filled: "*",
       from: `${this.aliasSource(source, "parent")}
 LEFT JOIN (
@@ -167,7 +170,7 @@ LEFT JOIN (
     candidate: PostgresNormalizationLink,
     measure: PostgresNormalizationLinkMeasure,
   ): PostgresNormalizationFinding | undefined {
-    const { agreeing, commonest, filled, rows } = measure;
+    const { agreeing, blank, commonest, filled, rows } = measure;
     if (rows === 0) {
       return this.suspect(candidate);
     }
@@ -176,6 +179,7 @@ LEFT JOIN (
     const score = agreeing / rows;
     const tested = {
       candidate,
+      ...(2 * blank > filled ? { doubts: { blank: true, prose: [] } } : {}),
       redundantCells: filled * this.references.listRepeated(candidate).length,
       rows,
       ...(source.sampledRows === undefined
@@ -209,14 +213,20 @@ LEFT JOIN (
   /** Compares the rows of a link, grouped by the value to expect. */
   private async measure(
     { query, source }: PostgresNormalizationLinkRun,
-    { agreement, filled, from, reached }: PostgresNormalizationComparison,
+    {
+      agreement,
+      blank,
+      filled,
+      from,
+      reached,
+    }: PostgresNormalizationComparison,
   ): Promise<PostgresNormalizationLinkMeasure> {
     const [measure] = POSTGRES_NORMALIZATION_LINK_SCHEMA.parse(
       await this.queries.run(
         query,
-        `SELECT coalesce(sum(cells), 0)::float8 AS rows, coalesce(sum(agreeing), 0)::float8 AS agreeing, coalesce(sum(filled), 0)::float8 AS filled, coalesce(max(cells), 0)::float8 AS commonest
+        `SELECT coalesce(sum(cells), 0)::float8 AS rows, coalesce(sum(agreeing), 0)::float8 AS agreeing, coalesce(sum(blank), 0)::float8 AS blank, coalesce(sum(filled), 0)::float8 AS filled, coalesce(max(cells), 0)::float8 AS commonest
 FROM (
-  SELECT count(*) AS cells, count(*) FILTER (WHERE ${agreement}) AS agreeing, count(${filled}) AS filled
+  SELECT count(*) AS cells, count(*) FILTER (WHERE ${agreement}) AS agreeing, count(*) FILTER (WHERE ${blank}) AS blank, count(${filled}) AS filled
   FROM ${from}
   GROUP BY ${reached}
 ) AS grouped`,

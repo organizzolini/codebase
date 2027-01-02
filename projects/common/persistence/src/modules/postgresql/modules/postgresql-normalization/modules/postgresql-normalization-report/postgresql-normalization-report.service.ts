@@ -7,7 +7,6 @@ import { PostgresqlNormalizationFormService } from "./modules/postgresql-normali
 import { PostgresqlNormalizationRenderService } from "./modules/postgresql-normalization-render/postgresql-normalization-render.service";
 import {
   POSTGRES_NORMALIZATION_CERTAINTIES,
-  POSTGRES_NORMALIZATION_CONFIRMED_GRADES,
   POSTGRES_NORMALIZATION_KINDS,
   POSTGRES_NORMALIZATION_LINE_WIDTH,
   POSTGRES_NORMALIZATION_REPORT_SCHEMA,
@@ -54,11 +53,7 @@ export class PostgresqlNormalizationReportService {
     const findings = this.sortBy(evidence.findings, (finding) =>
       this.rank(finding),
     );
-    const redundantCells = this.facts.countRepeated(
-      findings.filter(({ grade }) =>
-        POSTGRES_NORMALIZATION_CONFIRMED_GRADES.has(grade),
-      ),
-    );
+    const redundantCells = this.facts.countRepeated(findings);
     const isTested =
       redundantCells > 0 ||
       (!schemaOnly &&
@@ -106,10 +101,15 @@ export class PostgresqlNormalizationReportService {
   }
 
   /** Where a finding stands: by certainty, then kind, then columns. */
-  private rank({ candidate, grade }: PostgresNormalizationFinding): string {
+  private rank({
+    candidate,
+    doubts,
+    grade,
+  }: PostgresNormalizationFinding): string {
     return [
-      POSTGRES_NORMALIZATION_CERTAINTIES.findIndex(({ grades }) =>
-        grades.has(grade),
+      POSTGRES_NORMALIZATION_CERTAINTIES.findIndex(
+        ({ grades, isDoubted = false }) =>
+          grades.has(grade) && isDoubted === (doubts !== undefined),
       ),
       POSTGRES_NORMALIZATION_KINDS.indexOf(candidate.kind),
       ...("determinant" in candidate ? candidate.determinant : []),

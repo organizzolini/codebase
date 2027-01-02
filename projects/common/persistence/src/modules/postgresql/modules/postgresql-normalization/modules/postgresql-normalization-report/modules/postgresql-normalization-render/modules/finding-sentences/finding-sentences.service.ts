@@ -135,8 +135,15 @@ export class FindingSentencesService {
     for (const { columns, table } of route) {
       steps.push(`${this.join(columns)} of ${this.quote(table)}`);
     }
+    const { blank = false, prose = [] } = finding.doubts ?? {};
     const notes = [
       ...(isMutual ? ["and the other way around"] : []),
+      ...(prose.length === 0
+        ? []
+        : [
+            `${this.join(prose)} ${prose.length === 1 ? "holds" : "hold"} free text`,
+          ]),
+      ...(blank ? ["most of the repeats are empty strings"] : []),
       ...(finding.grade === "near"
         ? [
             route.length === 0 && finding.score !== undefined

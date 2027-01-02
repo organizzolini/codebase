@@ -254,6 +254,24 @@ describe(PostgresqlNormalizationRenderService, () => {
     );
   });
 
+  it("sets doubted findings apart, below the rest, and confirms no repeats by them", () => {
+    const doubts = { blank: true, prose: [] };
+    const one = table({
+      findings: [
+        { ...group("a", "near"), doubts },
+        { ...group("b", "declared"), doubts },
+        group("c", "suspected"),
+      ],
+    });
+
+    expect(renderRow(one)).toContain(
+      "| none confirmed | 1 suspected, 2 low confidence |",
+    );
+    expect(service.renderText({ skipped: [], tables: [one] })).toMatch(
+      /Suspected\n {2}- `c`[^\n]*\n {2}Low confidence\n {2}- `a`[^\n]*\n {2}- `b`/u,
+    );
+  });
+
   it("puts the table that repeats most first, and one that was not tested last", () => {
     const tables = [
       untested("no rows"),

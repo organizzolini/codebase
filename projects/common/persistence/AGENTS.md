@@ -51,7 +51,7 @@ src/
       modules/postgresql-normalization/  # The postgresql-normalization command: one read-only transaction for the schema and one for the rows, a report on stdout, progress on stderr
         modules/postgresql-normalization-candidates/    # Lists what a schema may repeat, from the catalog alone; its references module lists what crosses tables, and its deployment module tells what a deployed database can test
         modules/postgresql-normalization-catalog/       # Reads tables, keys, and columns, and every relation skipped
-        modules/postgresql-normalization-dependencies/  # Tests dependencies and independent lists inside one table
+        modules/postgresql-normalization-dependencies/  # Tests dependencies and independent lists inside one table; its doubts module tells when free text or empty strings make one look true
         modules/postgresql-normalization-examples/      # Reads the rows `--examples` prints, which no file or log may hold
         modules/postgresql-normalization-links/         # Tests shortcuts, copies, and totals across tables
         modules/postgresql-normalization-query/         # Runs each test under a savepoint, counts tables, and picks samples

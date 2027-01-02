@@ -62,6 +62,9 @@ const candidateSchema = z.discriminatedUnion("kind", [
 
 const findingSchema = z.object({
   candidate: candidateSchema,
+  doubts: z
+    .object({ blank: z.boolean(), prose: z.array(z.string()) })
+    .exactOptional(),
   grade: z.enum(["declared", "near", "observed", "sampled", "suspected"]),
   possibleSnapshot: z.boolean().exactOptional(),
   redundantCells: z.number().exactOptional(),
@@ -77,9 +80,10 @@ const findingSchema = z.object({
 export const POSTGRES_NORMALIZATION_CONFIRMED_GRADES: ReadonlySet<PostgresNormalizationGrade> =
   new Set<PostgresNormalizationGrade>(["declared", "observed", "sampled"]);
 
-/** The parts of a report, in order, by the grades in each. */
+/** The parts of a report, in order, doubted findings in the last. */
 export const POSTGRES_NORMALIZATION_CERTAINTIES: readonly {
   readonly grades: ReadonlySet<PostgresNormalizationGrade>;
+  readonly isDoubted?: boolean;
   readonly title: string;
 }[] = [
   { grades: POSTGRES_NORMALIZATION_CONFIRMED_GRADES, title: "Confirmed" },
@@ -90,6 +94,14 @@ export const POSTGRES_NORMALIZATION_CERTAINTIES: readonly {
   {
     grades: new Set<PostgresNormalizationGrade>(["suspected"]),
     title: "Suspected",
+  },
+  {
+    grades: new Set<PostgresNormalizationGrade>([
+      ...POSTGRES_NORMALIZATION_CONFIRMED_GRADES,
+      "near",
+    ]),
+    isDoubted: true,
+    title: "Low confidence",
   },
 ];
 

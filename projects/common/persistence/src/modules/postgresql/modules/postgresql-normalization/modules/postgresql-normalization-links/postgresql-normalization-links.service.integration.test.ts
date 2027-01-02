@@ -38,6 +38,10 @@ const TABLES = {
   countries: "(id) AS SELECT generate_series(1, 2)",
   families:
     "(id, active) AS SELECT i, i % 2 = 0 FROM generate_series(1, 10) AS i",
+  labeled:
+    "(label_id, label, motto) AS SELECT i % 10 + 1, CASE WHEN i % 10 < 3 THEN 'l' || i % 10 ELSE '' END, CASE WHEN i % 10 < 7 THEN 'm' || i % 10 ELSE '' END FROM generate_series(1, 100) AS i",
+  labels:
+    "(id, label, motto) AS SELECT i + 1, CASE WHEN i < 3 THEN 'l' || i ELSE '' END, CASE WHEN i < 7 THEN 'm' || i ELSE '' END FROM generate_series(0, 9) AS i",
   lines:
     "(product_id, exact, dirty, mostly, rarely, constant, skewed, sparse, missing, payload, collated, weak, strong, even) AS SELECT i % 10 + 1, i % 10, CASE WHEN i = 7 THEN -1 ELSE i % 10 END, CASE WHEN i <= 30 THEN -1 ELSE i % 10 END, CASE WHEN i <= 50 THEN -1 ELSE i % 10 END, 'x', true, CASE WHEN i % 10 < 4 THEN i % 10 END, NULL::int, json_build_object(), (i % 10)::text COLLATE \"POSIX\", CASE WHEN i <= 21 THEN -1 ELSE greatest(i % 10, 5) END, CASE WHEN i <= 19 THEN -1 ELSE greatest(i % 10, 5) END, CASE WHEN i <= 40 THEN -1 ELSE greatest(i % 10, 1) END FROM generate_series(1, 100) AS i",
   lines_few:
@@ -184,6 +188,21 @@ describe(PostgresqlNormalizationLinksService, () => {
   afterAll(async () => {
     await dataSource.destroy();
     await container.stop();
+  });
+
+  it("doubts a copy that mostly repeats empty strings", async () => {
+    expect.hasAssertions();
+
+    const byLabel = key(["label_id"], "labels");
+    const { findings } = await runTest([
+      copy("labeled", "label", byLabel),
+      copy("labeled", "motto", byLabel),
+    ]);
+
+    expect(findings.map(({ doubts, grade }) => [grade, doubts])).toStrictEqual([
+      ["observed", { blank: true, prose: [] }],
+      ["observed", undefined],
+    ]);
   });
 
   describe("shortcut foreign keys", () => {

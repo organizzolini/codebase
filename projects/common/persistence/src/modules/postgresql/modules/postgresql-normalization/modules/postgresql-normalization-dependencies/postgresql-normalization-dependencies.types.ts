@@ -88,6 +88,10 @@ export interface PostgresNormalizationTableRun {
   readonly late: Set<string>;
 
   readonly limits: PostgresNormalizationLimits;
+
+  /** Whether a determining column reads as prose, read when first needed. */
+  readonly prose: Map<string, boolean>;
+
   readonly query: PostgresNormalizationQuery;
   readonly source: PostgresNormalizationSource;
 

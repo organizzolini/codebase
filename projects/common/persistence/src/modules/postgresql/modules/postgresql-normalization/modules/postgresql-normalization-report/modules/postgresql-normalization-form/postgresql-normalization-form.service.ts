@@ -114,8 +114,10 @@ export class PostgresqlNormalizationFormService {
     | undefined {
     const broken = new Set(
       findings
-        .filter(({ grade }) =>
-          POSTGRES_NORMALIZATION_CONFIRMED_GRADES.has(grade),
+        .filter(
+          ({ doubts, grade }) =>
+            doubts === undefined &&
+            POSTGRES_NORMALIZATION_CONFIRMED_GRADES.has(grade),
         )
         .flatMap(({ candidate }) => this.breakForms(table, candidate)),
     );

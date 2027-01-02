@@ -17,6 +17,9 @@ export interface PostgresNormalizationComparison {
   /** Whether a row's two sides agree. */
   readonly agreement: string;
 
+  /** Whether a row's copy is an empty string. */
+  readonly blank: string;
+
   /** What `count` counts as a filled copy. */
   readonly filled: string;
 

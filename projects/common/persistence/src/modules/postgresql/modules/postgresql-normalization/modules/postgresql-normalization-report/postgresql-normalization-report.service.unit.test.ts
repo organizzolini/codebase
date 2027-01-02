@@ -199,6 +199,23 @@ describe(PostgresqlNormalizationReportService, () => {
       ]);
     });
 
+    it("lets a doubted finding count toward nothing, and keeps it in the record", () => {
+      const doubts = { blank: false, prose: ["finger_id"] };
+      const doubted = [
+        dependency("finger_id", "planet_id", { doubts }),
+        { ...copy("planet_name", 50), doubts },
+      ];
+      const report = build([fingerings], doubted);
+
+      expect(report.tables).toMatchObject([
+        { normalForm: "4NF", redundantCells: 0 },
+      ]);
+      expect(report.tables[0]?.findings).toHaveLength(2);
+      expect(
+        service.parseJson(service.renderJson(report)).tables[0]?.findings[0],
+      ).toMatchObject({ doubts });
+    });
+
     it("spreads the count of independent lists over their columns", () => {
       const lists = find(
         {

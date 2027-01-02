@@ -8,6 +8,7 @@ import type { PostgresNormalizationUnjudged } from "../../../../postgresql-norma
 export const POSTGRES_NORMALIZATION_INTRODUCTION = [
   "Written by the `postgresql-normalization` command, so do not edit it by hand.",
   "It lists where tables repeat facts. A normal form is a ceiling, not a certificate: no violation was found up to it. Counts are rounded to two digits.",
+  "What is listed under low confidence rests on free text or on empty strings. It counts toward neither the repeated cells nor the normal form.",
 ];
 
 /** What a report without tables says. */

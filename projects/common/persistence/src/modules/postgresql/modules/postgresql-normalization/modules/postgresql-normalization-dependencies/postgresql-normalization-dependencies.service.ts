@@ -7,6 +7,7 @@ import {
 } from "../postgresql-normalization-query/postgresql-normalization-query.constants";
 import { PostgresqlNormalizationQueryService } from "../postgresql-normalization-query/postgresql-normalization-query.service";
 
+import { PostgresqlNormalizationDoubtsService } from "./modules/postgresql-normalization-doubts/postgresql-normalization-doubts.service";
 import { PostgresqlNormalizationListsService } from "./modules/postgresql-normalization-lists/postgresql-normalization-lists.service";
 import { PostgresqlNormalizationMeasureService } from "./modules/postgresql-normalization-measure/postgresql-normalization-measure.service";
 import { PostgresqlNormalizationSupportService } from "./modules/postgresql-normalization-support/postgresql-normalization-support.service";
@@ -43,6 +44,7 @@ export class PostgresqlNormalizationDependenciesService {
   // 🏗 Dependency Injection
 
   constructor(
+    private readonly doubts: PostgresqlNormalizationDoubtsService,
     private readonly queries: PostgresqlNormalizationQueryService,
     private readonly lists: PostgresqlNormalizationListsService,
     private readonly measures: PostgresqlNormalizationMeasureService,
@@ -301,9 +303,11 @@ export class PostgresqlNormalizationDependenciesService {
     }
 
     const confirmed = source.sampled ? "sampled" : "observed";
+    const doubts = await this.doubts.explain(run, measure);
 
     return {
       candidate,
+      ...(doubts ? { doubts } : {}),
       grade: isExact ? confirmed : "near",
       redundantCells: repeats,
       rows,
@@ -400,6 +404,7 @@ export class PostgresqlNormalizationDependenciesService {
         empties: new Map<string, number>(),
         late: new Set<string>(),
         limits,
+        prose: new Map<string, boolean>(),
         query,
         sparse: [],
         table,

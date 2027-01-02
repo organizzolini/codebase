@@ -1111,14 +1111,28 @@ Each finding has a grade, and a table lists the surest first:
 | Almost true   | Near      | A few rows disagree, often because of a mistake in the data. Not counted in the repeated cells             |
 | Suspected     | Suspected | Only the schema hints at it, or the rows are too few or too alike to rule out luck                         |
 
+A confirmed or almost true finding moves to a last part, "Low confidence", when it
+may say more about how the rows are written than about a rule. The line says why:
+
+- **"holds free text":** a determining column reads as prose, since its distinct
+  values average 5 words or more. A remark such as "irregular in the plural" fits
+  so few rows that it seems to decide every other column. Names and titles
+  average 1 to 3 words.
+- **"most of the repeats are empty strings":** an empty string beside an empty
+  string agrees without repeating a fact. `NULL` never counts as a repeat.
+
+Nothing is left out for it, since either may still be a real finding. But it counts
+toward neither the repeated cells nor the normal form. Each run works it out from
+the rows alone, so there is nothing to configure or to remember.
+
 The schema hints at every finding but dependencies and independent lists, which
 could be any columns. So those are listed only when rows show them. What rows
 leave open, by luck or because too few values repeat, is undecided and not listed,
 and so is what was not tested.
 
 - **A normal form is a ceiling.** "No violation found up to 3NF" means that
-  the tests found nothing below it, not that nothing is there. Near and
-  suspected findings do not lower it, nor does what is undecided. No
+  the tests found nothing below it, not that nothing is there. Near,
+  suspected, and low confidence findings do not lower it, nor does what is undecided. No
   form is named for a table without rows or without a unique key, or with
   `--schema-only`.
 - **"No dependency was decided"** stands in place of a form when the tests
