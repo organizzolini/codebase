@@ -27,6 +27,9 @@ const EXCLUDED_ENTITY_FILES = [
   "projects/enumerrans/enumerrans-db/src/modules/database/modules/catalog-entity/catalog-entity.entities.ts",
   "projects/enumerrans/enumerrans-db/src/modules/database/modules/tag/tag-tree.entities.ts",
   "projects/lexico/lexico-db/src/modules/dictionary/modules/form/modules/*/*.entities.ts",
+  "projects/caelundas/caelundas-db/src/modules/database/modules/attribute/attribute-tree.entities.ts",
+  "projects/caelundas/caelundas-db/src/modules/database/modules/calendar-event/modules/calendar-event-attribute/calendar-event-link.entities.ts",
+  "projects/caelundas/caelundas-db/src/modules/database/modules/facet-entity/*",
   "projects/lexico/lexico-db/src/modules/dictionary/modules/inflection/*-inflection.entities.ts",
 ];
 
