@@ -14,7 +14,7 @@ import {
 } from "./data-source.constants";
 import { DatabaseModule } from "./database.module";
 import { DatabaseService } from "./database.service";
-import { CalendarEvent } from "./modules/calendar-events/calendar-events.entities";
+import { CalendarEvent } from "./modules/calendar-event/calendar-event.entities";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { Repository } from "typeorm";
@@ -242,6 +242,70 @@ describe(DatabaseService, () => {
     await database.dataSource.runMigrations();
 
     await expect(naturalKeys()).resolves.toStrictEqual(expected);
+  });
+
+  it("turns each natural key into a constraint and comments each table, keeping the unique indexes, and takes both back", async () => {
+    expect.hasAssertions();
+
+    const names = async (sql: string): Promise<string[]> => {
+      const rows = await database.dataSource.query<{ name: string }[]>(sql);
+      return rows.map(({ name }) => name);
+    };
+    const constraints = async (): Promise<string[]> =>
+      await names(
+        String.raw`select constraint_name as name from information_schema.table_constraints where table_schema = current_schema() and constraint_type = 'UNIQUE' and constraint_name like '%\_natural\_key' order by constraint_name`,
+      );
+    const indexes = async (): Promise<string[]> =>
+      await names(
+        String.raw`select relname || ' ' || oid as name from pg_class where relnamespace = current_schema()::regnamespace and relkind = 'i' and relname like '%\_natural\_key' order by relname`,
+      );
+    const commented = async (): Promise<string[]> => {
+      const runner = database.dataSource.createQueryRunner();
+      try {
+        const tables = await runner.getTables(
+          database.dataSource.entityMetadatas.map(({ tableName }) => tableName),
+        );
+        return tables
+          .filter(({ comment }) => (comment ?? "") !== "")
+          .map(({ name }) => name)
+          .toSorted();
+      } finally {
+        await runner.release();
+      }
+    };
+
+    await undoMigrationsThrough(database, "1799400000000");
+
+    const before = await indexes();
+
+    await expect(constraints()).resolves.toStrictEqual([
+      "calendar_events_natural_key",
+    ]);
+    await expect(commented()).resolves.toStrictEqual([]);
+
+    await database.dataSource.runMigrations();
+
+    // The same indexes, none rebuilt.
+    await expect(indexes()).resolves.toStrictEqual(before);
+    await expect(constraints()).resolves.toStrictEqual([
+      "attributes_natural_key",
+      "calendar_events_natural_key",
+      "measures_natural_key",
+      "metric_expressions_natural_key",
+      "metrics_natural_key",
+    ]);
+    await expect(commented()).resolves.toStrictEqual([
+      "attributes",
+      "calendar_event_attributes",
+      "calendar_events",
+      "constellation_boundaries",
+      "constellation_edges",
+      "constellations",
+      "measures",
+      "metric_expressions",
+      "metrics",
+      "stars",
+    ]);
   });
 
   it("adds a nullable attributes section, on the analytical copy too, and drops both", async () => {

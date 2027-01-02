@@ -5,12 +5,12 @@ import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 import {
   runMigrationsBefore,
   undoMigrationsThrough,
-} from "../../../../../testing/undo-migrations";
+} from "../../../../../../../testing/undo-migrations";
 import {
   CAELUNDAS_DATABASE_MIGRATIONS,
   DATABASE_ENTITIES,
-} from "../../data-source.constants";
-import { DatabaseModule } from "../../database.module";
+} from "../../../../data-source.constants";
+import { DatabaseModule } from "../../../../database.module";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 

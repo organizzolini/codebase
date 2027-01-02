@@ -5,12 +5,10 @@ import { getGraphEdgeMetadata } from "@codebase/persistence";
 
 import { databaseDataSource } from "../../data-source.constants";
 
-import {
-  Constellation,
-  ConstellationBoundary,
-  ConstellationEdge,
-  Star,
-} from "./skyfield.entities";
+import { ConstellationBoundary } from "./constellation-boundary.entities";
+import { ConstellationEdge } from "./constellation-edge.entities";
+import { Constellation } from "./constellation.entities";
+import { Star } from "./star.entities";
 
 import type { EntityMetadata, ValueTransformer } from "typeorm";
 
@@ -38,7 +36,7 @@ async function buildEdge(): Promise<{
   return { dataSource, edge: dataSource.getMetadata(ConstellationEdge) };
 }
 
-describe("skyfield entities", () => {
+describe("constellation entities", () => {
   describe(ConstellationEdge, () => {
     it("maps the constellation_edges table, keyed by the constellation and both stars, typed as theirs", async () => {
       const { edge } = await buildEdge();

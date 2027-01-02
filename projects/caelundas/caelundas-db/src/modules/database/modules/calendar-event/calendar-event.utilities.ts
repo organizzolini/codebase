@@ -1,8 +1,8 @@
 import moment from "moment-timezone";
 
-import { COORDINATE_SCALE } from "./calendar-events.constants";
+import { COORDINATE_SCALE } from "./calendar-event.constants";
 
-import type { CalendarEdge } from "./calendar-events.types";
+import type { CalendarEdge } from "./calendar-event.types";
 import type { ValueTransformer } from "typeorm";
 
 // 🌎 Public Functions

@@ -8,7 +8,8 @@ import {
 } from "../../data-source.constants";
 import { DatabaseModule } from "../../database.module";
 
-import { Metric, MetricExpression } from "./metrics.entities";
+import { MetricExpression } from "./metric-expression.entities";
+import { Metric } from "./metric.entities";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 

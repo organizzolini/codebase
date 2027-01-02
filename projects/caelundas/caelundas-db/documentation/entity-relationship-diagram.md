@@ -2,20 +2,20 @@
 
 <!-- postgresql-erd:start -->
 
-[Attribute (4 tables)](#attribute-4-tables) · [ConstellationEdge (4 tables)](#constellationedge-4-tables) · [MetricExpression (4 tables)](#metricexpression-4-tables) · [Standalone tables](#standalone-tables)
+[attributes (4 tables)](#attributes-4-tables) · [constellation\_edges (4 tables)](#constellation_edges-4-tables) · [metric\_expressions (4 tables)](#metric_expressions-4-tables) · [Standalone tables](#standalone-tables)
 
-## Attribute (4 tables)
+## attributes (4 tables)
 
 ```mermaid
 erDiagram
   direction LR
-  Attribute ||--o{ AttributeEdge : childEdges
-  Attribute ||--o{ AttributeEdge : parentEdges
-  AttributeEdge }o--|| Attribute : source
-  AttributeEdge }o--|| Attribute : target
-  CalendarEventAttribute }o--|| Attribute : attribute
-  CalendarEventAttribute }o--|| CalendarEvent : calendarEvent
-  Attribute {
+  attributes ||--o{ AttributeEdge : childEdges
+  attributes ||--o{ AttributeEdge : parentEdges
+  AttributeEdge }o--|| attributes : source
+  AttributeEdge }o--|| attributes : target
+  calendar_event_attributes }o--|| attributes : attribute
+  calendar_event_attributes }o--|| calendar_events : calendarEvent
+  attributes {
     string id PK "not nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
@@ -38,7 +38,7 @@ erDiagram
     string source_node PK "not nullable"
     string target_node PK "not nullable"
   }
-  CalendarEvent {
+  calendar_events {
     string id PK "not nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
@@ -55,42 +55,42 @@ erDiagram
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
-  CalendarEventAttribute {
+  calendar_event_attributes {
     string attributeId PK "not nullable"
     string calendarEventId PK "not nullable"
   }
 ```
 
-## ConstellationEdge (4 tables)
+## constellation\_edges (4 tables)
 
 ```mermaid
 erDiagram
   direction LR
-  Constellation ||--o{ ConstellationEdge : edges
-  ConstellationBoundary }o--|| Constellation : firstConstellation
-  ConstellationBoundary }o--|| Constellation : secondConstellation
-  ConstellationEdge }o--|| Constellation : constellation
-  ConstellationEdge }o--|| Star : source
-  ConstellationEdge }o--|| Star : target
-  Star ||--o{ ConstellationEdge : incomingEdges
-  Star ||--o{ ConstellationEdge : outgoingEdges
-  Constellation {
+  constellations ||--o{ constellation_edges : edges
+  constellation_boundaries }o--|| constellations : firstConstellation
+  constellation_boundaries }o--|| constellations : secondConstellation
+  constellation_edges }o--|| constellations : constellation
+  constellation_edges }o--|| stars : source
+  constellation_edges }o--|| stars : target
+  stars ||--o{ constellation_edges : incomingEdges
+  stars ||--o{ constellation_edges : outgoingEdges
+  constellations {
     string designation PK "not nullable"
     boolean isZodiac "not nullable"
     string name "not nullable"
   }
-  ConstellationBoundary {
+  constellation_boundaries {
     string firstConstellationId PK "not nullable"
     string secondConstellationId PK "not nullable"
     int sequence PK "not nullable"
     json points "not nullable"
   }
-  ConstellationEdge {
+  constellation_edges {
     string constellationId PK "not nullable"
     int sourceNode PK "not nullable"
     int targetNode PK "not nullable"
   }
-  Star {
+  stars {
     int hipparcosNumber PK "not nullable"
     float colorIndex "not nullable"
     float declinationDegrees "not nullable"
@@ -100,19 +100,19 @@ erDiagram
   }
 ```
 
-## MetricExpression (4 tables)
+## metric\_expressions (4 tables)
 
 ```mermaid
 erDiagram
   direction LR
-  Metric }o--|| MetricExpression : expression
-  MetricExpression ||--o{ MetricExpression : children
-  MetricExpression }o--|| Measure : measure
-  MetricExpression }o--|| Metric : metric
-  MetricExpression }o--|| MetricExpression : parent
-  metric_expressions_closure }o--|| MetricExpression : ancestor_id
-  metric_expressions_closure }o--|| MetricExpression : descendant_id
-  Measure {
+  metrics }o--|| metric_expressions : expression
+  metric_expressions ||--o{ metric_expressions : children
+  metric_expressions }o--|| measures : measure
+  metric_expressions }o--|| metrics : metric
+  metric_expressions }o--|| metric_expressions : parent
+  metric_expressions_closure }o--|| metric_expressions : ancestor_id
+  metric_expressions_closure }o--|| metric_expressions : descendant_id
+  measures {
     string id PK "not nullable"
     string aggregate "nullable"
     date createdAt "not nullable"
@@ -128,7 +128,7 @@ erDiagram
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
-  Metric {
+  metrics {
     string id PK "not nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
@@ -142,7 +142,7 @@ erDiagram
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
-  MetricExpression {
+  metric_expressions {
     string id PK "not nullable"
     date createdAt "not nullable"
     string createdBy "nullable"

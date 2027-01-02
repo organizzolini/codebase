@@ -1,36 +1,28 @@
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  PrimaryColumn,
-  Unique,
-} from "typeorm";
+import { Column, Entity, Index, Unique } from "typeorm";
 
 import { PostgresqlUpdatableEntity } from "@codebase/persistence";
-
-import { Attribute } from "../facets/facets.entities";
 
 import {
   COORDINATE_PRECISION,
   COORDINATE_SCALE,
-} from "./calendar-events.constants";
+} from "./calendar-event.constants";
 import {
   createCoordinateTransformer,
   createLocalDayTransformer,
   createMomentTransformer,
-} from "./calendar-events.utilities";
+} from "./calendar-event.utilities";
 
-import type { CalendarEdge } from "./calendar-events.types";
-import type { Relation } from "typeorm";
+import type { CalendarEdge } from "./calendar-event.types";
 
 // 🧬 Entities
 
 /**
  * One row of the `calendar_events` table: a single astronomical event as detected for one observer location, upserted on its natural key.
  */
-@Entity()
+@Entity({
+  comment: "An astronomical event detected for one observer location",
+  name: "calendar_events",
+})
 @Index("calendar_events_start_end", ["start", "end"])
 @Index("calendar_events_end", ["end"])
 @Index("calendar_events_start_local_day", ["startLocalDay"])
@@ -108,37 +100,4 @@ export class CalendarEvent extends PostgresqlUpdatableEntity {
 
   @Column("text")
   timezone!: string;
-}
-
-/**
- * The event side of a link from a calendar event, apart so its column leads the subclass's primary key.
- */
-abstract class CalendarEventLink {
-  @JoinColumn({ name: "calendar_event_id" })
-  @ManyToOne(() => CalendarEvent, { onDelete: "CASCADE" })
-  calendarEvent?: Relation<CalendarEvent>;
-
-  /** The event that carries the attribute. */
-  @PrimaryColumn("uuid")
-  calendarEventId!: string;
-}
-
-/**
- * One row of the `calendar_event_attributes` join table: an event carrying an attribute.
- *
- * The key is the pair, so an event carries an attribute once; both sides cascade on delete. The primary key leads with the event; a second index leads with the attribute.
- */
-@Entity()
-@Index("calendar_event_attributes_attribute_id_calendar_event_id", [
-  "attributeId",
-  "calendarEventId",
-])
-export class CalendarEventAttribute extends CalendarEventLink {
-  @JoinColumn({ name: "attribute_id" })
-  @ManyToOne(() => Attribute, { onDelete: "CASCADE" })
-  attribute?: Relation<Attribute>;
-
-  /** The attribute the event carries. */
-  @PrimaryColumn("uuid")
-  attributeId!: string;
 }

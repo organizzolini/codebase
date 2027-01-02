@@ -1,6 +1,6 @@
-import { Check, Column, Entity, Index } from "typeorm";
+import { Check, Column, Entity, Unique } from "typeorm";
 
-import { CatalogEntity } from "../facets/facets.entities";
+import { CatalogEntity } from "../facet-entity/catalog-entity.entities";
 
 // 🧬 Entities
 
@@ -11,8 +11,11 @@ import { CatalogEntity } from "../facets/facets.entities";
  */
 @Check("measures_aggregate", `"aggregate" in ('max', 'min', 'sum')`)
 @Check("measures_unit", `"unit" in ('count', 'duration', 'instant', 'none')`)
-@Entity()
-@Index("measures_natural_key", ["slug"], { unique: true })
+@Entity({
+  comment: "A seeded measure of a group of events, such as a count",
+  name: "measures",
+})
+@Unique("measures_natural_key", ["slug"])
 export class Measure extends CatalogEntity {
   /** `sum`, `min` or `max` of `expression` per filter; none when not stored. */
   @Column("text", { nullable: true })

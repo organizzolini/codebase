@@ -2,7 +2,7 @@ import { Inject, Injectable } from "@nestjs/common";
 
 import { PostgresqlConnectionService } from "@codebase/persistence";
 
-import { AttributeTree } from "./modules/facets/facets.entities";
+import { AttributeTree } from "./modules/attribute/attribute-tree.entities";
 
 import type { EntityManager } from "typeorm";
 

@@ -5,19 +5,17 @@ import path from "node:path";
 import { createDataSource } from "@codebase/persistence";
 
 import { DATABASE_PROJECT } from "./database.constants";
-import {
-  CalendarEvent,
-  CalendarEventAttribute,
-} from "./modules/calendar-events/calendar-events.entities";
-import { Attribute, AttributeTree } from "./modules/facets/facets.entities";
-import { Measure } from "./modules/measures/measures.entities";
-import { Metric, MetricExpression } from "./modules/metrics/metrics.entities";
-import {
-  Constellation,
-  ConstellationBoundary,
-  ConstellationEdge,
-  Star,
-} from "./modules/skyfield/skyfield.entities";
+import { AttributeTree } from "./modules/attribute/attribute-tree.entities";
+import { Attribute } from "./modules/attribute/attribute.entities";
+import { CalendarEvent } from "./modules/calendar-event/calendar-event.entities";
+import { CalendarEventAttribute } from "./modules/calendar-event/modules/calendar-event-attribute/calendar-event-attribute.entities";
+import { ConstellationBoundary } from "./modules/constellation/constellation-boundary.entities";
+import { ConstellationEdge } from "./modules/constellation/constellation-edge.entities";
+import { Constellation } from "./modules/constellation/constellation.entities";
+import { Star } from "./modules/constellation/star.entities";
+import { Measure } from "./modules/measure/measure.entities";
+import { MetricExpression } from "./modules/metric/metric-expression.entities";
+import { Metric } from "./modules/metric/metric.entities";
 
 // 🔐 Private Constants
 

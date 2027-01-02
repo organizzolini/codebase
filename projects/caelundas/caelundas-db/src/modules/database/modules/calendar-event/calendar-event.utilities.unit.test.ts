@@ -5,7 +5,7 @@ import {
   createCoordinateTransformer,
   createLocalDayTransformer,
   createMomentTransformer,
-} from "./calendar-events.utilities";
+} from "./calendar-event.utilities";
 
 describe("caelundas calendar events utilities", () => {
   describe(createCoordinateTransformer, () => {

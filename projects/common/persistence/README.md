@@ -1670,7 +1670,7 @@ the whole drawing in one piece.
 ### Example: the Caelundas attribute tree
 
 The `render-attribute-tree` target in `caelundas-db` runs `render-tree-data` over the
-`attributes` table of `facets.entities.ts`, a `@Graph` entity, with the connection built
+`attributes` table of `attribute.entities.ts`, a `@Graph` entity, with the connection built
 from `CAELUNDAS_POSTGRES_*` in the shell:
 
 ```bash
