@@ -8,6 +8,7 @@ import { PostgresqlNormalizationQueryService } from "../postgresql-normalization
 import {
   POSTGRES_NORMALIZATION_COMPONENT_MINIMUM,
   POSTGRES_NORMALIZATION_JOINED_SCHEMA,
+  POSTGRES_NORMALIZATION_REPEATING_SCHEMA,
   POSTGRES_NORMALIZATION_SHARED_SCHEMA,
 } from "./postgresql-normalization-joins.constants";
 
@@ -127,6 +128,27 @@ SELECT (SELECT count(*) FROM source) = (
     return isSame;
   }
 
+  /** Whether half of the rows could share every part. A row past the distinct values shares with one of them at most. */
+  private async isRepeating(
+    { query, source }: PostgresNormalizationTableTest,
+    columns: readonly string[],
+  ): Promise<boolean> {
+    // Long text is told apart by its hash, which needs no sort of the text.
+    const distinct = columns.map(
+      (column) =>
+        `count(DISTINCT hashtextextended(${this.queries.quoteColumn(column)}::text, 0))`,
+    );
+    const [{ isRepeating }] = POSTGRES_NORMALIZATION_REPEATING_SCHEMA.parse(
+      await this.queries.run(
+        query,
+        `SELECT 4 * greatest(${distinct.join(", ")}) < 3 * count(*) AS "isRepeating" FROM ${this.queries.selectFilled(source, columns)}`,
+        source.parameters,
+      ),
+    );
+
+    return isRepeating;
+  }
+
   /** The parts without those, and without the columns, that the join holds without. */
   private async shrink(
     test: PostgresNormalizationJoinTest,
@@ -164,6 +186,9 @@ SELECT (SELECT count(*) FROM source) = (
   ): Promise<PostgresNormalizationFinding | undefined> {
     const { components } = candidate;
     const columns = [...new Set(components.flat())];
+    if (!(await this.isRepeating(table, columns))) {
+      return undefined;
+    }
     const test = {
       columns,
       // Every row whose cells are all filled.

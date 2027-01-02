@@ -12,6 +12,11 @@ export const POSTGRES_NORMALIZATION_JOINED_SCHEMA = z.tuple([
   z.object({ isSame: z.boolean() }),
 ]);
 
+/** Whether every column repeats in rows enough for parts to be shared. */
+export const POSTGRES_NORMALIZATION_REPEATING_SCHEMA = z.tuple([
+  z.object({ isRepeating: z.boolean() }),
+]);
+
 /** How often the rows share what the parts hold of them. */
 export const POSTGRES_NORMALIZATION_SHARED_SCHEMA = z.tuple([
   z.object({
