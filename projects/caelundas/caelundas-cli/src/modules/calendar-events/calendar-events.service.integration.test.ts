@@ -804,16 +804,15 @@ describe(
         // It only writes the flat tags where old ones are stored, so store one and run it again.
         await database.dataSource.query(`delete from attributes`);
         await database.dataSource.query(`delete from calendar_events`);
-        // The kind, the names, the Earth, the merges, the levels, the rename, the body links, the section column, the event move.
-        await database.dataSource.undoLastMigration();
-        await database.dataSource.undoLastMigration();
-        await database.dataSource.undoLastMigration();
-        await database.dataSource.undoLastMigration();
-        await database.dataSource.undoLastMigration();
-        await database.dataSource.undoLastMigration();
-        await database.dataSource.undoLastMigration();
-        await database.dataSource.undoLastMigration();
-        await database.dataSource.undoLastMigration();
+        // Everything since the flat tags, whichever migrations come after them.
+        const later = await database.dataSource.query<unknown[]>(
+          `select from migrations where "timestamp" >= 1798400000000`,
+        );
+
+        for (const _ of later) {
+          await database.dataSource.undoLastMigration();
+        }
+
         await database.dataSource.query(
           `insert into tags ("key", name, slug) values ('body', 'Body', 'body')`,
         );
