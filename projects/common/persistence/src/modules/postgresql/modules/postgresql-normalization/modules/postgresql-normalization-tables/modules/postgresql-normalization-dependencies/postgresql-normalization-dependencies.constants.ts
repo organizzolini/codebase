@@ -27,6 +27,14 @@ export const POSTGRES_NORMALIZATION_MEASURE_SCHEMA = z.tuple([
   }),
 ]);
 
+/** Whether a column holds free text. */
+export const POSTGRES_NORMALIZATION_FREE_TEXT_SCHEMA = z.tuple([
+  z.object({ isFreeText: z.boolean() }),
+]);
+
+/** The least average words of free text, per distinct value. */
+export const POSTGRES_NORMALIZATION_FREE_TEXT_WORDS = 5;
+
 /** What grouping by a determinant alone gives. */
 export const POSTGRES_NORMALIZATION_GROUPS_SCHEMA = z.tuple([
   z.object({ groups: z.number(), rows: z.number() }),

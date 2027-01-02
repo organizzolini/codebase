@@ -2,6 +2,8 @@ import { Injectable } from "@nestjs/common";
 
 import { PostgresqlNormalizationQueryService } from "../../../postgresql-normalization-query/postgresql-normalization-query.service";
 import {
+  POSTGRES_NORMALIZATION_FREE_TEXT_SCHEMA,
+  POSTGRES_NORMALIZATION_FREE_TEXT_WORDS,
   POSTGRES_NORMALIZATION_GROUPS_SCHEMA,
   POSTGRES_NORMALIZATION_MEASURE_SCHEMA,
   POSTGRES_NORMALIZATION_SPREAD_SCHEMA,
@@ -56,6 +58,30 @@ FROM (
     );
 
     return { ...counted, determinant };
+  }
+
+  /** Whether a column's values average several words. Each fits few rows, so it seems to decide everything. */
+  async isFreeText(
+    query: PostgresNormalizationQuery,
+    { parameters, sql }: PostgresNormalizationSelection,
+    column: string,
+  ): Promise<boolean> {
+    const name = this.queries.quoteColumn(column);
+    // Some collations refuse regular expressions.
+    const value = `${name}::text COLLATE "C"`;
+    // Telling values apart takes a sort, so only text with a space gets one.
+    const [{ isFreeText }] = POSTGRES_NORMALIZATION_FREE_TEXT_SCHEMA.parse(
+      await this.queries.run(
+        query,
+        `SELECT CASE WHEN EXISTS (SELECT FROM ${sql} WHERE ${value} ~ '[[:space:]]' AND (SELECT typcategory FROM pg_type WHERE oid = pg_typeof(${name})) = 'S') THEN (
+  SELECT avg(array_length(regexp_split_to_array(trim(value), '[[:space:]]+'), 1)) >= ${POSTGRES_NORMALIZATION_FREE_TEXT_WORDS}
+  FROM (SELECT DISTINCT ${value} AS value FROM ${sql} WHERE ${value} <> '') AS valued
+) ELSE false END AS "isFreeText"`,
+        parameters,
+      ),
+    );
+
+    return isFreeText;
   }
 
   /** Measures every dependent of one determinant with one grouped query. Groups of one row never disagree, so they are only counted. */

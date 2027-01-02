@@ -82,9 +82,11 @@ export class PostgresqlNormalizationRenderService {
       return "not tested";
     }
     if (redundantCells === 0) {
-      // What is near or undecided may repeat, yet is no part of the sum.
+      // What is near, doubtful or undecided may repeat, yet is no part of the sum.
       return unjudged === "undecided" ||
-        findings.some(({ grade }) => grade === "near")
+        findings.some(
+          ({ freeText, grade }) => freeText !== undefined || grade === "near",
+        )
         ? "none confirmed"
         : "none";
     }
@@ -92,7 +94,9 @@ export class PostgresqlNormalizationRenderService {
 
     const isEstimate = findings.some(
       (finding) =>
-        finding.grade === "sampled" && finding.redundantCells !== undefined,
+        finding.grade === "sampled" &&
+        finding.redundantCells !== undefined &&
+        finding.freeText === undefined,
     );
 
     return `${isEstimate ? "about " : ""}${this.sentences.formatCount(redundantCells)} (${percentage === 0 ? "under 1" : percentage}%)`;

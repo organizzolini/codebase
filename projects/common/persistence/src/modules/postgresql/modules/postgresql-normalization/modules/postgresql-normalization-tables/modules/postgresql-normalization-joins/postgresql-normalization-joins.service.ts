@@ -226,8 +226,10 @@ SELECT (SELECT count(*) FROM source) = (
       // An entry without columns means that no dependency could be told.
       skipped.every(({ columns }) => columns !== undefined) &&
       !findings.some(
-        ({ candidate, grade }) =>
-          candidate.kind === "dependency" && grade !== "near",
+        ({ candidate, freeText, grade }) =>
+          candidate.kind === "dependency" &&
+          freeText === undefined &&
+          grade !== "near",
       );
     for (const candidate of isOpen ? candidates : []) {
       if (candidate.kind !== "join-dependency") {

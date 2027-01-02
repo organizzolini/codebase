@@ -6,7 +6,7 @@ import type { PostgresNormalizationUnjudged } from "../../../../postgresql-norma
 
 /** How sure the facts of each part are. */
 export const POSTGRES_NORMALIZATION_LEGEND =
-  "A fully denormalized fact holds in every row tested, or the database keeps it so. A partially denormalized one fails in a few rows, and a score of 1.00 would be always. A possibly denormalized one is a guess from the schema that no rows have settled.";
+  "A fully denormalized fact holds in every row tested, or the database keeps it so. A partially denormalized one fails in a few rows, and a score of 1.00 would be always. A possibly denormalized one is a guess from the schema that no rows have settled. A doubtfully denormalized one follows from free text, and counts toward neither the repeated cells nor the normal form.";
 
 /** What the Markdown report says of itself. */
 export const POSTGRES_NORMALIZATION_INTRODUCTION = [

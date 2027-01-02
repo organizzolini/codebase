@@ -128,7 +128,7 @@ export class PostgresqlNormalizationFactsService {
   /** What tells a source from any other of its column. */
   private keySource({
     determinant,
-    finding: { grade },
+    finding: { freeText = [], grade },
     isMutual,
     route,
   }: PostgresNormalizationFactSource): string {
@@ -137,6 +137,7 @@ export class PostgresqlNormalizationFactsService {
       route,
       isMutual,
       grade,
+      freeText,
     ]);
   }
 
@@ -181,11 +182,13 @@ export class PostgresqlNormalizationFactsService {
       for (const other of names.slice(position + 1)) {
         const forward = this.takeFrom(columns.get(kept), other);
         const backward = this.takeFrom(columns.get(other), kept);
-        // One that fewer rows show is a claim of its own.
+        // One that rests on free text, or on fewer rows, is a claim of its own.
         if (
           !forward ||
           !backward ||
-          forward.finding.grade !== backward.finding.grade
+          forward.finding.grade !== backward.finding.grade ||
+          forward.finding.freeText?.join(",") !==
+            backward.finding.freeText?.join(",")
         ) {
           continue;
         }
@@ -274,13 +277,14 @@ export class PostgresqlNormalizationFactsService {
   }
 
   /** Where a finding stands among the certainties, the surest being 0. */
-  findCertainty({ grade }: PostgresNormalizationFinding): number {
-    return POSTGRES_NORMALIZATION_CERTAINTIES.findIndex(({ grades }) =>
-      grades.has(grade),
+  findCertainty({ freeText, grade }: PostgresNormalizationFinding): number {
+    return POSTGRES_NORMALIZATION_CERTAINTIES.findIndex(
+      ({ grades, isFreeText }) =>
+        grades.has(grade) && isFreeText === (freeText !== undefined),
     );
   }
 
-  /** Whether every row read bears the finding out. */
+  /** Whether every row read bears the finding out, and it is none of free text. */
   isConfirmed(finding: PostgresNormalizationFinding): boolean {
     return this.findCertainty(finding) === 0;
   }

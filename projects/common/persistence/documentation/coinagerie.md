@@ -12,7 +12,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **cainfo**: The certificate-authority file apt or git trusts, apt's `Acquire::https::CaInfo` and git's `GIT_SSL_CAINFO`, set by `infrastructure/docker/trust-ca-bundle.sh` only while a build step has the `ca-bundle` secret.
 - **cardinality**: The relation category that distinguishes one-to-one, one-to-many, many-to-one, and many-to-many links in the ERD model.
 - **cert**: Certificate, as in `SSL_CERT_FILE`: the file of certificate authorities a build trusts behind a gateway that re-signs TLS.
-- **certainty**: A part of the normalization report: fully, partially, or possibly denormalized, as `POSTGRES_NORMALIZATION_CERTAINTIES` lists them.
+- **certainty**: A part of the normalization report: fully, partially, possibly, or doubtfully denormalized, as `POSTGRES_NORMALIZATION_CERTAINTIES` lists them.
 - **city**: A place that sites belong to in the normalization links test, and the value a `zip` determines in the dependencies test.
 - **closer**: A function that closes what a normalization run opened, such as a container or a port forward. They run in reverse order.
 - **cloth**: A link value of the query SQL fixture that no record holds, in `query-sql.fixtures.ts`.

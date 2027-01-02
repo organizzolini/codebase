@@ -214,3 +214,4 @@ yannh
 zizmor
 strpos
 volumeattachments
+typcategory

@@ -116,7 +116,7 @@ export class FindingSentencesService {
   /** One source, the way from it, and what to know of it. */
   private describeSource({
     determinant,
-    finding: { candidate, grade },
+    finding: { candidate, freeText = [], grade },
     isMutual,
     route,
   }: PostgresNormalizationFactSource): string {
@@ -126,6 +126,11 @@ export class FindingSentencesService {
     }
     const notes = [
       ...(isMutual ? [POSTGRES_NORMALIZATION_MUTUAL_NOTE] : []),
+      ...(freeText.length === 0
+        ? []
+        : [
+            `${this.join(freeText)} ${freeText.length === 1 ? "holds" : "hold"} free text`,
+          ]),
       // A copy that differs may be a snapshot.
       ...(grade === "near" && candidate.kind === "copied-parent-column"
         ? ["and may keep an earlier value on purpose"]
