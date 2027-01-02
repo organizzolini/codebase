@@ -180,11 +180,13 @@ export class ValidationService {
         placeholderValues.filter(([name, value]) => {
           return (
             !Object.hasOwn(inferred, name) &&
-            this.templateDiscoveryService.rendersText({
-              substitutions: args.instance.substitutions,
-              template: args.instance.template,
-              text: value,
-            })
+            // Mustache reads a dotted name as a path, so its stand-in never renders.
+            (name.includes(".") ||
+              this.templateDiscoveryService.rendersText({
+                substitutions: args.instance.substitutions,
+                template: args.instance.template,
+                text: value,
+              }))
           );
         }),
       ),

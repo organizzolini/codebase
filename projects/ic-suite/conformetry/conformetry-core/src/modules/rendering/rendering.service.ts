@@ -50,19 +50,6 @@ export class RenderingService {
     }
   }
 
-  /** Nests each dotted name, which mustache reads as a path into an object. */
-  private nestDottedNames(substitutions: Substitutions): object {
-    const view = { ...substitutions };
-
-    for (const [name, value] of Object.entries(substitutions)) {
-      if (name.includes(".")) {
-        lodash.set(view, name, value);
-      }
-    }
-
-    return view;
-  }
-
   // 🌎 Public Methods
 
   /**
@@ -171,7 +158,7 @@ export class RenderingService {
 
     return mustache.render(
       args.templateContent,
-      this.nestDottedNames(args.substitutions),
+      args.substitutions,
       {},
       MUSTACHE_RENDER_OPTIONS,
     );
@@ -195,7 +182,7 @@ export class RenderingService {
 
     return mustache.render(
       args.templatePath,
-      this.nestDottedNames(args.substitutions),
+      args.substitutions,
       {},
       MUSTACHE_RENDER_OPTIONS,
     );

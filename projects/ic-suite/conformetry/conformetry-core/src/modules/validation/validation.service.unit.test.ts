@@ -322,7 +322,7 @@ describe(ValidationService, () => {
 
       expect(
         validateTemplate(
-          '{{#project}}\nexport const table = "{{table}}{{user.name}}";\n{{/project}}\nexport const word = 1;\n',
+          '{{#project}}\nexport const table = "{{table}}";\n{{/project}}\nexport const word = 1;\n',
         ),
       ).toStrictEqual([]);
       expect(
@@ -330,6 +330,7 @@ describe(ValidationService, () => {
           '{{^project}}\nexport const table = "{{table}}";\n{{/project}}\nexport const word = 1;\n',
         ).join("\n"),
       ).toContain("Could not infer {{table}}");
+      // A path and a dotted name show no stand-in in the contents, yet still ask for a value.
       expect(
         validateTemplate("export const word = 1;\n", {
           "{{folder}}.md": "# Notes\n",

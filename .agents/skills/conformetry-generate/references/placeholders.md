@@ -49,6 +49,10 @@ same change. Three things stay permissive, as a way to ask for something optiona
 - **A supplied empty value**: `substitutions: { owner: "" }` is an answer; only an
   absent key is a hole.
 
+Never put a dot in a placeholder's name. Mustache reads `{{user.name}}` as a path
+into an object, and every substitution is a flat name, so it writes nothing, and
+validation always reports it.
+
 **There is no conditional-file mechanism.** Every file in the tree is rendered
 and written; a path rendered from an empty placeholder yields an empty segment,
 not a skipped file.
