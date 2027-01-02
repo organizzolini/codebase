@@ -1,3 +1,10 @@
+## 0.0.64 (2027-01-02)
+
+### 🚀 Features
+
+- **enumerrans:** ✨ offer eight views that use every attribute ([#4632](https://github.com/organizzolini/codebase/pull/4632), [#4620](https://github.com/organizzolini/codebase/issues/4620))
+- **enumerrans:** ✨ name attributes by their standard terms and group by order of magnitude ([#4629](https://github.com/organizzolini/codebase/pull/4629), [#4619](https://github.com/organizzolini/codebase/issues/4619))
+
 ## 0.0.62 (2027-01-02)
 
 ### 🚀 Features
