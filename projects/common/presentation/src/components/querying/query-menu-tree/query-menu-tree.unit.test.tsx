@@ -1143,6 +1143,29 @@ describe(QueryMenuTree, () => {
       expect(row(/^Dome/).getAttribute("aria-selected")).toBe("true");
     });
 
+    it("describes a row by the content it holds", () => {
+      render(
+        <QueryMenuTree
+          items={[
+            {
+              input: { content: "About 12 a month.", kind: "content" },
+              label: "How many",
+              value: "many",
+            },
+          ]}
+          onValueChange={() => {}}
+          value={[]}
+          columns
+          multiple
+        />,
+      );
+      const id = row(/^How many/).getAttribute("aria-describedby") ?? "";
+
+      expect(document.querySelector(`[id="${id}"]`)?.textContent).toBe(
+        "About 12 a month.",
+      );
+    });
+
     it("keeps its column open when the pick that opened it is cleared", () => {
       const tree = (value: readonly string[]): ReactElement => (
         <QueryMenuTree
