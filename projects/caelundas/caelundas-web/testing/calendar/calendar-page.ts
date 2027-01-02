@@ -137,7 +137,7 @@ export async function findMonthEvents(name: RegExp): Promise<HTMLElement[]> {
 }
 
 /**
- * Finds a top-level row of the Settings menu, such as a switch, opening the menu as needed.
+ * Finds a row of the Settings menu in the columns it opens with, opening the menu as needed.
  */
 export async function findSettingsRow(label: string): Promise<HTMLElement> {
   await openSettingsMenu();
@@ -145,11 +145,7 @@ export async function findSettingsRow(label: string): Promise<HTMLElement> {
   return waitFor(() => {
     const row = screen
       .getAllByRole("treeitem")
-      .find(
-        (item) =>
-          item.getAttribute("aria-level") === "1" &&
-          readRowName(item) === label,
-      );
+      .find((item) => readRowName(item) === label);
 
     if (row === undefined) {
       throw new Error(`No row named ${label}`);

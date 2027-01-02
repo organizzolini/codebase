@@ -1389,17 +1389,18 @@ describe(QueryMenuTree, () => {
       expect(onValueChange).toHaveBeenCalledExactlyOnceWith(["year"]);
     });
 
-    it("scrolls to the column just opened, not as the menu opens", () => {
+    it("lets its columns shrink, so that it never scrolls sideways", () => {
       renderColumns(["dome"]);
-      const scroller = screen.getByTestId("query-menu-columns");
 
-      Object.defineProperty(scroller, "scrollWidth", { value: 768 });
+      expect(screen.getByTestId("query-menu-columns").className).not.toContain(
+        "overflow-x",
+      );
 
-      expect(scroller.scrollLeft).toBe(0);
-
-      fireEvent.click(row(/^Calendar/));
-
-      expect(scroller.scrollLeft).toBe(768);
+      for (const column of document.querySelectorAll(
+        "[data-slot=menu-column]",
+      )) {
+        expect(column.className).not.toContain("shrink-0");
+      }
     });
   });
 });

@@ -157,7 +157,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
         settingsRows={{
           ...rows,
           facets: { after: [query.symbolsFacet] },
-          items: [...exporting.items, ...rows.items],
+          items: [...rows.items, ...exporting.items],
         }}
         toHref={toHref}
         // No count is known before the events are.

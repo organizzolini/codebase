@@ -557,6 +557,8 @@ describe(QueryBar, () => {
       const { getSearch } = await renderBar({ layout: "skyfield" });
 
       await openDisplay();
+      fireEvent.click(row(/^Skyfield/u));
+      await screen.findByRole("treeitem", { name: /^Stars/u });
       fireEvent.click(within(row(/^Stars/u)).getByTestId("query-option-box"));
 
       await waitFor(() => {
@@ -566,10 +568,12 @@ describe(QueryBar, () => {
       expect(getSearch().display).toBeUndefined();
     });
 
-    it("opens the Skyfield to its opacity slider, color pickers and figure boxes", async () => {
+    it("opens the Skyfield to its opacity slider and color pickers", async () => {
       await renderBar({ layout: "table" });
       await openDisplay();
       fireEvent.click(row(/^Skyfield/u));
+      await screen.findByRole("treeitem", { name: /^Backdrop/u });
+      fireEvent.click(row(/^Backdrop/u));
 
       const opacity = await screen.findByRole("treeitem", { name: /Opacity/u });
 

@@ -93,6 +93,8 @@ describe(SettingsStrip, () => {
   it("draws a branch's rows in a column beside it", async () => {
     const { tree } = await openDisplay();
 
+    fireEvent.click(row(tree, /^Figures/));
+
     expect(
       within(within(tree).getByRole("group", { name: "Figures" })).getAllByRole(
         "treeitem",
@@ -121,6 +123,34 @@ describe(SettingsStrip, () => {
       display: ["compact", "notes"],
     });
     expect(onPick).not.toHaveBeenCalled();
+  });
+
+  it("keeps its own rows in a section beside the caller's, open first", async () => {
+    const { tree } = await openDisplay();
+    const display = within(tree).getByRole("group", { name: "Display" });
+
+    expect(row(tree, /^Display/).getAttribute("aria-expanded")).toBe("true");
+    expect(row(display, /^Compact/)).toBeDefined();
+    expect(
+      within(display).queryByRole("treeitem", { name: /^Stars/ }),
+    ).toBeNull();
+  });
+
+  it("lists its rows alone in one column where the caller adds none", async () => {
+    render(
+      <SettingsStrip
+        catalog={CATALOG}
+        onChange={vi.fn<(next: QueryState) => void>()}
+        value={EMPTY_QUERY}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+    const tree = await screen.findByRole("tree");
+
+    expect(row(tree, /^Compact/)).toBeDefined();
+    expect(
+      within(tree).queryByRole("treeitem", { name: /^Display/ }),
+    ).toBeNull();
   });
 
   it("opens from outside, until it is told to close", async () => {
